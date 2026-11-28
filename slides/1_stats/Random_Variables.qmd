@@ -1,0 +1,236 @@
+---
+title: "Random Variables"
+subtitle: "Chem 5630 · Lecture 1.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../1_stats/figs
+---
+
+## What is a random variable?
+
+:::: {.columns}
+::: {.column width="48%"}
+![](../../1_stats/figs/RV.png){width="100%"}
+:::
+::: {.column width="52%"}
+
+- A function from outcomes to numbers: $X(\omega)$, $\ \omega\in\Omega$
+- Coin toss: $X(H) = +1$, $\ X(T) = -1$
+- **Discrete**: counts of photons, decays, steps to the right
+- **Continuous**: a position, a velocity, an energy
+- $X$ is the variable, $x$ is one value it takes
+:::
+::::
+
+## From samples to a distribution
+
+![](../../1_stats/figs/rv_pdf_pmf.png){.nostretch width="78%" fig-align="center"}
+
+- A **histogram** of samples estimates the density (PDF) or the mass function (PMF)
+- Too few bins hide the shape, too many show only noise
+
+## Expectation and variance
+
+::: {.keyeq}
+$$E[f(x)] = \int f(x)\,p(x)\,dx, \qquad E[x] = \mu$$
+
+$$V[x] = E\big[(x - \mu)^2\big] = E[x^2] - E[x]^2 = \sigma^2$$
+:::
+
+- $E[x]$ is exact, a property of $p(x)$. The **sample mean** only estimates it
+- $\sigma$ sets the size of the **fluctuations** about the mean
+
+## Three distributions to know
+
+| | $p$ | mean | variance | NumPy |
+|:--|:--|:--|:--|:--|
+| **Binomial** | $\dfrac{N!}{(N-n)!\,n!}\,p^n(1-p)^{N-n}$ | $Np$ | $Np(1-p)$ | `binomial(N, p)` |
+| **Gaussian** | $\dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-(x-\mu)^2/2\sigma^2}$ | $\mu$ | $\sigma^2$ | `normal(mu, sigma)` |
+| **Uniform** | $\dfrac{1}{b-a}$ on $[a, b]$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ | `uniform(a, b)` |
+
+- Standard versions: `randn()` is $N(0,1)$, `rand()` is $U(0,1)$
+
+## Shift and scale
+
+$$p(x)\,dx = p(y)\,dy \quad\Longrightarrow\quad p(y) = p(x)\left|\frac{dx}{dy}\right|$$
+
+- Adding a constant moves the mean: $E[X + a] = E[X] + a$
+- Multiplying stretches the spread: $V[aX] = a^2\,V[X]$
+
+::: {.keyeq}
+$$N(\mu, \sigma^2) = \mu + \sigma\,N(0,1), \qquad U(a, b) = a + (b - a)\,U(0,1)$$
+:::
+
+## Example: steps of ±1 from a uniform number
+
+::: {.worked}
+You only have `u = np.random.rand()`. Build a random step $X = \pm 1$ with equal probabilities, and give its mean and variance.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$X = \begin{cases} +1, & u < \tfrac{1}{2}\\ -1, & u \geq \tfrac{1}{2}\end{cases} \qquad\text{in code: } \texttt{np.where(u < 0.5, 1, -1)}$$
+
+$$E[X] = \tfrac{1}{2}(+1) + \tfrac{1}{2}(-1) = 0, \qquad V[X] = E[X^2] - 0 = 1$$
+:::
+
+- Change the threshold $\tfrac{1}{2}$ to $f$ and the walk is biased
+
+::::
+
+## Adding two random variables
+
+**Expectation** is linear, always
+
+$$E[X_1 + X_2] = E[X_1] + E[X_2]$$
+
+**Variance**: subtract the means, $Y_i = X_i - E[X_i]$, and square the sum
+
+$$V[X_1 + X_2] = E\big[(Y_1 + Y_2)^2\big] = E[Y_1^2] + E[Y_2^2] + 2\,E[Y_1Y_2]$$
+
+::: {.keyeq}
+$$V[X_1 + X_2] = V[X_1] + V[X_2] + 2\,\text{Cov}[X_1, X_2]$$
+:::
+
+## Covariance and correlation
+
+![](../../1_stats/figs/rv_correlation.png){.nostretch width="92%" fig-align="center"}
+
+$$\text{Cov}[X_1, X_2] = E\big[(X_1 - \mu_1)(X_2 - \mu_2)\big], \qquad \text{Corr} = \frac{\text{Cov}[X_1, X_2]}{\sigma_1\sigma_2}$$
+
+- **Independent** variables: covariance zero, so **variances add**
+
+## The sum of N independent variables
+
+$X_1, \dots, X_n$ independent, identically distributed, each with mean $\mu$ and variance $\sigma^2$
+
+$$S_n = \sum_{i=1}^n X_i, \qquad M_n = \frac{S_n}{n}$$
+
+- Means add. Cross terms vanish, $E[Y_iY_j] = 0$ for $i \neq j$, so variances add too
+
+::: {.keyeq}
+$$E[S_n] = n\mu, \qquad V[S_n] = n\sigma^2$$
+:::
+
+- The sum grows as $n$, its fluctuations only as $\sqrt{n}$
+
+## Predict: four times the data
+
+You average $n$ coin tosses, then repeat with $4n$ tosses.
+
+**The spread of the average becomes**
+
+- (a) a quarter as large
+- (b) half as large
+- (c) the same
+
+:::: {.fragment}
+**(b)**: $\ V[M_n] = \dfrac{1}{n^2}\,V[S_n] = \dfrac{\sigma^2}{n}$, so the standard deviation falls as $1/\sqrt{n}$. Four times the data buys a factor of two.
+::::
+
+## Law of large numbers
+
+::: {.keyeq}
+$$E[M_n] = \mu, \qquad V[M_n] = \frac{\sigma^2}{n} \;\to\; 0$$
+:::
+
+- The sample mean is an **unbiased** estimate of $\mu$, and it sharpens as $1/\sqrt{n}$
+- Why macroscopic observables are stable: pressure and temperature are averages over $\sim 10^{23}$ terms
+- Why simulations work: an ensemble average is a sample mean
+
+## The law at work: coin tosses
+
+![](../../1_stats/figs/rv_lln.png){.nostretch width="66%" fig-align="center"}
+
+- Thirty runs, all funneled into the band $\mu \pm \sigma/\sqrt{n}$
+
+## Central limit theorem
+
+Not only the width of the sum is known. Its **shape** is too
+
+::: {.keyeq}
+$$X_1 + X_2 + \dots + X_n \;\longrightarrow\; N(n\mu,\; n\sigma^2)$$
+
+$$p(s) = \frac{1}{\sqrt{2\pi n\sigma^2}}\;e^{-(s - n\mu)^2/2n\sigma^2}$$
+:::
+
+- Whatever the distribution of the $X_i$, as long as $\mu$ and $\sigma^2$ are **finite**
+- Fails for heavy power-law tails (Cauchy, Lévy flights)
+
+## Means of uniform numbers
+
+![](../../1_stats/figs/rv_clt_uniform.png){.nostretch width="100%" fig-align="center"}
+
+- Flat at $n = 1$, a triangle at $n = 2$, Gaussian to the eye by $n = 5$
+- Red: $N\!\left(\tfrac{1}{2}, \tfrac{1}{12n}\right)$, with no fitting
+
+## Live: sums of anything
+
+```{=html}
+<div id="cs-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/clt_sums.mjs";
+  const opts = { fontSize: "19px", parent: "exponential", N: 1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("cs-live") });
+</script>
+```
+
+## Standardize: one curve for every sum
+
+:::: {.columns}
+::: {.column width="50%"}
+![](../../1_stats/figs/rv_clt_standardized.png){width="100%"}
+:::
+::: {.column width="50%"}
+
+$$Z = \frac{S_n - n\mu}{\sigma\sqrt{n}} \;\longrightarrow\; N(0, 1)$$
+
+- Divide by $\sqrt{n}$: the Gaussian shape survives (**CLT**)
+- Divide by $n$: the width goes to zero (**LLN**)
+- Here: 10,000 sums of 1,000 coin tosses
+:::
+::::
+
+## Example: a biased random walk
+
+::: {.worked}
+A walker steps $+1$ with probability $f$ and $-1$ with probability $1 - f$. Where is it after $N$ steps, and how uncertain is that?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$E[X_1] = f - (1 - f) = 2f - 1, \qquad V[X_1] = 1 - (2f - 1)^2 = 4f(1 - f)$$
+
+$$E[x] = N(2f - 1), \qquad V[x] = 4Nf(1 - f)$$
+:::
+
+- Drift grows as $N$, spread as $\sqrt{N}$: for large $N$ the drift always wins
+
+::::
+
+## A random walk is a sum
+
+![](../../1_stats/figs/rv_rw_snapshots.png){.nostretch width="80%" fig-align="center"}
+
+- Position after $n$ steps $= X_1 + \dots + X_n$, so it spreads as $N(0, n)$: the seed of **diffusion**
+
+# Takeaway {.center}
+
+> A random variable is known through its samples: histograms estimate its distribution, sample means its expectation. Means always add; variances add when the variables are independent. So a sum of $n$ independent terms has mean $n\mu$ and standard deviation $\sigma\sqrt{n}$, and an average has standard deviation $\sigma/\sqrt{n}$: the law of large numbers. The central limit theorem adds the shape: the sum is Gaussian, whatever the terms were, provided their variance is finite. A random walk is exactly such a sum, which is why it spreads as $\sqrt{n}$.

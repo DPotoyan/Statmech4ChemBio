@@ -1,0 +1,204 @@
+/*-- scss:defaults --*/
+// Chem 5630 deck theme, shared with Chem 3240; adapted from grantmcdermott/quarto-revealjs-clean (MIT):
+// white background, light Roboto, left-aligned title slide, teal accent.
+// ISU cardinal serves as the secondary accent (alerts, h4, progress bar).
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap');
+
+$jet: #131516;
+$accent: #107895;      // teal: links, h3, subtitle, list markers
+$accent2: #C8102E;     // ISU cardinal: alerts, h4, progress bar
+$right-arrow: "\2192";
+
+$font-family-sans-serif: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+$presentation-heading-font: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+$presentation-heading-color: $jet;
+$presentation-heading-font-weight: 300;
+$presentation-font-size-root: 32px;
+$body-color: $jet;
+$link-color: $accent;
+
+/*-- scss:rules --*/
+
+.reveal a { line-height: 1.5em; }
+
+.reveal p {
+  font-weight: 300;
+  margin-top: 1.1em;
+}
+
+// Title slide: left-aligned, airy
+#title-slide {
+  text-align: left;
+
+  .title {
+    color: $jet;
+    font-size: 1.4em;
+    font-weight: 300;
+  }
+  .subtitle {
+    color: $accent;
+    font-style: italic;
+    margin-top: 0em;
+    font-weight: 300;
+  }
+  .author, .quarto-title-author-name { color: $jet; font-weight: 300; }
+  .quarto-title-authors {
+    display: flex;
+    justify-content: left;
+    .quarto-title-author { padding-left: 0em; padding-right: 0em; width: 100%; }
+  }
+}
+
+.reveal h2 { font-weight: 300; font-size: 1.4em; }
+.reveal h3 { color: $accent; font-style: italic; font-weight: 300; font-size: 0.95em; }
+.reveal h4 { color: $accent2; font-weight: 400; margin-top: 1.25em; }
+
+// Emphasis helpers: [text]{.alert}, [text]{.fg style="--col: #hex"}, [text]{.bg style="--col: #hex"}
+.alert { color: $accent2; }
+.fg { color: var(--col, $jet); }
+.bg { background-color: var(--col, #fff); padding: 0.1em; border-radius: 5px; display: inline-block; }
+
+// Lists: light weight, tinted markers, arrow sub-bullets
+.reveal ul {
+  font-weight: 300;
+  padding-left: 16px;
+  li::marker { color: mix($accent, white, 70%); }
+}
+.reveal ul ul {
+  list-style: none;
+  li:before {
+    content: $right-arrow;
+    color: mix($accent, white, 60%);
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    margin-right: 0.5em;
+  }
+}
+.reveal ol {
+  font-weight: 300;
+  padding-left: 16px;
+  li::marker { color: $accent; }
+}
+
+// Quotes and images: flat and borderless
+.reveal blockquote {
+  border-left: 3px solid mix($accent, white, 50%);
+  background: transparent;
+  padding: 0.4em 1em;
+  font-style: italic;
+  font-weight: 300;
+}
+.reveal section img { border: none; box-shadow: none; }
+
+// Tables: borderless with header and bottom rules
+.reveal table { margin: auto; border-collapse: collapse; border-spacing: 0; font-size: 0.8em; }
+.reveal table th, .reveal table td { border: none; padding: 0.23em; text-align: left; font-weight: 300; }
+.reveal table thead th, .reveal .slides table tr:last-child td, .reveal .slides table { border-bottom: 2px solid #D3D3D3; }
+.reveal table thead th { font-weight: 500; }
+
+// Code cells: soft card look
+.reveal pre { box-shadow: none; }
+.reveal pre code { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 0.6em 0.8em; }
+
+// Chrome: quiet counters/footer, cardinal progress
+.reveal .slide-number { font-size: 0.55em; color: #9aa1ab; background: transparent; }
+.reveal .footer { font-size: 0.42em; color: #b3b9c2; letter-spacing: 0.03em; }
+.reveal .progress { color: $accent2; height: 4px; }
+
+// Menu + chalkboard buttons tucked top right (clean-theme convention)
+.reveal .slide-menu-button {
+  position: fixed; top: 6px; right: 0;
+  display: flex; justify-content: flex-end; align-items: flex-start;
+  pointer-events: none;
+}
+.reveal .slide-menu-button > * { pointer-events: auto; }
+.reveal .slide-chalkboard-buttons {
+  position: fixed; top: 12px; right: 24px;
+  display: flex; justify-content: flex-end; align-items: flex-start;
+  pointer-events: none;
+}
+.reveal .slide-chalkboard-buttons > * { pointer-events: auto; }
+
+// OJS inputs (live slider slides): readable label size
+.reveal form.oi-3a86ea, .reveal .ojs-in-a-box-waiting-for-module-import { font-size: 0.65em; }
+
+// Image captions: [text]{.caption} under a figure
+.reveal .caption { color: #6c757d; font-size: 0.6em; line-height: 1.3; display: inline-block; }
+
+// Dark hero slides: `## Title {background-color="#0b0b0f"}` (reveal adds .has-dark-background)
+.reveal .slide.has-dark-background,
+.reveal .slide.has-dark-background h1,
+.reveal .slide.has-dark-background h2,
+.reveal .slide.has-dark-background p,
+.reveal .slide.has-dark-background li { color: #f2f2f2; }
+.reveal .slide.has-dark-background h3 { color: mix($accent, white, 55%); }
+.reveal .slide.has-dark-background strong { color: #fff; }
+.reveal .slide.has-dark-background blockquote { border-left-color: mix($accent, white, 55%); }
+.reveal .slide.has-dark-background ul li::marker { color: mix($accent, white, 55%); }
+.reveal .slide.has-dark-background .caption { color: #b3b9c2; font-size: 0.6em; }
+#title-slide.has-dark-background {
+  .title { color: #fff; font-size: 1.8em; }
+  .subtitle { color: mix($accent, white, 55%); }
+  .author, .quarto-title-author-name { color: #d9dce1; }
+}
+
+// Key equations: wrap the one formula that matters on a slide in `::: {.keyeq}` ... `:::`
+// (the deck counterpart of the page's `important` box). Larger math on a tinted card.
+.reveal .keyeq {
+  background: mix($accent, white, 8%);
+  border-left: 6px solid $accent2;
+  border-radius: 6px;
+  padding: 0.15em 1.0em 0.25em 1.0em;
+  margin: 0.3em auto;
+  width: fit-content;
+  min-width: 45%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  font-size: 1.1em;
+}
+.reveal .keyeq::before {
+  content: "key equation";
+  display: block;
+  font-size: 0.4em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent2;
+  font-weight: 500;
+}
+.reveal .keyeq p { margin: 0.05em 0; }
+.reveal .keyeq .math.display { margin: 0; }
+.reveal .slide.has-dark-background .keyeq { background: rgba(255, 255, 255, 0.08); }
+
+// Worked examples: `::: {.worked}` poses the question, `::: {.soln}` gives the answer
+// (deck counterpart of the page's Example note and Solution dropdown). Add `.fragment`
+// to the solution card to hold it back: `::: {.soln .fragment}`.
+.reveal .worked,
+.reveal .soln {
+  border-radius: 6px;
+  padding: 0.15em 1.0em 0.3em 1.0em;
+  margin: 0.35em auto;
+  width: fit-content;
+  min-width: 55%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+.reveal .worked { background: #f4f5f6; border-left: 6px solid #9aa1ab; }
+.reveal .soln { background: mix($accent, white, 7%); border-left: 6px solid $accent; }
+.reveal .worked::before,
+.reveal .soln::before {
+  display: block;
+  font-size: 0.4em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.reveal .worked::before { content: "example"; color: #6c757d; }
+.reveal .soln::before { content: "solution"; color: $accent; }
+.reveal .worked p, .reveal .soln p { margin: 0.1em 0; }
+.reveal .worked .math.display, .reveal .soln .math.display { margin: 0.15em 0; }
+.reveal .slide.has-dark-background .worked { background: rgba(255, 255, 255, 0.06); }
+.reveal .slide.has-dark-background .soln { background: rgba(255, 255, 255, 0.10); }

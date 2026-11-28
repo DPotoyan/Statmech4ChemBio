@@ -1,0 +1,202 @@
+---
+title: "Thermodynamic Potentials"
+subtitle: "Chem 5630 · Lecture 2.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../2_thermo/figs
+---
+
+## Why more potentials?
+
+- $E(S, V, N)$ lives on **extensive** variables, and equilibrium minimizes it
+- In the lab we hold **$T$** and **$p$**, not $S$ and $V$
+- Entropy maximization needs the system **and** its reservoir
+
+Two questions for today
+
+1. Which function of the **system alone** is extremal at fixed $T$?
+2. How do we swap $S \to T$ and $V \to p$ **without losing information**?
+
+## Predict first
+
+A chain molecule is pulled from length A to length B in a bath at temperature $T$, once **slowly** and once **fast**.
+
+- Same initial and final states. Is the work the same?
+
+::: {.fragment}
+- $\Delta E$ and $\Delta S$ of the chain: **the same**, they are state functions
+- The work: **not the same**. The fast pull costs more, and the excess goes to the bath as heat
+:::
+
+## Two routes between the same states
+
+Same $dE$ along both routes, in a bath at temperature $T$
+
+$$dE = \delta W + \delta Q = \delta W_{rev} + \delta Q_{rev}, \qquad \delta Q_{rev} = TdS$$
+
+$$\delta W = \delta W_{rev} + \underbrace{\left(TdS - \delta Q\right)}_{\geq\, 0 \ \text{(Clausius)}}$$
+
+At constant $T$ the reversible work is a full differential
+
+$$\delta W_{rev} = dE - TdS = d(E - TS)$$
+
+## The reversible work theorem
+
+::: {.keyeq}
+$$W \;\geq\; W_{rev} = \Delta F, \qquad F = E - TS$$
+:::
+
+- $\Delta F$: the **minimum work** needed to go from A to B at constant $T$
+- If the system does the work: $|\Delta F|$ is the **maximum work** it can deliver
+- The difference $W - \Delta F$ is **dissipated**
+
+## Pulling a chain molecule
+
+![](../../2_thermo/figs/polymer.png){.nostretch width="50%" fig-align="center"}
+
+- Work = area under the force-extension curve
+- Smallest when the force just suffices at every step: $W_{rev} = \Delta F$
+
+## Free energy minimization
+
+Fix $T$ and $V$: no work can be done, $W = 0$
+
+::: {.keyeq}
+$$dF_{T,V} \leq 0 \qquad\Longrightarrow\qquad \min_X F(X_1, X_2, \dots) \;\rightarrow\; X_1^{eq}, X_2^{eq}, \dots$$
+:::
+
+- Spontaneous change **lowers** $F$. Equilibrium is its **minimum**
+- $X$: whatever is still free to adjust (a partition, a composition, an extension)
+
+## Why F, and not the total entropy?
+
+Second law for system plus reservoir, at temperature $T$
+
+$$\Delta S_{total} = \Delta S + \Delta S_{res} \geq 0, \qquad \Delta S_{res} = -\frac{Q}{T} = -\frac{\Delta E - W}{T}$$
+
+$$T\,\Delta S_{total} = T\Delta S - \Delta E + W = W - \Delta F \;\geq\; 0$$
+
+- Minimizing $F$ **is** maximizing the total entropy
+- The reservoir has been folded into one function of the system
+
+## Trading variables: the Legendre transform
+
+First law in conjugate pairs $(X_i, f_i)$, then subtract the pairs to be swapped
+
+$$dE = \sum_i f_i\,dX_i \qquad\qquad \Phi = E - \sum_i f_i X_i$$
+
+::: {.keyeq}
+$$d\Phi = dE - \sum_i\left(f_i\,dX_i + X_i\,df_i\right) = -\sum_i X_i\,df_i$$
+:::
+
+- The $f_i\,dX_i$ terms cancel: $\Phi$ depends on the **intensive** $f_i$
+- Invertible, so nothing is lost
+
+## Helmholtz and Gibbs
+
+**Swap $S \to T$**
+
+$$F = E - TS \qquad\qquad dF = -S\,dT - p\,dV + \mu\,dN$$
+
+**Swap $S \to T$ and $V \to p$**
+
+$$G = E - TS + pV \qquad\qquad dG = -S\,dT + V\,dp + \mu\,dN$$
+
+- $T = \partial E/\partial S$ and $p = -\partial E/\partial V$ are the **slopes** of $E$
+
+## The potentials side by side
+
+| Potential | Definition | Natural variables | Differential |
+|:--|:--|:--|:--|
+| Internal energy | $E$ | $S, V, N$ | $TdS - pdV + \mu dN$ |
+| Enthalpy | $H = E + pV$ | $S, p, N$ | $TdS + Vdp + \mu dN$ |
+| Helmholtz | $F = E - TS$ | $T, V, N$ | $-SdT - pdV + \mu dN$ |
+| Gibbs | $G = E - TS + pV$ | $T, p, N$ | $-SdT + Vdp + \mu dN$ |
+| Grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $-SdT - pdV - Nd\mu$ |
+
+- Hold the natural variables fixed, and that potential is the one that is minimized
+
+## What the transform does to a function
+
+Replace the variable $x$ by the **slope** $p = df/dx$
+
+::: {.keyeq}
+$$g(p) = \max_x\left[\,p\,x - f(x)\,\right] = p\,x(p) - f\big(x(p)\big)$$
+:::
+
+- Needs a **strictly convex** $f$: each slope occurs at exactly one point
+- $g$ is convex too, and transforming **twice** returns $f$
+
+## Example: the transform of a parabola
+
+::: {.worked}
+Find the Legendre transform of $f(x) = x^2$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p = f'(x) = 2x \quad\Longrightarrow\quad x = p/2$$
+
+$$g(p) = p\,x - f(x) = \frac{p^2}{2} - \frac{p^2}{4} = \frac{p^2}{4}$$
+:::
+
+- Check: transform $g$ again. $x = g'(p) = p/2$, and $x\,p - g = 2x^2 - x^2 = x^2$
+
+::::
+
+## A curve is a family of tangents
+
+![](../../2_thermo/figs/fe_legendre.png){.nostretch width="62%" fig-align="center"}
+
+- Each tangent: a **slope** $p$ and an **intercept** $f - p\,x = -g(p)$
+- One point of $g(p)$ per tangent: the same curve, written in its slope
+
+## Live: slide the tangent
+
+```{=html}
+<div id="lt-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/legendre_tangent.mjs";
+  const opts = { fontSize: "19px", fn: "quad", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("lt-live") });
+</script>
+```
+
+## Maximum or minimum?
+
+:::: {.columns}
+::: {.column width="40%"}
+![](../../2_thermo/figs/Leg1.png){width="100%"}
+:::
+::: {.column width="60%"}
+
+Mathematics: $\ g(p) = \max_x\left[\,p\,x - f(x)\,\right]$
+
+Thermodynamics keeps the **intercept**, which is $-g$
+
+$$F(T) = \min_S\left[\,E(S) - TS\,\right]$$
+
+- $F$: the smallest gap between $E(S)$ and the line $TS$
+- Same construction, opposite sign
+:::
+::::
+
+# Takeaway {.center}
+
+> At constant temperature the work needed to change a system is at least the reversible work, and that work is the change of a state function, $F = E - TS$. With no work possible, $F$ can only fall, so its minimum is equilibrium: the total entropy maximum, written for the system alone. A Legendre transform, $\Phi = E - \sum_i f_i X_i$, swaps an extensive variable for its conjugate slope and gives $H$, $F$, $G$ and $\Omega$. Geometrically it stores a convex curve as its tangents: the slope is the new variable and the intercept is the new potential.

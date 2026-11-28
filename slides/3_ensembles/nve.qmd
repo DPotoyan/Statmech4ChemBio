@@ -1,0 +1,241 @@
+---
+title: "Intro to Statistical Ensembles"
+subtitle: "Chem 5630 · Lecture 3.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## One macrostate, many microstates
+
+![](../../3_ensembles/figs/nve_ensemble.png){.nostretch width="72%" fig-align="center"}
+
+- An **ensemble**: every microscopic arrangement consistent with one equilibrium state
+- Isolated system, fixed $N$, $V$, $E$: the **microcanonical** ensemble
+
+## Equal a priori probability
+
+No constraint singles out a microstate, so none is more probable than another
+
+::: {.keyeq}
+$$p_i = \frac{1}{\Omega(N, V, E)}$$
+:::
+
+- $\Omega$: the number of microstates with energy $E$
+- The one postulate. Everything else in this lecture is counting
+
+## Boltzmann's entropy
+
+**1. Start** from the entropy of a distribution: $\ S = -k_B\sum_i p_i\log p_i$
+
+**2. Insert** $p_i = 1/\Omega$: $\ \Omega$ identical terms
+
+::: {.keyeq}
+$$S = k_B \log \Omega$$
+:::
+
+- Three spins of equal energy: $\Omega = 2^3$, $\ S = 3k_B\log 2$. Extensive
+
+## Example: count the microstates
+
+::: {.worked}
+Three spins: down costs $0$, up costs $\epsilon$. How many microstates have $E = 2\epsilon$? And $E = 3\epsilon$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$E = 2\epsilon: \;\; \uparrow\uparrow\downarrow,\ \uparrow\downarrow\uparrow,\ \downarrow\uparrow\uparrow \quad\Longrightarrow\quad \Omega = \binom{3}{2} = 3$$
+
+$$E = 3\epsilon: \;\; \uparrow\uparrow\uparrow \quad\Longrightarrow\quad \Omega = 1, \qquad S = 0$$
+:::
+
+- Fixing the energy selects which microstates belong to the ensemble
+
+::::
+
+## Ω grows exponentially with size
+
+Cut the system into $M = V/v$ independent cells, each with $\Omega_{\text{sub}}$ states
+
+$$\Omega = \left(\Omega_{\text{sub}}\right)^{M} = \left(\Omega_{\text{sub}}^{1/\rho v}\right)^{N}$$
+
+::: {.keyeq}
+$$\Omega(E) \sim e^{N s(E/N)} \qquad\Longrightarrow\qquad S = k_B N\, s(E/N)$$
+:::
+
+- $s$: entropy per particle, intensive. $S$: extensive
+
+## Counting states: particles in a box
+
+![](../../3_ensembles/figs/nve_box_states.png){.nostretch width="80%" fig-align="center"}
+
+- One particle: lattice points inside a sphere of radius $\sqrt{E}$, so $\Omega \sim E^{3/2}$
+- $N$ particles: a $3N$-dimensional sphere, $\Omega \sim E^{3N/2}$
+
+## Two-state system: temperature from counting
+
+$N$ spins, $n$ of them up: $\ E = n\epsilon$
+
+**1. Count**: $\ \Omega = \dfrac{N!}{n!\,(N-n)!}$, then Stirling
+
+**2. Differentiate**: $\ \dfrac{1}{T} = \dfrac{dS}{dE} = \dfrac{k_B}{\epsilon}\log\dfrac{N - n}{n}$
+
+::: {.keyeq}
+$$f = \frac{n}{N} = \frac{1}{1 + e^{\epsilon/k_BT}}$$
+:::
+
+## The excited fraction
+
+![](../../3_ensembles/figs/nve_two_state.png){.nostretch width="78%" fig-align="center"}
+
+- Cold, $k_BT \ll \epsilon$: $f \approx e^{-\epsilon/k_BT}$. Hot: $f \to 1/2$, never more
+
+## Predict: who gets the energy?
+
+:::: {.columns}
+::: {.column width="48%"}
+Two systems in one isolated box share $E_T$. System 2 has **twice** the particles of system 1.
+
+- What fraction of $E_T$ does system 1 hold, most likely?
+- Double both sizes. Does the answer change? Does anything?
+:::
+::: {.column width="52%"}
+![](../../3_ensembles/figs/nve_partition_schematic.png){width="100%"}
+:::
+::::
+
+## Every sharing has a probability
+
+The system takes $E$, the reservoir the rest. All microstates of the pair are equally likely
+
+::: {.keyeq}
+$$p(E) = \frac{\Omega(E)\,\Omega_R(E_T - E)}{\Omega_T(E_T)}$$
+:::
+
+- $\Omega(E)$ rises with $E$, $\ \Omega_R(E_T - E)$ falls: the product has a peak
+- The most likely macrostate is the one with the most microstates
+
+## Live: two solids sharing energy
+
+```{=html}
+<div id="es-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/energy_sharing.mjs";
+  const opts = { fontSize: "19px", NA: 30, NB: 60, q: 90, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("es-live") });
+</script>
+```
+
+## The peak sharpens with size
+
+![](../../3_ensembles/figs/nve_partitioning.png){.nostretch width="46%" fig-align="center"}
+
+- One third of the energy to one third of the particles, at every size
+- Larger systems: the same peak, relatively narrower
+
+## Temperature is what becomes equal
+
+**1. Maximize** $\log p(E) = \log\Omega(E) + \log\Omega_R(E_T - E) + \text{const}$
+
+**2. Set** the derivative to zero: the two slopes must match
+
+::: {.keyeq}
+$$\frac{d\log\Omega}{dE} = \frac{d\log\Omega_R}{dE_R} \qquad\qquad \beta \equiv \frac{d\log\Omega}{dE} = \frac{1}{k_BT}$$
+:::
+
+- Maximum probability = maximum total entropy
+
+## Example: two ideal gases
+
+::: {.worked}
+Each gas has $\Omega \sim E^{3N/2}$. They share $E_T$. Find the equilibrium energies and the temperature.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\beta = \frac{d\log\Omega}{dE} = \frac{3N}{2E} \quad\Longrightarrow\quad \frac{3N_1}{2U_1} = \frac{3N_2}{2U_2} = \frac{1}{k_BT}$$
+
+$$U = \tfrac{3}{2}Nk_BT, \qquad U_1 = \frac{N_1}{N_1 + N_2}\,E_T$$
+:::
+
+- Equipartition, from counting alone
+
+::::
+
+## From NVE to NVT: a small system in a big bath
+
+**1. Reservoir much larger** than the system: $E \ll E_T$
+
+**2. Expand** its entropy: $\ \log\Omega_R(E_T - E) \approx \log\Omega_R(E_T) - \beta E$
+
+::: {.keyeq}
+$$p_i = \frac{e^{-\beta E_i}}{Z}, \qquad Z = \sum_i e^{-\beta E_i} = \sum_E \Omega(E)\,e^{-\beta E}$$
+:::
+
+- The bath enters **only** through its temperature
+
+## Many states against a small weight
+
+![](../../3_ensembles/figs/nve_laplace.png){.nostretch width="48%" fig-align="center"}
+
+- $p(E) = \Omega(E)\,e^{-\beta E}/Z$: a rising count times a falling Boltzmann factor
+- Both exponential in $N$, so the peak at $U = \langle E\rangle$ is very sharp
+
+## The free energy
+
+The integral is dominated by its largest term
+
+$$Z = \int e^{-\beta\,[E - TS(E)]}\,dE \;\approx\; e^{-\beta \min_E [E - TS(E)]}$$
+
+::: {.keyeq}
+$$F = -k_BT\log Z = U - TS$$
+:::
+
+- $Z$ is the Laplace transform of $\Omega(E)$. $\ F$ is the Legendre transform of $E(S)$
+
+## Macrostates are weighted by free energy
+
+![](../../3_ensembles/figs/nve_free_energy.png){.nostretch width="74%" fig-align="center"}
+
+- Microstates: $p_2/p_1 = e^{-\beta\Delta E}$. Macrostates: $p_B/p_A = e^{-\beta\Delta F}$
+- For any coordinate: $F(X) = -k_BT\log p(X) + \text{const}$
+
+## Energy fluctuations
+
+Derivatives of $\log Z$ generate the moments of the energy
+
+::: {.keyeq}
+$$\langle E\rangle = -\frac{\partial\log Z}{\partial\beta}, \qquad \sigma_E^2 = \frac{\partial^2\log Z}{\partial\beta^2} = k_BT^2C_V$$
+:::
+
+- A response, $C_V$, measured by a fluctuation
+- $\sigma_E/\langle E\rangle \sim N^{-1/2}$: for large $N$ the NVE and NVT ensembles agree
+
+## Irreversibility is counting
+
+Remove a constraint: more microstates become accessible, and they stay accessible
+
+$$\text{isolated:}\quad \Delta S = k_B\log\frac{\Omega_B}{\Omega_A} \geq 0 \qquad\qquad \text{at fixed } T:\quad -\beta\,\Delta F = \log\frac{Z_B}{Z_A} \geq 0$$
+
+- Entropy rises in the microcanonical ensemble, free energy falls in the canonical one
+
+# Takeaway {.center}
+
+> In an isolated system every microstate is equally likely, and $S = k_B\log\Omega$ counts them. Two systems that share energy settle where the product of their counts is largest, which is where $d\log\Omega/dE = 1/k_BT$ is the same in both. A small system in a large bath then has $p_i = e^{-\beta E_i}/Z$, and $Z$ carries the thermodynamics: $F = -k_BT\log Z$, $\langle E\rangle = -\partial_\beta\log Z$, $\sigma_E^2 = k_BT^2C_V$. Relative fluctuations die as $N^{-1/2}$, so for large systems the two ensembles describe the same physics.

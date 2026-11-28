@@ -1,0 +1,260 @@
+---
+title: "Diffusion"
+subtitle: "Chem 5630 · Lecture 1.4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../1_stats/figs
+---
+
+## One process, three scales
+
+| Scale | Model | Object |
+|:--|:--|:--|
+| **Microscopic** | random walk | discrete steps $r_i$ |
+| **Mesoscopic** | Brownian motion | Gaussian displacements |
+| **Macroscopic** | Fick's law | a density field $\rho(x,t)$ |
+
+- Three descriptions, **one equation** and **one Gaussian**
+- Today: derive it three times, then solve it three ways
+
+## Microscopic: a random walk
+
+![](../../1_stats/figs/diff_walks.png){.nostretch width="78%" fig-align="center"}
+
+- $R_n = \sum_{i=1}^n r_i$, with unbiased steps: $\langle r_i\rangle = 0$, so $\langle R_n\rangle = 0$
+
+## Predict: how far does it get?
+
+The mean displacement is zero. So does a walker get anywhere?
+
+- After $n$ steps the cloud has some typical width
+- We take **four times** as many steps. The width grows by a factor of ...
+
+::: {.fragment}
+**Two.** The width grows as $\sqrt{n}$: the *square* of the displacement is what adds up
+:::
+
+## Mean square displacement
+
+**1. Square the sum**
+
+$$\langle R_n^2\rangle = \sum_{i}\sum_{j}\langle r_i r_j\rangle$$
+
+**2. Independent steps**: cross terms vanish, $\langle r_i r_j\rangle = \langle r_i\rangle\langle r_j\rangle = 0$
+
+**3. Count**: $n = t/\delta t$ steps, $d$ dimensions, each contributing $\langle\delta x^2\rangle$
+
+::: {.keyeq}
+$$\langle R^2(t)\rangle = 2dDt, \qquad D = \frac{\langle\delta x^2\rangle}{2\,\delta t}$$
+:::
+
+## Measuring D from a simulation
+
+:::: {.columns}
+::: {.column width="56%"}
+![](../../1_stats/figs/diff_msd.png){width="100%"}
+:::
+::: {.column width="44%"}
+
+- **Slope** of the MSD: $D = \text{slope}/2d$
+- **Step variance**: $D = \langle\delta x^2\rangle/2\,\delta t$
+- Both agree with the exact value to better than 1%
+:::
+::::
+
+## Chapman-Kolmogorov
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../1_stats/figs/CK-visual.png){width="100%"}
+:::
+::: {.column width="54%"}
+
+Sum over every intermediate state
+
+$$P(3|1) = \int P(3|2)\,P(2|1)\,dy_2$$
+
+- The product rule and the sum rule, for a process in time
+- $P(x, t+\delta t\,|\,x', t)$: the **transition probability**
+:::
+::::
+
+## From the walk to an equation
+
+**1. Recurrence**: arrive at $x$ from the left or from the right
+
+$$P(x, t+\delta t) = \tfrac{1}{2}P(x-\delta x, t) + \tfrac{1}{2}P(x+\delta x, t)$$
+
+**2. Taylor expand** in $\delta x$: the first derivatives cancel
+
+$$P(x, t+\delta t) = P(x,t) + \frac{(\delta x)^2}{2}\frac{\partial^2 P}{\partial x^2}$$
+
+**3. Divide by** $\delta t$ and take $\delta t\to 0$ with $D = (\delta x)^2/2\,\delta t$ fixed
+
+## The diffusion equation
+
+::: {.keyeq}
+$$\frac{\partial P(x,t)}{\partial t} = D\,\frac{\partial^2 P(x,t)}{\partial x^2}$$
+:::
+
+- $P$ changes fastest where its **curvature** is largest: peaks sink, valleys fill
+- A point source spreads as a Gaussian of variance $2Dt$
+
+$$P(x,t) = \frac{1}{\sqrt{4\pi Dt}}\,e^{-x^2/4Dt}$$
+
+## Live: walkers become a Gaussian
+
+```{=html}
+<div id="dw-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/diffusion_walkers.mjs";
+  const opts = { fontSize: "19px", N: 3000, ell: 1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("dw-live") });
+</script>
+```
+
+## Example: two steps of a Gaussian
+
+::: {.worked}
+A particle diffuses for $\Delta t$, then for another $\Delta t$. Use Chapman-Kolmogorov to find $P(x, t+2\Delta t\,|\,x_0, t)$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\int_{-\infty}^{\infty}\frac{e^{-(x-x')^2/4D\Delta t}}{\sqrt{4\pi D\Delta t}}\;\frac{e^{-(x'-x_0)^2/4D\Delta t}}{\sqrt{4\pi D\Delta t}}\,dx' = \frac{e^{-(x-x_0)^2/8D\Delta t}}{\sqrt{8\pi D\Delta t}}$$
+:::
+
+- A Gaussian again, and the **variances add**: $2D\Delta t + 2D\Delta t$
+
+::::
+
+## Mesoscopic: Einstein, 1905
+
+A heavy particle is kicked by many light ones: its jump $\Delta x$ has a distribution $\Phi(\Delta x)$
+
+$$P(x, t+\Delta t) = \int\Phi(\Delta x)\,P(x-\Delta x, t)\,d(\Delta x)$$
+
+- Expand $P(x-\Delta x, t)$. $\ \Phi$ is normalized and symmetric: only the **second moment** survives
+
+::: {.keyeq}
+$$\frac{\partial P}{\partial t} = D\,\frac{\partial^2 P}{\partial x^2}, \qquad D = \frac{1}{2\Delta t}\int\Phi(\Delta x)\,(\Delta x)^2\,d(\Delta x)$$
+:::
+
+## A drop spreads and thins
+
+![](../../1_stats/figs/diff_gaussian_spreading.png){.nostretch width="50%" fig-align="center"}
+
+- A Gaussian stays Gaussian: $\sigma^2(t) = \sigma_0^2 + 2Dt$
+- The area is conserved, so the peak drops as the width grows
+
+## Simulating Brownian motion
+
+::: {.keyeq}
+$$x(t+dt) = x(t) + \sqrt{2D\,dt}\;\mathcal{N}(0,1)$$
+:::
+
+- Over a step $dt$ the displacement is normal with variance $2D\,dt$ (CLT)
+
+```python
+steps = np.sqrt(2 * D * dt) * rng.normal(size=(num_walks, num_steps))
+positions = np.cumsum(steps, axis=1)
+msd = np.mean(positions**2, axis=0)
+```
+
+## Brownian simulation against theory
+
+![](../../1_stats/figs/diff_brownian.png){.nostretch width="80%" fig-align="center"}
+
+- 10,000 particles: histograms on the Gaussian, MSD on the line $2Dt$
+
+## Macroscopic: conservation plus Fick
+
+:::: {.columns}
+::: {.column width="62%"}
+
+**Continuity**: particles are conserved
+
+$$\frac{\partial\rho}{\partial t} + \nabla\cdot\mathbf{J} = 0$$
+
+**Fick's law**: flux runs down the gradient
+
+$$\mathbf{J} = -D\,\nabla\rho$$
+:::
+::: {.column width="38%"}
+![](../../1_stats/figs/flux1d.png){width="70%"}
+:::
+::::
+
+::: {.keyeq}
+$$\frac{\partial\rho}{\partial t} = D\,\nabla^2\rho$$
+:::
+
+## Solving it in a box: Fourier series
+
+$$\rho(x,t) = \sum_{n} A_n\,e^{-D(n\pi/L)^2 t}\sin\frac{n\pi x}{L}$$
+
+:::: {.columns}
+::: {.column width="52%"}
+![](../../1_stats/figs/diff_fourier_series.png){width="100%"}
+:::
+::: {.column width="48%"}
+
+- Mode $n$ decays at the rate $D(n\pi/L)^2$
+- **Sharp features die first**
+- No walls: Fourier transform, and the Gaussian
+:::
+::::
+
+## Solving it numerically
+
+Central difference in space, forward Euler in time
+
+::: {.keyeq}
+$$\rho_i^{n+1} = \rho_i^n + \alpha\left(\rho_{i+1}^n - 2\rho_i^n + \rho_{i-1}^n\right), \qquad \alpha = \frac{D\,\Delta t}{\Delta x^2}$$
+:::
+
+```python
+rho_new[1:-1] = rho[1:-1] + alpha * (rho[:-2] - 2 * rho[1:-1] + rho[2:])
+```
+
+- **Predict**: we halve $\Delta x$ for accuracy and keep $\Delta t$. What happens?
+
+::: {.fragment}
+- $\alpha$ quadruples. Stable only for $\alpha\leq\tfrac{1}{2}$ in 1D, $\tfrac{1}{4}$ in 2D
+:::
+
+## Finite differences against the exact Gaussian
+
+![](../../1_stats/figs/diff_fd_1d.png){.nostretch width="100%" fig-align="center"}
+
+- A single filled grid point at $t = 0$, then one line of numpy per time step
+
+## One Gaussian, three scales
+
+| Scale | Time | Why Gaussian |
+|:--|:--|:--|
+| **Micro**: random walk | $t = n\,\delta t$, single jumps | CLT for a sum of $n$ steps |
+| **Meso**: Brownian motion | coarse-grained over many collisions | $x(t)\sim\mathcal{N}(0, 2Dt)$ |
+| **Macro**: Fick | continuous | solution of $\partial_t P = D\nabla^2 P$ |
+
+$$P(x,t) = \frac{1}{\sqrt{4\pi Dt}}\,e^{-x^2/4Dt}$$
+
+# Takeaway {.center}
+
+> A random walker goes nowhere on average, but its mean square displacement grows as $2dDt$, with $D = \langle\delta x^2\rangle/2\,\delta t$. The same bookkeeping of probabilities, Chapman-Kolmogorov, turns the walk into the diffusion equation, whether the steps are coin flips or the kicks on a Brownian particle, and conservation plus Fick's law gives it a third time. Its point-source solution is a Gaussian of variance $2Dt$. In a box it is solved with a Fourier series, and anywhere with finite differences, as long as $D\Delta t/\Delta x^2$ stays below the stability limit.

@@ -1,0 +1,231 @@
+---
+title: "Ensembles in Phase Space"
+subtitle: "Chem 5630 · Lecture 3.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## Where are the microstates of a classical system?
+
+:::: {.columns}
+::: {.column width="38%"}
+![](../../3_ensembles/figs/1d-pspace.png){width="100%"}
+:::
+::: {.column width="62%"}
+
+- **Quantum** or lattice systems: discrete states, so we count them
+- **Classical**: a state is a point $(x, p)$, and there are infinitely many
+- Uncertainty principle: $\Delta x\,\Delta p \sim h$
+- **One state per cell of size $h$**, for each degree of freedom
+:::
+::::
+
+## One state per cell of area h
+
+:::: {.columns}
+::: {.column width="40%"}
+![](../../3_ensembles/figs/nvt_phase_space.png){width="100%"}
+:::
+::: {.column width="60%"}
+
+Harmonic oscillator at energy $E$: an ellipse in the $(x, p)$ plane
+
+$$\text{area} = \oint p\,dx = \frac{2\pi E}{\omega} = \left(n + \tfrac{1}{2}\right)h$$
+
+- Successive levels enclose areas that differ by exactly $h$
+- $f$ degrees of freedom: cells of volume $h^f$
+:::
+::::
+
+## Counting in phase space
+
+Number of states = phase-space volume / volume of one cell
+
+::: {.keyeq}
+$$\Omega(E) = \frac{1}{N!\,h^{3N}}\int dp^N dx^N\;\delta\big(H(p^N, x^N) - E\big)$$
+:::
+
+- $h^{3N}$: one factor of $h$ for each of the $3N$ degrees of freedom
+- $N!$: identical particles, put in by hand because classical mechanics does not know about it
+- The delta function keeps only the points with energy $E$
+
+## The classical partition function
+
+Quantum: a sum over states. Classical: the same sum, written as an integral
+
+$$Z = \sum_i e^{-\beta E_i} \qquad\qquad \sum_i \;\longrightarrow\; \int\frac{dx\,dp}{h}$$
+
+::: {.keyeq}
+$$Z(\beta) = \frac{1}{N!\,h^{3N}}\int e^{-\beta H(x^N, p^N)}\,dx^N dp^N$$
+:::
+
+## Independent particles: Z factorizes
+
+Energies add, so Boltzmann factors multiply
+
+$$E = \epsilon_1 + \epsilon_2 + \dots + \epsilon_N \qquad\Longrightarrow\qquad e^{-\beta(\epsilon_1 + \epsilon_2)} = e^{-\beta\epsilon_1}\,e^{-\beta\epsilon_2}$$
+
+::: {.keyeq}
+$$Z = z^N \quad\text{distinguishable} \qquad\qquad Z = \frac{z^N}{N!} \quad\text{indistinguishable}$$
+:::
+
+- An $N$-body problem reduced to a **one-body** sum: $z = \sum_i e^{-\beta\epsilon_i}$
+
+## The recipe
+
+1. **Single-particle** partition function: $z = e^{-\beta\epsilon_1} + e^{-\beta\epsilon_2} + \dots$
+2. **Full** partition function: $Z = z^N$, or $z^N/N!$ if indistinguishable
+3. **Free energy**: $F = -k_BT\log Z$
+4. **Derivatives** of $F$: $\mu(T)$, $U(T)$, $S(T)$, $p$
+
+- Every example today is this recipe with a different $z$
+
+## Momenta never see the potential
+
+$$H = U(r^N) + \sum_{i=1}^{N}\frac{p_i^2}{2m} \qquad\Longrightarrow\qquad P(r^N, p^N) \propto e^{-\beta U(r^N)}\cdot e^{-\beta\sum_i p_i^2/2m}$$
+
+- **Positions**: $\int dr^N e^{-\beta U}$ is hard, and is what simulations are for
+- **Momenta**: $3N$ identical Gaussian integrals, $\left(2\pi m k_BT\right)^{3N/2}$
+- So the velocity distribution is the same in a gas, a liquid and a protein
+
+## Predict: three speeds
+
+N$_2$ at 300 K. Three numbers summarize the distribution of molecular speeds:
+
+- the **most probable** speed $v_{mp}$
+- the **mean** speed $\langle v\rangle$
+- the **root-mean-square** speed $v_{rms} = \sqrt{\langle v^2\rangle}$
+
+Put them in order, and guess the size: tens, hundreds or thousands of m/s?
+
+## Maxwell-Boltzmann distribution
+
+**1. Boltzmann factor** of the kinetic energy, one Gaussian per component
+
+$$f(v_x) = \sqrt{\frac{m}{2\pi k_BT}}\;e^{-mv_x^2/2k_BT}$$
+
+**2. Speed**: all directions with the same $|v|$, a shell of area $4\pi v^2$
+
+::: {.keyeq}
+$$f(v) = 4\pi v^2\left(\frac{m}{2\pi k_BT}\right)^{3/2} e^{-mv^2/2k_BT}$$
+:::
+
+## The three speeds of nitrogen
+
+![](../../3_ensembles/figs/nvt_maxwell_boltzmann.png){.nostretch width="58%" fig-align="center"}
+
+- $v_{mp} < \langle v\rangle < v_{rms}$, in the ratio $\sqrt{2} : \sqrt{8/\pi} : \sqrt{3}$
+- The long tail pulls the averages above the peak
+
+## Ideal gas: one atom
+
+No interactions, $U = 0$. One atom in a box of volume $V = L^3$:
+
+$$z = \left[\frac{1}{h}\int_0^L dx\int_{-\infty}^{\infty} dp\;e^{-p^2/2mk_BT}\right]^3$$
+
+::: {.keyeq}
+$$z = \frac{V}{\lambda_T^3} = V\,n_Q \qquad\qquad \lambda_T = \frac{h}{\sqrt{2\pi m k_BT}}$$
+:::
+
+- $\lambda_T$: the thermal de Broglie wavelength. $\ n_Q = 1/\lambda_T^3$: the quantum concentration
+
+## Example: is nitrogen classical?
+
+::: {.worked}
+The classical treatment needs $n\lambda_T^3 \ll 1$. Check it for N$_2$ ($m = 4.65\times10^{-26}$ kg) at 300 K and 1 atm.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\lambda_T = \frac{h}{\sqrt{2\pi m k_BT}} = 0.019\ \text{nm} \qquad\qquad n = \frac{p}{k_BT} = 2.4\times10^{25}\ \text{m}^{-3}$$
+
+$$n\lambda_T^3 \approx 1.7\times10^{-7}$$
+:::
+
+- Molecules are 3.4 nm apart, almost 200 wavelengths: no overlap, no quantum statistics
+
+::::
+
+## Ideal gas thermodynamics
+
+$Z = (Vn_Q)^N/N!$, with $n = N/V$ and Stirling's approximation:
+
+::: {.keyeq}
+$$F = -Nk_BT\left[\log\frac{n_Q}{n} + 1\right]$$
+:::
+
+$$\mu = k_BT\log\frac{n}{n_Q} \qquad\qquad U = \tfrac{3}{2}Nk_BT \qquad\qquad p = \frac{Nk_BT}{V}$$
+
+- The ideal gas law and the Sackur–Tetrode entropy, both from one integral
+
+## Equipartition
+
+**1. One quadratic term**: $E(x) = \tfrac{1}{2}ax^2$, so $Z = \int e^{-\beta ax^2/2}dx = \sqrt{2\pi/\beta a}$
+
+**2. Average energy**: $\langle E\rangle = -\partial\log Z/\partial\beta = \tfrac{1}{2}k_BT$, whatever $a$ is
+
+::: {.keyeq}
+$$\langle E\rangle = \frac{f}{2}\,k_BT \qquad f\ \text{quadratic degrees of freedom}$$
+:::
+
+- Monatomic gas: $\tfrac{3}{2}k_BT$. Diatomic at high $T$: $\left(\tfrac{5}{2} + n_{vib}\right)k_BT$
+- Only for modes with $k_BT \gg$ level spacing
+
+## A molecule: add energies, multiply partition functions
+
+::: {.keyeq}
+$$Z = Z_{\text{transl}}\cdot Z_{\text{vib}}\cdot Z_{\text{rot}}\cdot Z_{\text{elec}}$$
+:::
+
+| motion | levels | $z$ |
+|:--|:--|:--|
+| translation | $\dfrac{\hbar^2\pi^2}{2mL^2}\,(n_x^2 + n_y^2 + n_z^2)$ | $V n_Q$ |
+| vibration | $\hbar\omega\,(n + \tfrac{1}{2})$ | $\dfrac{e^{-\beta\hbar\omega/2}}{1 - e^{-\beta\hbar\omega}}$ |
+| rotation | $\dfrac{\hbar^2}{2I}\,J(J+1)$, degeneracy $2J+1$ | $\dfrac{T}{\theta_{\text{rot}}}$ at high $T$ |
+
+## Live: populations of the levels
+
+```{=html}
+<div id="bl-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/boltzmann_levels.mjs";
+  const opts = { fontSize: "19px", system: "ho", T: 1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bl-live") });
+</script>
+```
+
+## An oscillator freezes out
+
+![](../../3_ensembles/figs/nvt_cv_oscillator.png){.nostretch width="44%" fig-align="center"}
+
+- $k_BT \ll \hbar\omega$: stuck in the ground state, $C_V \to 0$
+- $k_BT \gg \hbar\omega$: equipartition, $C_V \to k_B$
+- **Einstein's solid**: $3N$ such oscillators, all with one frequency
+
+## Einstein vs Debye
+
+![](../../3_ensembles/figs/nvt_einstein_debye.png){.nostretch width="78%" fig-align="center"}
+
+- Both reach the Dulong–Petit value $3k_B$ per atom
+- **Debye**: a spectrum of phonons up to $\omega_D$. Soft modes survive, so $C_V \propto T^3$ at low $T$
+
+# Takeaway {.center}
+
+> A classical microstate is a cell of phase space of size $h$ per degree of freedom, and identical particles divide the count by $N!$. For independent particles $Z = z^N/N!$, so one single-particle integral gives $F$, $\mu$, $S$ and the ideal gas law. Momenta are Gaussian whatever the interactions, which is the Maxwell-Boltzmann distribution. Each quadratic term in the energy carries $\tfrac{1}{2}k_BT$, but only while $k_BT$ exceeds the level spacing: below it the mode freezes out, as the heat capacities of oscillators and solids show.

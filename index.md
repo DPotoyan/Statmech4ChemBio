@@ -14,6 +14,18 @@ site:
 ```
 
 
+### Spring 2027 schedule
+
+Each row is one module: the lecture notes, the slide deck for each lecture, and the tutorial that goes with it. Assignments will be added here.
+
+| Module | Notes | Slides | Tutorials | Assignments |
+|---|---|---|---|---|
+| **1. Probability and statistics** | [Probability theory](1_stats/Probabilities_Counting.md) · [Random variables](1_stats/Random_Variables.md) · [Random walk](1_stats/RandomWalk.md) · [Diffusion](1_stats/Diffusion.md) · [Entropy and information](1_stats/Entropy.md) | [1.1](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Probabilities_Counting.html) · [1.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Random_Variables.html) · [1.3](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/RandomWalk.html) · [1.4](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Diffusion.html) · [1.5](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Entropy.html) | [Python](labs/py-lab/intro.md) · [NumPy](labs/np-lab/intro.md) · [Random walks](labs/rw-lab/intro.md) | |
+| **2. Thermodynamics** | [Review of thermodynamics](2_thermo/01_Thermo.md) · [Thermodynamic potentials](2_thermo/02_FreeEnergies.md) | [2.1](https://dpotoyan.github.io/Statmech4ChemBio/slides/2_thermo/01_Thermo.html) · [2.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/2_thermo/02_FreeEnergies.html) | | |
+| **3. Ensembles** | [Statistical ensembles](3_ensembles/nve.md) · [Ensembles in phase space](3_ensembles/nvt.md) · [Open systems](3_ensembles/npt.md) · [Quantum statistics](3_ensembles/quantum_stat.md) · [Summary of ensembles](3_ensembles/ensemble_overview.md) | [3.1](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/nve.html) · [3.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/nvt.html) · [3.3](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/npt.html) · [3.4](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/quantum_stat.html) | [Application of ensembles](labs/lab4/intro.md) | |
+| **4. Phase transitions and Ising models** | [Phase transitions](4_ising/00_phase_transitions.ipynb) · [Monte Carlo](4_ising/01_MC.ipynb) · [Ising models and Metropolis](4_ising/02_MCMC.md) · [Mean field](4_ising/03_MF.ipynb) | [4.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/4_ising/02_MCMC.html) | [Simulating Ising models](labs/lab5/intro.md) | |
+| **5. Fluids and molecular dynamics** | [Statistical mechanics of fluids](5_fluids/Intro2Fluids.ipynb) · [Molecular dynamics](5_fluids/Intro2MD.ipynb) · [MD and MC simulations of fluids](5_fluids/md_lj.ipynb) | | [Simulating fluids](labs/lab6/intro.md) | |
+
 ### Description
 
 * This website hosts the course materials for **“Chem 5630: Statistical Mechanics for Chemistry and Biology,”** taught during the Spring semester in the Department of Chemistry at Iowa State University.

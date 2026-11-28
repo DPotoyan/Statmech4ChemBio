@@ -1,0 +1,212 @@
+---
+title: "Quantum Statistics in a Nutshell"
+subtitle: "Chem 5630 · Lecture 3.4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## When does classical statistics fail?
+
+Indistinguishable, non-interacting particles in the canonical ensemble:
+
+$$Z = \frac{Z_1^N}{N!}, \qquad Z_1 = \frac{V}{\lambda^3}, \qquad \lambda = \frac{h}{\sqrt{2\pi m k_BT}}$$
+
+Valid only while every single-particle state is almost always **empty**
+
+::: {.keyeq}
+$$\bar{n}_i \ll 1 \quad\Longleftrightarrow\quad n\lambda^3 \ll 1$$
+:::
+
+- $n\lambda^3$: thermal wavelength against the spacing between particles
+
+## Predict: which of these is quantum?
+
+Rank by $n\lambda^3$, largest first:
+
+- Nitrogen gas at 1 atm and 300 K
+- Liquid helium at 4 K
+- The conduction electrons of copper at 300 K
+- Water molecules in liquid water
+
+::: {.fragment}
+Quantum statistics matters for particles that are **light**, **cold** or **dense**
+:::
+
+## The map of regimes
+
+![](../../3_ensembles/figs/qs_regimes.png){.nostretch width="56%" fig-align="center"}
+
+- Electrons in a metal are quantum at **every** temperature shown
+- Molecular gases sit five or more orders of magnitude below the line
+
+## Occupation numbers
+
+A microstate of non-interacting particles: how many sit in each level
+
+$$E = \sum_i n_i\,\epsilon_i, \qquad N = \sum_i n_i$$
+
+| Particle | Spin | Allowed $n_i$ | Examples |
+|:--|:--|:--|:--|
+| **Boson** | integer | $0, 1, 2, 3, \dots$ | photons, phonons, $^4$He |
+| **Fermion** | half-integer | $0$ or $1$ | electrons, protons, $^3$He |
+
+- One rule, whether particles may share a state, and everything else follows
+
+## Why the grand canonical ensemble
+
+**1. Problem**: fixed $N = \sum_i n_i$ couples all the levels
+
+**2. Move**: let $N$ fluctuate at chemical potential $\mu$. The sum over $\{n_i\}$ is now unrestricted
+
+$$\Xi = \prod_i \Xi_i, \qquad \Xi_i = \sum_{n=0}^{n_{\max}} e^{-\beta(\epsilon_i - \mu)n}$$
+
+**3. Sum** the geometric series, then $\langle n_i\rangle = \frac{1}{\beta}\,\partial\ln\Xi_i/\partial\mu$
+
+- Bosons, $n_{\max} = \infty$: $\ \Xi_i = \left(1 - e^{-\beta(\epsilon_i - \mu)}\right)^{-1}$
+- Fermions, $n_{\max} = 1$: $\ \Xi_i = 1 + e^{-\beta(\epsilon_i - \mu)}$
+
+## Three laws, one formula
+
+::: {.keyeq}
+$$\langle n_i\rangle = \frac{1}{e^{\beta(\epsilon_i - \mu)} + c}$$
+:::
+
+- $c = -1$: **Bose-Einstein**. Unbounded occupation, bosons bunch, and $\mu \leq \epsilon_0$
+- $c = +1$: **Fermi-Dirac**. Never above 1, a sharp step at $\epsilon_F$ as $T \to 0$
+- $c = 0$: **Maxwell-Boltzmann**. The limit $e^{\beta(\epsilon_i - \mu)} \gg 1$ of both
+
+## Example: one level, three answers
+
+::: {.worked}
+A level sits $k_BT$ above the chemical potential, $\beta(\epsilon - \mu) = 1$. What is its mean occupation for bosons, for classical particles and for fermions?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{1}{e - 1} = 0.58 \qquad\qquad e^{-1} = 0.37 \qquad\qquad \frac{1}{e + 1} = 0.27$$
+:::
+
+- Bosons above the classical value, fermions below it
+- At $\beta(\epsilon - \mu) = 6$ all three agree to better than 1%
+
+::::
+
+## The three laws side by side
+
+![](../../3_ensembles/figs/qs_distributions.png){.nostretch width="80%" fig-align="center"}
+
+- Left: the laws part ways only where $\langle n\rangle$ is not small
+- Right: heating smears the Fermi step over a width of a few $k_BT$
+
+## From sums to integrals: density of states
+
+**1. Count** states in $k$-space: one per volume $(2\pi)^3/V$, so $N(k) = Vk^3/6\pi^2$
+
+**2. Convert** to energy with $\epsilon = \hbar^2k^2/2m$
+
+$$g(\epsilon) = \frac{V}{4\pi^2}\left(\frac{2m}{\hbar^2}\right)^{3/2}\epsilon^{1/2}$$
+
+**3. Integrate** any property against occupation times density of states
+
+$$\langle E\rangle = \int_0^\infty \epsilon\; g(\epsilon)\,\langle n(\epsilon)\rangle\,d\epsilon$$
+
+## Photon gas: Planck's law
+
+Photons: massless bosons, number not conserved, so $\mu = 0$. With $g(\omega) = V\omega^2/\pi^2c^3$:
+
+::: {.keyeq}
+$$u(\omega, T) = \frac{\hbar}{\pi^2c^3}\,\frac{\omega^3}{e^{\beta\hbar\omega} - 1}$$
+:::
+
+- **Wien**: the peak frequency grows as $T$
+- **Stefan-Boltzmann**: the total energy density grows as $T^4$
+- $\hbar \to 0$: Rayleigh-Jeans, $u \propto \omega^2T$, the ultraviolet catastrophe
+
+## Blackbody spectrum
+
+![](../../3_ensembles/figs/qs_planck.png){.nostretch width="56%" fig-align="center"}
+
+- Hotter: more light at every wavelength, and a peak that moves to the blue
+- The Sun, near 5800 K, peaks in the visible
+
+## Phonon gas: the Debye model
+
+A crystal in normal modes is a gas of **phonons**: bosons with $\mu = 0$
+
+$$g(\omega) = \frac{9N\omega^2}{\omega_D^3} \quad (\omega \leq \omega_D), \qquad \Theta_D = \frac{\hbar\omega_D}{k_B}$$
+
+::: {.keyeq}
+$$C_V \;\approx\; \frac{12\pi^4}{5}\,Nk_B\left(\frac{T}{\Theta_D}\right)^3 \qquad (T \ll \Theta_D)$$
+:::
+
+- $T \gg \Theta_D$: every mode is classical, $C_V = 3Nk_B$ (Dulong-Petit)
+
+## Debye heat capacity
+
+![](../../3_ensembles/figs/qs_debye.png){.nostretch width="80%" fig-align="center"}
+
+- One curve for every solid, once $T$ is measured in units of $\Theta_D$
+- Diamond is still "cold" at room temperature
+
+## Predict: electrons in a metal
+
+Equipartition gives each free electron $\frac{3}{2}k_B$ of heat capacity
+
+The measured electronic heat capacity of copper at 300 K is **under 2%** of that. Where did the rest go?
+
+::: {.fragment}
+- Pauli exclusion: an electron deep in the Fermi sea has no empty state within reach
+- Only those within $\sim k_BT$ of $\epsilon_F$ can be excited: a fraction $\sim T/T_F$
+:::
+
+## Fermi gas
+
+At $T = 0$ the electrons fill every state up to the Fermi energy
+
+::: {.keyeq}
+$$\epsilon_F = \frac{\hbar^2}{2m_e}\left(\frac{3\pi^2N}{V}\right)^{2/3}$$
+:::
+
+- Metals: $\epsilon_F \sim 5$ to $10$ eV, so $T_F = \epsilon_F/k_B \sim 10^5$ K $\gg$ room temperature
+- $C_V^{\text{el}} \propto T$, far below the classical $\frac{3}{2}Nk_B$
+- **Degeneracy pressure** even at $T = 0$
+
+## Occupied states of the electron gas
+
+![](../../3_ensembles/figs/qs_fermi.png){.nostretch width="56%" fig-align="center"}
+
+- Heating changes only a thin shell around $\epsilon_F$
+- The bulk of the Fermi sea is frozen
+
+## When to use what
+
+| System | Statistics | Why |
+|:--|:--|:--|
+| Gases and solutions at room $T$ | Maxwell-Boltzmann | $n\lambda^3 \ll 1$ |
+| Photons, phonons | Bose-Einstein, $\mu = 0$ | number not conserved |
+| Electrons in metals | Fermi-Dirac | $T_F \sim 10^5$ K |
+| Liquid $^4$He below 2.17 K | Bose-Einstein | superfluid transition |
+| Liquid $^3$He | Fermi-Dirac | fermionic isotope |
+
+- For chemistry and biology, Maxwell-Boltzmann is almost always enough
+
+# Takeaway {.center}
+
+> Classical statistics holds while $n\lambda^3 \ll 1$; light, cold or dense particles break it. Then one formula, $\langle n\rangle = 1/(e^{\beta(\epsilon - \mu)} + c)$, covers bosons ($c = -1$), fermions ($c = +1$) and the classical limit ($c = 0$). Combined with the density of states it gives Planck's law for photons, the Debye $T^3$ heat capacity for phonons, and for electrons a Fermi sea whose heat capacity is linear in $T$ and whose pressure survives at $T = 0$.
