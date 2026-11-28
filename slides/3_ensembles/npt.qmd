@@ -1,0 +1,256 @@
+---
+title: "Open Systems"
+subtitle: "Chem 5630 · Lecture 3.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## Open the walls
+
+:::: {.columns}
+::: {.column width="52%"}
+![](../../3_ensembles/figs/npt_reservoir.png){width="100%"}
+:::
+::: {.column width="48%"}
+
+- NVE: nothing crosses the wall
+- NVT: **energy** crosses
+- $\mu VT$: energy **and particles** cross
+- The reservoir is huge: it fixes $T$ and $\mu$
+:::
+::::
+
+## From counting reservoir states to a weight
+
+**1. Count** the reservoir: $\;P(E, N) \propto \Omega_R(E_{\text{tot}} - E,\; N_{\text{tot}} - N)$
+
+**2. Expand** $\ln\Omega_R = S_R/k_B$ to first order in $E$ and $N$
+
+**3. Identify** $\;\partial S_R/\partial E_R = 1/T\;$ and $\;\partial S_R/\partial N_R = -\mu/T$
+
+::: {.keyeq}
+$$P(E, N) \propto e^{-\beta(E - \mu N)}$$
+:::
+
+- Same argument as for NVT, with one more term
+
+## The grand partition function
+
+::: {.keyeq}
+$$p(E_i, N) = \frac{e^{-\beta(E_i - \mu N)}}{\Xi}, \qquad \Xi(\mu, V, T) = \sum_{N} e^{\beta\mu N}\, Z(N, V, T)$$
+:::
+
+- $z = e^{\beta\mu}$: the **fugacity**, how favorable it is to add a particle
+- $\Xi$ is a sum of canonical partition functions, one per $N$, weighted by $z^N$
+- A **Laplace transform** of $Z$, as $Z$ was of $\Omega$
+
+## The grand potential
+
+**1. Largest term** dominates the sum: $\;\Xi \approx e^{-\beta(F - \mu\bar N)}$
+
+**2. Euler**: $\;E = TS - PV + \mu N$
+
+::: {.keyeq}
+$$\Psi(T, V, \mu) = -k_BT\ln\Xi = E - TS - \mu N = -PV$$
+:::
+
+- A Legendre transform of $E$: $\;S \to T$ and $N \to \mu$
+- The pressure comes straight from the partition function: $\beta PV = \ln\Xi$
+
+## Each ensemble opens one more wall
+
+| | $NVE$ | $NVT$ | $\mu VT$ |
+|:--|:--|:--|:--|
+| exchanges | nothing | energy | energy, particles |
+| fluctuates | | $E$ | $E$, $N$ |
+| partition function | $\Omega$ | $Z = \sum e^{-\beta E}$ | $\Xi = \sum e^{-\beta(E - \mu N)}$ |
+| potential | $S = k_B\ln\Omega$ | $F = -k_BT\ln Z$ | $\Psi = -k_BT\ln\Xi$ |
+
+- Partition functions: **Laplace** transforms. Potentials: **Legendre** transforms
+
+## Number fluctuations
+
+::: {.keyeq}
+$$\langle N\rangle = \frac{\partial\ln\Xi}{\partial(\beta\mu)}, \qquad \sigma_N^2 = \frac{\partial\langle N\rangle}{\partial(\beta\mu)} = \frac{N^2 k_BT\,\kappa_T}{V}$$
+:::
+
+- The twin of $\sigma_E^2 = k_BT^2 C_V$: a fluctuation equals a response
+- $\kappa_T$: the isothermal **compressibility**. Easy to compress, large fluctuations
+- Relative size $\sigma_N/\langle N\rangle \sim N^{-1/2}$
+
+## What does the chemical potential do?
+
+![](../../3_ensembles/figs/npt_mu_ideal.png){.nostretch width="52%" fig-align="center"}
+
+- Particles flow from **high $\mu$ to low $\mu$**, as energy flows from hot to cold
+- Ideal gas: $\mu = k_BT\ln(n\lambda^3)$, negative while the gas is classical
+
+## Example: the ideal gas, opened
+
+::: {.worked}
+An ideal gas, $Z_N = \frac{1}{N!}\left(V/\lambda^3\right)^N$, is opened to a reservoir at $\mu$. Find $\Xi$, $\langle N\rangle$, $\sigma_N^2$ and $\kappa_T$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Xi = \sum_N \frac{1}{N!}\left(\frac{zV}{\lambda^3}\right)^N = \exp\!\left(\frac{zV}{\lambda^3}\right), \qquad \langle N\rangle = \frac{zV}{\lambda^3}$$
+
+$$\sigma_N^2 = \frac{\partial\langle N\rangle}{\partial(\beta\mu)} = \langle N\rangle \quad\Longrightarrow\quad \kappa_T = \frac{V}{Nk_BT} = \frac{1}{p}$$
+:::
+
+- $\ln\Xi = \langle N\rangle = \beta PV$: the ideal gas law. $N$ is Poisson distributed
+
+::::
+
+## Predict: a surface under a gas
+
+A surface has $N$ sites, each holding at most one molecule. The gas pressure is doubled.
+
+- **A.** The adsorbed amount doubles
+- **B.** It grows, but by less than double
+- **C.** It depends on how full the surface already is
+
+:::: {.fragment}
+**C**: nearly empty, it doubles. Nearly full, it barely moves. One formula covers both
+::::
+
+## Adsorption: one site, two states
+
+:::: {.columns}
+::: {.column width="48%"}
+![](../../3_ensembles/figs/adsorption.png){width="100%"}
+:::
+::: {.column width="52%"}
+
+- Empty: energy 0. Occupied: energy $\epsilon$, one particle
+
+$$\Xi_1 = 1 + e^{-\beta(\epsilon - \mu)}$$
+
+- $N$ independent sites: $\;\Xi = \Xi_1^{\,N}$
+- Occupation of a site: $\;\langle n\rangle = \partial\ln\Xi_1/\partial(\beta\mu)$
+:::
+::::
+
+## The Langmuir isotherm
+
+::: {.keyeq}
+$$\langle n\rangle = \frac{1}{e^{\beta(\epsilon - \mu)} + 1} = \frac{p}{p_0e^{\beta\epsilon} + p}$$
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+![](../../3_ensembles/figs/npt_langmuir.png){width="100%"}
+:::
+::: {.column width="50%"}
+
+- Gas: $\mu = k_BT\ln(p/p_0)$
+- Low $p$: linear. High $p$: **saturates** at one per site
+:::
+::::
+
+## Chemical equilibrium
+
+For $\;aA + bB \rightleftharpoons cC + dD\;$ in an ideal mixture, $Z_i = z_i^{N_i}/N_i!$
+
+**1. Minimize** $F$ along the extent of reaction: $\;\sum_i \nu_i\,\mu_i = 0$
+
+**2. Chemical potential** from $F$ and Stirling: $\;\mu_i = k_BT\ln(N_i/z_i)$
+
+::: {.keyeq}
+$$K_{eq} = \frac{N_C^{\,c}\,N_D^{\,d}}{N_A^{\,a}\,N_B^{\,b}} = \frac{z_C^{\,c}\,z_D^{\,d}}{z_A^{\,a}\,z_B^{\,b}}$$
+:::
+
+- An equilibrium constant is a ratio of single-molecule partition functions
+
+## Grand canonical Monte Carlo
+
+Pick a site at random. Then **insert** if it is empty, **delete** if it is occupied:
+
+$$P_{\text{insert}} = \min\!\left(1,\, e^{-\beta(\Delta E - \mu)}\right), \qquad P_{\text{delete}} = \min\!\left(1,\, e^{-\beta(\Delta E + \mu)}\right)$$
+
+```python
+k = sites[step]
+if grid[k] == 0:                 # empty: try to insert
+    if u[step] < p_insert:
+        grid[k] = 1; N += 1
+else:                            # occupied: try to delete
+    if u[step] < p_delete:
+        grid[k] = 0; N -= 1
+```
+
+## Three chemical potentials
+
+![](../../3_ensembles/figs/npt_gcmc_snapshots.png){.nostretch width="78%" fig-align="center"}
+
+- $\beta\mu = 0$: insertion and deletion equally likely, half full
+- The sites are independent: this **is** the Langmuir surface
+
+## Live: fill the surface
+
+```{=html}
+<div id="lg-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/lattice_gas_gcmc.mjs";
+  const opts = { fontSize: "19px", L: 40, mu: -1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("lg-live") });
+</script>
+```
+
+## N fluctuates, by a predictable amount
+
+![](../../3_ensembles/figs/npt_gcmc_fluct.png){.nostretch width="80%" fig-align="center"}
+
+- Lines: binomial, mean $M\theta$ and variance $M\theta(1 - \theta)$ for $M$ sites
+- Largest fluctuations at half filling, where the surface responds most to $\mu$
+
+## Constant pressure: the NPT ensemble
+
+**1. Exchange** energy and **volume** with the reservoir
+
+**2. Expand** $\ln\Omega_R$ as before, with $\;\partial S_R/\partial V_R = p/T$: $\quad P(E, V) \propto e^{-\beta(E + pV)}$
+
+::: {.keyeq}
+$$\Delta(T, p, N) = \int_0^\infty Z(N, V, T)\,e^{-\beta pV}\,dV, \qquad G = -k_BT\ln\Delta = E - TS + pV$$
+:::
+
+- The ensemble of the open flask: most of chemistry and biology
+
+## Volume fluctuations
+
+::: {.keyeq}
+$$\langle V\rangle = -\frac{\partial\ln\Delta}{\partial(\beta p)}, \qquad \sigma_V^2 = k_BT\,V\,\kappa_T$$
+:::
+
+- The same compressibility that sets $\sigma_N^2$ in the open system
+- $\sigma_V/\langle V\rangle \sim N^{-1/2}$: invisible for a beaker, real for a simulation box
+
+## Four ensembles, one pattern
+
+| | $NVE$ | $NVT$ | $NPT$ | $\mu VT$ |
+|:--|:--|:--|:--|:--|
+| fixed | $N, V, E$ | $N, V, T$ | $N, p, T$ | $\mu, V, T$ |
+| fluctuates | | $E$ | $E, V$ | $E, N$ |
+| partition function | $\Omega$ | $Z$ | $\Delta$ | $\Xi$ |
+| potential | $S$ | $F$ | $G$ | $\Psi = -PV$ |
+| response | | $\sigma_E^2 = k_BT^2C_V$ | $\sigma_V^2 = k_BTV\kappa_T$ | $\sigma_N^2 = N^2k_BT\kappa_T/V$ |
+
+# Takeaway {.center}
+
+> Open a wall and the quantity that crosses it starts to fluctuate, with a weight set by the reservoir: $e^{-\beta(E - \mu N)}$ for particles, $e^{-\beta(E + pV)}$ for volume. The grand partition function $\Xi$ gives the grand potential $-k_BT\ln\Xi = -PV$, and its derivatives give $\langle N\rangle$ and $\sigma_N^2 = N^2k_BT\kappa_T/V$. Independent adsorption sites give the Langmuir isotherm, a reacting mixture gives $K_{eq}$ as a ratio of partition functions, and a few lines of insertion and deletion moves sample it all. At constant pressure the same construction gives $\Delta$ and the Gibbs free energy.

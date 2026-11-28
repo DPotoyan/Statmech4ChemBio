@@ -1,0 +1,247 @@
+---
+title: "Ising Models and the Metropolis Algorithm"
+subtitle: "Chem 5630 · Lecture 4.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## The Ising model
+
+::: {.keyeq}
+$$H([s]) = -J\sum_{\langle ij\rangle} s_i s_j \;-\; h\sum_i s_i, \qquad Z = \sum_{[s]} e^{-H([s])/k_BT}$$
+:::
+
+- Each spin is $s_i = \pm 1$. A **microstate** $[s]$ is one configuration of all the spins
+- $J$: coupling of **nearest neighbors** $\langle ij\rangle$. $\ h$: external field
+- $J > 0$ rewards aligned neighbors, temperature scrambles them
+
+## Why not sample at random?
+
+$$\langle A\rangle = \sum_i A_i\,P(E_i), \qquad P(E_i) = \frac{e^{-\beta E_i}}{Z}$$
+
+- An $L\times L$ lattice has $2^{L^2}$ microstates: $L = 8$ already gives $2^{64}\approx 10^{19}$
+- Nearly all of them carry a **negligible** Boltzmann weight
+- Uniform random sampling spends its time where $P$ is essentially zero
+- Sample **from** $P$ instead, and the average is a plain mean over the samples
+
+## What we measure
+
+**Order**: magnetization per spin
+
+$$m = \frac{1}{N}\sum_i s_i$$
+
+**Response**: fluctuations of the same run give the derivatives
+
+$$C_V = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}, \qquad \chi = \frac{\langle M^2\rangle - \langle M\rangle^2}{k_BT}$$
+
+- Both peak at a critical point, and diverge in the thermodynamic limit
+
+## A local move: flip one spin
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../4_ising/figs/mcmc_pbc.png){width="100%"}
+:::
+::: {.column width="54%"}
+
+Only the four bonds of the flipped spin change
+
+$$\Delta E = 2\,s_i\Big(J\sum_{\text{nn}} s_j + h\Big)$$
+
+- No need to recompute the total energy
+- **Periodic boundaries**: the neighbor of the last column is the first, `(j + 1) % L`
+- The lattice becomes a torus, with no edges
+:::
+::::
+
+## From independent samples to a chain
+
+Generate each state from the previous one, with a **transition probability** $T(X'|X)$
+
+$$P(X_N,\dots,X_1) = P_1(X_1)\prod_{i=1}^{N-1} T(X_{i+1}|X_i)$$
+
+- **Cost**: successive samples are correlated
+- **Gain**: the chain stays where the probability is
+- Which $T$ makes the chain settle into the Boltzmann distribution?
+
+## The master equation
+
+$$P(X, t+\Delta t) = \sum_{X'} T_{XX'}\,P(X', t)$$
+
+With rates $w_{X'X} = T_{X'X}/\Delta t$ as $\Delta t\to 0$:
+
+::: {.keyeq}
+$$\frac{\partial P(X,t)}{\partial t} = \underbrace{\sum_{X'} w_{XX'}\,P(X',t)}_{\text{flow in}} \;-\; \underbrace{\sum_{X'} w_{X'X}\,P(X,t)}_{\text{flow out}}$$
+:::
+
+- A continuity equation for probability
+
+## Detailed balance
+
+Stationary: flow in equals flow out. Two ways to get there
+
+- **Steady state**: the sums cancel, but currents still circulate
+- **Equilibrium**: every pair of states balances on its own
+
+::: {.keyeq}
+$$w_{ij}\,p_j = w_{ji}\,p_i \qquad\Longrightarrow\qquad \frac{w_{ij}}{w_{ji}} = \frac{p_i}{p_j} = e^{-\beta(E_i - E_j)}$$
+:::
+
+- Any rates with this ratio have the Boltzmann distribution as their stationary state
+
+## The Metropolis choice
+
+Transition = propose, then accept: $\ T(X'\leftarrow X) = \alpha_{X'X}\,A_{X'X}$
+
+- Propose one random spin flip: $\alpha = 1/L^2$ both ways, so it cancels
+
+::: {.keyeq}
+$$P_{\text{accept}}(X\to X') = \min\!\left(1,\; e^{-\beta\,\Delta E}\right)$$
+:::
+
+- **Downhill**: always accept. **Uphill**: accept with probability $e^{-\beta\Delta E}$
+- High $T$: the chain wanders. Low $T$: it settles into minima
+
+## Example: why min(1, ·) works
+
+::: {.worked}
+Take two states with $\Delta E = E(X') - E(X) \geq 0$. Show that the Metropolis rule obeys detailed balance.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$X\to X': \; A = e^{-\beta\Delta E} \qquad\qquad X'\to X: \; A = 1$$
+
+$$p(X)\,e^{-\beta\Delta E} = p(X')\cdot 1 \quad\Longrightarrow\quad \frac{p(X')}{p(X)} = e^{-\beta\Delta E}$$
+:::
+
+- The Boltzmann ratio, for any symmetric proposal and an ergodic chain
+
+::::
+
+## The algorithm
+
+1. **Initialize**: any configuration (it only sets the burn-in time)
+2. **Propose**: flip a random spin, compute $\Delta E$ from its four neighbors
+3. **Accept or reject**: a rejected move **counts the old state again**
+4. **Loop**, then average over the chain after burn-in
+
+```python
+i, j = np.random.randint(N), np.random.randint(N)        # propose
+S  = spins[i, j]
+nn = spins[(i+1)%N, j] + spins[(i-1)%N, j] + spins[i, (j+1)%N] + spins[i, (j-1)%N]
+dE = 2.0 * S * (J * nn + B)
+if dE <= 0 or np.random.rand() < np.exp(-dE / T):        # accept
+    spins[i, j] = -S
+```
+
+## A test landscape: Müller-Brown
+
+:::: {.columns}
+::: {.column width="58%"}
+![](../../4_ising/figs/mcmc_mb_surface.png){width="100%"}
+:::
+::: {.column width="42%"}
+
+- Three minima, two saddle points
+- A cartoon of a molecular landscape: metastable states behind barriers
+- Same recipe: propose a small displacement, compute $\Delta V$, accept or reject
+:::
+::::
+
+## Temperature controls barrier crossing
+
+![](../../4_ising/figs/mcmc_mb_temperatures.png){.nostretch width="100%" fig-align="center"}
+
+- **Low $T$**: trapped in the basin it started in
+- **High $T$**: crosses freely, and spreads over the whole surface
+
+## Free energy from a histogram
+
+The chain samples $p(x,y)\propto e^{-\beta V}$, so a histogram of a coordinate $q$ is its projected density
+
+::: {.keyeq}
+$$F(q) = -k_BT\ln p(q)$$
+:::
+
+- $F$ is **not** $V$: a wide shallow basin can beat a narrow deep one. Entropy, made visible
+- Umbrella sampling, WHAM and metadynamics all estimate this same histogram
+
+## When F(q) is a lie
+
+![](../../4_ising/figs/mcmc_mb_trapped.png){.nostretch width="92%" fig-align="center"}
+
+- The trapped chain never visits two of the basins: its curve is the free energy of **one** basin
+- The **rare-event problem**: the default in molecular simulation, not the exception
+
+## Ising: one run at T = 2
+
+![](../../4_ising/figs/mcmc_ising_run.png){.nostretch width="68%" fig-align="center"}
+
+- Random start, then domains coarsen until one sign wins
+- Discard this **burn-in** before averaging
+
+## Live: Metropolis on the lattice
+
+```{=html}
+<div id="im-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/ising_metropolis.mjs";
+  const opts = { fontSize: "19px", L: 64, T: 2.0, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("im-live") });
+</script>
+```
+
+## Sweeping the temperature
+
+:::: {.columns}
+::: {.column width="60%"}
+![](../../4_ising/figs/mcmc_ising_sweep.png){width="100%"}
+:::
+::: {.column width="40%"}
+
+- Cool from $T = 4$ to $1$, each run starting from the last configuration
+- $\langle|M|\rangle$ follows **Onsager's** exact curve
+- $C_V$ and $\chi$ peak at $T_c = 2.269$
+- Peaks sharpen as the lattice grows
+:::
+::::
+
+## Samples are correlated
+
+$$\rho_A(n) = \frac{\big\langle (A_t - \langle A\rangle)(A_{t+n} - \langle A\rangle)\big\rangle}{\big\langle (A_t - \langle A\rangle)^2\big\rangle}$$
+
+::: {.keyeq}
+$$\tau_{\text{int}} = \frac{1}{2} + \sum_{n\geq 1}\rho_A(n), \qquad N_{\text{eff}} = \frac{N}{2\,\tau_{\text{int}}}, \qquad \text{error} = \frac{\sigma}{\sqrt{N_{\text{eff}}}}$$
+:::
+
+- Ignoring $\tau$ makes error bars look artificially tight
+- Want at least $\sim 100\,\tau$ samples after burn-in
+
+## Critical slowing down
+
+![](../../4_ising/figs/mcmc_acf.png){.nostretch width="64%" fig-align="center"}
+
+- White noise forgets at once. The magnetization does not
+- Near $T_c$ the memory is longest: clusters of every size relax slowly
+
+# Takeaway {.center}
+
+> A Markov chain whose moves obey detailed balance settles into the Boltzmann distribution. Metropolis is the simplest such chain: propose a local move and accept it with probability $\min(1, e^{-\beta\Delta E})$. Averages over the chain give $\langle E\rangle$, $\langle M\rangle$, $C_V$ and $\chi$, and a histogram gives the free energy $-k_BT\ln p$. The samples are correlated, so the honest error bar uses $N/2\tau_{\text{int}}$ samples, and a chain that cannot cross its barriers reports one basin as if it were everything.

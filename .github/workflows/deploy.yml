@@ -1,12 +1,17 @@
 # This file has been modified, but was initially created automatically with `myst init --gh-pages` 🪄 💚
 # Ensure your GitHub Pages settings for this repository are set to deploy with **GitHub Actions**.
-# ... 
+#
+# What gets built:
+#   - markdown pages (.md with {code-cell} blocks) are executed here, so the site shows their outputs;
+#   - notebooks (.ipynb) are never executed: the site shows the outputs committed in them;
+#   - slide decks (slides/**/*.qmd) are rendered with Quarto and published under /slides/.
 
 name: Build and Deploy Website and PDF
 on:
   push:
     # Runs on pushes targeting the default branch
     branches: [master]
+  workflow_dispatch:
 env:
   # `BASE_URL` determines the website is served from, including CSS & JS assets
   # You may need to change this to `BASE_URL: ''`
@@ -30,29 +35,94 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/configure-pages@v3
+      - uses: actions/setup-node@v4
+        with:
+          # Jupyter Book 2 runs on Node; recent MyST exits at startup unless Node is >= 22.
+          node-version: 24
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Leave notebooks unexecuted
+        # --execute would otherwise run every .ipynb too (OpenMM labs, long samplers).
+        # This marks them execute.skip in this checkout only; nothing is committed.
+        run: python scripts/skip_notebook_execution.py
+
+      - name: Cache page execution results
+        # Execution results are cached per page by content hash: restoring the previous
+        # run's cache means only pages whose code changed are re-executed.
+        # A requirements.txt change invalidates everything.
+        uses: actions/cache@v4
+        with:
+          path: |
+            _build/execute
+            _build/cache
+          key: myst-build-v1-${{ hashFiles('requirements.txt') }}-${{ github.sha }}
+          restore-keys: |
+            myst-build-v1-${{ hashFiles('requirements.txt') }}-
+
+      - name: Start Jupyter server for cell execution
+        # MyST launches its own jupyter_server but gives up after a fixed 20 s, which the
+        # runners can exceed; pages are then published with bare code and no outputs.
+        # Start the server here with a real readiness wait and hand it to MyST through
+        # JUPYTER_BASE_URL / JUPYTER_TOKEN, which makes MyST skip its own launch.
+        run: |
+          TOKEN=$(python -c "import secrets; print(secrets.token_hex(16))")
+          echo "::add-mask::$TOKEN"
+          nohup python -m jupyter_server --ServerApp.root_dir "$GITHUB_WORKSPACE" \
+            --ServerApp.port=8888 --ServerApp.port_retries=0 \
+            --IdentityProvider.token="$TOKEN" > jupyter-server.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf -H "Authorization: token $TOKEN" http://127.0.0.1:8888/api/status >/dev/null && break
+            sleep 2
+          done
+          curl -sf -H "Authorization: token $TOKEN" http://127.0.0.1:8888/api/status \
+            || { echo "Jupyter server did not come up"; cat jupyter-server.log; exit 1; }
+          echo "JUPYTER_BASE_URL=http://127.0.0.1:8888" >> "$GITHUB_ENV"
+          echo "JUPYTER_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
       - name: Build HTML
-        # No --execute: render committed outputs only. Run notebooks locally
-        # (or on Colab) and commit their outputs to update figures.
-        run: jupyter book build --html
-        
+        run: jupyter book build --html --execute
+
+      - name: Check that executed pages have outputs
+        # A page whose cells did not run is published as bare code. Fail the deploy instead.
+        run: python scripts/check_executed_pages.py
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render lecture slide decks
+        run: |
+          for f in slides/*/*.qmd; do
+            quarto render "$f" --to revealjs --quiet
+          done
+
+      - name: Copy slide decks into site
+        # Decks are served under /slides/<chapter>/. Each html needs its *_files sidecar;
+        # slide images resolve to ../../<chapter>/figs and live widgets to ../../widgets,
+        # so those folders must exist in the published site too.
+        run: |
+          for d in slides/*/; do
+            ch=$(basename "$d")
+            mkdir -p "_build/html/slides/$ch" "_build/html/$ch/figs"
+            cp -r "$d"*.html "$d"*_files "_build/html/slides/$ch/"
+            cp -r "$ch/figs/." "_build/html/$ch/figs/"
+          done
+          mkdir -p _build/html/widgets
+          cp -r widgets/. _build/html/widgets/
+
       - name: Upload Output HTML as Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: './_build/html'
-      
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-    

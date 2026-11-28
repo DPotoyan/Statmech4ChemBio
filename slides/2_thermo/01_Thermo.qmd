@@ -1,0 +1,271 @@
+---
+title: "Review of Thermodynamics Principles"
+subtitle: "Chem 5630 · Lecture 2.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../2_thermo/figs
+---
+
+## Extensive vs intensive variables
+
+- **Extensive**: additive, grow with system size. $E, S, V, N$
+- **Intensive**: size independent, derived from the extensive ones. $T, P, \mu$
+- They come in **conjugate pairs**: $S$–$T$, $V$–$P$, $N$–$\mu$
+
+::: {.fragment}
+**Predict.** A glass of water at 0 °C and 1 atm. Is there ice in it?
+:::
+
+::: {.fragment}
+- $T$ and $P$ cannot tell. $E$, $S$ and $V$ can: only the **extensive** variables fix the state
+:::
+
+## Equilibrium and thermodynamic space
+
+:::: {.columns}
+::: {.column width="40%"}
+![](../../2_thermo/figs/adiabat.png){width="100%"}
+:::
+::: {.column width="60%"}
+
+- **Equilibrium**: no macroscopic flows, on the **time scale of observation**
+- An equilibrium state is a **point** in the space of extensive variables
+- **State functions** ($E$, $S$): depend on the point only
+- **Work and heat**: depend on the path
+- Most real processes leave the space (broken curve)
+:::
+::::
+
+## The fundamental equation
+
+::: {.keyeq}
+$$E = E(X_1, X_2, \dots) \qquad\text{for example}\qquad E(S, V, N)$$
+:::
+
+- Knowing it, one predicts the new equilibrium after a **constraint** is removed
+- **Quasi-static path**: a dense succession of equilibrium states from A to B
+- **Reversible**: can be run backward with no change left in the environment
+- Slow is **not** the same as reversible: gas leaking through a pinhole
+
+## First law
+
+::: {.keyeq}
+$$dE = \delta Q + \delta W$$
+:::
+
+- $dE$ is **exact**: the same for every path from A to B
+- $\delta Q$ and $\delta W$ are **inexact**: they depend on the path
+- **Signs**: positive when energy enters the system. Expansion: $\delta W = -P\,dV < 0$
+- Adiabatic: $dE = \delta W$. $\quad$ No work: $dE = \delta Q$
+
+## Planck's principle
+
+:::: {.columns}
+::: {.column width="42%"}
+![](../../2_thermo/figs/plank.png){width="100%"}
+:::
+::: {.column width="58%"}
+
+Adiabatic process, all work coordinates back where they started:
+
+::: {.keyeq}
+$$\Delta E \geq 0$$
+:::
+
+- Stirring, rubbing, shaking an isolated system can only **add** energy
+- So some states cannot be reached adiabatically
+:::
+::::
+
+## Adiabats cannot cross
+
+:::: {.columns}
+::: {.column width="52%"}
+![](../../2_thermo/figs/Adiabats.png){width="100%"}
+:::
+::: {.column width="48%"}
+![](../../2_thermo/figs/NO1.png){width="62%"}
+
+- From $P$, only **one** point $Q$ on the line $L$ is adiabatically reachable
+- Two crossing adiabats would close a cycle that lowers $E$
+:::
+::::
+
+## Entropy labels the adiabats
+
+State space is **foliated** by non-intersecting adiabats. Give each one a number, $S$:
+
+- **Constant** along an adiabat (reversible adiabatic processes)
+- **Increasing** from one adiabat to the next at fixed work coordinates
+
+::: {.keyeq}
+$$\Delta S \geq 0 \qquad \text{for any adiabatic process}$$
+:::
+
+- Equality only for **reversible** adiabatic processes
+
+## Heat moves the system between adiabats
+
+Work alone cannot lower the entropy. At fixed work coordinates $X$, a reversible heat exchange gives
+
+$$dS = \left(\frac{\partial S}{\partial E}\right)_X dE = \frac{\delta Q_{rev}}{T}$$
+
+::: {.keyeq}
+$$\frac{1}{T} \equiv \left(\frac{\partial S}{\partial E}\right)_X$$
+:::
+
+- Temperature is **defined** as the exchange rate between heat and entropy
+- To reduce entropy, remove heat: $\delta Q < 0 \Rightarrow dS < 0$
+
+## System + reservoir
+
+**1. Second law** for the isolated pair: $\;dS + dS_r \geq 0$
+
+**2. Ideal reservoir**: only heat changes its entropy, and $\delta Q_r = -\delta Q$, so $\;dS_r = -\delta Q/T$
+
+::: {.keyeq}
+$$dS \geq \frac{\delta Q}{T}$$
+:::
+
+- Equality: reversible heat exchange. Inequality: entropy **produced inside** (friction, free expansion)
+
+## Predict: the elastic sheet
+
+- Bend an elastic sheet slowly: reversible and adiabatic, so $\Delta S = 0$
+- Let go: it snaps back at once
+
+**At the snap, $Q = 0$ and $W = 0$. What is $\Delta S$, and where did the stored energy go?**
+
+## Gibbs relation
+
+**1. Start** from the fundamental equation $E(S, V, N)$
+
+**2. Total differential**
+
+$$dE = \left(\frac{\partial E}{\partial S}\right)_{V,N} dS + \left(\frac{\partial E}{\partial V}\right)_{S,N} dV + \left(\frac{\partial E}{\partial N}\right)_{S,V} dN$$
+
+**3. Name the slopes**: $T$, $-P$ and $\mu$
+
+::: {.keyeq}
+$$dE = T\,dS - P\,dV + \mu\,dN$$
+:::
+
+## Example: entropy of the ideal gas
+
+::: {.worked}
+A monoatomic ideal gas has $E = \tfrac{3}{2}Nk_BT$ and $PV = Nk_BT$. Find $S(E, V, N)$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$dS = \frac{1}{T}dE + \frac{P}{T}dV = \frac{3Nk_B}{2E}\,dE + \frac{Nk_B}{V}\,dV$$
+
+$$S(E,V,N) = \frac{3}{2}Nk_B\log\frac{E}{N} + Nk_B\log\frac{V}{N} + const$$
+:::
+
+::::
+
+## Predict: sudden doubling of the volume
+
+One mole of ideal gas, thermally insulated. A wall is removed and the volume doubles.
+
+- How much does the entropy change?
+- Is the process reversible? It is adiabatic, and nothing was pushed
+
+:::: {.fragment}
+- $E$ and $N$ are unchanged, so only the volume term moves: $\Delta S = Nk_B\log 2$
+- One bit per molecule: left half or right half
+- $\Delta S > 0$ with $Q = 0$: **irreversible**
+::::
+
+## Euler and Gibbs–Duhem
+
+**1. Extensivity**: $E(\lambda S, \lambda V, \lambda N) = \lambda\,E(S, V, N)$
+
+**2. Differentiate** with respect to $\lambda$, then set $\lambda = 1$
+
+::: {.keyeq}
+$$E = TS - PV + \mu N$$
+:::
+
+**3. Take** $dE$ of this and subtract the Gibbs relation: the intensive variables are **not** independent
+
+::: {.keyeq}
+$$S\,dT - V\,dP + N\,d\mu = 0$$
+:::
+
+## Entropy maximization principle
+
+Release a constraint in an adiabatic system: the coordinates $X_i$ move until $S$ can grow no more
+
+::: {.keyeq}
+$$\max_{\mathbf{X}}\; S(E, \mathbf{X}) \;\longrightarrow\; X_1^{eq},\, X_2^{eq}, \dots$$
+:::
+
+- $\delta S > 0$: the system **evolves** spontaneously
+- $\delta S < 0$ for every perturbation: the state is **stable**
+- At fixed $S$ instead: the energy is **minimized**
+
+## Entropy is concave
+
+![](../../2_thermo/figs/concave_convex.png){.nostretch width="72%" fig-align="center"}
+
+$$S\big(\alpha E + (1-\alpha)E',\; \alpha V + (1-\alpha)V'\big) \;\geq\; \alpha\,S(E, V) + (1-\alpha)\,S(E', V')$$
+
+- Joining two systems and maximizing can only raise the entropy
+
+## Stability: the heat capacity is positive
+
+**1. Concavity** in the energy
+
+$$\left(\frac{\partial^2 S}{\partial E^2}\right)_V \leq 0$$
+
+**2. Use** $\partial S/\partial E = 1/T$
+
+$$\left(\frac{\partial^2 S}{\partial E^2}\right)_V = -\frac{1}{T^2}\left(\frac{\partial T}{\partial E}\right)_V = -\frac{1}{T^2 C_V}$$
+
+::: {.keyeq}
+$$C_V > 0$$
+:::
+
+## Who gets the energy?
+
+![](../../2_thermo/figs/part1.png){.nostretch width="44%" fig-align="center"}
+
+$$S_{tot} = S_I(E_I) + S_{II}(E - E_I), \qquad \delta S_{tot} = \left(\frac{\partial S_I}{\partial E_I} - \frac{\partial S_{II}}{\partial E_{II}}\right)\delta E_I = 0$$
+
+- Maximum of the total entropy: $T_I = T_{II}$
+
+## Equilibrium: intensive variables equalize
+
+::: {.keyeq}
+$$T_I = T_{II} \qquad\qquad P_I = P_{II} \qquad\qquad \mu_I = \mu_{II}$$
+:::
+
+- **Temperature** drives the partitioning of energy
+- **Pressure** drives the partitioning of volume
+- **Chemical potential** drives the partitioning of particles
+
+::: {.fragment}
+**Predict.** If $T_I > T_{II}$, which sign of $\delta E_I$ makes $\delta S_{tot} > 0$?
+:::
+
+# Takeaway {.center}
+
+> Equilibrium states are points in the space of extensive variables, and the fundamental equation $E(S, V, N)$ holds everything about them. The first law, $dE = \delta Q + \delta W$, conserves energy. The second law foliates that space into adiabats labeled by the entropy, with $dS \geq \delta Q/T$. Along a quasi-static path the Gibbs relation $dE = T\,dS - P\,dV + \mu\,dN$ does the bookkeeping. Remove a constraint and the entropy climbs to its maximum, where $T$, $P$ and $\mu$ are equal throughout, and concavity of $S$ makes that state stable.
