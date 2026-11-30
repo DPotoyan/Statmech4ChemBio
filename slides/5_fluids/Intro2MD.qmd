@@ -1,0 +1,269 @@
+---
+title: "Molecular Dynamics"
+subtitle: "Chem 5630 · Lecture 5.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../5_fluids/figs
+---
+
+## Two ways to sample microstates
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../5_fluids/figs/mcmd.png){width="100%"}
+:::
+::: {.column width="54%"}
+
+- **Monte Carlo**: any move that respects the Boltzmann distribution. No time.
+- **Molecular dynamics**: follow the natural motion, step by step
+- Both give equilibrium averages
+- Only MD gives **dynamics**: diffusion, relaxation, rates
+:::
+::::
+
+## MD in one line
+
+::: {.keyeq}
+$$m_i\,\ddot{\mathbf{r}}_i = \mathbf{F}_i = -\frac{\partial U}{\partial \mathbf{r}_i}$$
+:::
+
+Not quite just Newton's laws. A simulation needs three things:
+
+1. A **force field**: a model for $U(\mathbf{r}^N)$
+2. An **integrator** that survives billions of steps
+3. **Statistical mechanics** to turn a trajectory into observables
+
+## The fastest motion sets the cost
+
+![](../../5_fluids/figs/md-time.png){.nostretch width="88%" fig-align="center"}
+
+- Time step $\Delta t \approx 1$ fs, set by bond vibrations
+- One microsecond of protein motion: $10^9$ steps
+
+## The simplest integrator: Euler
+
+Write the equations as $\dot{\mathbf{y}} = \mathbf{f}(\mathbf{y})$ and step along the slope
+
+::: {.keyeq}
+$$\mathbf{y}_{n+1} = \mathbf{y}_n + \Delta t\,\mathbf{f}(\mathbf{y}_n)$$
+:::
+
+Harmonic oscillator, $m = k = 1$: $\;\mathbf{y} = (x, v)$, $\;\mathbf{f} = (v, -x)$
+
+```python
+for n in range(n_steps):
+    y = y + dt * f(y)        # Euler update
+```
+
+## Predict: what does the energy do?
+
+Euler, harmonic oscillator, $\Delta t = 0.1$ (63 steps per period). The exact energy is constant.
+
+**A** stays constant $\quad$ **B** oscillates around $E_0$ $\quad$ **C** grows $\quad$ **D** decays
+
+::: {.fragment}
+![](../../5_fluids/figs/md_euler.png){.nostretch width="86%" fig-align="center"}
+
+- **C**: it grows exponentially, a factor of 20 in five periods
+:::
+
+## Why Euler fails
+
+One step of the oscillator:
+
+$$x_{n+1}^2 + v_{n+1}^2 = (x_n + \Delta t\,v_n)^2 + (v_n - \Delta t\,x_n)^2$$
+
+::: {.keyeq}
+$$E_{n+1} = \left(1 + \omega^2\Delta t^2\right)E_n \qquad\Longrightarrow\qquad E(t) \approx E_0\,e^{\omega^2\Delta t\,t}$$
+:::
+
+- True for **any** $\Delta t$: a smaller step only slows the drift
+- Exact dynamics preserves phase-space area. Euler expands it: **not symplectic**
+
+## Verlet: add two Taylor expansions
+
+$$r_{t\pm\Delta t} = r_t \pm v_t\Delta t + \tfrac{1}{2}a_t\Delta t^2 \pm \tfrac{1}{6}b_t\Delta t^3 + O(\Delta t^4)$$
+
+Add them: the odd powers cancel
+
+::: {.keyeq}
+$$r_{t+\Delta t} = 2r_t - r_{t-\Delta t} + a_t\,\Delta t^2 + O(\Delta t^4)$$
+:::
+
+- Symmetric in time: **reversible**, like Newton's equations
+- But no velocities, and it needs two past positions to start
+
+## Velocity Verlet
+
+Same trajectory, with $r$, $v$ and $F$ known at the same time
+
+::: {.keyeq}
+$$\begin{aligned}
+\textbf{half kick}\quad & v_{t+\Delta t/2} = v_t + \tfrac{F_t}{2m}\Delta t\\[2pt]
+\textbf{drift}\quad & r_{t+\Delta t} = r_t + v_{t+\Delta t/2}\,\Delta t\\[2pt]
+\textbf{new force}\quad & F_{t+\Delta t} = -\partial U/\partial r\,\big|_{r_{t+\Delta t}}\\[2pt]
+\textbf{half kick}\quad & v_{t+\Delta t} = v_{t+\Delta t/2} + \tfrac{F_{t+\Delta t}}{2m}\Delta t
+\end{aligned}$$
+:::
+
+- **Symplectic** and time-reversible, one force evaluation per step
+
+## Velocity Verlet in code
+
+```python
+pe, F = en_force(x)                  # force at the starting point
+for step in range(n_steps):
+    v += 0.5 * dt * F / m            # half kick
+    x += dt * v                      # drift
+    pe, F = en_force(x)              # force at the new position
+    v += 0.5 * dt * F / m            # half kick
+```
+
+- `en_force(x)` returns the potential energy and the force: the only place the physics enters
+- The same four lines run a harmonic oscillator and a protein
+
+## Euler against velocity Verlet
+
+![](../../5_fluids/figs/md_energy_error.png){.nostretch width="62%" fig-align="center"}
+
+- Euler: the error follows $e^{\omega^2\Delta t\,t}$
+- Velocity Verlet: bounded by $(\omega\Delta t)^2/4$, forever
+
+## Live: Euler against velocity Verlet
+
+```{=html}
+<div id="ig-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/integrators.mjs";
+  const opts = { fontSize: "19px", dt: 0.05, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("ig-live") });
+</script>
+```
+
+## Example: choosing the time step
+
+::: {.worked}
+The fastest motion in a biomolecule is a C–H stretch at $\tilde{\nu} = 3000\ \mathrm{cm^{-1}}$. What time step can velocity Verlet use?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$T = \frac{1}{c\,\tilde{\nu}} = \frac{1}{(3.0\times10^{10}\ \mathrm{cm/s})(3000\ \mathrm{cm^{-1}})} = 11\ \mathrm{fs}$$
+
+Stability, $\omega\Delta t < 2$: $\;\Delta t < T/\pi = 3.5$ fs. $\quad$ Accuracy, 10 to 20 steps per period: $\;\Delta t \approx 0.5$ to $1$ fs
+:::
+
+- With rigid bonds to hydrogen (constraints): 2 fs
+
+::::
+
+## Predict: where does the oscillator spend its time?
+
+One harmonic oscillator, constant energy, 276 periods. Sketch the histogram of $x$.
+
+::: {.fragment}
+![](../../5_fluids/figs/md_nve_hist.png){.nostretch width="60%" fig-align="center"}
+
+- **Not Gaussian**: fixed energy, one orbit, slowest at the turning points
+- Boltzmann statistics needs a heat bath
+:::
+
+## What to monitor
+
+- **Energy**: $E = K + U$ constant in NVE. A drift means $\Delta t$ is too large, or a bug
+- **Temperature**, from equipartition:
+
+::: {.keyeq}
+$$T(t) = \frac{2K(t)}{3Nk_B}$$
+:::
+
+- **Pressure**, from the virial: $\;P = \dfrac{Nk_BT}{V} + \dfrac{1}{3V}\Big\langle\sum_{i<j}\mathbf{r}_{ij}\cdot\mathbf{F}_{ij}\Big\rangle$
+- All are **time averages**, taken after equilibration
+
+## A heat bath without the bath
+
+Replace the solvent by the two things it does to the particle
+
+::: {.keyeq}
+$$m\ddot{x} = -\frac{dU}{dx} \;-\; m\gamma\,\dot{x} \;+\; R(t)$$
+:::
+
+- **Friction** $-m\gamma\dot{x}$ takes energy out. $\gamma$ is a rate: $1/\gamma$ is the velocity memory time
+- **Noise** $R(t)$ puts energy in: random kicks with zero mean and no memory
+- Strong friction: $\;m\gamma\,\dot{x} = -dU/dx + R(t)$, Brownian dynamics
+
+## Example: how strong must the noise be?
+
+::: {.worked}
+Free particle, $m\dot{v} = -m\gamma v + R(t)$ with $\langle R(t)R(t')\rangle = C\,\delta(t - t')$. Which $C$ gives temperature $T$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle v^2\rangle_{t\to\infty} = \frac{C}{2m^2\gamma} \;=\; \frac{k_BT}{m} \qquad\Longrightarrow\qquad C = 2m\gamma k_BT$$
+:::
+
+- The **fluctuation–dissipation theorem**: $\;\langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$
+- Friction and noise come from the same collisions, so one fixes the other
+
+::::
+
+## BAOAB: one step of Langevin dynamics
+
+**B** half kick $\;\to\;$ **A** half drift $\;\to\;$ **O** friction and noise $\;\to\;$ **A** half drift $\;\to\;$ **B** half kick
+
+::: {.keyeq}
+$$\textbf{O:}\qquad v \;\to\; e^{-\gamma\Delta t}\,v \;+\; \sqrt{\frac{k_BT}{m}\left(1 - e^{-2\gamma\Delta t}\right)}\;\xi, \qquad \xi\sim\mathcal{N}(0,1)$$
+:::
+
+- Keep a fraction $e^{-\gamma\Delta t}$ of the velocity, redraw the rest from Maxwell–Boltzmann
+- $\gamma = 0$: velocity Verlet. $\;\gamma\to\infty$: Brownian dynamics
+
+## The oscillator in a heat bath
+
+![](../../5_fluids/figs/md_langevin_ho.png){.nostretch width="98%" fig-align="center"}
+
+- Now Gaussian: $\langle x^2\rangle = k_BT/k$ and $\langle v^2\rangle = k_BT/m$
+- The energy is **not** conserved: it relaxes in a time $1/\gamma$, then fluctuates around $k_BT$
+
+## Predict: halve the temperature
+
+Double well, barrier $= 4\,k_BT$: 379 hops in the run. Now the barrier is $8\,k_BT$. How many hops?
+
+::: {.fragment}
+![](../../5_fluids/figs/md_double_well_hops.png){.nostretch width="56%" fig-align="center"}
+
+- Rate $\propto e^{-E_b/k_BT}$: a factor $e^{-4} \approx 1/50$. Nine hops, and the 50/50 split is lost
+:::
+
+## Live: Langevin dynamics in a double well
+
+```{=html}
+<div id="lw-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/langevin_well.mjs";
+  const opts = { fontSize: "19px", kT: 0.4, gamma: 1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("lw-live") });
+</script>
+```
+
+# Takeaway {.center}
+
+> Molecular dynamics integrates Newton's equations, and the integrator decides whether the result means anything. Euler multiplies the energy by $1 + \omega^2\Delta t^2$ at every step. Velocity Verlet (half kick, drift, half kick) is symplectic, so its energy error stays bounded at $(\omega\Delta t)^2$, and the fastest vibration sets $\Delta t \approx 1$ fs. An isolated system samples constant energy. Langevin dynamics adds friction and noise, tied by $\langle RR\rangle = 2m\gamma k_BT\,\delta$, and samples the Boltzmann distribution; BAOAB integrates it. Temperature decides which states are visited, friction how fast, and a barrier of many $k_BT$ can hide half of them.

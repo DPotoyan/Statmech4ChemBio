@@ -1,0 +1,216 @@
+---
+title: "Statistical Mechanics of Fluids"
+subtitle: "Chem 5630 · Lecture 5.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../5_fluids/figs
+---
+
+## Why liquids are hard
+
+- **Ideal gas**: no interactions, every integral factorizes
+- **Crystal**: strong interactions, but a lattice to expand around
+- **Liquid**: dense *and* disordered, with no small parameter
+- Today: what can be said exactly, and what a simulation must supply
+
+## Everything hard lives in Q
+
+$$H = \sum_{i=1}^N \frac{\mathbf{p}_i^{\,2}}{2m} + U(\mathbf{r}^N)$$
+
+::: {.keyeq}
+$$Z = \frac{1}{N!\,\lambda^{3N}}\,Q, \qquad Q = \int e^{-\beta U(\mathbf{r}^N)}\, d\mathbf{r}^N$$
+:::
+
+- Momenta integrate out: the prefactor is the **ideal gas**
+- $Q$, the **configurational integral**, holds every interaction
+- No closed form for any realistic $U$: approximate, or simulate
+
+## We rarely need all N particles
+
+Integrate out all but two positions
+
+::: {.keyeq}
+$$\rho^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = \rho^2\, g(r), \qquad r = |\mathbf{r}_1 - \mathbf{r}_2|$$
+:::
+
+- $g(r)$: the **radial distribution function**
+- $\rho\, g(r)$ is the **local density** at distance $r$ from a tagged particle
+- Measured by X-ray and neutron scattering, and by simulation
+
+## Predict: g(r) in three limits
+
+What does $g(r)$ look like for an ideal gas, for a perfect crystal, and for a liquid?
+
+::: {.fragment}
+- **Ideal gas**: no correlations, $g(r) = 1$ everywhere
+- **Crystal**: sharp peaks at the lattice distances, out to any $r$
+- **Liquid**: a few broad peaks that decay to 1 within several diameters
+:::
+
+## Measuring g(r): a histogram
+
+Count pairs at separation $r$, divide by the ideal-gas count. In 2D the shell is a ring of area $2\pi r\,dr$
+
+::: {.keyeq}
+$$g(r) = \frac{2\,\langle n_{\text{pair}}(r)\rangle}{N\rho \cdot 2\pi r\, dr}$$
+:::
+
+```python
+r = np.sqrt(dx * dx + dy * dy)            # minimum-image distance of one pair
+hist[int(r / r_max * n_bins)] += 1        # accumulate over pairs and configurations
+g = 2.0 * hist / (n_samples * N * rho * 2.0 * np.pi * r * dr)
+```
+
+## g(r) of a Lennard-Jones fluid
+
+![](../../5_fluids/figs/fl_gr.png){.nostretch width="60%" fig-align="center"}
+
+- Zero inside the core, 1 far away, and structure in between
+- Raising the density sharpens the first peak and adds shells behind it
+
+## Live: a Lennard-Jones fluid
+
+```{=html}
+<div id="lf-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/lj_fluid.mjs";
+  const opts = { fontSize: "19px", T: 1.0, rho: 0.6, N: 64, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("lf-live") });
+</script>
+```
+
+## Reading g(r)
+
+- **First peak**, near $2^{1/6}\sigma$: the nearest neighbors
+- **First minimum** $r_{\min}$: the edge of the first shell
+- **Damped oscillations**: packing, lost beyond the correlation length
+
+::: {.keyeq}
+$$n_c = \rho \int_0^{r_{\min}} g(r)\, 4\pi r^2\, dr$$
+:::
+
+- $n_c$: the **coordination number**: 6 in the 2D crystal, 12 in a close-packed 3D one
+
+## From gas to crystal
+
+![](../../5_fluids/figs/fl_states.png){.nostretch width="72%" fig-align="center"}
+
+- One fluid phase at three densities ($T = 2T_c$), then a cold solid
+- The split second peak is the fingerprint of the crystal
+
+## g(r) as a free energy
+
+How much work does it cost to bring two particles to separation $r$, inside the liquid?
+
+::: {.keyeq}
+$$w(r) = -k_BT \ln g(r)$$
+:::
+
+- $w(r)$: the **potential of mean force**, a reversible work
+- Peaks of $g$ are **minima** of $w$; troughs of $g$ are **barriers**
+- Mean force on a pair: $\langle \mathbf{F}_{12}\rangle_r = -\nabla w(r)$
+
+## The liquid dresses the pair potential
+
+![](../../5_fluids/figs/fl_pmf.png){.nostretch width="60%" fig-align="center"}
+
+- Dilute: $w(r) = u(r)$, a pair alone
+- Dense: a deeper well, a barrier and a second minimum that $u(r)$ does not have
+
+## Energy from g(r)
+
+Around one particle, the shell $[r, r + dr]$ holds $\rho\, g(r)\, 4\pi r^2 dr$ neighbors, each contributing $u(r)$
+
+::: {.keyeq}
+$$\frac{\langle E\rangle}{N} = \frac{3}{2}k_BT + \frac{\rho}{2}\int_0^\infty g(r)\, u(r)\, 4\pi r^2\, dr$$
+:::
+
+- The factor $\tfrac{1}{2}$: each pair is shared by two particles
+- Exact for any pairwise-additive potential
+
+## Pressure from g(r)
+
+::: {.keyeq}
+$$\frac{p}{\rho k_BT} = 1 - \frac{\rho}{6k_BT}\int_0^\infty r\,u'(r)\, g(r)\, 4\pi r^2\, dr$$
+:::
+
+- The **virial equation**: ideal gas plus the forces between pairs
+- Repulsion ($u' < 0$) raises the pressure, attraction ($u' > 0$) lowers it
+- One histogram, $g(r)$, gives both the energy and the equation of state
+
+## The dilute limit
+
+Two particles alone: $\;g(r) \to e^{-\beta u(r)}$. Insert into the virial equation and integrate by parts
+
+::: {.keyeq}
+$$\frac{p}{k_BT} = \rho + B_2(T)\,\rho^2 + \cdots, \qquad B_2 = -\frac{1}{2}\int_0^\infty \big[e^{-\beta u(r)} - 1\big]\, 4\pi r^2\, dr$$
+:::
+
+- $f(r) = e^{-\beta u(r)} - 1$: the **Mayer function**
+- $f < 0$ in the core, $f > 0$ in the attractive well
+
+## Example: B~2~ of hard spheres
+
+::: {.worked}
+Hard spheres of diameter $\sigma$: $u = \infty$ for $r < \sigma$ and $u = 0$ beyond. Find $B_2$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$f(r) = -1 \ \ (r < \sigma), \qquad f(r) = 0 \ \ (r > \sigma)$$
+
+$$B_2 = \frac{1}{2}\int_0^\sigma 4\pi r^2\, dr = \frac{2\pi}{3}\sigma^3$$
+:::
+
+- Four times the volume of one sphere: the van der Waals $b$
+- No temperature dependence: a pure excluded-volume effect
+
+::::
+
+## Predict: the sign of B~2~
+
+A real gas has a repulsive core **and** an attractive well. What is the sign of $B_2$ when it is cold? When it is hot?
+
+::: {.fragment}
+- **Cold**: the well dominates, $B_2 < 0$, pressure below ideal
+- **Hot**: only the core matters, $B_2 > 0$, pressure above ideal
+- In between, the **Boyle temperature** $T_B$: $B_2 = 0$, ideal to second order
+:::
+
+## B~2~ of the Lennard-Jones gas
+
+![](../../5_fluids/figs/fl_b2.png){.nostretch width="86%" fig-align="center"}
+
+- $k_BT_B = 3.42\,\varepsilon$. Argon, $\varepsilon/k_B \approx 120$ K: $T_B \approx 410$ K, as measured
+
+## The van der Waals connection
+
+Expand $\;p = \dfrac{\rho k_BT}{1 - b\rho} - a\rho^2\;$ in powers of the density
+
+::: {.keyeq}
+$$B_2(T) = b - \frac{a}{k_BT}$$
+:::
+
+- $b$: the hard core, $\;\tfrac{2\pi}{3}\sigma^3$
+- $a$: a mean-field attraction, the integrated strength of the well
+- Boyle temperature: $k_BT_B = a/b$
+
+# Takeaway {.center}
+
+> A classical fluid is its configurational integral $Q$, which no one can compute. What we can measure and simulate is the pair structure $g(r)$: a histogram of distances that shows shells of neighbors in a liquid and lattice peaks in a crystal. Read as $w(r) = -k_BT\ln g(r)$ it is the free energy of a pair inside the fluid. Weighted by $u(r)$ it gives the energy, by $r\,u'(r)$ the pressure, and in the dilute limit $g = e^{-\beta u}$ gives the second virial coefficient $B_2(T)$, whose zero is the Boyle temperature.

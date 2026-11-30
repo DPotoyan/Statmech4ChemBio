@@ -1,0 +1,224 @@
+---
+title: "Monte Carlo and the Power of Randomness"
+subtitle: "Chem 5630 · Lecture 4.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## Estimate π with pebbles
+
+:::: {.columns}
+::: {.column width="44%"}
+![](../../4_ising/figs/mc_pi.png){width="100%"}
+:::
+::: {.column width="56%"}
+
+Throw pebbles at random into a square that holds a circle
+
+$$\frac{V_{\text{circle}}}{V_{\text{square}}} = \frac{\pi r^2}{(2r)^2} = \frac{\pi}{4}$$
+
+- Count the fraction that lands inside: $\;\pi \approx 4\,n_{\text{in}}/N$
+- No formula for the circle was needed, only a yes/no test
+:::
+::::
+
+## Predict: one more digit
+
+100,000 pebbles gave $\pi \approx 3.1395$: two correct decimals.
+
+**How many more pebbles for one more correct digit?**
+
+::: {.fragment}
+- **100 times more.** The error shrinks only as $1/\sqrt{N}$
+- Ten times the accuracy costs a hundred times the work
+- Slow, but watch what it does **not** depend on
+:::
+
+## Live: throw the pebbles
+
+```{=html}
+<div id="mp-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/mc_pebbles.mjs";
+  const opts = { fontSize: "19px", shape: "circle", rate: 10, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("mp-live") });
+</script>
+```
+
+## Any area: hit or miss
+
+![](../../4_ising/figs/mc_hit_or_miss.png){.nostretch width="62%" fig-align="center"}
+
+- Cover the curve with a rectangle of area $A = L_xL_y$
+- $I \approx A\,n_{\text{in}}/N$: the same pebbles, a shape with no simple formula
+
+## An integral is an average
+
+**1. Insert** any probability density $p(x)$
+
+$$I = \int f(x)\,dx = \int \frac{f(x)}{p(x)}\,p(x)\,dx = \mathbb{E}_p\!\left[\frac{f}{p}\right]$$
+
+**2. Sample** $x_i \sim p$ and average: the law of large numbers does the rest
+
+::: {.keyeq}
+$$I \approx \frac{1}{n}\sum_{i=1}^{n}\frac{f(x_i)}{p(x_i)}, \qquad x_i \sim p(x)$$
+:::
+
+## Uniform sampling: the average height
+
+Take $p(x) = 1/(b-a)$ on $[a, b]$:
+
+::: {.keyeq}
+$$\int_a^b f(x)\,dx \approx (b-a)\cdot\frac{1}{n}\sum_{i=1}^{n} f(x_i) = (b-a)\,\bar{f}_n$$
+:::
+
+- Width of the interval times the **average height** of the function
+- No rectangle, no rejected pebbles: every sample contributes
+- For the curve of the last slide: $2.285$ against the exact $2.290$, with $10^5$ samples
+
+## The error does not know the dimension
+
+Central limit theorem for the average of $g = f/p$:
+
+::: {.keyeq}
+$$\varepsilon = \frac{\sigma}{\sqrt{n}}, \qquad \sigma^2 = \mathbb{E}_p[g^2] - \mathbb{E}_p[g]^2$$
+:::
+
+- **Monte Carlo**: $n^{-1/2}$, in any number of dimensions
+- **Grid** of order $k$: $n^{-k/d}$, and $n^d$ points to keep the spacing
+- A grid with 10 points per axis in $d = 100$: $10^{100}$ points
+
+## Watching it converge
+
+![](../../4_ising/figs/mc_convergence.png){.nostretch width="80%" fig-align="center"}
+
+- 1000 independent runs: the band narrows as $1/\sqrt{n}$
+- Four times the samples, half the width
+
+## Example: how many pebbles for π?
+
+::: {.worked}
+Each pebble is a yes/no trial with $p = \pi/4$. How many pebbles give $\pi$ with a standard error of $0.0005$ (three decimals)?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\sigma = 4\sqrt{p(1-p)} = 4\sqrt{0.785\times 0.215} = 1.64$$
+
+$$\frac{\sigma}{\sqrt{N}} = 0.0005 \quad\Longrightarrow\quad N = \left(\frac{1.64}{0.0005}\right)^2 \approx 1.1\times 10^{7}$$
+:::
+
+- Eleven million pebbles for three decimals: brute force is expensive
+
+::::
+
+## Averages in statistical mechanics
+
+:::: {.columns}
+::: {.column width="52%"}
+![](../../4_ising/figs/mc_boltzmann.png){width="100%"}
+:::
+::: {.column width="48%"}
+
+Sample microstates from the Boltzmann distribution, $x_i \sim e^{-\beta E(x)}/Z$
+
+::: {.keyeq}
+$$\langle E\rangle \approx \frac{1}{n}\sum_{i=1}^{n} E(x_i)$$
+:::
+
+- Harmonic well: $0.502$ against $k_BT/2 = 0.5$
+:::
+::::
+
+## Two dimensions: peaks are easy to miss
+
+![](../../4_ising/figs/mc_gmm.png){.nostretch width="74%" fig-align="center"}
+
+- Only about 15% of the uniform samples land where $f > 0.1$
+- The rest contribute almost nothing, yet they still cost a function call
+
+## The sphere vanishes inside the cube
+
+![](../../4_ising/figs/mc_hypersphere.png){.nostretch width="88%" fig-align="center"}
+
+- $d = 15$: one pebble in $10^5$ lands inside. Relative error $\sqrt{(1-p)/(pN)}$
+- The rate is still $1/\sqrt{N}$. It is $\sigma$ that uniform sampling ruins
+
+## Two knobs
+
+$$\varepsilon = \frac{\sigma}{\sqrt{n}}$$
+
+| Knob | What it does | How |
+|:--|:--|:--|
+| Increase $n$ | shrink $1/\sqrt{n}$ | throw more samples (brute force) |
+| Decrease $\sigma$ | shrink the prefactor | sample where the integrand matters |
+
+- A Boltzmann factor at low $T$ is sharply peaked: uniform samples land where $e^{-\beta E}\approx 0$
+- The second knob is **importance sampling**
+
+## Importance sampling
+
+**1. Want** an average under $p$, which is hard to sample
+
+**2. Multiply and divide** by an easy density $q$
+
+$$I = \int h(x)\,p(x)\,dx = \int h(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx$$
+
+**3. Sample** from $q$ and reweight
+
+::: {.keyeq}
+$$I \approx \frac{1}{n}\sum_{i=1}^{n}\frac{p(y_i)}{q(y_i)}\,h(y_i), \qquad y_i \sim q$$
+:::
+
+## A better proposal, a smaller σ
+
+![](../../4_ising/figs/mc_importance.png){.nostretch width="80%" fig-align="center"}
+
+- Same $n$, same answer on average. Spread of the weights: **4.7** (uniform) against **1.3** (Gaussian)
+- The best $q$ looks like the integrand: the weights $p/q$ become nearly constant
+
+## Rejection sampling
+
+::: {.keyeq}
+$$x \sim U(0, L_x),\quad y \sim U(0, L_y): \qquad \text{accept } x \text{ if } y \leq f(x)$$
+:::
+
+:::: {.columns}
+::: {.column width="52%"}
+![](../../4_ising/figs/mc_rejection.png){width="100%"}
+:::
+::: {.column width="48%"}
+
+- The accepted $x$ are distributed as $f(x)$
+- $f$ may be unnormalized
+- Acceptance rate: area under $f$ over area of the box
+:::
+::::
+
+## Where this leads
+
+- Uniform sampling: fine in low dimension, hopeless for $10^{23}$ coordinates
+- Importance sampling: needs a good $q$, which is the hard part
+- Rejection sampling: the acceptance rate collapses in high dimension
+- **Next**: let a Markov chain find the important region by itself, the **Metropolis algorithm**
+
+# Takeaway {.center}
+
+> A Monte Carlo estimate is an average over random samples: $\int f\,dx \approx \frac{1}{n}\sum_i f(x_i)/p(x_i)$ with $x_i \sim p$. Its error is $\sigma/\sqrt{n}$ in any dimension, which is why it beats grids that need $n^d$ points, and why one more digit costs a hundred times more samples. The prefactor $\sigma$ is ours to reduce: sample where the integrand is large and reweight by $p/q$. Uniform sampling fails when the integrand lives in a tiny part of the volume, and that failure is the reason for Markov chain Monte Carlo.

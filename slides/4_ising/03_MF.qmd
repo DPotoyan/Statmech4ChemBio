@@ -1,0 +1,229 @@
+---
+title: "Mean Field Theory"
+subtitle: "Chem 5630 · Lecture 4.4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## The idea: replace neighbors by their average
+
+$$\langle s_i s_j\rangle \;\approx\; \langle s_i\rangle\langle s_j\rangle = m^2$$
+
+- Each spin stops seeing its fluctuating neighbors and sees only the **average** magnetization $m$
+- A many-body problem becomes a **one-spin** problem in an effective field $Jqm + h$
+- $q$: number of nearest neighbors (4 on the square lattice, 6 on the cubic)
+- The price: every **correlation** between spins is thrown away
+
+## One spin in a mean field
+
+**1. Effective field** on any spin: $\;Jqm + h$
+
+**2. One-spin partition function**: $\;z = e^{\beta(Jqm + h)} + e^{-\beta(Jqm + h)}$
+
+**3. Its average** must be the $m$ we started from
+
+::: {.keyeq}
+$$m = \tanh\big(\beta(Jqm + h)\big)$$
+:::
+
+- A **self-consistent** equation: $m$ appears on both sides
+
+## Free energy of a macrostate m
+
+Fix the magnetization $m$: a fraction $p_\pm = (1 \pm m)/2$ of spins point up or down
+
+- **Energy**: $\;E = -N\left[\tfrac{1}{2}Jq\,m^2 + hm\right]$
+- **Entropy**: the mixing entropy of $p_+$ and $p_-$
+
+::: {.keyeq}
+$$\frac{F}{Nk_BT} = -\frac{Jq}{2k_BT}m^2 - \frac{h}{k_BT}m + \sum_{\pm}\frac{1 \pm m}{2}\ln\frac{1 \pm m}{2}$$
+:::
+
+- Energy wants $|m| = 1$, entropy wants $m = 0$
+
+## The shape of f(m) decides the phase
+
+![](../../4_ising/figs/mf_free_energy.png){.nostretch width="50%" fig-align="center"}
+
+- **Above $T_c$**: one minimum at $m = 0$, a paramagnet
+- **Below $T_c$**: two equal minima at $\pm m^*$, and the system must choose one
+
+## The critical temperature
+
+The curvature at $m = 0$ changes sign
+
+$$\frac{\partial^2 f}{\partial m^2}\bigg|_{m=0} = 1 - \frac{Jq}{k_BT} = 0$$
+
+::: {.keyeq}
+$$T_c = \frac{qJ}{k_B}$$
+:::
+
+- More neighbors or a stronger coupling: order survives to a higher temperature
+
+## Predict: is the true T~c~ higher or lower?
+
+Mean field says $k_BT_c = 4J$ for the square lattice. The Monte Carlo of last lecture knows the exact answer.
+
+::: {.fragment}
+- **Lower**: Onsager's exact value is $k_BT_c = 2.269\,J$
+- Fluctuations, which mean field ignores, work against order
+- In 1D they win completely: mean field predicts $T_c = 2J/k_B$, and there is **no transition** at all
+:::
+
+## Solving it graphically
+
+![](../../4_ising/figs/mf_graphical.png){.nostretch width="82%" fig-align="center"}
+
+- Solutions are the **crossings** of $y = m$ and $y = \tanh(T_c m/T)$
+- Below $T_c$ the slope at the origin exceeds 1: three crossings, and $m = 0$ turns unstable
+
+## Live: the mean-field Ising model
+
+```{=html}
+<div id="mi-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/meanfield_ising.mjs";
+  const opts = { fontSize: "19px", T: 1.3, h: 0, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("mi-live") });
+</script>
+```
+
+## Example: the magnetization just below T~c~
+
+::: {.worked}
+At $h = 0$ the condition reads $\tanh^{-1}(m) = \dfrac{T_c}{T}\,m$. How does $m$ grow as $T$ drops below $T_c$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\tanh^{-1}(m) \approx m + \tfrac{1}{3}m^3 \quad\Longrightarrow\quad \Big(1 - \frac{T_c}{T}\Big)m + \tfrac{1}{3}m^3 = 0$$
+
+$$m = \pm\sqrt{\frac{3(T_c - T)}{T_c}} \;\sim\; (T_c - T)^{1/2}$$
+:::
+
+- The exponent $\beta = \tfrac{1}{2}$: continuous at $T_c$, with an infinite slope
+
+::::
+
+## The phase diagram
+
+![](../../4_ising/figs/mf_phase_diagram.png){.nostretch width="74%" fig-align="center"}
+
+- Below $T_c$ the line $h = 0$ is **first order**: $m$ jumps from $-m^*$ to $+m^*$
+- The line ends at the **critical point**, where the jump shrinks to zero
+
+## Landau theory: the universal form
+
+:::: {.columns}
+::: {.column width="50%"}
+![](../../4_ising/figs/mf_landau.png){width="100%"}
+:::
+::: {.column width="50%"}
+
+Expand $f(m)$ around $m = 0$
+
+::: {.keyeq}
+$$f(\phi) = \tfrac{1}{2}a(T)\,\phi^2 + \tfrac{1}{4}b\,\phi^4$$
+:::
+
+- $a \propto (T - T_c)$ changes sign at the transition
+- Needs only the **symmetry** of $\phi$ and a smooth $f$
+:::
+::::
+
+## Mean-field exponents
+
+::: {.keyeq}
+$$\beta = \tfrac{1}{2}, \qquad \gamma = 1, \qquad \alpha = 0, \qquad \delta = 3$$
+:::
+
+- $m \sim (T_c - T)^{\beta}$, $\ \chi \sim |T - T_c|^{-\gamma}$, and $m \sim h^{1/\delta}$ on the critical isotherm
+- The **same** for magnets, alloys and polymer solutions: any $a\phi^2 + b\phi^4$ gives them
+- Quantitatively wrong near the critical point, where the neglected fluctuations dominate
+
+## Dynamics: Cahn–Hilliard
+
+Add a gradient penalty $\tfrac{1}{2}\varepsilon^2|\nabla\phi|^2$ and let $\phi$ flow down the free energy
+
+::: {.keyeq}
+$$\partial_t\phi = \nabla^2\mu, \qquad \mu = \frac{\delta F}{\delta\phi} = -\varepsilon^2\nabla^2\phi + a\phi + b\phi^3$$
+:::
+
+- The outer Laplacian **conserves** the total $\phi$: material moves, it is not created
+- In code, two lines per time step:
+
+```python
+mu = -epsilon**2 * laplacian(phi_field) + f_prime_land(phi_field)
+phi_field += dt * laplacian(mu)
+```
+
+## Spinodal decomposition
+
+![](../../4_ising/figs/mf_cahn_hilliard.png){.nostretch width="92%" fig-align="center"}
+
+- Noise grows into a pattern with one wavelength, then saturates at the two minima
+- Interfaces cost free energy, so the domains **coarsen**
+
+## Flory–Huggins: mean field for a mixture
+
+Order parameter: the volume fraction $\phi$ of species A. Mixing entropy plus a contact energy $\chi\,\phi(1 - \phi)$
+
+::: {.keyeq}
+$$\frac{f(\phi)}{k_BT} = \phi\ln\phi + (1 - \phi)\ln(1 - \phi) + \chi\,\phi(1 - \phi)$$
+:::
+
+- $\chi$: how much A dislikes B, and $\chi \sim 1/T$
+- One well for small $\chi$, two wells beyond the critical point $\chi_c = 2$, $\phi_c = \tfrac{1}{2}$
+
+## Where is the mean field?
+
+![](../../4_ising/figs/mf_random_mixing.png){.nostretch width="78%" fig-align="center"}
+
+- **Random mixing**: every site independent, so a bond is A–B with probability $2\phi(1 - \phi)$
+- A real mixture near demixing has far fewer unlike contacts than that
+
+## From f(φ) to coexistence
+
+::: {.keyeq}
+$$f'(\phi_1) = f'(\phi_2) = \frac{f(\phi_2) - f(\phi_1)}{\phi_2 - \phi_1}$$
+:::
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../4_ising/figs/mf_common_tangent.png){width="100%"}
+:::
+::: {.column width="54%"}
+
+- **Binodal**: the common tangent, the coexisting compositions
+- **Spinodal**: $f''(\phi) = 0$, where the mixture turns unstable
+- In between: **metastable**, needs nucleation
+:::
+::::
+
+## The phase diagram emerges
+
+![](../../4_ising/figs/mf_chi_sweep.png){.nostretch width="72%" fig-align="center"}
+
+- Raising $\chi$ is cooling: $T/T_c = \chi_c/\chi$
+- Each double well contributes one horizontal slice of the miscibility gap
+
+# Takeaway {.center}
+
+> Mean field replaces every neighbor by the average, so a many-body problem becomes one spin in a field it helps create: $m = \tanh(\beta(Jqm + h))$. The same result follows from minimizing a free energy $f(m)$ whose single well splits in two at $T_c = qJ/k_B$. Near the transition every such theory reduces to Landau's $a\phi^2 + b\phi^4$, which is why magnets and mixtures share the exponents $\beta = \tfrac{1}{2}$, $\gamma = 1$, $\delta = 3$. For a mixture the recipe is Flory–Huggins: the common tangent gives the binodal, $f'' = 0$ the spinodal, and Cahn–Hilliard the dynamics between them. Mean field overestimates order because it ignores fluctuations, but it is the first tool for any new phase transition.
