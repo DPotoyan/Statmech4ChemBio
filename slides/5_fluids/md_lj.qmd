@@ -1,0 +1,227 @@
+---
+title: "MD and MC Simulations of Fluids"
+subtitle: "Chem 5630 · Lecture 5.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../5_fluids/figs
+---
+
+## The Lennard-Jones fluid
+
+::: {.keyeq}
+$$u(r) = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right]$$
+:::
+
+- Steep repulsion, weak attraction, minimum of depth $\varepsilon$ at $r = 2^{1/6}\sigma$
+- **Reduced units**: lengths in $\sigma$, energies in $\varepsilon$, masses in $m$
+- Time unit $\tau = \sigma\sqrt{m/\varepsilon}$: 2.16 ps for argon, and $T^* = 1$ is 120 K
+- **Cutoff**: pairs beyond $r_c \approx 2.5\,\sigma$ are ignored
+
+## Periodic boundary conditions
+
+![](../../5_fluids/figs/pbc1.png){.nostretch width="56%" fig-align="center"}
+
+- 108 particles in a box with walls would be mostly **surface**
+- Surround the box with copies of itself: leave through one face, re-enter through the opposite one
+
+## Minimum image convention
+
+![](../../5_fluids/figs/pbc2.png){.nostretch width="50%" fig-align="center"}
+
+- Each particle interacts with the **closest image** of every other particle
+
+```python
+r_vec = (r_vec + L / 2) % L - L / 2
+```
+
+## Example: how large can the cutoff be?
+
+::: {.worked}
+$N = 108$ particles at density $\rho = 0.88$ in a cubic box. What is the box length, how many pairs are there, and is $r_c = 2.5$ allowed?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$L = \left(\frac{N}{\rho}\right)^{1/3} = \left(\frac{108}{0.88}\right)^{1/3} = 4.97, \qquad \frac{N(N-1)}{2} = 5778 \text{ pairs}$$
+:::
+
+- A particle must never see **two images** of the same neighbor: $\;r_c \le L/2 = 2.485$
+- So $r_c = 2.5$ is slightly too large for this box, and the code uses $L/2$
+
+::::
+
+## The MD loop
+
+```python
+forces = compute_forces(pos)                 # all N(N-1)/2 pairs: the expensive step
+for step in range(nsteps):
+    vel += 0.5 * dt * forces                 # half kick
+    pos  = (pos + dt * vel) % L              # drift, then fold back into the box
+    forces = compute_forces(pos)             # one force evaluation per step
+    vel += 0.5 * dt * forces                 # half kick
+    if step < n_thermalize:
+        vel *= np.sqrt(T_target / T_now)     # velocity rescaling
+```
+
+- **Velocity Verlet**, the integrator of last lecture, now for $3N$ coordinates
+- $\Delta t = 0.005\,\tau$, about 10 fs for argon
+
+## Start on a lattice, then melt it
+
+![](../../5_fluids/figs/lj_snapshots.png){.nostretch width="92%" fig-align="center"}
+
+- An **FCC lattice** guarantees that no two particles overlap at the start
+- The lattice is not the liquid: it has to melt before anything is measured
+
+## Thermalize, then produce
+
+![](../../5_fluids/figs/lj_diagnostics.png){.nostretch width="62%" fig-align="center"}
+
+- **Gray band**: velocities rescaled every step while the crystal melts
+- **After**: no rescaling, constant energy (NVE). This is the part we analyze
+
+## Predict: what happens when rescaling stops?
+
+The thermostat is switched off at $t = 10$. What do the total energy and the temperature do next?
+
+::: {.fragment}
+- **Total energy**: constant, to better than one part in a thousand
+- **Temperature**: keeps fluctuating, by about 5%, around a value *near* the target
+- Rescaling was the only thing that changed the energy; Newton's equations conserve it
+:::
+
+## Temperature is measured, not set
+
+::: {.keyeq}
+$$T(t) = \frac{2K(t)}{(3N - 3)\,k_B}$$
+:::
+
+- $3N - 3$ degrees of freedom: the total momentum is fixed at zero
+- Fluctuations of order $1/\sqrt{N}$, smaller than the canonical $\sqrt{2/3N}$
+- The average lands within a few percent of the target, not on it: the energy is frozen at the instant the thermostat stops
+
+## Structure: the radial distribution function
+
+:::: {.columns}
+::: {.column width="56%"}
+![](../../5_fluids/figs/lj_gr_md.png){width="100%"}
+:::
+::: {.column width="44%"}
+
+- Histogram of pair distances, divided by the ideal-gas count
+- **No one** inside the core
+- First shell at $r \approx 1.1$, second at $r \approx 2.1$
+- Only meaningful up to $L/2$
+:::
+::::
+
+## Pressure from the virial
+
+::: {.keyeq}
+$$P = \rho k_BT + \frac{1}{3V}\Big\langle \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij} \Big\rangle$$
+:::
+
+- Ideal gas plus the **virial** of the pair forces, already computed in the force loop
+- At $\rho = 0.88$, $T = 1.0$: $\;P \approx 3.4$, about 1400 bar for argon
+- The cutoff drops the attraction beyond $r_c$: **tail corrections** lower $P$ by 0.8 and $U/N$ by 0.5
+
+## Live: a Lennard-Jones fluid
+
+```{=html}
+<div id="lj-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/lj_fluid.mjs";
+  const opts = { fontSize: "19px", T: 0.4, rho: 0.9, N: 64, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("lj-live") });
+</script>
+```
+
+## Diffusion from the mean squared displacement
+
+::: {.keyeq}
+$$\big\langle |\mathbf{r}(t) - \mathbf{r}(0)|^2 \big\rangle \;\to\; 6Dt$$
+:::
+
+![](../../5_fluids/figs/lj_msd.png){.nostretch width="71%" fig-align="center"}
+
+- Short times: free flight, $\propto t^2$. Long times: random walk, $\propto t$, and the slope gives $D$
+
+## Monte Carlo on the same fluid
+
+```python
+old_pos, old_e = pos[i].copy(), particle_energy(i)     # N - 1 pair energies, no forces
+pos[i] = (old_pos + (rng.random(3) - 0.5) * 2 * max_disp) % L
+new_e = particle_energy(i)
+if rng.random() > np.exp(-beta * (new_e - old_e)):
+    pos[i] = old_pos                         # reject: put the particle back
+```
+
+- One particle, one random displacement, the **Metropolis** rule
+- No velocities, no time step: $T$ is an **input**
+- `max_disp` is tuned so that roughly half of the moves are accepted
+
+## Predict: MD or MC?
+
+The same fluid, simulated both ways. Which method can give each of these?
+
+$$g(r) \qquad\qquad P \qquad\qquad D$$
+
+::: {.fragment}
+- $g(r)$ and $P$ are **static**: averages over configurations, so **both** methods give them
+- $D$ is **dynamic**: it needs a clock, so **only MD** gives it
+:::
+
+## Same state point, two methods
+
+:::: {.columns}
+::: {.column width="56%"}
+![](../../5_fluids/figs/lj_gr_md_mc.png){width="100%"}
+:::
+::: {.column width="44%"}
+
+| | $U/N$ | $P$ |
+|:--|:--|:--|
+| MD | $-5.51$ | $3.40$ |
+| MC | $-5.50 \pm 0.02$ | $3.4 \pm 0.1$ |
+
+- Time average and chain average **agree**
+- Start MC from the melted MD configuration: from the lattice it needs over 1000 sweeps to melt
+:::
+::::
+
+## A tagged particle
+
+![](../../5_fluids/figs/lj_tagged.png){.nostretch width="88%" fig-align="center"}
+
+- **MD**: inertia, collisions, a smooth path in real time
+- **MC**: sits still until a move is accepted, then jumps. The axis counts sweeps, not time
+
+## MC and MD compared
+
+| Monte Carlo | Molecular dynamics |
+|:---|:---|
+| A chain of configurations, no real time | A trajectory in real time |
+| Canonical by construction: $T$ is an input | Microcanonical: $T$ is measured |
+| Nothing conserved along the chain | Energy and momentum conserved |
+| Needs only energies | Needs forces and an integrator |
+| Static properties: $g(r)$, $U$, $P$ | Static properties and dynamics: $D$, viscosity |
+
+# Takeaway {.center}
+
+> A hundred particles with periodic boundaries and the minimum image convention stand in for a bulk fluid, as long as the cutoff stays below $L/2$. An MD run thermalizes with a thermostat until the starting lattice has melted, then runs at constant energy; the kinetic energy gives $T$, the virial gives $P$, the pair histogram gives $g(r)$, and the slope of the mean squared displacement gives $D$. Metropolis Monte Carlo on the same fluid reproduces every static average without forces or a time step, but it has no clock: only MD gives dynamics.

@@ -1,0 +1,235 @@
+---
+title: "Phase Transitions: A Bird's-Eye View"
+subtitle: "Chem 5630 · Lecture 4.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## Phases and phase diagrams
+
+:::: {.columns}
+::: {.column width="48%"}
+![](../../4_ising/figs/phase-diagram.png){width="100%"}
+:::
+::: {.column width="52%"}
+
+- A **phase**: uniform density, magnetization, structure
+- **Path B** crosses the coexistence line: an abrupt transition
+- **Path A** stays in one phase: no transition
+- **Path C** goes around the critical point: gradual change, no transition
+:::
+::::
+
+## Curie, 1895: magnets have a transition
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../4_ising/figs/Curie.png){width="100%"}
+:::
+::: {.column width="54%"}
+
+- Magnetization falls with temperature and **vanishes** at $T_{\text{Curie}}$
+- A sharp transition, with its origin at the atomic scale
+- Lenz (1920) and Ising (1924): a lattice of two-state dipoles
+- Peierls (1936), Onsager (1944), Wilson (1970s)
+:::
+::::
+
+## The Ising model
+
+::: {.keyeq}
+$$H([s]) = -J\sum_{\langle ij\rangle} s_i s_j \;-\; h\sum_i s_i, \qquad s_i = \pm 1$$
+:::
+
+- $J > 0$: neighbors lower the energy by pointing the same way
+- $h$: external field, favors one direction
+- $\langle ij\rangle$: nearest neighbors only
+- The "hydrogen atom" of phase transitions: the simplest model that has one
+
+## Predict: what does the lattice look like?
+
+The energy wants every spin aligned. The entropy wants every spin random.
+
+- **High $T$**: what pattern?
+- **Low $T$**: what pattern?
+- **In between**: is there a temperature where the pattern has no typical size?
+
+Decide, then watch the lattice on the next slide.
+
+## Live: cool the lattice through T_c
+
+```{=html}
+<div id="im-live-pt" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/ising_metropolis.mjs";
+  const opts = { fontSize: "19px", L: 64, T: 2.27, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("im-live-pt") });
+</script>
+```
+
+## Two kinds of transition
+
+:::: {.columns}
+::: {.column width="52%"}
+![](<../../4_ising/figs/1st_2nd_Ising (1).png>){width="100%"}
+:::
+::: {.column width="48%"}
+
+- **Path 1**, across $H = 0$ below $T_c$: $M$ **jumps**. First order, with latent heat and coexistence
+- **Path 2**, through $T_c$: $M$ vanishes **continuously**. No latent heat
+- Continuous: the derivatives, $\chi$ and $C_V$, diverge instead
+:::
+::::
+
+## Near T_c the correlation length diverges
+
+![](../../4_ising/figs/crit1.png){.nostretch width="52%" fig-align="center"}
+
+- $\xi$: the distance over which spins know about each other
+- At $T_c$: clusters of **every size**, no typical length left
+
+## Critical exponents
+
+Near $T_c$ everything follows a power law
+
+::: {.keyeq}
+$$m \sim (T_c - T)^{\beta}, \qquad \chi \sim |T - T_c|^{-\gamma}, \qquad C_V \sim |T - T_c|^{-\alpha}, \qquad \xi \sim |T - T_c|^{-\nu}$$
+:::
+
+- Four exponents, not independent: $\alpha + 2\beta + \gamma = 2$ and $d\,\nu = 2 - \alpha$
+- 2D Ising, exact: $\beta = 1/8$, $\gamma = 7/4$, $\nu = 1$, $\alpha = 0$ (a logarithm)
+
+## The exponents depend on dimension
+
+![](../../4_ising/figs/crit3.png){.nostretch width="56%" fig-align="center"}
+
+- $d \geq 4$: the mean-field values (the mean-field lecture)
+- Check the 2D column: $0 + 2\cdot\tfrac{1}{8} + \tfrac{7}{4} = 2$
+
+## Universality
+
+![](../../4_ising/figs/crit4.png){.nostretch width="54%" fig-align="center"}
+
+- Magnet, fluid, mixture: a coexistence line ending in a **critical point**
+- Same dimension and same symmetry: the **same exponents**
+
+## Universality in the data
+
+:::: {.columns}
+::: {.column width="50%"}
+![](../../4_ising/figs/gas-universality.png){width="92%"}
+:::
+::: {.column width="50%"}
+![](../../4_ising/figs/universality-ising.png){width="92%"}
+:::
+::::
+
+- Different fluids, and different magnets, fall on one curve in reduced variables
+- As $\xi \to \infty$ the microscopic details average away
+
+## Response is fluctuation
+
+With $F(T, B) = -k_BT\ln Z$ and $dF = -S\,dT - M\,dB$:
+
+::: {.keyeq}
+$$M = -\left(\frac{\partial F}{\partial B}\right)_T, \qquad \chi = \frac{\langle M^2\rangle - \langle M\rangle^2}{k_BT}, \qquad C_V = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}$$
+:::
+
+- Diverging $\chi$ and $C_V$ mean diverging **fluctuations**
+- Correlations decay as $c(r) \sim e^{-r/\xi}$, and $\xi \to \infty$ at $T_c$
+
+## Beyond magnetism
+
+Any binary variable with local interactions:
+
+- **Alloys and lattice gases**: site holds atom A or B, or is full or empty
+- **Spin glasses**: random couplings $J_{ij}$ of both signs
+- **Biomolecules**: helix or coil, bound or unbound (hemoglobin)
+- **Neural networks**: Hopfield model, Boltzmann machines
+- **Epidemics and opinions**: infected or susceptible
+
+## Predict: does a chain order?
+
+A 1D chain of $N$ spins with $J > 0$, at a low but nonzero temperature.
+
+- Every bond prefers aligned neighbors
+- Is there a temperature below which the chain is magnetized, as in 2D?
+
+Vote, then count the cost of flipping a block of spins.
+
+## Peierls argument in 1D
+
+$$+ + + + + \;\boxed{-} - - - \boxed{-}\; + + + + +$$
+
+**1. Energy**: two domain walls, each breaks one bond: $\;\Delta E = 4J$
+
+**2. Entropy**: the walls can sit on $\sim N^2/2$ pairs of bonds: $\;\Delta S \approx 2k_B\ln N$
+
+::: {.keyeq}
+$$\Delta F = 4J - 2k_BT\ln N \;<\; 0 \quad \text{for large } N$$
+:::
+
+- Entropy wins at **every** $T > 0$: no order, no transition
+
+## Example: Peierls argument in 2D
+
+::: {.worked}
+In 2D a flipped domain is enclosed by a contour of $L$ bonds. About $3^L$ contours of that length exist. Find $\Delta F$ and the temperature where it changes sign.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Delta E = 2J\,L, \qquad \Delta S \approx k_B\,L\ln 3 \quad\Longrightarrow\quad \Delta F = L\left(2J - k_BT\ln 3\right)$$
+
+$$T_c \approx \frac{2J}{k_B\ln 3} = 1.82\,J/k_B \qquad\qquad \text{Onsager, exact: } 2.27\,J/k_B$$
+:::
+
+- Now the energy cost **grows with the wall**: order survives below $T_c$
+
+::::
+
+## The 1D model, exactly
+
+Each bond contributes one factor, $T_{ss'} = e^{\beta[Jss' + h(s + s')/2]}$, a $2\times 2$ **transfer matrix**
+
+::: {.keyeq}
+$$Z = \text{Tr}\,\mathbf{T}^N = \lambda_+^N + \lambda_-^N \;\approx\; \lambda_+^N, \qquad f = -k_BT\ln\lambda_+$$
+:::
+
+- At $h = 0$: $\lambda_+ = 2\cosh\beta J$ and $\lambda_- = 2\sinh\beta J$
+- $\lambda_+$ is smooth for every finite $T$, so $f$ has **no singularity**
+
+## 1D: smooth at every temperature
+
+![](../../4_ising/figs/pt_ising_1d.png){.nostretch width="48%" fig-align="center"}
+
+- No spontaneous magnetization, a broad bump in $C_V$
+- $\chi$ grows only as $T \to 0$
+
+## 2D: count all 65,536 states
+
+![](../../4_ising/figs/pt_exact_4x4.png){.nostretch width="48%" fig-align="center"}
+
+- A $4\times 4$ lattice, enumerated exactly: peaks in $C_V$ and $\chi$ near $T_c$
+- Larger lattices sharpen them, but need Monte Carlo (the next two lectures)
+
+# Takeaway {.center}
+
+> A first-order transition jumps; a continuous one does not, but near its critical point the correlation length diverges and every response follows a power law. The exponents depend only on dimension and symmetry, which is why magnets, fluids and mixtures share them. The Ising model, $H = -J\sum s_is_j - h\sum s_i$, is the simplest model with such a point. Peierls' counting shows why: in 1D a domain wall costs a fixed $4J$ against an entropy $\ln N$, so order never survives, while in 2D both grow with the wall and a finite $T_c$ appears. The 1D transfer matrix and a $4\times4$ enumeration confirm both conclusions.
