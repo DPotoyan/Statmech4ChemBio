@@ -1,0 +1,259 @@
+---
+title: "Binding and Cooperativity"
+subtitle: "Chem 5630 · Lecture 3.5"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## A protein is a small open system
+
+- **System**: one macromolecule with $n$ binding sites
+- **Reservoir**: free ligand X at concentration $x$, which sets $\mu = \mu^\circ + k_BT \ln (x/c^\circ)$
+- **States**: which sites are occupied
+
+::: {.keyeq}
+$$\Xi = \sum_{N=0}^{n} Z_N\, e^{\beta\mu N} \;\;\longrightarrow\;\; \Xi(x) = \sum_{N=0}^{n} w_N\, x^N, \qquad p_N = \frac{w_N\, x^N}{\Xi}$$
+:::
+
+- The grand partition function of one molecule is a polynomial in $x$: the **binding polynomial**
+- A model of binding is a list of $n$ numbers, $w_1 \dots w_n$
+
+## Two derivatives give everything
+
+::: {.keyeq}
+$$\langle N \rangle = \frac{\partial \ln \Xi}{\partial \ln x}, \qquad \sigma_N^2 = \frac{\partial \langle N \rangle}{\partial \ln x}$$
+:::
+
+- Same relations as for the particle number in lecture 3.3, with $\beta\mu \to \ln x$
+- $\langle N \rangle$ against $x$ is the **binding curve**
+- Its slope on a log axis is the **variance** of the number bound
+- A titration measures fluctuations
+
+## One site
+
+![](../../3_ensembles/figs/bd_isotherm.png){.nostretch width="86%" fig-align="center"}
+
+- $\Xi = 1 + x/K_d$, so $\theta = x/(K_d + x)$: the Langmuir isotherm again
+- Concave on a linear axis. On a log axis, 10% to 90% always takes **81-fold**
+
+## $K_d$ is a Boltzmann factor
+
+::: {.keyeq}
+$$K_d = c^\circ\, e^{\Delta G^\circ / k_BT}, \qquad \Delta G^\circ = k_BT \ln \frac{K_d}{c^\circ}$$
+:::
+
+- $\Delta G^\circ$: free energy to move one ligand from a 1 M solution onto the site
+- $K_d = 1$ nM at 298 K: $\Delta G^\circ = -51.4$ kJ/mol $= -20.7\,k_BT$
+- Every factor of 10 in $K_d$ is $RT \ln 10 = 5.7$ kJ/mol
+- At concentration $x$: $\Delta G = k_BT \ln (K_d/x)$. Dilute below $K_d$ and the complex falls apart
+
+## Predict: four sites instead of one
+
+A protein has four identical sites that do not interact. Is its binding curve steeper than the one-site curve?
+
+::: {.fragment}
+![](../../3_ensembles/figs/bd_independent.png){.nostretch width="70%" fig-align="center"}
+
+- $\Xi = (1 + x/K)^4$, so $Y = \langle N \rangle / 4 = x/(K + x)$: the **same** curve
+- Different independent sites make it **broader**, never steeper
+:::
+
+## Independent sites: counting, not interaction
+
+Stepwise constants for four identical sites, $K_N = \dfrac{N}{n - N + 1}\,K$:
+
+| ligand | 1st | 2nd | 3rd | 4th |
+|:--|:-:|:-:|:-:|:-:|
+| $K_N / K$ | 1/4 | 2/3 | 3/2 | 4 |
+
+- The first ligand has 4 sites to choose and 1 way to leave; the last has 1 and 4
+- These **statistical factors** are not cooperativity
+- $\langle N \rangle = \sum_j x/(K_j + x)$: a sum of concave curves is concave, so **no sigmoid**
+
+## Two sites that talk
+
+::: {.keyeq}
+$$\Xi = 1 + 2y + \omega\,y^2, \qquad y = x/K, \qquad \omega = e^{-\Delta g / k_BT}$$
+:::
+
+![](../../3_ensembles/figs/bd_two_site.png){.nostretch width="88%" fig-align="center"}
+
+- $\omega > 1$: the half-filled molecule disappears, and the curve turns sigmoidal ($\omega > 2$)
+
+## The Hill coefficient is a fluctuation
+
+::: {.keyeq}
+$$n_H = \frac{d \ln [Y/(1-Y)]}{d \ln x} = \frac{\sigma_N^2}{n\,Y(1-Y)}$$
+:::
+
+- Variance of the number bound, relative to $n$ independent sites at the same $Y$
+- $n_H = 1$: sites fluctuate independently
+- $n_H > 1$: sites fill and empty **together**
+- $n_H < 1$: negative cooperativity, or simply different sites
+
+## Predict: how large can $n_H$ be?
+
+A molecule has $n$ sites and any interaction you like. What is the largest Hill coefficient?
+
+::: {.fragment}
+![](../../3_ensembles/figs/bd_hill.png){.nostretch width="66%" fig-align="center"}
+
+- Largest variance: only empty and full molecules, $\sigma_N^2 = n^2\,Y(1-Y)$, so $n_H \le n$
+- That limit is the **Hill equation**, $Y = x^n/(K^n + x^n)$, from $\Xi = 1 + (x/K)^n$
+:::
+
+## Example: two sites with $\omega = 100$
+
+::: {.worked}
+Two identical sites, with $\Delta g = -4.6\,k_BT$ when both are filled ($\omega = 100$). Where is half saturation, how often is the molecule half filled there, and what is $n_H$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$y_{1/2} = \frac{1}{\sqrt{\omega}} = 0.1, \quad\; p_1 = \frac{1}{1 + \sqrt{\omega}} = 0.09, \quad\; n_H = 2\,(1 - p_1) = 1.82$$
+:::
+
+- Half saturation where empty and full have equal weight: $\omega y^2 = 1$
+- 91% of molecules are empty or full. $n_H$ is twice that fraction
+
+::::
+
+## Where does the interaction come from?
+
+Hemoglobin's four sites are far apart. Monod, Wyman and Changeux (1965): they talk through the **conformation** of the whole protein
+
+- Two conformations, **T** and **R**. All sites switch together
+- Without ligand T wins: $L = p_{T_0}/p_{R_0} \gg 1$
+- Sites are independent within a conformation. R binds tightly ($K_R$), T weakly ($K_T = K_R/c$, $c < 1$)
+
+::: {.keyeq}
+$$\Xi = (1 + \alpha)^n + L\,(1 + c\,\alpha)^n, \qquad \alpha = x/K_R$$
+:::
+
+## Each ligand tips the balance
+
+::: {.keyeq}
+$$\frac{p(R, N)}{p(T, N)} = \frac{1}{L\,c^{N}}$$
+:::
+
+For $L = 10^4$ and $c = 0.01$:
+
+| ligands bound | 0 | 1 | 2 | 3 | 4 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| odds of R | $10^{-4}$ | $10^{-2}$ | $1$ | $10^{2}$ | $10^{4}$ |
+
+- Each ligand favors R by $k_BT \ln (1/c) = 4.6\,k_BT$
+- Neither conformation is cooperative. The **sum** is
+
+## Hemoglobin against myoglobin
+
+![](../../3_ensembles/figs/bd_mwc.png){.nostretch width="82%" fig-align="center"}
+
+- MWC, $n = 4$: half saturation at 26 torr, $n_H = 3.0$. Delivers **36%** between lungs and tissue
+- One site with the same midpoint: 26%. One site as tight as myoglobin: 6%
+
+## Predict: the typical molecule at half saturation
+
+On average two of the four sites are filled. How many ligands does a typical molecule carry?
+
+::: {.fragment}
+![](../../3_ensembles/figs/bd_occupancy.png){.nostretch width="72%" fig-align="center"}
+
+- MWC: two is the **least** likely number. 20 000 sampled molecules: variance 3.03 times binomial
+- Exact slope of the Hill plot: 3.01
+:::
+
+## Live: the MWC molecule
+
+```{=html}
+<div id="mw-binding" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/mwc_binding.mjs";
+  const opts = { fontSize: "17px", n: 4, L: 10000, c: 0.01, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("mw-binding") });
+</script>
+```
+
+## Allostery is linkage
+
+An effector A that binds only the T form: $\;L \to L\,(1 + a/K_A)$
+
+::: {.keyeq}
+$$\left(\frac{\partial \langle N_X \rangle}{\partial \ln a}\right)_{x} = \left(\frac{\partial \langle N_A \rangle}{\partial \ln x}\right)_{a} = \mathrm{cov}(N_X, N_A)$$
+:::
+
+:::: {.columns}
+::: {.column width="36%"}
+
+- Both curves come from one $\ln \Xi$
+- If A pushes X off, X pushes A off by the **same amount**
+:::
+::: {.column width="64%"}
+![](../../3_ensembles/figs/bd_linkage.png){width="100%"}
+:::
+::::
+
+## Cooperativity along a chain: helix and coil
+
+Each residue is helix (h) or coil (c). Zimm and Bragg: weight $s$ per helical residue, and one factor $\sigma \ll 1$ per helical stretch
+
+::: {.keyeq}
+$$\mathbf{M} = \begin{pmatrix} s & 1 \\ \sigma s & 1 \end{pmatrix}, \qquad Z_N = \begin{pmatrix} 0 & 1 \end{pmatrix} \mathbf{M}^{N} \begin{pmatrix} 1 \\ 1 \end{pmatrix}$$
+:::
+
+- Rows: previous residue (h, c). Columns: new residue (h, c)
+- **Starting** a helix costs $\sigma$; **extending** one costs nothing extra
+- $2^N$ sequences summed by $N$ multiplications of a $2 \times 2$ matrix
+- Long chain: $Z_N \approx \lambda_+^N$ and $\theta = \partial \ln \lambda_+ / \partial \ln s$
+
+## A small $\sigma$ sharpens the transition
+
+![](../../3_ensembles/figs/bd_helix.png){.nostretch width="90%" fig-align="center"}
+
+- Midpoint slope $1/(4\sqrt{\sigma})$: blocks of $1/\sqrt{\sigma}$ residues switch together
+- Short chains cannot pay for nucleation. Smooth for any $\sigma > 0$: no phase transition in 1D
+
+## Two-state folding: the all-or-none limit
+
+::: {.keyeq}
+$$f_U = \frac{K}{1 + K}, \qquad \ln K = -\frac{\Delta H}{R}\left(\frac{1}{T} - \frac{1}{T_m}\right), \qquad C_{\rm ex} = \frac{\sigma_H^2}{RT^2}$$
+:::
+
+![](../../3_ensembles/figs/bd_folding.png){.nostretch width="64%" fig-align="center"}
+
+- $\sigma_H^2 = \Delta H^2 f_U(1 - f_U)$: the heat capacity peak is an enthalpy **fluctuation**
+
+## Is it really two-state?
+
+A calorimeter gives $\Delta H$ twice:
+
+- **Area** under the peak: the heat absorbed, $\Delta H_{\rm cal}$
+- **Shape** of the peak, width $4RT_m^2/\Delta H$ (12 K for 300 kJ/mol): the van 't Hoff enthalpy, $\Delta H_{\rm vH} = \sqrt{4RT_m^2\,C_{\rm ex}^{\max}}$
+
+::: {.keyeq}
+$$\Delta H_{\rm vH} \le \Delta H_{\rm cal} \qquad \text{the same statement as} \qquad n_H \le n$$
+:::
+
+- Equal: the whole molecule switches as one unit
+- Smaller: it melts in pieces. Helix–coil chain: $\Delta H_{\rm vH} = \Delta h/\sqrt{\sigma}$, one block
+
+# Takeaway {.center}
+
+> A macromolecule with binding sites is a small open system, and its grand partition function is the binding polynomial $\Xi(x) = \sum_N w_N x^N$. The binding curve is $\partial \ln \Xi/\partial \ln x$ and its slope is the variance of the number bound. Independent sites give a hyperbola or something broader. Cooperativity is excess fluctuation: $n_H = \sigma_N^2/[n\,Y(1-Y)] \le n$, reached only by an all-or-none molecule. The MWC model gets it from two conformations, the helix–coil chain from a $2 \times 2$ transfer matrix, and two-state folding is the limit where the whole molecule is the cooperative unit.

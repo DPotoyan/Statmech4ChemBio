@@ -1,0 +1,252 @@
+---
+title: "Bayesian Inference and Maximum Entropy"
+subtitle: "Chem 5630 · Lecture 7.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## Statistical mechanics, run backward
+
+| | Given | Wanted |
+|:--|:--|:--|
+| **Forward** | energy function, temperature | averages, distributions, rates |
+| **Inverse** | data | the energy function, or the choice of model |
+
+- The forward problem has one answer
+- The inverse problem does not: noisy, finite data fit many models
+- The honest answer is a **probability distribution over models**
+
+## Bayes' theorem
+
+::: {.keyeq}
+$$P(\theta \mid D) = \frac{P(D \mid \theta)\, P(\theta)}{P(D)}$$
+:::
+
+- **Likelihood** $P(D \mid \theta)$: the forward problem
+- **Prior** $P(\theta)$: what we knew before the experiment
+- **Posterior** $P(\theta \mid D)$: what we know after
+- **Evidence** $P(D) = \int P(D \mid \theta) P(\theta)\, d\theta$: a normalization, for now
+
+## Data: the lifetimes of one molecule
+
+Rare barrier crossings give exponential lifetimes: $\;p(t \mid k) = k\,e^{-kt}$
+
+::: {.keyeq}
+$$L(k) = \prod_{i=1}^N k\,e^{-k t_i} = k^N e^{-k N \bar t}$$
+:::
+
+- The data enter only through $N$ and the mean lifetime $\bar t$
+- Maximum likelihood: $\hat k = 1/\bar t$
+- Flat prior: the posterior is a Gamma distribution, $\propto k^N e^{-kN\bar t}$
+
+## Predict: three lifetimes, then a hundred
+
+A molecule with $k = 1$. What do we know about $k$ after 3 lifetimes? After 100?
+
+::: {.fragment}
+![](../../7_inference/figs/bi_posterior.png){.nostretch width="86%" fig-align="center"}
+
+- After 3: anything from 0.3 to 3. After 100: a narrow peak at the truth
+:::
+
+## The posterior is a Boltzmann distribution
+
+::: {.keyeq}
+$$P(\theta \mid D) = \frac{e^{-E(\theta)}}{Z}, \qquad E(\theta) = -\ln P(D \mid \theta) - \ln P(\theta)$$
+:::
+
+- **Low energy**: explains the data and agrees with the prior
+- **Partition function** $Z = P(D)$: the evidence
+- Independent data: $E = N\,e(\theta) - \ln P(\theta)$. The energy is **extensive** in the data
+- The prior is a field that does not grow: it matters only while $N$ is small
+
+## The dictionary
+
+| Statistical mechanics | Inference |
+|:--|:--|
+| configuration $x$ | parameters $\theta$ |
+| Boltzmann distribution | posterior |
+| partition function $Z$ | evidence $P(D)$ |
+| free energy $-\ln Z$ | $-\ln P(D)$ |
+| ground state | best fit |
+| system size $N$ | number of data points $N$ |
+| fluctuations $\propto 1/\sqrt{N}$ | error bars $\propto 1/\sqrt{N}$ |
+
+## Live: a posterior sharpens
+
+```{=html}
+<div id="by-live" style="width: 980px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/bayes_update.mjs";
+  const opts = { fontSize: "17px", truth: 1.0, prior: "flat", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("by-live") });
+</script>
+```
+
+## Why it sharpens: the energy is a relative entropy
+
+::: {.keyeq}
+$$E(k) - E(\hat k) = N\, D_{\rm KL}\big(p_{\hat k}\,\|\,p_k\big), \qquad P(k \mid D) \propto e^{-N D_{\rm KL}}$$
+:::
+
+- A parameter is suppressed exponentially in $N$ times its **distance** from the best fit
+- **Large deviations** with the roles exchanged: the data are fixed, the model varies
+- $N \to \infty$: the posterior freezes into its ground state
+
+## Saddle point: the Laplace approximation
+
+Expand the energy around its minimum: $\;E \approx E(\hat\theta) + \tfrac{N}{2}\, I(\hat\theta)\,(\theta - \hat\theta)^2$
+
+::: {.keyeq}
+$$P(\theta \mid D) \approx \mathcal{N}\big(\hat\theta,\ \sigma^2\big), \qquad \sigma = \frac{1}{\sqrt{N\, I(\hat\theta)}}$$
+:::
+
+- **Fisher information** $I = -\langle \partial_\theta^2 \ln p(x \mid \theta) \rangle$: the stiffness of the well
+- Rate constant: $I = 1/k^2$, so $\sigma_k = \hat k/\sqrt{N}$
+
+## Laplace against the exact posterior
+
+![](../../7_inference/figs/bi_laplace.png){.nostretch width="94%" fig-align="center"}
+
+- $N = 5$: the exact posterior is skewed, and the Gaussian misses it
+- $N = 100$: the two coincide. A saddle point is the first term of an expansion in $1/N$
+
+## Example: twenty dwell times
+
+::: {.worked}
+A single-molecule trace gives 20 dwell times with mean 0.50 s. What is the rate constant, with an error bar?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\hat k = \frac{1}{\bar t} = 2.0\ \mathrm{s^{-1}}, \qquad \sigma = \frac{\hat k}{\sqrt{N}} = \frac{2.0}{\sqrt{20}} = 0.45\ \mathrm{s^{-1}}$$
+:::
+
+- Laplace 95% interval: 1.1 to 2.9 s⁻¹. Exact: 1.3 to 3.1 s⁻¹
+- Half the error bar costs **four times** the events
+
+::::
+
+## Predict: one state or two?
+
+$$M_1:\; k\,e^{-kt} \qquad\qquad M_2:\; w\,k_1 e^{-k_1 t} + (1 - w)\,k_2 e^{-k_2 t}$$
+
+$M_2$ contains $M_1$, so it always fits at least as well. Should we always choose it?
+
+::: {.fragment}
+- No. Apply Bayes' theorem to the **models**: compare $P(D \mid M) = Z_M$
+- Models are compared by **free energy** $-\ln Z$, not by ground-state energy
+:::
+
+## The evidence: energy against entropy
+
+One parameter, prior flat over a range $\Lambda$, saddle point:
+
+::: {.keyeq}
+$$-\ln Z \;\approx\; \underbrace{-\ln L(\hat\theta)}_{\text{energy of the best fit}} \;-\; \underbrace{\ln \frac{\sqrt{2\pi}\,\sigma}{\Lambda}}_{\text{entropy}}$$
+:::
+
+- **Occam factor** $\sqrt{2\pi}\,\sigma/\Lambda$: the fraction of the prior range that survives the data
+- Every well-determined parameter costs about $\tfrac{1}{2}\ln N$
+- **Occam's razor** follows from normalizing probabilities
+
+## One state or two: the evidence decides
+
+![](../../7_inference/figs/bi_occam.png){.nostretch width="92%" fig-align="center"}
+
+- **One state**: the extra parameters fit no better (+0.06) and lose 1.3 in $\ln Z$
+- **Two states**: the fit gains in proportion to $N$, the entropy cost only as $\ln N$
+
+## Maximum entropy gives exponential families
+
+Largest entropy with the averages $\langle f_a \rangle$ fixed:
+
+::: {.keyeq}
+$$p(x \mid \theta) = \frac{1}{Z(\theta)} \exp\Big[\sum_a \theta_a f_a(x)\Big]$$
+:::
+
+| Constraint | Conjugate $\theta$ | Distribution |
+|:--|:--|:--|
+| $\langle E \rangle$ | $-\beta$ | canonical |
+| $\langle E \rangle$, $\langle N \rangle$ | $-\beta$, $\beta\mu$ | grand canonical |
+| $\langle x \rangle$, $\langle x^2 \rangle$ | $\mu/\sigma^2$, $-1/2\sigma^2$ | Gaussian |
+
+## Maximum likelihood is moment matching
+
+Log-likelihood per sample: $\;\ell(\theta) = \sum_a \theta_a \langle f_a \rangle_{\rm data} - \ln Z(\theta)$
+
+::: {.keyeq}
+$$\frac{\partial \ell}{\partial \theta_a} = \langle f_a \rangle_{\rm data} - \langle f_a \rangle_{\theta}$$
+:::
+
+- **Data average minus model average**. At the maximum they agree
+- $\ell$ is concave: one solution, and any uphill method finds it
+- Each step needs the model average: a **forward** calculation. Next lecture: Boltzmann machines
+
+## Learning a potential from samples
+
+![](../../7_inference/figs/bi_maxent.png){.nostretch width="90%" fig-align="center"}
+
+- Two moments: a Gaussian, a harmonic well. It was never told about two wells
+- Four moments: the learned energy **is** the double well. The constraints carry the physics
+
+## Sampling a posterior: Metropolis in parameter space
+
+```python
+trial = theta + step * rng.normal(size=theta.size)     # move in parameter space
+E_new = E(trial)                                       # E = -ln(likelihood x prior)
+if rng.random() < np.exp(E_old - E_new):               # the evidence cancels, as Z did
+    theta, E_old = trial, E_new
+```
+
+- The same algorithm as for the Ising model. The walker is now the **parameters**
+- Melting curve: $f_U = 1/(1 + e^{\Delta G/RT})$, parameters $\Delta H$ and $T_m$, energy $\chi^2/2$
+- A least-squares fit finds the ground state. The posterior is the thermal distribution around it
+
+## What the samples give
+
+![](../../7_inference/figs/bi_melting.png){.nostretch width="96%" fig-align="center"}
+
+- $T_m = 329.9 \pm 0.25$ K, $\;\Delta H = 308 \pm 24$ kJ/mol (truth: 330 K, 300 kJ/mol)
+- $\Delta H$ and $\Delta S$: correlation 0.9999. **Enthalpy–entropy compensation** made by the fit
+
+## Reweighting a simulation to match experiment
+
+A simulated ensemble gets a measured average wrong. Change the weights **as little as possible**:
+
+::: {.keyeq}
+$$\min_w\; D_{\rm KL}(w \,\|\, w^0) \;\;\text{with}\;\; \sum_i w_i f(x_i) = \langle f \rangle_{\rm exp}
+\quad\Longrightarrow\quad w_i \propto w_i^0\, e^{-\lambda f(x_i)}$$
+:::
+
+- Maximum entropy again: an **exponential tilt**, one multiplier per measurement
+- It is a correction to the force field, $\Delta U = k_BT\,\lambda\, f(x)$
+- Its free energy cost is free-energy perturbation: $-k_BT \ln \langle e^{-\beta \Delta U} \rangle_0$
+
+## One measured number, the whole distribution
+
+![](../../7_inference/figs/bi_reweight.png){.nostretch width="90%" fig-align="center"}
+
+- Matching $\langle x \rangle$ moves the right-well population from 0.49 to 0.71: the true value
+- Reweighting redistributes what was sampled. It cannot create what was not
+
+# Takeaway {.center}
+
+> Inference is statistical mechanics run backward. The posterior is a Boltzmann distribution over parameters whose energy is minus the log of likelihood times prior; data make that energy extensive, so the posterior narrows as $1/\sqrt{N}$ around the best fit. Its partition function, the evidence, compares models by free energy and charges each parameter an entropy: Occam's razor. Maximum entropy turns known averages into exponential families, the ensembles among them, and fitting one is moment matching: data average minus model average.

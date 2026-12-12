@@ -1,0 +1,234 @@
+---
+title: "Fluctuation Theorems and Entropy Production"
+subtitle: "Chem 5630 · Lecture 6.4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## The second law, for one molecule
+
+::: {.keyeq}
+$$W \ge \Delta F$$
+:::
+
+- A mole of gas: the work is **one number**, the same every time
+- A bead in an optical trap, one RNA hairpin, a protein in a simulation: energies of a few $k_BT$
+- Repeat the same protocol and the work is **different every time**
+- Today: what the second law means then, and what can be said **exactly**, far from equilibrium
+
+## Work and heat along one trajectory
+
+A Brownian particle in a potential $U(x, \lambda)$; the experimenter changes $\lambda(t)$
+
+::: {.keyeq}
+$$dU = \underbrace{\frac{\partial U}{\partial \lambda}\,d\lambda}_{\text{work}} \;+\; \underbrace{\frac{\partial U}{\partial x}\,dx}_{\text{heat}}$$
+:::
+
+- **Work**: the potential moves, the particle stays
+- **Heat**: the particle moves, the potential stays
+- $\Delta U = W + Q$ for **every single trajectory**
+
+## The experiment: a trap dragged through water
+
+$$U(x, \lambda) = \tfrac{1}{2}k\,(x - \lambda)^2, \qquad \lambda(t) = L\,t/\tau, \qquad \Delta F = 0$$
+
+```python
+for lam_old, lam_new in zip(lam[:-1], lam[1:]):
+    W += U(x, lam_new) - U(x, lam_old)       # work step: the trap moves, x is frozen
+    x = relax(x, lam_new, rng)               # heat step: x moves, the trap is frozen
+```
+
+- Units: $k_BT$, trap width $\sigma = \sqrt{k_BT/k}$, relaxation time $\tau_r = m\gamma/k$
+- 1 μm bead, 1 pN/μm trap: $\sigma \approx 64$ nm, $\tau_r \approx 9$ ms
+
+## Same protocol, six different works
+
+![](../../6_kinetics/figs/ft_trajectories.png){.nostretch width="88%" fig-align="center"}
+
+- On average the bead **lags** behind the trap: the trap does work on it
+
+## Predict: can the work be less than ΔF?
+
+The trap is dragged $4\sigma$ in $8\,\tau_r$, and $\Delta F = 0$. Can a single trajectory end with $W < 0$? If so, how often?
+
+::: {.fragment}
+- **Yes.** A bead kicked ahead of the trap is pushed back by it, and the trap gains energy
+- At this speed: **17%** of all trajectories
+- Sometimes called "violations of the second law". They are not
+:::
+
+## The work is a random variable
+
+![](../../6_kinetics/figs/ft_work_dragged.png){.nostretch width="62%" fig-align="center"}
+
+- Gaussian, with $\;\sigma_W^2 = 2k_BT\,\langle W\rangle$: more dissipation, more spread
+- Every curve has a tail below $\Delta F$
+
+## Example: dragging at a given speed
+
+::: {.worked}
+The trap is dragged $L = 4\sigma$ in $\tau = 2\tau_r$. Find the mean work, its spread, and the fraction of trajectories with $W < \Delta F = 0$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle W\rangle = \frac{m\gamma L^2}{\tau}\left[1 - \frac{\tau_r}{\tau}\big(1 - e^{-\tau/\tau_r}\big)\right] = 8 \times 0.568 = 4.5\,k_BT$$
+
+$$\sigma_W = \sqrt{2k_BT\langle W\rangle} = 3.0\,k_BT, \qquad P(W<0) = \Phi\!\left(-\tfrac{4.5}{3.0}\right) = 6.6\%$$
+:::
+
+::::
+
+## The second law is about the mean
+
+![](../../6_kinetics/figs/ft_mean_work.png){.nostretch width="84%" fig-align="center"}
+
+- $\langle W\rangle \ge \Delta F$ at every speed. Dissipated work: $\;W_{\text{diss}} = \langle W\rangle - \Delta F$
+- Near equilibrium, almost **half** of the trajectories fall below $\Delta F$
+
+## The Jarzynski equality
+
+Start in equilibrium. Switch $\lambda_0 \to \lambda_1$ by **any** protocol, at **any** speed
+
+::: {.keyeq}
+$$\big\langle e^{-\beta W}\big\rangle = e^{-\beta\,\Delta F}$$
+:::
+
+- Left: measured arbitrarily far from equilibrium. Right: two equilibrium states
+- Infinitely slow: $W = \Delta F$, **thermodynamic integration**
+- Instantaneous: $\langle e^{-\beta\Delta U}\rangle_0 = e^{-\beta\Delta F}$, **free-energy perturbation**
+
+## Why it holds
+
+Isolated system, canonical start: no heat, so $W = H_1(\Gamma_\tau) - H_0(\Gamma_0)$
+
+$$\big\langle e^{-\beta W}\big\rangle = \int d\Gamma_0\,\frac{e^{-\beta H_0(\Gamma_0)}}{Z_0}\,e^{-\beta[H_1(\Gamma_\tau) - H_0(\Gamma_0)]} = \frac{1}{Z_0}\int d\Gamma_0\; e^{-\beta H_1(\Gamma_\tau)}$$
+
+::: {.fragment}
+**Liouville**: phase-space volume is conserved, $d\Gamma_0 = d\Gamma_\tau$
+
+::: {.keyeq}
+$$\big\langle e^{-\beta W}\big\rangle = \frac{Z_1}{Z_0} = e^{-\beta\Delta F}$$
+:::
+:::
+
+## The second law is a corollary
+
+**Jensen**: $\;\langle e^{-\beta W}\rangle \ge e^{-\beta\langle W\rangle}$, so
+
+::: {.keyeq}
+$$\langle W\rangle \ge \Delta F, \qquad P(W < \Delta F - \zeta) \le e^{-\beta\zeta}$$
+:::
+
+- Below $\Delta F$ by a few $k_BT$: common
+- Below $\Delta F$ by many $k_BT$: exponentially rare
+- One nanojoule is $2\times10^{11}\,k_BT$: for a piston, never
+
+## Predict: which trajectories carry the average?
+
+Fast dragging: $\langle W\rangle = 6.8\,k_BT$ and $\Delta F = 0$. Which work values contribute most to $\langle e^{-\beta W}\rangle$?
+
+::: {.fragment}
+![](../../6_kinetics/figs/ft_dominant.png){.nostretch width="70%" fig-align="center"}
+
+- Those near $W = -\langle W\rangle$: 2 trajectories out of 20 000
+:::
+
+## Exact, but hard to converge
+
+![](../../6_kinetics/figs/ft_convergence.png){.nostretch width="90%" fig-align="center"}
+
+- Needs $N \gg e^{\beta W_{\text{diss}}}$ trajectories; with fewer, the estimate is too high
+- Useful when the dissipation is a few $k_BT$, not fifteen
+
+## Live: the work histogram of a switched trap
+
+```{=html}
+<div id="jz-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/jarzynski_trap.mjs";
+  const opts = { fontSize: "18px", speed: 1, kT: 1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("jz-live") });
+</script>
+```
+
+## The Crooks fluctuation theorem
+
+**Forward**: equilibrium at $\lambda_0$, then $\lambda_0 \to \lambda_1$. $\quad$ **Reverse**: equilibrium at $\lambda_1$, then $\lambda_1 \to \lambda_0$
+
+::: {.keyeq}
+$$\frac{P_F(W)}{P_R(-W)} = e^{\beta(W - \Delta F)}$$
+:::
+
+- The two distributions **cross at** $W = \Delta F$
+- $\ln[P_F/P_R]$ against $W$: a straight line of slope $\beta$
+- Integrate over $W$: the Jarzynski equality
+
+## Crooks, checked: tightening a trap
+
+![](../../6_kinetics/figs/ft_crooks.png){.nostretch width="78%" fig-align="center"}
+
+- Stiffness $k_0 \to 4k_0$: $\;\Delta F = \tfrac{1}{2}k_BT\ln 4 = 0.69\,k_BT$, purely entropic
+- Neither distribution is Gaussian. No fitted parameter
+
+## Where it comes from: microscopic reversibility
+
+One Langevin step $x \to x'$ against its reverse, then a whole path against the reversed path
+
+::: {.keyeq}
+$$\frac{P(x \to x')}{P(x' \to x)} = e^{-\beta[U(x') - U(x)]} \qquad\Longrightarrow\qquad \frac{\mathcal{P}_F[\text{path}]}{\mathcal{P}_R[\text{reversed path}]} = e^{-\beta Q}$$
+:::
+
+- **Detailed balance**, the rule behind Metropolis, for a driven trajectory
+- Detailed balance → microscopic reversibility → Crooks → Jarzynski → second law
+
+## Dissipation is relative entropy
+
+::: {.keyeq}
+$$\langle W\rangle - \Delta F = k_BT\; D_{\mathrm{KL}}\big(\mathcal{P}_F \,\|\, \mathcal{P}_R\big) \;\ge\; 0$$
+:::
+
+- How well a movie of the process can be told from its **reverse**
+- Reversible process: the two movies look alike, nothing is dissipated
+- Given a movie with work $W$: $\;P(\text{forward}) = \dfrac{1}{1 + e^{-\beta(W - \Delta F)}}$
+- The arrow of time is blurred over a few $k_BT$
+
+## Free energies from pulling
+
+- **Single molecules**: unfold an RNA hairpin with optical tweezers, many times, far from equilibrium
+- Jarzynski average of the work (Liphardt et al., 2002); crossing of unfolding and refolding histograms (Collin et al., 2005)
+- **Steered MD**: pull a ligand out of its pocket; very fast, so very dissipative
+- Best estimators combine forward and reverse work: **Bennett acceptance ratio**
+
+## Information is a thermodynamic resource
+
+Measure the system, then choose the protocol: **feedback**, Maxwell's demon
+
+::: {.keyeq}
+$$\langle W\rangle \ge \Delta F - k_BT\,I$$
+:::
+
+- $I$: mutual information gained by the measurement. **Szilard engine**: $I = \ln 2$, work $k_BT\ln 2$ per cycle
+- **Landauer**: erasing the bit costs at least $k_BT\ln 2$. The books balance
+- Driven steady states, molecular motors: dissipation never stops
+
+# Takeaway {.center}
+
+> For a small system work is a random variable, and the second law, $\langle W\rangle \ge \Delta F$, constrains only its mean. The Jarzynski equality $\langle e^{-\beta W}\rangle = e^{-\beta\Delta F}$ holds at any switching speed and recovers equilibrium free energies from non-equilibrium work, at the price of an average dominated by rare trajectories. The Crooks theorem, $P_F(W)/P_R(-W) = e^{\beta(W - \Delta F)}$, puts $\Delta F$ at the crossing of the forward and reverse work distributions. Both follow from microscopic reversibility, the path version of detailed balance, and the dissipated work is $k_BT$ times the relative entropy between a process and its reverse.

@@ -1,0 +1,230 @@
+---
+title: "Langevin and Fokker–Planck Equations"
+subtitle: "Chem 5630 · Lecture 6.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## One trajectory is random. The ensemble is not.
+
+![](../../6_kinetics/figs/fp_ensemble.png){.nostretch width="80%" fig-align="center"}
+
+- 10 000 Brownian particles released at $x_0 = 2$ in a harmonic trap
+- Every trajectory is different; the **histogram** is smooth and reproducible
+
+## Overdamped Langevin dynamics
+
+::: {.keyeq}
+$$\dot{x} = -\frac{1}{m\gamma}\frac{dU}{dx} + \sqrt{2D}\;\eta(t), \qquad D = \frac{k_BT}{m\gamma}$$
+:::
+
+- Friction wins over inertia: the velocity is forgotten within $1/\gamma$
+- **Drift**: force times mobility $1/(m\gamma)$
+- **Noise**: white, with strength set by the diffusion coefficient $D$
+- One step: $\;x_{n+1} = x_n - \dfrac{U'(x_n)}{m\gamma}\Delta t + \sqrt{2D\Delta t}\;\xi_n$
+
+## Predict: the histogram of the ensemble
+
+All particles start at $x_0$ in the trap $U = \tfrac{1}{2}\kappa x^2$. What do the **mean** and the **width** of the histogram do?
+
+::: {.fragment}
+- **Mean**: slides to the center, as if there were no noise
+- **Width**: grows like free diffusion, $\sqrt{2Dt}$, then saturates at $\sqrt{k_BT/\kappa}$
+- The histogram obeys a deterministic equation. Which one?
+:::
+
+## Probability is conserved
+
+::: {.keyeq}
+$$\frac{\partial p}{\partial t} = -\frac{\partial J}{\partial x}$$
+:::
+
+Two things move probability, one for each term of the Langevin equation
+
+- **Drift**: the force carries the density along, $\;J_{\text{drift}} = -\dfrac{U'(x)}{m\gamma}\,p$
+- **Diffusion**: noise spreads it out (Fick's law), $\;J_{\text{diff}} = -D\,\dfrac{\partial p}{\partial x}$
+
+## The Smoluchowski equation
+
+::: {.keyeq}
+$$\frac{\partial p}{\partial t} = \frac{\partial}{\partial x}\left[\frac{1}{m\gamma}\frac{dU}{dx}\,p\right] + D\,\frac{\partial^2 p}{\partial x^2}$$
+:::
+
+- The **Fokker–Planck equation** of overdamped motion
+- $U = 0$: the diffusion equation
+- Langevin: one random $x(t)$. Fokker–Planck: the deterministic $p(x,t)$
+- With inertia: the Klein–Kramers equation for $P(x, v, t)$
+
+## Equilibrium is zero current
+
+Stationary and confined: $J = 0$ everywhere
+
+$$D\,\frac{dp}{dx} = -\frac{1}{m\gamma}\frac{dU}{dx}\,p \qquad\Longrightarrow\qquad p_{\text{eq}} \propto \exp\!\left[-\frac{U(x)}{m\gamma D}\right]$$
+
+::: {.keyeq}
+$$p_{\text{eq}} = \frac{e^{-U/k_BT}}{Z} \qquad\Longleftrightarrow\qquad D = \frac{k_BT}{m\gamma}$$
+:::
+
+- The **Einstein relation** is the condition for reaching Boltzmann
+
+## Zero current is detailed balance
+
+![](../../6_kinetics/figs/fp_current.png){.nostretch width="78%" fig-align="center"}
+
+- Drift pushes downhill, diffusion spreads back uphill
+- At equilibrium they cancel **at every point**, as in Metropolis: $p_i w_{i\to j} = p_j w_{j\to i}$
+
+## Predict: a constant force on a ring
+
+A bead on a circular track, $U(x) = U_0\cos x$, pushed around by a constant force $f$. Is the steady state the Boltzmann distribution?
+
+::: {.fragment}
+- **No.** $f$ is not the slope of any periodic potential: once around, it does the work $fL$
+- A stationary density needs only $J = \text{constant}$, not $J = 0$
+- A current flows forever, and heat goes to the bath at the rate $f\langle v\rangle$
+:::
+
+## A steady state with a current
+
+![](../../6_kinetics/figs/fp_ring.png){.nostretch width="78%" fig-align="center"}
+
+- **Non-equilibrium steady state**: stationary, but detailed balance is broken
+- Noise lets the bead move even when $f$ is below the largest slope $U_0$
+
+## The Ornstein–Uhlenbeck process
+
+Harmonic trap, $U = \tfrac{1}{2}\kappa x^2$: linear, and exactly solvable. One time scale, $\tau = m\gamma/\kappa$
+
+::: {.keyeq}
+$$\langle x(t)\rangle = x_0\,e^{-t/\tau}, \qquad \sigma^2(t) = \frac{k_BT}{\kappa}\left(1 - e^{-2t/\tau}\right)$$
+:::
+
+- $p(x,t)$ is a **Gaussian** at all times
+- Early: free diffusion, $\sigma^2 \approx 2Dt$. Late: equipartition, $\sigma^2 = k_BT/\kappa$
+- The memory of $x_0$ is lost after a few $\tau$
+
+## Ensemble against the exact solution
+
+![](../../6_kinetics/figs/fp_ou.png){.nostretch width="96%" fig-align="center"}
+
+- Points and histograms: 10 000 trajectories. Lines: the formulas
+
+## Example: a bead in an optical trap
+
+::: {.worked}
+Bead of radius $a = 0.5\ \mu$m in water at 298 K, trap stiffness $\kappa = 0.05$ pN/nm. How far does it wander, and how fast does it forget?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$m\gamma = 6\pi\eta a = 8.4\times10^{-9}\ \mathrm{kg/s}, \qquad D = \frac{k_BT}{m\gamma} = 0.49\ \mu\mathrm{m^2/s}$$
+
+$$\sqrt{\langle x^2\rangle} = \sqrt{\frac{k_BT}{\kappa}} = 9.1\ \mathrm{nm}, \qquad \tau = \frac{m\gamma}{\kappa} = 0.17\ \mathrm{ms}$$
+:::
+
+- Velocity memory: $1/\gamma = 66$ ns, so the overdamped limit is safe
+- Measuring $\langle x^2\rangle$ calibrates the trap
+
+::::
+
+## Fokker–Planck as a hopping process
+
+On a grid of spacing $h$, hops to nearest neighbors:
+
+$$k_{i\to i\pm1} = \frac{D}{h^2}\exp\left[-\frac{U_{i\pm1} - U_i}{2k_BT}\right]$$
+
+```python
+dU = U[1:] - U[:-1]                                    # energy change of a hop to the right
+L  = np.diag(D / h**2 * np.exp(-dU / (2 * kBT)), -1)   # rate of the hop i -> i+1
+L += np.diag(D / h**2 * np.exp(+dU / (2 * kBT)), +1)   # rate of the hop i+1 -> i
+L -= np.diag(L.sum(axis=0))                            # probability is conserved
+```
+
+- A **master equation** $\,d\mathbf{P}/dt = \mathbf{L}\mathbf{P}\,$ with detailed balance: Boltzmann is stationary for any $h$
+
+## Double well: ensemble against Fokker–Planck
+
+![](../../6_kinetics/figs/fp_double_well.png){.nostretch width="98%" fig-align="center"}
+
+- $U = (x^2-1)^2$, barrier $= 4\,k_BT$, all 20 000 particles released at $x_0 = -1.5$
+
+## Predict: how long to fill the right well?
+
+The particles settled into the left well by $t \approx 0.5$. The barrier is $4\,k_BT$. When does the right well hold its half?
+
+::: {.fragment}
+- Not before $t \approx 100$: the exchange rate is $\lambda_1 = 0.030$, so $1/\lambda_1 = 34$
+- In between, a **local equilibrium**: Boltzmann inside one well, far from Boltzmann overall
+:::
+
+## Two time scales
+
+![](../../6_kinetics/figs/fp_timescales.png){.nostretch width="80%" fig-align="center"}
+
+- Fast: relaxation inside a well. Slow: exchange between the wells
+- The slow step is a single exponential, as for $A \rightleftharpoons B$
+
+## The spectrum of relaxation rates
+
+![](../../6_kinetics/figs/fp_spectrum.png){.nostretch width="96%" fig-align="center"}
+
+- $\mathbf{P}(t) = \sum_k c_k\,e^{-\lambda_k t}\,\mathbf{r}_k$: the **gap** after $\lambda_1$ is what a rate constant means
+- $\lambda_1 \propto e^{-\Delta U/k_BT}$: next lecture but one, Kramers
+
+## Free energy can only decrease
+
+::: {.keyeq}
+$$F[p] = \int p\,U\,dx + k_BT\int p\ln p\,dx$$
+:::
+
+$$F[p] - F_{\text{eq}} = k_BT\,D_{\mathrm{KL}}\big(p\,\|\,p_{\text{eq}}\big) \ge 0, \qquad \frac{dF}{dt} = -m\gamma\int\frac{J^2}{p}\,dx \le 0$$
+
+- Distance from equilibrium is a **relative entropy**
+- Any current dissipates free energy; it stops only at $J = 0$
+- $J = -\dfrac{p}{m\gamma}\dfrac{\partial\mu}{\partial x}$ with $\mu = U + k_BT\ln p$: flow down the chemical potential
+
+## Free energy of the double-well ensemble
+
+![](../../6_kinetics/figs/fp_free_energy.png){.nostretch width="76%" fig-align="center"}
+
+- Fast stage: energy is lost. Slow stage: $k_BT\ln 2$ of **entropy** is gained
+- One well filled out of two is exactly $\ln 2$ from equilibrium
+
+## Live: relaxation to Boltzmann
+
+```{=html}
+<div id="fk-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/fokker_planck.mjs";
+  const opts = { fontSize: "18px", kT: 0.3, potential: "double", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("fk-live") });
+</script>
+```
+
+## Running diffusion backward
+
+- The Ornstein–Uhlenbeck process turns **any** distribution into a Gaussian
+- Start from data instead of a point: data becomes noise
+- The reversed process is again a diffusion, with an extra drift $\propto \partial_x \ln p(x,t)$
+- **Diffusion generative models** learn that drift, then integrate a Langevin equation from noise back to data
+
+# Takeaway {.center}
+
+> A Langevin trajectory is random, but the density of an ensemble obeys a deterministic equation: conservation of probability with a drift current and a diffusion current. Zero current is detailed balance and gives the Boltzmann distribution, provided $D = k_BT/m\gamma$; a steady current, as on a driven ring, is a non-equilibrium steady state. In a harmonic trap the density is a Gaussian that relaxes in $\tau = m\gamma/\kappa$. In a double well the relaxation rates split into fast motion inside the wells and one slow rate of barrier crossing. Throughout, the free energy $F[p]$ falls, and its excess over equilibrium is $k_BT$ times a relative entropy.

@@ -1,0 +1,229 @@
+---
+title: "Time Correlation Functions and Linear Response"
+subtitle: "Chem 5630 · Lecture 6.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## How long does a fluctuation last?
+
+- Equilibrium gave us averages and **variances**: $\;\langle \delta E^2\rangle = k_BT^2 C_V$, $\;\langle \delta M^2\rangle = k_BT\chi$
+- A variance says how **large** a fluctuation is, not how **long** it lasts
+- Experiments ask about time: diffusion, relaxation, absorption spectra
+- Today: the response to a weak push is set by the fluctuations already there
+
+## The time correlation function
+
+::: {.keyeq}
+$$C_{AB}(t) = \langle \delta A(0)\, \delta B(t) \rangle$$
+:::
+
+- Average over equilibrium starting points, or over all **time origins** of one long trajectory
+- $A = B$: an **autocorrelation function**, even in $t$
+- **Correlation time**: $\;\tau_c = \displaystyle\int_0^\infty \frac{C(t)}{C(0)}\, dt$
+
+## Predict: the two ends of C(t)
+
+What is $C_{AA}(0)$? What is $C_{AA}(t)$ as $t \to \infty$?
+
+::: {.fragment}
+- $C_{AA}(0) = \langle \delta A^2 \rangle$: the **static variance** we already know, $k_BT/m$ for $v_x$
+- $C_{AA}(\infty) = 0$: the system has forgotten where it started
+- In between, $|C_{AA}(t)| \le C_{AA}(0)$
+:::
+
+## One trajectory, every time origin
+
+::: {.keyeq}
+$$C(k\,\Delta t) \approx \frac{1}{n-k}\sum_{i=0}^{n-k-1} a_i\, a_{i+k}$$
+:::
+
+```python
+f = np.fft.rfft(a, 2 * n)                       # zero padding: no wrap-around
+c = np.fft.irfft(f * np.conj(f))[:max_lag]      # all lags at once
+c = c / (n - np.arange(max_lag))                # origins available at each lag
+```
+
+- The Fourier transform of a correlation is a product: $n \log n$ instead of $n^2$
+
+## Velocity memory of a Brownian particle
+
+Langevin equation, friction rate $\gamma$: $\;v(t) = v(0)\,e^{-\gamma t} + \text{noise after } t = 0$
+
+::: {.keyeq}
+$$\langle v(0)\, v(t) \rangle = \frac{k_BT}{m}\, e^{-\gamma |t|}$$
+:::
+
+- The noise after $t = 0$ does not know $v(0)$: it averages out
+- Starts at **equipartition**, decays with $\tau_c = 1/\gamma$
+
+## The tail is always noisy
+
+![](../../6_kinetics/figs/lr_estimate.png){.nostretch width="76%" fig-align="center"}
+
+::: {.keyeq}
+$$\sigma_C \sim C(0)\sqrt{\tau_c / T_{\text{run}}} \quad \text{at every lag}$$
+:::
+
+- A noise floor ten times lower costs a run 100 times longer
+
+## In a trap, correlations oscillate
+
+![](../../6_kinetics/figs/lr_trap.png){.nostretch width="90%" fig-align="center"}
+
+- $C_{xx}(t)$ obeys the equation of a **noise-free** damped oscillator
+- The spring turns the particle around: the velocity correlation goes negative
+
+## Green–Kubo: diffusion from velocity memory
+
+$$x(t) - x(0) = \int_0^t v(s)\,ds \quad\Longrightarrow\quad \frac{d}{dt}\big\langle \Delta x^2 \big\rangle = 2\int_0^t \langle v(0)\,v(\tau)\rangle\, d\tau$$
+
+::: {.keyeq}
+$$D = \int_0^\infty \langle v_x(0)\, v_x(t) \rangle\, dt$$
+:::
+
+- $D = \langle v_x^2\rangle\, \tau_c$: thermal speed, for as long as it is remembered
+- Langevin particle: $D = k_BT/m\gamma$
+- The Einstein slope of the MSD and Green–Kubo are **one identity**
+
+## Predict: D of a trapped particle
+
+A particle in a harmonic trap has $\langle v^2\rangle = k_BT/m$, the same as a free one. What is $\int_0^\infty \langle v(0)\,v(t)\rangle\, dt$?
+
+::: {.fragment}
+- **Zero**: the negative lobes cancel the positive ones
+- A bound particle does not diffuse, and its velocity correlation knows it
+- Its mean squared displacement saturates at $2k_BT/k$
+:::
+
+## A real liquid: the cage
+
+![](../../6_kinetics/figs/lr_green_kubo.png){.nostretch width="86%" fig-align="center"}
+
+- Dense liquid: the velocity **reverses** after $t \approx 0.1$, a rebound from the cage of neighbors
+- $D = 0.036$ at $\rho = 0.88$, $\;0.10$ at $\rho = 0.70$: integral and slope agree
+
+## Every transport coefficient has this form
+
+| Coefficient | Fluctuating flux | Green–Kubo relation |
+|:---|:---|:---|
+| Diffusion $D$ | velocity of one particle | $\dfrac{1}{3}\displaystyle\int_0^\infty \langle \mathbf{v}(0)\cdot\mathbf{v}(t)\rangle\, dt$ |
+| Viscosity $\eta$ | shear stress $P_{xy}$ | $\dfrac{V}{k_BT}\displaystyle\int_0^\infty \langle P_{xy}(0)\,P_{xy}(t)\rangle\, dt$ |
+| Conductivity $\sigma$ | charge current $\mathbf{J}$ | $\dfrac{1}{3Vk_BT}\displaystyle\int_0^\infty \langle \mathbf{J}(0)\cdot\mathbf{J}(t)\rangle\, dt$ |
+
+- No shear applied, no field switched on: an **equilibrium** run is enough
+
+## Onsager's regression hypothesis
+
+> A small deviation prepared by an external force decays by the same law as a spontaneous fluctuation.
+
+Hold the system with a weak force $f$ coupled to $A$, switch it off at $t = 0$:
+
+::: {.keyeq}
+$$\langle \Delta B(t) \rangle = \beta f\, \langle \delta A(0)\, \delta B(t) \rangle_0$$
+:::
+
+- The system cannot tell how the deviation arose
+
+## Linear response
+
+$$\langle \Delta B(t) \rangle = \int_{-\infty}^{t} \chi_{BA}(t - t')\, f(t')\, dt'$$
+
+::: {.keyeq}
+$$\chi_{BA}(t) = -\beta\, \frac{d}{dt}\langle \delta A(0)\, \delta B(t) \rangle_0 \qquad (t > 0)$$
+:::
+
+- $\chi(t)$: the response to an **impulse**. Causal: zero for $t < 0$
+- Left: a driven system. Right: the same system at rest
+- This is the **fluctuation–dissipation theorem**
+
+## Static limit and the Einstein relation
+
+::: {.keyeq}
+$$\chi^{\text{static}} = \beta\, \langle \delta A\, \delta B \rangle \qquad\qquad \mu = \frac{D}{k_BT}$$
+:::
+
+- Leave the force on forever: integrate the theorem over time
+- Recovers $C_V$, the magnetic susceptibility, Hooke's law $\langle \Delta x\rangle = f/k$
+- **Mobility** is a response, **diffusion** a fluctuation: the same collisions cause both
+
+## Example: calibrating an optical trap
+
+::: {.worked}
+A 1 μm bead in an optical trap in water at 298 K ($k_BT = 4.11$ pN·nm) shows an rms displacement of 10 nm. Find the trap stiffness and the relaxation time.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$k = \frac{k_BT}{\langle x^2\rangle} = \frac{4.11\ \text{pN}\cdot\text{nm}}{(10\ \text{nm})^2} = 0.041\ \text{pN/nm}$$
+
+$$\tau = \frac{6\pi\eta a}{k} = \frac{8.4\times10^{-6}\ \text{pN}\cdot\text{s/nm}}{0.041\ \text{pN/nm}} = 0.20\ \text{ms}$$
+:::
+
+- No force was applied: the thermal motion measures the spring
+- The same $\tau$ governs the return after a push
+
+::::
+
+## Predict: let go of a trapped particle
+
+Hold a Brownian particle off-center with a weak force, then let go. Averaged over many repeats, what curve does $\langle x(t)\rangle$ follow? And if the force is strong?
+
+::: {.fragment}
+- **Weak**: $\beta f\, C_{xx}(t)$, the equilibrium correlation function, oscillations included
+- **Strong**, in an anharmonic well: less displacement per unit force, and a faster start
+:::
+
+## The test
+
+![](../../6_kinetics/figs/lr_regression.png){.nostretch width="88%" fig-align="center"}
+
+- Blue line: a run in which the force never appeared
+- Linear response needs $f\sqrt{\langle x^2\rangle} \ll k_BT$
+
+## In frequency: fluctuation equals dissipation
+
+Drive with $f_0\cos\omega t$: $\;\langle \Delta A(t)\rangle = f_0\,[\chi'(\omega)\cos\omega t + \chi''(\omega)\sin\omega t]$
+
+::: {.keyeq}
+$$\chi''(\omega) = \frac{\beta\omega}{2}\, \hat{C}(\omega), \qquad \hat{C}(\omega) = \int_{-\infty}^{\infty} C(t)\, e^{i\omega t}\, dt$$
+:::
+
+- $\chi'$: in phase, no net work. $\chi''$: a quarter period behind, **absorbs** energy
+- Absorbed power: $\;P = \tfrac{1}{2}\,\omega\,\chi''(\omega)\, f_0^2$
+- A system absorbs at the frequencies at which it already fluctuates
+
+## Two shapes: relaxation and resonance
+
+![](../../6_kinetics/figs/lr_spectrum.png){.nostretch width="88%" fig-align="center"}
+
+- Exponential $C(t)$: a broad **Debye** loss peak at $\omega\tau = 1$, as in dielectric relaxation
+- Oscillating $C(t)$: a **resonance** at $\omega_0$
+
+## An absorption line from equilibrium noise
+
+![](../../6_kinetics/figs/lr_absorption.png){.nostretch width="86%" fig-align="center"}
+
+- Line width $\gamma$ = decay rate of the correlation function
+- An **infrared spectrum** is the Fourier transform of the dipole autocorrelation function
+
+# Takeaway {.center}
+
+> A time correlation function starts at a static variance and decays as the system forgets. Its time integral is a transport coefficient: $D = \int_0^\infty \langle v_x(0)v_x(t)\rangle\,dt$. Its time derivative is the response to a weak force: $\chi(t) = -\beta\, dC/dt$. Its Fourier transform is the absorption spectrum: $\chi''(\omega) = \tfrac{1}{2}\beta\omega\,\hat{C}(\omega)$. What a system does when it is pushed gently can be read from what it does when it is left alone.

@@ -1,0 +1,259 @@
+---
+title: "Hopfield Networks and Boltzmann Machines"
+subtitle: "Chem 5630 · Lecture 7.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## The Ising model, turned around
+
+::: {.keyeq}
+$$E(\mathbf{s}) = -\frac{1}{2}\sum_{i \neq j} J_{ij}\, s_i s_j - \sum_i h_i s_i, \qquad p(\mathbf{s}) = \frac{e^{-\beta E(\mathbf{s})}}{Z}$$
+:::
+
+![](../../7_inference/figs/eb_architectures.png){.nostretch width="53%" fig-align="center"}
+
+- Statistical mechanics: couplings given, configurations wanted. Learning: the **reverse**
+- Today: write the couplings by hand (**Hopfield**), or learn them (**Boltzmann machine**)
+
+## A memory that needs no address
+
+- A hard disk returns a file when given its **address**
+- A brain returns the whole from a **part**: a face from a glimpse, a song from three notes
+- Hopfield, 1982: a system with many stable states does this by itself. Started near one, it relaxes into it
+- The task: build an energy function whose **minima are the patterns** to be remembered
+
+## The Hebb rule
+
+Store $P$ patterns $\boldsymbol{\xi}^1, \dots, \boldsymbol{\xi}^P$ of $N$ spins, $\xi_i^\mu = \pm 1$
+
+::: {.keyeq}
+$$J_{ij} = \frac{1}{N}\sum_{\mu=1}^{P} \xi_i^\mu\, \xi_j^\mu, \qquad J_{ii} = 0, \qquad h_i = 0$$
+:::
+
+- Spins that agree in most patterns attract: "fire together, wire together"
+- **Overlap** with pattern $\mu$: $\; m_\mu = \frac{1}{N}\sum_i \xi_i^\mu s_i$
+- The energy becomes $E = -\frac{N}{2}\sum_\mu m_\mu^2 + \frac{P}{2}$: low when $\mathbf{s}$ resembles a pattern
+- One pattern: a fully connected **ferromagnet** in the variables $\sigma_i = \xi_i s_i$
+
+## Dynamics that can only go downhill
+
+Pick a spin at random and align it with its local field
+
+$$s_i \leftarrow \operatorname{sign}(h_i), \qquad h_i = \sum_j J_{ij}\, s_j$$
+
+::: {.keyeq}
+$$\Delta E = -(s_i' - s_i)\,h_i = -2\,|h_i| < 0 \quad \text{whenever a spin flips}$$
+:::
+
+- Needs $J_{ij} = J_{ji}$ and $J_{ii} = 0$
+- Finitely many states: the dynamics **must stop**, in a local minimum
+- This is Metropolis at $T = 0$
+
+## Predict: 30 of 100 pixels are flipped
+
+Four pictures are stored. The network starts from a damaged X. What does it return?
+
+::: {.fragment}
+![](../../7_inference/figs/eb_recall.png){.nostretch width="80%" fig-align="center"}
+
+- The X, in 3 sweeps: overlap 0.40 → 1.00, energy −10.0 → −59.0, never uphill
+- **Pattern completion**: the damaged copy lies in the basin of attraction of X
+:::
+
+## Why there is a limit: crosstalk
+
+Put the network in pattern 1. Is spin $i$ stable?
+
+$$\xi_i^1 h_i = \underbrace{1}_{\text{signal}} + \underbrace{\frac{1}{N}\sum_{\mu \neq 1}\sum_{j \neq i} \xi_i^1 \xi_i^\mu\, \xi_j^\mu \xi_j^1}_{\text{crosstalk } C_i}$$
+
+- Random patterns: $C_i$ is Gaussian with variance $\alpha = P/N$. The bit flips if $C_i < -1$
+
+::: {.keyeq}
+$$P_{\rm error} = \frac{1}{2}\operatorname{erfc}\!\left(\frac{1}{\sqrt{2\alpha}}\right), \qquad \alpha = \frac{P}{N}$$
+:::
+
+## The crosstalk is Gaussian
+
+![](../../7_inference/figs/eb_crosstalk.png){.nostretch width="78%" fig-align="center"}
+
+- $\alpha = 0.1$: 0.0007 of the bits unstable, Gaussian tail 0.0008
+- $\alpha = 0.3$: 0.0335 of the bits unstable, Gaussian tail 0.0339
+- Only the **load** $\alpha$ matters: the capacity grows in proportion to $N$
+
+## Example: how many patterns fit in 100 neurons?
+
+::: {.worked}
+$N = 100$ neurons. How many bits of a stored pattern are unstable with $P = 10$ random patterns? With $P = 30$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\alpha = 0.1:\ \tfrac{1}{2}\operatorname{erfc}(2.24) = 0.0008 \qquad\qquad \alpha = 0.3:\ \tfrac{1}{2}\operatorname{erfc}(1.29) = 0.034$$
+:::
+
+- $P = 10$: 0.08 wrong bits per pattern. Exactly stable 92% of the time
+- $P = 30$: 3.4 wrong bits at the first step, and each flip disturbs the others
+- Demanding **no** errors at all: $P \lesssim N / (2 \ln N) \approx 11$
+
+::::
+
+## Predict: does the memory degrade gradually?
+
+Keep adding random patterns. Does recall get slowly worse, or fail at some load?
+
+::: {.fragment}
+:::: {.columns}
+::: {.column width="54%"}
+![](../../7_inference/figs/eb_capacity.png){width="100%"}
+:::
+::: {.column width="46%"}
+
+- It **collapses**: $\alpha_c \approx 0.138$
+- $N = 2000$: overlap 0.95 at $\alpha = 0.14$, 0.62 at $\alpha = 0.16$
+- Sharper as $N$ grows: a **phase transition**
+- Wrong bits destabilize others, which the one-step estimate (dotted) misses
+:::
+::::
+:::
+
+## Spurious states: memories that were never stored
+
+- $-\boldsymbol{\xi}^\mu$ is a minimum whenever $\boldsymbol{\xi}^\mu$ is: the energy depends on $m_\mu^2$
+- **Mixtures**: the majority vote of three patterns
+
+::: {.keyeq}
+$$s_i = \operatorname{sign}\big(\xi_i^1 + \xi_i^2 + \xi_i^3\big), \qquad m_1 = m_2 = m_3 = \tfrac{1}{2}$$
+:::
+
+- Energy per spin $-\tfrac{3}{8}$, against $-\tfrac{1}{2}$ for a pattern: a **shallower** minimum
+- $N = 2000$: 0 spins move at $T = 0$. Energies $-0.360$ (mixture), $-0.499$ (pattern)
+
+## Temperature: a memory is a ferromagnetic phase
+
+Glauber dynamics: $\;P(s_i = +1) = \dfrac{1}{1 + e^{-2\beta h_i}}$
+
+Near pattern 1 the local field is $h_i = \xi_i^1\, m$: the overlap must reproduce itself
+
+::: {.keyeq}
+$$m = \tanh(\beta m), \qquad T_c = 1$$
+:::
+
+- The mean-field equation of lecture 4.4, with $Jq = 1$
+- Every spin talks to every other: mean field is **exact** here as $N \to \infty$
+- Recall is spontaneous symmetry breaking. Above $T_c$ the memory melts
+
+## Noise melts the spurious states first
+
+![](../../7_inference/figs/eb_temperature.png){.nostretch width="78%" fig-align="center"}
+
+- Simulation follows $m = \tanh(m/T)$, rounded near $T_c$ by the finite size
+- The mixture survives at $T = 0.2$. At $T = 0.4$ it falls into one stored pattern
+- A little noise **helps**: shallow minima melt before deep ones
+
+## Live: a Hopfield network
+
+```{=html}
+<div id="hf-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/hopfield.mjs";
+  const opts = { fontSize: "18px", patterns: 4, T: 0, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("hf-live") });
+</script>
+```
+
+## Boltzmann machines: learn the couplings
+
+Given data $\mathbf{s}^{(1)}, \dots, \mathbf{s}^{(M)}$, maximize $\mathcal{L} = \frac{1}{M}\sum_a \ln p(\mathbf{s}^{(a)})$
+
+::: {.keyeq}
+$$\frac{\partial \mathcal{L}}{\partial J_{ij}} = \langle s_i s_j \rangle_{\rm data} - \langle s_i s_j \rangle_{\rm model}$$
+:::
+
+- **Moment matching** (lecture 7.1). $\mathcal{L}$ is concave: no local maxima
+- First term is Hebbian. The second **unlearns** what the model produces by itself
+- The hard part is $\langle\,\cdot\,\rangle_{\rm model}$: $2^N$ states or a Monte Carlo run, at **every** step
+
+## Predict: can couplings be read off the correlations?
+
+Ten spins on a ring plus two long bonds. All pair correlations $\langle s_i s_j \rangle$ are measured.
+
+::: {.fragment}
+![](../../7_inference/figs/eb_inverse.png){.nostretch width="90%" fig-align="center"}
+
+- No: uncoupled spins are correlated by up to 0.27 through their neighbors
+- Learning recovers the couplings: rms error 0.110 at $M = 300$, 0.017 at $M = 10^4$
+- Error $\propto 1/\sqrt{M}$, with the prefactor from the **Fisher information**
+:::
+
+## Hidden units: the restricted Boltzmann machine
+
+$$E(\mathbf{v}, \mathbf{h}) = -\sum_i a_i v_i - \sum_\mu b_\mu h_\mu - \sum_{i,\mu} v_i\, W_{i\mu}\, h_\mu$$
+
+Sum over the hidden spins: an **effective energy**, like a potential of mean force
+
+::: {.keyeq}
+$$E_{\rm eff}(\mathbf{v}) = -\sum_i a_i v_i - \sum_\mu \ln 2\cosh\Big(b_\mu + \sum_i W_{i\mu} v_i\Big)$$
+:::
+
+- Second order: $J_{ij} = \sum_\mu W_{i\mu} W_{j\mu}$, the **Hebb rule** with one pattern per hidden unit
+- Higher orders: interactions among 4, 6, ... visible units, from pair couplings only
+
+## Block Gibbs sampling and contrastive divergence
+
+No couplings inside a layer: given $\mathbf{v}$, the hidden units are independent
+
+$$P(h_\mu = +1 \mid \mathbf{v}) = \frac{1}{1 + e^{-2(b_\mu + \sum_i W_{i\mu} v_i)}}$$
+
+::: {.keyeq}
+$$\Delta W_{i\mu} = \eta\,\big(\langle v_i h_\mu \rangle_{\rm data} - \langle v_i h_\mu \rangle_{\rm model}\big)$$
+:::
+
+- A whole layer is redrawn exactly in one step; alternate $\mathbf{v} \to \mathbf{h} \to \mathbf{v}$
+- **CD-$k$**: replace the model average by $k$ block Gibbs steps started **from the data**
+- Cheap, and biased: the chain never reaches equilibrium
+
+## How good is contrastive divergence?
+
+![](../../7_inference/figs/eb_rbm_training.png){.nostretch width="78%" fig-align="center"}
+
+- Bars and stripes, $4 \times 4$: 30 valid images, best possible $\mathcal{L} = -\ln 30 = -3.40$
+- Exact gradient $-3.55$, CD-10 $-3.86$, CD-1 $-6.93$ and falling
+- CD-1: 95% of its probability on valid images, but some of them are left out
+
+## The trained model generates
+
+![](../../7_inference/figs/eb_rbm_samples.png){.nostretch width="96%" fig-align="center"}
+
+- Block Gibbs chains started from noise, CD-10 model
+- 93.8% of the generated images are valid; the model's exact value is 94.6%
+- Random pixels would give 0.05%
+- The hidden units learned rows and columns. Nobody told them what a bar is
+
+## What these models are used for
+
+- **Nobel Prize in Physics 2024**: Hopfield and Hinton, for the associative memory and the Boltzmann machine
+- **Protein contacts from sequences**: direct coupling analysis is the inverse problem for a 21-state Potts model. Strong couplings mark residues in contact; correlations alone do not
+- **Generative models**: an RBM assigns probabilities and produces samples. Modern models avoid $Z$ by other means (lecture 7.4)
+- **Modern Hopfield networks**: a steeper energy stores far more than $0.14\,N$ patterns, and its update has the form of transformer attention
+
+# Takeaway {.center}
+
+> An Ising model can be a model of data. A Hopfield network writes its couplings with the Hebb rule, so that stored patterns are energy minima and recall is a descent in energy; crosstalk of variance $\alpha = P/N$ limits it to $\alpha_c \approx 0.138$, and a memory is a ferromagnetic phase that melts at $T_c = 1$. A Boltzmann machine learns its couplings by maximum likelihood: the gradient is a data average minus a model average, so every learning step is a sampling problem. Hidden units generate interactions of all orders, and the bipartite RBM makes sampling cheap enough for contrastive divergence.

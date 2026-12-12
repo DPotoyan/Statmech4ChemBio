@@ -1,0 +1,293 @@
+---
+title: "The Renormalization Group"
+subtitle: "Chem 5630 · Lecture 4.5"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## The puzzle mean field left behind
+
+| Exponent | Definition | Mean field | 2D Ising (exact) | 3D Ising |
+|:---|:---|:---:|:---:|:---:|
+| $\beta$ | $m \sim (-t)^{\beta}$ | 1/2 | 1/8 | 0.326 |
+| $\gamma$ | $\chi \sim \lvert t\rvert^{-\gamma}$ | 1 | 7/4 | 1.237 |
+| $\delta$ | $m \sim h^{1/\delta}$ at $T_c$ | 3 | 15 | 4.79 |
+| $\nu$ | $\xi \sim \lvert t\rvert^{-\nu}$ | 1/2 | 1 | 0.630 |
+
+- $t = (T - T_c)/T_c$. Mean field is **wrong**, and not by a little
+- The true exponents are **universal**: argon, water and a magnet share $\beta \approx 0.33$
+
+## Wrong T~c~, and a different power law
+
+![](../../4_ising/figs/rg_exponents.png){.nostretch width="84%" fig-align="center"}
+
+- Exact: $m = \left[1 - \sinh^{-4}(2J/k_BT)\right]^{1/8}$. Mean field: $m = \tanh(4Jm/k_BT)$
+- No adjustment of parameters turns a slope of $1/2$ into $1/8$
+
+## Why mean field fails
+
+Mean field assumes $\langle s_i s_j\rangle \approx m^2$: fluctuations small compared with the mean
+
+- Near $T_c$ the correlation length $\xi$ diverges
+- Spins fluctuate together in patches of **every size** from one lattice spacing up to $\xi$
+- **Ginzburg criterion**: within mean field, the relative fluctuation in a volume $\xi^d$ scales as
+
+$$\frac{\text{fluctuation}}{\text{mean}} \sim \lvert t\rvert^{(d-4)/2}$$
+
+- $d > 4$: it vanishes at $T_c$, mean field is right. $d < 4$: it diverges
+- $d = 4$ is the **upper critical dimension**. We live in $d = 3$
+
+## Predict: a magnet seen from far away
+
+Replace every $3 \times 3$ block of spins by its **majority**, and look at the new lattice. Do it again.
+
+Does the picture look more ordered, less ordered, or the same
+
+- just **below** $T_c$?
+- just **above** $T_c$?
+- exactly **at** $T_c$?
+
+::: {.fragment}
+- Below: minority islands are outvoted, the system looks **colder**
+- Above: patches shrink to single pixels, the system looks **hotter**
+- At $T_c$: patches of every size, so nothing changes. **Scale invariance**
+:::
+
+## Three temperatures, three fates
+
+:::: {.columns}
+::: {.column width="45%"}
+![](../../4_ising/figs/rg_blocks.png){width="100%"}
+:::
+::: {.column width="55%"}
+
+$729 \times 729$ spins, blocked twice
+
+- Each panel: $81 \times 81$ cells
+- Left to right is **zooming out** by 3
+- Neighbor correlation by level:
+
+| | spins | once | twice |
+|:---|:---:|:---:|:---:|
+| $0.97\,T_c$ | 0.77 | 0.85 | 0.93 |
+| $T_c$ | 0.71 | 0.73 | 0.74 |
+| $1.03\,T_c$ | 0.64 | 0.58 | 0.43 |
+
+:::
+::::
+
+## Kadanoff's block spins
+
+$$S_I = \operatorname{sign}\Big(\sum_{i \,\in\, \text{block } I} s_i\Big)$$
+
+- A lattice of $\pm 1$ again, $b^d$ times fewer: the system seen from $b$ times farther away
+- What Hamiltonian do the block spins obey? **Define** it by summing over the originals:
+
+::: {.keyeq}
+$$e^{-\mathcal{H}'(S)} = \sum_{\{s\} \to \{S\}} e^{-\mathcal{H}(s)}$$
+:::
+
+- Nothing is approximated: the sum for $Z$ is done in two stages
+
+## The renormalization-group transformation
+
+With $K = J/k_BT$, and a new Hamiltonian of the same form:
+
+::: {.keyeq}
+$$K' = R(K), \qquad Z' = Z, \qquad \xi(K') = \frac{\xi(K)}{b}$$
+:::
+
+- Statistical mechanics becomes a **dynamical system**: iterate $R$ and watch $K$ flow
+- **Fixed point** $K^* = R(K^*)$: then $\xi = \xi/b$, so $\xi = 0$ or $\xi = \infty$
+- $\xi = 0$: the trivial ends, $K = 0$ (independent spins) and $K = \infty$ (all aligned)
+- $\xi = \infty$ at a finite coupling: a **critical point**
+
+## Exact in 1D: sum over every second spin
+
+A removed spin $s$ sits between survivors $s_1$ and $s_3$:
+
+$$\sum_{s = \pm 1} e^{K s (s_1 + s_3)} = 2\cosh\big[K(s_1 + s_3)\big] \;\equiv\; A\, e^{K' s_1 s_3}$$
+
+- $s_1 = s_3$: $\;2\cosh 2K = A\,e^{K'}$ $\qquad$ $s_1 = -s_3$: $\;2 = A\,e^{-K'}$
+
+::: {.keyeq}
+$$K' = \tfrac{1}{2}\ln\cosh 2K \qquad\Longleftrightarrow\qquad \tanh K' = \tanh^2 K$$
+:::
+
+- Half the spins, same Hamiltonian, new coupling: $Z(K, N) = A^{N/2}\,Z(K', N/2)$, exactly
+
+## Predict: where does the 1D flow go?
+
+Start from a cold chain, $K = 2$, and iterate $K' = \tfrac{1}{2}\ln\cosh 2K$.
+
+Does $K$ grow, shrink, or settle at a finite value?
+
+::: {.fragment}
+- It shrinks at every step: $\;2.00 \to 1.65 \to 1.31 \to 0.96 \to 0.63 \to 0.32 \to 0.10$
+- The only fixed points are $K = 0$ and $K = \infty$
+- From far away, every chain at $T > 0$ looks like independent spins
+- No finite fixed point: **no phase transition in one dimension**
+:::
+
+## The 1D flow, and the correlation length
+
+![](../../4_ising/figs/rg_1d.png){.nostretch width="84%" fig-align="center"}
+
+- Each step back **up** the flow doubles $\xi$, reproducing the exact $\xi = -1/\ln\tanh K$
+- At large $K$ a step lowers $K$ by $\tfrac{1}{2}\ln 2$, so $\xi \sim e^{2J/k_BT}$: no power law
+
+## Two dimensions: Migdal–Kadanoff
+
+Decimation on the square lattice generates new couplings at every step. The simplest truncation:
+
+1. **Move bonds**: shift every second row of bonds onto its neighbor, $K \to 2K$
+2. **Decimate** the spins left on chains, with the exact 1D result
+
+::: {.keyeq}
+$$K' = \tfrac{1}{2}\ln\cosh 4K$$
+:::
+
+- Step 1 is an **uncontrolled approximation**: moving a bond changes the model
+- Small $K$: $\;K' \approx 4K^2$ shrinks. Large $K$: $\;K' \approx 2K - \tfrac{1}{2}\ln 2$ **grows**
+- In between, some coupling must map to itself
+
+## Example: the fixed point and its exponent
+
+::: {.worked}
+Find the nontrivial fixed point of $K' = \tfrac{1}{2}\ln\cosh 4K$ and the slope $\lambda = dK'/dK$ there. What $T_c$ and what $\nu = \ln b/\ln\lambda$ does it give, with $b = 2$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$K^* = \tfrac{1}{2}\ln\cosh 4K^* \;\Rightarrow\; K^* = 0.305, \qquad k_BT^* = J/K^* = 3.28\,J$$
+
+$$\lambda = 2\tanh 4K^* = 1.679, \qquad \nu = \frac{\ln 2}{\ln 1.679} = 1.34$$
+:::
+
+- $T_c$: exact $2.27$, mean field $4$. $\;\nu$: exact $1$, mean field $1/2$
+- With $d = 1$ the same map has no transition: it knows about dimension
+
+::::
+
+## Fixed points are phases and critical points
+
+![](../../4_ising/figs/rg_mk.png){.nostretch width="80%" fig-align="center"}
+
+- **Stable** fixed points attract: the two phases
+- **Unstable** fixed point: the critical point. Any error in $T$ grows, so it must be tuned
+
+## Exponents are slopes at the fixed point
+
+Near $K^*$ the map is a straight line: $\;K' - K^* \approx \lambda\,(K - K^*)$, with $\lambda = b^{y_t}$
+
+- One step: $t \to b^{y_t}\,t$ and $\xi \to \xi/b$. After $n$ steps: $\;\xi(t) = b^n\,\xi(b^{n y_t}t)$
+- Stop when $b^{n y_t}\lvert t\rvert = 1$: there $\xi$ is a few lattice spacings
+
+::: {.keyeq}
+$$\xi \sim \lvert t\rvert^{-\nu}, \qquad \nu = \frac{1}{y_t} = \frac{\ln b}{\ln\lambda}$$
+:::
+
+- The map is smooth. The power law comes from **repeating** it
+
+## Relevant, irrelevant, universal
+
+The real flow acts on many couplings. Near a fixed point each direction scales as $b^{y_i}$
+
+- **Relevant**, $y_i > 0$: grows. Must be tuned. The Ising point has two: $t$ and $h$
+- **Irrelevant**, $y_i < 0$: shrinks, and is forgotten
+
+::: {.keyeq}
+Universality: almost everything is irrelevant
+:::
+
+- Lattice type, further-neighbor couplings, molecular detail change $T_c$, not the fixed point
+- What sets the class: **dimension**, **symmetry** of the order parameter, range of the forces
+
+## Scaling: six exponents from two numbers
+
+$Z$ is preserved while the number of spins drops by $b^d$:
+
+::: {.keyeq}
+$$f_s(t, h) = b^{-d} f_s\big(b^{y_t}t,\; b^{y_h}h\big) \;\Longrightarrow\; f_s = \lvert t\rvert^{d/y_t}\,\Phi\!\left(\frac{h}{\lvert t\rvert^{y_h/y_t}}\right)$$
+:::
+
+$$\alpha = 2 - \frac{d}{y_t}, \quad \beta = \frac{d - y_h}{y_t}, \quad \gamma = \frac{2y_h - d}{y_t}, \quad \delta = \frac{y_h}{d - y_h}, \quad \nu = \frac{1}{y_t}$$
+
+- Hence the scaling relations: $\alpha + 2\beta + \gamma = 2$, $\;\gamma = \beta(\delta - 1)$, $\;d\nu = 2 - \alpha$
+- 2D Ising: $y_t = 1$, $y_h = 15/8$ give $\beta = 1/8$, $\gamma = 7/4$, $\delta = 15$
+
+## Measuring the flow
+
+![](../../4_ising/figs/rg_flow.png){.nostretch width="80%" fig-align="center"}
+
+- Match the block lattice to an unblocked one of the same size: $u_0(K') = u_1(K)$
+- Measured $K^* = 0.438$ (exact $0.441$), slope $3.25$ (exact $3$), $\nu = 0.93$ (exact $1$)
+
+## Live: block spins
+
+```{=html}
+<div id="bs-live" style="width: 1200px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/block_spin.mjs";
+  const opts = { fontSize: "20px", T: 2.269, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bs-live") });
+</script>
+```
+
+## Finite-size scaling
+
+On a lattice of side $L$ nothing diverges: $1/L$ is one more relevant variable
+
+::: {.keyeq}
+$$m(t, L) = L^{-\beta/\nu}\,\mathcal{M}\big(tL^{1/\nu}\big)$$
+:::
+
+- Only $tL^{1/\nu} \sim (L/\xi)^{1/\nu}$ matters: how many correlation lengths fit in the box
+- **Binder cumulant**: $\;U_L = 1 - \dfrac{\langle m^4\rangle}{3\langle m^2\rangle^2} = \mathcal{U}\big(tL^{1/\nu}\big)$, with no prefactor
+- $U_L \to 2/3$ when ordered, $\to 0$ when disordered
+- At $t = 0$ the argument vanishes for every $L$: curves **cross at $T_c$**
+
+## Binder crossing and data collapse
+
+![](../../4_ising/figs/rg_fss.png){.nostretch width="100%" fig-align="center"}
+
+- $U_L$ at the exact $T_c$: $0.614$, $0.610$, $0.612$ for $L = 16, 32, 64$
+- Collapse with the exact $\beta = 1/8$, $\nu = 1$ and **no adjustable parameter**
+
+## Universality, checked
+
+![](../../4_ising/figs/rg_universality.png){.nostretch width="80%" fig-align="center"}
+
+- Triangular lattice: six neighbors, $k_BT_c = 4J/\ln 3 = 3.64\,J$
+- Same exponents, same scaling functions, one scale factor on the $t$ axis ($c = 0.98$)
+
+## Beyond magnets
+
+- **Fluids and mixtures**: liquid–vapor and demixing critical points are in the 3D Ising class
+  - coexistence curves have $\beta \approx 0.33$; van der Waals gives $1/2$
+  - critical opalescence is scale invariance made visible
+- **Polymers**: a chain in good solvent is critical, $R \sim N^{\nu}$ with $\nu \approx 0.588$
+  - Flory's estimate $3/5$; an ideal random walk has $1/2$
+  - $1/N$ plays the role of $t$ (de Gennes, 1972). Next lecture
+- **Coarse-graining**: summing over degrees of freedom to get effective interactions is one block-spin step. The renormalization group says to **repeat** it
+
+# Takeaway {.center}
+
+> Mean field fails at a critical point because fluctuations live on every scale up to $\xi$. The renormalization group handles the scales one at a time: sum over the short ones and absorb the result into new couplings, $K' = R(K)$, with $Z$ unchanged and $\xi$ divided by $b$. Stable fixed points of the flow are phases, and an unstable one is a critical point: the 1D chain, $K' = \tfrac{1}{2}\ln\cosh 2K$, has none at finite $K$, and the 2D Migdal–Kadanoff map has one. Exponents are slopes at the fixed point, $\nu = \ln b/\ln\lambda$, and they are universal because every other detail is irrelevant. On a computer, block spins make the flow visible, and finite-size scaling reads $T_c$ and the exponents from small lattices.

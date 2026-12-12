@@ -1,0 +1,248 @@
+---
+title: "Diffusion Models and Boltzmann Generators"
+subtitle: "Chem 5630 · Lecture 7.4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## Two versions of one problem
+
+| | Statistical mechanics | Generative modelling |
+|:---|:---|:---|
+| **Given** | the energy $U(x)$: $p \propto e^{-\beta U}$, up to $Z$ | samples from an unknown $p(x)$ |
+| **Wanted** | samples from $p$ | more samples from $p$ |
+| **Hard because** | barriers: waiting times $\propto e^{\beta \Delta U}$ | no formula for $p$, in $10^4$ dimensions |
+
+- Test case today: a tilted double well with a $10\,k_BT$ barrier, $P_R = 0.236$
+- Langevin dynamics crosses it once per **28,000 vibrations** (Kramers, lecture 6.3)
+
+## A generative model is a map from noise
+
+$$z \sim \mathcal{N}(0, 1) \quad \longrightarrow \quad x = g_\theta(z)$$
+
+- Every sample is independent: no trajectory, no correlation time, no barrier to wait for
+- If $g_\theta$ is **invertible**, the density of the samples is known exactly (lecture 1.2):
+
+::: {.keyeq}
+$$q_\theta(x) = \frac{\mathcal{N}(z)}{\left|\det\, \partial g_\theta / \partial z\right|}, \qquad z = g_\theta^{-1}(x)$$
+:::
+
+- A **normalizing flow**: sample in one step **and** evaluate $q_\theta(x)$, normalisation included
+
+## A flow for the double well
+
+![](../../7_inference/figs/gm_flow.png){.nostretch width="96%" fig-align="center"}
+
+- $g_\theta(z) = a + bz + \sum_{k=1}^{3} c_k \tanh\big((z - d_k)/e_k\big)$: a line plus three smooth steps, 11 parameters
+- One step set by hand already makes two peaks. Steep map: diluted density
+
+## Boltzmann generator: train by energy
+
+The flow is a trial distribution, so $F[q_\theta] = \langle U \rangle_q - TS[q] \ge F$ (lecture 7.3)
+
+::: {.keyeq}
+$$\beta F[q_\theta] = \Big\langle\, \beta U\big(g_\theta(z)\big) - \ln g_\theta'(z) \,\Big\rangle_{z \sim \mathcal{N}} - \tfrac{1}{2}\ln(2\pi e)$$
+:::
+
+- Energy at the generated points, minus the entropy the map supplies by stretching
+- Needs **no data**: only $U$, evaluated at the generator's own samples
+- Minimising it minimises $D_{\rm KL}(q_\theta \,\|\, p)$
+
+## Predict: start the generator in the shallow well
+
+Train by energy, starting from a narrow Gaussian in the **right** well. Where do the samples end up as the barrier is raised?
+
+::: {.fragment}
+![](../../7_inference/figs/gm_collapse.png){.nostretch width="44%" fig-align="center"}
+
+- Low barrier: most runs find both wells. From $9\,k_BT$ up: **one well only**
+- Then $F[q] - F = -k_BT \ln P_{\rm well}$: $1.44$ or $0.27\,k_BT$
+:::
+
+## Mode collapse is the rare-event problem again
+
+- The generator learns about $U$ only where it already puts samples
+- To find the second well it must first put samples **on the barrier**: cost $\propto e^{\beta \Delta U}$
+- The signal that another well exists is exponentially small, as in dynamics
+- This is the **mode-seeking** direction of the relative entropy, $D_{\rm KL}(q \,\|\, p)$
+- Which run collapses where depends on the optimiser. That high barriers collapse does not
+
+## Train by example, then by energy
+
+![](../../7_inference/figs/gm_training.png){.nostretch width="96%" fig-align="center"}
+
+- **By example**: maximise the likelihood $\langle \ln q_\theta(x) \rangle_{\rm data}$
+- Examples: one short run per well, 50:50. Right places, **wrong populations**
+- Energy training from there: $F[q] - F$ drops from $0.18$ to $0.01\,k_BT$
+- Examples say **where** the states are. The energy says **how much** of each
+
+## Importance weights make it exact
+
+::: {.keyeq}
+$$w(x) = \frac{e^{-\beta U(x)}}{q_\theta(x)}, \qquad \langle A \rangle_p = \frac{\langle wA \rangle_q}{\langle w \rangle_q}, \qquad Z = \langle w \rangle_q$$
+:::
+
+- Importance sampling (lecture 4.2) with a **learned** proposal. The mean weight is $Z$ itself
+- Effective sample size: $N_{\rm eff} = \big(\sum_i w_i\big)^2 / \sum_i w_i^2$
+- With $w \propto e^{-\beta W}$: $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$. A **free-energy perturbation** (lecture 6.4) whose end states were made to overlap by a learned change of coordinates
+
+## What reweighting fixes, and what it cannot
+
+![](../../7_inference/figs/gm_reweight.png){.nostretch width="84%" fig-align="center"}
+
+- 50:50 generator, raw counts: $F_R - F_L \approx 0$. Reweighted: $1.175 \pm 0.003$ (exact $1.175$)
+- The price: $N_{\rm eff}/N = 0.77$
+- Collapsed generators: $N_{\rm eff}/N = 1.00$, and $Z$ wrong by the factor $P_{\rm well}$
+- A weight corrects only samples that exist
+
+## Diffusion models: data relax into noise
+
+::: {.keyeq}
+$$\dot{x} = -x + \sqrt{2}\,\eta(t) \quad\Longrightarrow\quad x_t = e^{-t} x_0 + \sqrt{1 - e^{-2t}}\;\varepsilon$$
+:::
+
+![](../../7_inference/figs/gm_forward.png){.nostretch width="73%" fig-align="center"}
+
+- The Ornstein–Uhlenbeck process of lecture 6.1, started from the **data**
+- $D_{\rm KL}(p_t \,\|\, \mathcal{N})$ is the free energy left: 1.5 nats at the start, gone by $t = 4$
+
+## The score is a force
+
+::: {.keyeq}
+$$\frac{\partial \ln p_t}{\partial x} = -\frac{1}{k_BT}\frac{\partial w_t}{\partial x}, \qquad w_t(x) = -k_BT \ln p_t(x)$$
+:::
+
+![](../../7_inference/figs/gm_score.png){.nostretch width="74%" fig-align="center"}
+
+- The mean force of the noised data. It never involves the partition function
+
+## Reversing time
+
+Forward current: $J = v\,p_t - D\,\partial_x p_t$. The film played backward needs the current $-J$, with the same noise
+
+::: {.keyeq}
+$$\frac{dx}{du} = \underbrace{-v(x)}_{\text{drift, reversed}} + \underbrace{2D\,\partial_x \ln p_t(x)}_{\text{twice the score}} + \sqrt{2D}\,\eta(u), \qquad u = t_{\rm end} - t$$
+:::
+
+- Anderson (1982). Here $v = -x$, $D = 1$: $\;dx/du = x + 2\,\partial_x \ln p_t + \sqrt{2}\,\eta$
+- **Only the score is unknown.** Know it at all times, and noise becomes data
+- Brownian motion in the moving potential $2w_t - U_{\rm trap}$: a **driven** process
+- At equilibrium $w_t = U_{\rm trap}$: reverse equals forward. Detailed balance
+
+## Example: Gaussian data
+
+::: {.worked}
+The data are Gaussian with standard deviation $s_0 = 0.3$. Find the score and the reverse drift.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$v_t = s_0^2 e^{-2t} + 1 - e^{-2t}, \qquad \partial_x \ln p_t = -\frac{x}{v_t}$$
+
+$$\frac{dx}{du} = x + 2\,\partial_x \ln p_t + \sqrt{2}\,\eta = -\Big(\frac{2}{v_t} - 1\Big)x + \sqrt{2}\,\eta$$
+:::
+
+- A trap that stiffens as $t \to 0$, up to $2/s_0^2 - 1 = 21$ times the forward one
+- Variance: $dv/du = 2v - 2$, the forward equation with time reversed
+- Simulated: variance $0.093$ against $0.092$ (400 Euler steps)
+
+::::
+
+## Predict: generation without noise
+
+Drop the noise and keep half of the score term: $\;dx/du = x + \partial_x \ln p_t$. Does this still turn a Gaussian into the double well?
+
+::: {.fragment}
+![](../../7_inference/figs/gm_reverse.png){.nostretch width="74%" fig-align="center"}
+
+- Yes: the **probability-flow ODE**. $P_R = 0.238$ and $0.237$ (exact $0.236$)
+- Paths never cross: an invertible map from noise to data, a **continuous flow**
+:::
+
+## Learning the score: predict the noise
+
+Noise a data point, $x_t = \alpha_t x_0 + \sigma_t \varepsilon$, and ask a model to guess $\varepsilon$ from $x_t$
+
+::: {.keyeq}
+$$L(\theta) = \Big\langle \big(\varepsilon_\theta(x_t, t) - \varepsilon\big)^2 \Big\rangle \qquad\Rightarrow\qquad \partial_x \ln p_t(x) = -\frac{\varepsilon_\theta(x, t)}{\sigma_t}$$
+:::
+
+![](../../7_inference/figs/gm_dsm.png){.nostretch width="55%" fig-align="center"}
+
+- Least squares returns the conditional mean $\langle \varepsilon \mid x_t \rangle$, and that **is** the score
+
+## Generating with the learned score
+
+![](../../7_inference/figs/gm_generated.png){.nostretch width="72%" fig-align="center"}
+
+- 590 coefficients, one linear solve, 2000 data points: $P_R = 0.246$
+- The probability flow is less forgiving of score errors here: $P_R = 0.216$
+- In practice: a deep network, $10^5$ to $10^9$ examples, no exact answer to check
+
+## Live: a diffusion model with the exact score
+
+```{=html}
+<div id="dm-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/diffusion_model.mjs";
+  const opts = { fontSize: "18px", data: "clusters", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("dm-live") });
+</script>
+```
+
+## The thermodynamic reading
+
+- **Noising** is relaxation: free energy is dissipated. **Generation** is a driven process that restores it. The protocol is what the network learns
+- The training loss bounds a relative entropy between forward and reversed films, as dissipated work does in lecture 6.4:
+
+::: {.keyeq}
+$$D_{\rm KL}(p_{\rm data} \,\|\, q_\theta) \;\le\; D_{\rm KL}(p_{t_{\rm end}} \,\|\, \mathcal{N}) + D \int_0^{t_{\rm end}} \big\langle (s_\theta - s)^2 \big\rangle_{p_t}\, dt$$
+:::
+
+- $s$: exact score, $s_\theta$: learned. Checked on the toy model: $0.007 \le 0.024$ nats
+- **Annealed importance sampling** (Neal 2001) is the Jarzynski equality: many small switches, weights $e^{-\beta W}$
+
+## Molecules: what works and what to check
+
+- **Structure prediction and design** (AlphaFold 3, RFdiffusion): diffusion models trained on experimental structures. Plausible structures, **not** a Boltzmann ensemble
+- **Equilibrium sampling** (Boltzmann generators and successors): energy training and reweighting. Still limited by low $N_{\rm eff}$ beyond small systems
+
+Before trusting a generated ensemble, ask:
+
+- Trained on equilibrium data? Of which force field and temperature?
+- Can $q(x)$ be evaluated and the samples reweighted? What is $N_{\rm eff}$?
+- Are the **populations** right, or only the locations of the states?
+
+## The course in one page
+
+| Idea | From | Today |
+|:---|:---|:---|
+| Change of variables | 1. Probability | density of a flow |
+| Relative entropy, both directions | 1. Entropy, 7.3 | by energy against by example |
+| $p = e^{-\beta U}/Z$, and $Z$ is hard | 3. Ensembles | the score never needs $Z$ |
+| Importance sampling | 4. Monte Carlo | reweighting a generator |
+| Potential of mean force | 5. Fluids | the score is its force |
+| Ornstein–Uhlenbeck, probability current | 6.1 | forward and reverse process |
+| Barriers cost $e^{\beta\Delta U}$ | 6.3 | why generators; why they collapse |
+| $\langle e^{-\beta W} \rangle = e^{-\beta\Delta F}$ | 6.4 | weights; the training loss |
+
+# Takeaway {.center}
+
+> Sampling and generative modelling are one problem: turn Gaussian noise into a target distribution with a learned map. A **Boltzmann generator** is an invertible map with a known density, trained by minimising the variational free energy and corrected exactly by the weights $e^{-\beta U}/q$; energy training alone collapses onto one state when barriers are high. A **diffusion model** noises data with the Ornstein–Uhlenbeck process and generates by running it backward, which requires only the score, the mean force of the noised data, learned by predicting the noise. Generated molecular ensembles are Boltzmann-distributed only if the data, the energy or the weights made them so.

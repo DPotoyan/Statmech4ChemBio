@@ -1,0 +1,251 @@
+---
+title: "Variational Free Energy and Variational Inference"
+subtitle: "Chem 5630 · Lecture 7.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## A partition function is a hard sum
+
+- $F = -k_BT \ln Z$, and $Z$ sums $e^{-\beta E}$ over every microstate: $2^N$ terms for $N$ spins
+- Monte Carlo and MD give averages. They never give $Z$ itself
+- Today: replace the sum by a **minimisation**. Guess a distribution $q$, get an upper bound on $F$, improve the guess
+- The same step is mean-field theory, Hartree–Fock, perturbation theory, and the training of generative models
+
+## The Gibbs–Bogoliubov inequality
+
+For **any** normalised trial distribution $q(x)$:
+
+::: {.keyeq}
+$$F[q] \;\equiv\; \langle E \rangle_q - T S[q] \;=\; F + k_BT\, D_{\rm KL}(q\,\|\,p) \;\ge\; F$$
+:::
+
+- $S[q] = -k_B \sum_x q \ln q$, and $p = e^{-\beta E}/Z$ is the Boltzmann distribution
+- Equality only when $q = p$
+- The gap is the **relative entropy** of lecture 1.5, in units of $k_BT$
+
+## The proof is three lines
+
+$$D_{\rm KL}(q\,\|\,p) = \sum_x q \ln \frac{q}{p} = \sum_x q \ln q \;+\; \beta \sum_x q\,E \;+\; \ln Z$$
+
+$$k_BT\, D_{\rm KL}(q\,\|\,p) = -T S[q] + \langle E \rangle_q - F \;\ge\; 0$$
+
+- $F[q]$ needs averages over $q$ and the energy $E(x)$: **never** $Z$
+- $F[q]$ is at its minimum at $q = p$: an error in $q$ gives a second-order error in $F$
+- Lecture 6.1: a relaxing distribution slides down this same $F[p]$. Here we push $q$ down by hand
+
+## Predict: the best Gaussian for a double well
+
+$U = (x^2-1)^2$ at $k_BT = 0.3$. One Gaussian $q$, with mean $\mu$ and width $\sigma$. Does the minimum of $F[q]$ sit over both wells, or in one?
+
+::: {.fragment}
+![](../../7_inference/figs/vi_gaussian_trial.png){.nostretch width="74%" fig-align="center"}
+
+- Three minima. In one well the gap is $0.74\,k_BT$; over both wells, $1.36\,k_BT$
+:::
+
+## A transition that belongs to the trial family
+
+![](../../7_inference/figs/vi_branches.png){.nostretch width="90%" fig-align="center"}
+
+- One well ignores half of the states: its gap stays near $k_BT \ln 2$
+- The best branch switches at $k_BT^* = 0.49$. The exact $F$ is smooth there
+
+## Live: fit a Gaussian to a double well
+
+```{=html}
+<div id="vf-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/variational_fit.mjs";
+  const opts = { fontSize: "18px", kT: 0.3, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("vf-live") });
+</script>
+```
+
+## Example: a Gaussian for a quartic well
+
+::: {.worked}
+$U(x) = \lambda x^4$ has no harmonic approximation. Find the best Gaussian $q = \mathcal{N}(0, \sigma^2)$ and the error it makes in $F$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$F[q] = 3\lambda\sigma^4 - \frac{k_BT}{2}\ln\!\big(2\pi e\,\sigma^2\big), \qquad \frac{\partial F[q]}{\partial \sigma} = 0 \;\Rightarrow\; \sigma^4 = \frac{k_BT}{12\lambda}$$
+:::
+
+- Exact: $Z = 2\,\Gamma(\tfrac{5}{4})\,(k_BT/\lambda)^{1/4}$
+- $F[q] - F = 0.047\,k_BT$, at every temperature and every $\lambda$
+- No small parameter was needed, only a sensible family
+
+::::
+
+## Mean field is a product trial
+
+$$q(s_1, \dots, s_N) = \prod_i q_i(s_i), \qquad q_i(\pm 1) = \frac{1 \pm m}{2}$$
+
+::: {.keyeq}
+$$\frac{F[q]}{N} = -\frac{Jc}{2}\,m^2 - h\,m - k_BT\, s(m) \;\;\ge\;\; \frac{F}{N}$$
+:::
+
+- Energy: under $q$ neighbours are independent, $\langle s_i s_j \rangle = m^2$, with $c$ neighbours per spin
+- Entropy: $N$ independent two-state spins, the mixing entropy $s(m)$
+- This is $F(m) = E(m) - TS(m)$ of lecture 4.4, now with a guarantee: an **upper bound**
+
+## The best product distribution
+
+$$\frac{\partial F[q]}{\partial m} = -Jc\,m - h + \frac{k_BT}{2} \ln\frac{1+m}{1-m} = 0$$
+
+::: {.keyeq}
+$$m = \tanh\!\big[\beta\,(Jc\,m + h)\big]$$
+:::
+
+- The self-consistent equation is not an extra assumption. It selects the **best** product distribution
+- $k_BT_c = Jc$ comes from the same function
+- One $m_i$ per site, $m_i = \tanh\!\big[\beta\,(J\sum_{j\,\in\,{\rm nn}(i)} m_j + h_i)\big]$: interfaces, surfaces, disorder
+
+## Predict: where is mean field worst?
+
+Exact $F$ for a chain, a $4\times4$ lattice and a complete graph. Where is the gap largest?
+
+::: {.fragment}
+![](../../7_inference/figs/vi_meanfield_bound.png){.nostretch width="68%" fig-align="center"}
+
+- Tight when spins are frozen or free. Worst just below the mean-field $T_c$: $0.29\,J$ per spin
+- Many neighbours: the complete graph closes the gap as $N$ grows
+:::
+
+## The same idea under other names
+
+- **Flory–Huggins**: every lattice site filled independently with polymer or solvent. Mixing entropy plus a mean contact energy $\chi\,\phi(1-\phi)$
+- **Hartree–Fock**: a product of one-electron orbitals, antisymmetrised. Its energy is an upper bound on the ground state: the $T \to 0$ limit of the same inequality
+- **Classical density functional theory**: a free energy written as a functional of the density $\rho(\mathbf{r})$ and minimised over it
+- **van der Waals**: a hard-sphere reference and the average attraction
+
+A tractable family, then a minimisation
+
+## Bounding a free-energy difference
+
+Trial distribution: the Boltzmann distribution of a reference $U_0$. With $\Delta U = U_1 - U_0$:
+
+::: {.keyeq}
+$$\langle \Delta U \rangle_1 \;\le\; \Delta F \;\le\; \langle \Delta U \rangle_0$$
+:::
+
+- Upper bound: **first-order perturbation theory**. Its gap is $k_BT\,D_{\rm KL}(p_0\,\|\,p_1)$
+- Lower bound: exchange the roles. Its gap is $k_BT\,D_{\rm KL}(p_1\,\|\,p_0)$
+- Lecture 6.4: $\langle \Delta U \rangle_0$ is the work of an instantaneous switch, so $\langle W \rangle \ge \Delta F$
+- Exact, from the same samples: $\Delta F = -k_BT \ln \langle e^{-\beta \Delta U} \rangle_0$
+
+## Check: a harmonic well with a quartic term
+
+![](../../7_inference/figs/vi_perturbation.png){.nostretch width="54%" fig-align="center"}
+
+- At $\lambda = 1$, in units of $k_BT$: $\;0.18 \le 0.48 \le 3.0$. Far-apart ensembles, wide bracket
+- Optimise the width of the reference: the upper bound drops to $0.51$
+
+## The same inequality in inference
+
+Data $x$ are observed. **Hidden variables** $z$ are not: which state, which cluster. Hold $x$ fixed and set $k_BT = 1$
+
+| Statistical mechanics | Inference |
+|:---|:---|
+| microstate | hidden variables $z$ |
+| energy $E$ | $-\ln p(x, z \mid \theta)$ |
+| partition function $Z$ | likelihood $p(x \mid \theta) = \sum_z p(x, z \mid \theta)$ |
+| free energy $F$ | $-\ln p(x \mid \theta)$ |
+| Boltzmann distribution | posterior $p(z \mid x, \theta)$ |
+| trial distribution $q$ | approximate posterior $q(z)$ |
+
+## The evidence lower bound
+
+::: {.keyeq}
+$$\ln p(x \mid \theta) \;\ge\; \big\langle \ln p(x, z \mid \theta) \big\rangle_q + S[q] \;=\; {\rm ELBO} \;=\; -F[q, \theta]$$
+:::
+
+- The gap is $D_{\rm KL}\big(q(z)\,\|\,p(z \mid x, \theta)\big)$
+- Machine learning **maximises** the ELBO. A physicist **minimises** $F[q, \theta] = \langle E \rangle_q - S[q]$. One function, two signs
+- **Variational inference**: choose a tractable family for $q$ and minimise
+
+## EM is coordinate descent on $F[q, \theta]$
+
+- **E-step**: hold $\theta$, minimise over $q$. The answer is the posterior, $q = p(z \mid x, \theta)$. The gap closes and $F$ touches $-\ln p(x \mid \theta)$
+- **M-step**: hold $q$, minimise over $\theta$. $F$ drops and the gap reopens
+- Neither step can raise $F$, so the likelihood never decreases
+- Mixture of Gaussians: $z$ says which component made each point, and $q$ is the share of each component in each point
+- The M-step is then a weighted mean and a weighted variance
+
+## EM on a mixture of three Gaussians
+
+![](../../7_inference/figs/vi_em.png){.nostretch width="84%" fig-align="center"}
+
+- Black dots: the floor, touched after every E-step. No step goes up
+- $2.86 \to 1.99$ per point in 12 iterations. Means $-3.01,\ 0.07,\ 3.45$ (true: $-3,\ 0,\ 3.5$)
+
+## Predict: which Gaussian is closest?
+
+Both divergences vanish only at $q = p$. Fit a Gaussian $q$ to the double-well $p$ with each: the same answer?
+
+::: {.fragment}
+![](../../7_inference/figs/vi_two_kl.png){.nostretch width="65%" fig-align="center"}
+
+- $D(q\,\|\,p)$: average over $q$. Infinite where $q$ has weight and $p$ has none: **mode-seeking**
+- $D(p\,\|\,q)$: average over $p$. Infinite where $p$ has weight and $q$ has none: **mass-covering**
+:::
+
+## Product fits underestimate fluctuations
+
+:::: {.columns}
+::: {.column width="58%"}
+![](../../7_inference/figs/vi_factorised.png){width="100%"}
+:::
+::: {.column width="42%"}
+
+- Target: two coordinates with correlation $\rho = 0.9$
+- $D(q\,\|\,p)$: variance $1 - \rho^2 = 0.19$ in place of $1$
+- $D(p\,\|\,q)$: the right variances, no correlation
+- Mean field in one picture: good averages, fluctuations too small
+:::
+::::
+
+## Which direction do you have?
+
+| You have | You minimise | Examples |
+|:---|:---|:---|
+| the energy $U(x)$, no samples | $D_{\rm KL}(q\,\|\,p)$: the variational free energy | mean field, Hartree–Fock, Boltzmann generators |
+| samples of $p$, no energy | $D_{\rm KL}(p\,\|\,q)$: maximum likelihood | fitting a model to data, coarse-graining, diffusion models |
+
+- Statistical mechanics usually starts from the first row, machine learning from the second
+- Lecture 7.4 uses both: train on the energy, on samples, or on a mixture
+
+## Variational autoencoders
+
+- **Decoder** $p_\theta(x \mid z)$: a network from a hidden vector $z$ to a distribution over data
+- **Encoder** $q_\phi(z \mid x)$: a network that outputs the trial distribution for any $x$. One network for all data: **amortised** inference
+
+::: {.keyeq}
+$$-F[q_\phi, \theta] = \big\langle \ln p_\theta(x \mid z) \big\rangle_{q_\phi} - D_{\rm KL}\big(q_\phi(z \mid x)\,\|\,p(z)\big)$$
+:::
+
+- Reconstruction, minus the cost of moving the encoder away from the prior
+- **Reparameterisation**: $z = \mu_\phi(x) + \sigma_\phi(x)\,\epsilon$, so gradients pass through the samples
+
+# Takeaway {.center}
+
+> Any trial distribution bounds the free energy from above: $F[q] = \langle E \rangle_q - TS[q] = F + k_BT\,D_{\rm KL}(q\,\|\,p)$. Minimising it over a tractable family replaces the sum over states by an optimisation. A product family gives mean-field theory, a reference Hamiltonian gives first-order perturbation theory and the bracket $\langle \Delta U \rangle_1 \le \Delta F \le \langle \Delta U \rangle_0$, and hidden variables give the ELBO, EM and variational autoencoders. The direction of the relative entropy decides the character of the fit: $D_{\rm KL}(q\,\|\,p)$ seeks a mode, $D_{\rm KL}(p\,\|\,q)$ covers the mass.
