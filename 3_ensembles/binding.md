@@ -72,6 +72,7 @@ Treating one molecule as the whole system is legitimate as long as the macromole
 The whole lecture uses one short function. It takes the list of weights and returns the mean, the variance and the probabilities of the ligation states.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from math import comb
@@ -92,6 +93,7 @@ def binding_stats(w, x):
 Before using it, check the two boxed relations on a polynomial with arbitrary weights, by differentiating numerically.
 
 ```{code-cell} python
+:tags: [hide-input]
 w = np.array([1.0, 3.0, 0.5, 7.0, 2.0])            # any positive numbers will do
 x = np.logspace(-2, 2, 9)
 h = 1e-5                                           # step in ln x
@@ -126,6 +128,7 @@ $$
 $\Delta G^\circ$ is the **standard free energy of binding**: the free energy change when one ligand is taken out of a 1 M solution and placed on the site. It is negative for any $K_d$ below 1 M. On the surface the same combination appeared as $p_0\, e^{\beta\epsilon}$. Here $\epsilon$ is itself a free energy, since it includes everything the ligand, the site and the solvent do when they meet.
 
 ```{code-cell} python
+:tags: [hide-input]
 R, T = 8.314462618e-3, 298.15                      # kJ/(mol K), K
 print(f"RT = {R * T:.3f} kJ/mol;  one factor of 10 in K_d is RT ln 10 = {R * T * np.log(10):.2f} kJ/mol")
 for name, Kd in [("millimolar", 1e-3), ("micromolar", 1e-6), ("nanomolar", 1e-9), ("picomolar", 1e-12)]:
@@ -204,6 +207,7 @@ K_N = \frac{N}{n - N + 1}\, K .
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 n = 4
 print("stepwise dissociation constants of four identical independent sites, in units of the site constant K:")
 print("  ", ",  ".join(f"K_{N} = {comb(n, N - 1) / comb(n, N):.3f}" for N in range(1, n + 1)))
@@ -441,9 +445,10 @@ $$
 
 ### Hemoglobin against myoglobin
 
-Myoglobin stores oxygen in muscle and has one binding site. Hemoglobin carries oxygen in blood and has four. The code below compares a one-site curve with an MWC curve for $n = 4$, $L = 10^4$ and $c = 0.01$. These values are illustrative, of the size quoted for hemoglobin, and $K_R$ is set so that half saturation falls at 26 torr of oxygen. With $c = 0.01$ each oxygen favors R by $\ln 100 = 4.6\,k_BT$, and $L = 10^4 = e^{9.2}$ is paid off by exactly two of them.
+Myoglobin stores oxygen in muscle and has one binding site. Hemoglobin carries oxygen in blood and has four. The figure below compares a one-site curve with an MWC curve for $n = 4$, $L = 10^4$ and $c = 0.01$. These values are illustrative, of the size quoted for hemoglobin, and $K_R$ is set so that half saturation falls at 26 torr of oxygen. With $c = 0.01$ each oxygen favors R by $\ln 100 = 4.6\,k_BT$, and $L = 10^4 = e^{9.2}$ is paid off by exactly two of them.
 
 ```{code-cell} python
+:tags: [hide-input]
 def mwc_weights(n, L, c):
     """Weights of the MWC binding polynomial in alpha = x / K_R: both conformations with N ligands bound."""
     return np.array([comb(n, N) * (1 + L * c**N) for N in range(n + 1)])
@@ -510,6 +515,7 @@ The MWC model is not the only one. In the sequential model of Koshland, Némethy
 The statement $n_H = \sigma_N^2 / [n\,Y(1-Y)]$ can be seen directly by looking at individual molecules. The cell below draws the number bound for 20 000 molecules from the exact probabilities, once for four independent sites and once for the MWC molecule, both at half saturation.
 
 ```{code-cell} python
+:tags: [hide-input]
 rng = np.random.default_rng(3)
 M = 20_000
 w_ind = np.array([comb(n, N) for N in range(n + 1)], float)
@@ -591,6 +597,7 @@ $$
 If A pushes X off the protein, then X pushes A off, by the same amount. The order of differentiation does not matter, the same fact that relates the second derivatives of the [thermodynamic potentials](../2_thermo/02_FreeEnergies.md) to each other, and it holds for any model. For hemoglobin it says that binding oxygen must release the effectors that inhibit oxygen binding.
 
 ```{code-cell} python
+:tags: [hide-input]
 def linked(alpha, a, n=4, L=1e4, c=0.01):
     """MWC molecule with an effector that binds to one site of the T form only (a in units of K_A).
 
@@ -700,6 +707,7 @@ $$
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 def zimm_bragg_Z(s, sigma, N):
     """Partition function of a chain of N residues from the transfer matrix."""
     M = np.array([[s, 1.0], [sigma * s, 1.0]])
@@ -775,6 +783,7 @@ $$
 against $1/4$ for independent residues. The response is that of blocks of about $1/\sqrt{\sigma}$ residues switching together. The same number appears as a length: at the midpoint the average helical stretch is $1 + 1/\sqrt{\sigma}$ residues long. With $\sigma$ between $10^{-3}$ and $10^{-4}$, the range found for polypeptides, that is 30 to 100 residues.
 
 ```{code-cell} python
+:tags: [hide-input]
 h = 1e-4
 lam = lambda s, sigma: 0.5 * (1 + s + np.sqrt((1 - s)**2 + 4 * sigma * s))      # largest eigenvalue
 for sigma in [1.0, 1e-2, 1e-3, 1e-4]:
@@ -822,6 +831,7 @@ $$
 The last form is the [fluctuation formula for the heat capacity](nve.md): $f_U(1-f_U)\,\Delta H^2$ is the variance of the enthalpy of a molecule that is either at 0 or at $\Delta H$. The area under the peak is $\Delta H$ itself, measured directly as heat in a calorimeter.
 
 ```{code-cell} python
+:tags: [hide-input]
 R = 8.314462618e-3                                 # kJ/(mol K)
 Tm = 330.0
 
@@ -870,7 +880,7 @@ A protein with $\Delta H = 300$ kJ/mol melts over about 12 K. One with twice the
 
 **A test for two-state behavior.** The calorimeter gives $\Delta H$ twice: from the area of the peak (the heat actually absorbed) and from its shape through the van 't Hoff relation. For a two-state molecule the two agree. If the van 't Hoff enthalpy is smaller, the molecule melts in pieces, each smaller than the whole. This is the Hill coefficient again: $n_H \le n$ became $\Delta H_{\rm vH} \le \Delta H_{\rm cal}$. For the helix–coil chain the same analysis gives $\Delta H_{\rm vH} = \Delta h / \sqrt{\sigma}$ for a per-residue enthalpy $\Delta h$, the enthalpy of one cooperative block. Fitting a measured melting curve for $\Delta H$ and $T_m$, with honest error bars, is the worked example of the lecture on [Bayesian inference](../7_inference/01_bayes_maxent.md).
 
-The tutorials for this lecture are the [two-state system](../labs/lab4/TwoState.ipynb) and the [mass action law](../labs/lab4/mass_action.ipynb), which computes an equilibrium constant from molecular partition functions.
+
 
 ## Takeaways
 
@@ -884,13 +894,13 @@ The tutorials for this lecture are the [two-state system](../labs/lab4/TwoState.
 
 1. **Two different sites.** A protein has two independent sites with dissociation constants $K_1$ and $K_2 = r^2 K_1$. (a) Write the binding polynomial and show that half saturation is at $x = \sqrt{K_1 K_2}$. (b) Using $\sigma_N^2 = \sum_j \theta_j (1 - \theta_j)$, show that the Hill coefficient at half saturation is $n_H = 4r / (1 + r)^2$, and evaluate it for $K_2 / K_1 = 100$. (c) Find the interaction factor $\omega$ of the two-site model of this page that gives the same $n_H$. Can a binding curve distinguish two unequal independent sites from two equal sites with negative cooperativity? What additional measurement could?
 
-2. **Three sites on a ring (with an AI agent).** Three identical sites sit at the corners of a triangle, and each pair of occupied neighbors contributes a factor $\omega$. (a) Show that $\Xi = 1 + 3y + 3\omega y^2 + \omega^3 y^3$ with $y = x/K$. (b) Have an AI agent write a program that enumerates the $2^3$ occupation states, samples 50 000 molecules from their probabilities at a series of concentrations, and plots the mean and the variance of the number bound. Verify the output against the exact results of this page: the mean must equal $\partial \ln \Xi / \partial \ln x$, the variance must equal the slope of the mean against $\ln x$, and $\omega = 1$ must give a Hill coefficient of exactly 1. (c) For $\omega = 10$ find the largest Hill coefficient and compare it with the limit 3. How large must $\omega$ be to reach 2.9?
+2. **Three sites on a ring.** Three identical sites sit at the corners of a triangle, and each pair of occupied neighbors contributes a factor $\omega$. (a) Show that $\Xi = 1 + 3y + 3\omega y^2 + \omega^3 y^3$ with $y = x/K$. (b) Write a program that enumerates the $2^3$ occupation states, samples 50 000 molecules from their probabilities at a series of concentrations, and plots the mean and the variance of the number bound. Verify the output against the exact results of this page: the mean must equal $\partial \ln \Xi / \partial \ln x$, the variance must equal the slope of the mean against $\ln x$, and $\omega = 1$ must give a Hill coefficient of exactly 1. (c) For $\omega = 10$ find the largest Hill coefficient and compare it with the limit 3. How large must $\omega$ be to reach 2.9?
 
 3. **Counting ligands to the switch.** For the MWC model: (a) Derive $p(R, N) / p(T, N) = 1 / (L c^N)$ from the binding polynomial. (b) For $n = 4$, $L = 10^4$ and $c = 0.01$, how many ligands must bind before R is the more probable conformation? Express $L$ and $c$ as free energies in units of $k_BT$ and in kJ/mol at 310 K. (c) An effector multiplies $L$ by 100. Explain without calculation why the cooperativity drops, then check with the live widget: record the half-saturation point and the largest Hill slope before and after. (d) Show that for a single site ($n = 1$) the MWC model gives a hyperbola with $K_{\rm app} = K_R (1 + L)/(1 + Lc)$. Two conformations alone do not make a molecule cooperative. What else is needed?
 
-4. **Helix length (with an AI agent).** (a) Show that the mean number of helical stretches is $\langle n_{\rm seg} \rangle = \partial \ln Z_N / \partial \ln \sigma$, and that for a long chain at $s = 1$ the average length of a helical stretch is $1 + 1/\sqrt{\sigma}$. (b) Have an AI agent write a program that generates random configurations of a chain of $N = 2000$ residues with the correct Zimm–Bragg probabilities, by growing the chain one residue at a time with conditional probabilities obtained from the transfer matrix. Verify it against this page: the helix fraction against $s$ must follow $\partial \ln \lambda_+ / \partial \ln s$, and the mean helix length at $s = 1$ must be $1 + 1/\sqrt{\sigma}$ for $\sigma = 10^{-2}$ and $10^{-3}$. (c) Plot the distribution of helix lengths at $s = 1$. What simple distribution is it, and why?
+4. **Helix length.** (a) Show that the mean number of helical stretches is $\langle n_{\rm seg} \rangle = \partial \ln Z_N / \partial \ln \sigma$, and that for a long chain at $s = 1$ the average length of a helical stretch is $1 + 1/\sqrt{\sigma}$. (b) Write a program that generates random configurations of a chain of $N = 2000$ residues with the correct Zimm–Bragg probabilities, by growing the chain one residue at a time with conditional probabilities obtained from the transfer matrix. Verify it against this page: the helix fraction against $s$ must follow $\partial \ln \lambda_+ / \partial \ln s$, and the mean helix length at $s = 1$ must be $1 + 1/\sqrt{\sigma}$ for $\sigma = 10^{-2}$ and $10^{-3}$. (c) Plot the distribution of helix lengths at $s = 1$. What simple distribution is it, and why?
 
-5. **Is it two-state? (with an AI agent)** (a) Starting from $\langle H \rangle = f_U \Delta H$, derive $C_{\rm ex} = \Delta H^2 f_U (1 - f_U) / RT^2$ and show that the area under the peak is $\Delta H$. (b) A protein unfolds through an intermediate, F ⇌ I ⇌ U, with $\Delta H = 150$ kJ/mol for each step and midpoints at 325 K and 335 K. Have an AI agent compute the heat capacity curve from the three-state partition function, and extract (i) the calorimetric enthalpy from the area and (ii) the van 't Hoff enthalpy from the peak height, using $\Delta H_{\rm vH} = \sqrt{4 R T_m^2\, C_{\rm ex}^{\max}}$. Verify the program first on a two-state molecule, where the two must agree. (c) Explain the ratio you find for the three-state protein in terms of the size of the cooperative unit, and state the analogy with $n_H \le n$.
+5. **Is it two-state?** (a) Starting from $\langle H \rangle = f_U \Delta H$, derive $C_{\rm ex} = \Delta H^2 f_U (1 - f_U) / RT^2$ and show that the area under the peak is $\Delta H$. (b) A protein unfolds through an intermediate, F ⇌ I ⇌ U, with $\Delta H = 150$ kJ/mol for each step and midpoints at 325 K and 335 K. Compute the heat capacity curve from the three-state partition function, and extract (i) the calorimetric enthalpy from the area and (ii) the van 't Hoff enthalpy from the peak height, using $\Delta H_{\rm vH} = \sqrt{4 R T_m^2\, C_{\rm ex}^{\max}}$. Verify the program first on a two-state molecule, where the two must agree. (c) Explain the ratio you find for the three-state protein in terms of the size of the cooperative unit, and state the analogy with $n_H \le n$.
 
 ## References
 

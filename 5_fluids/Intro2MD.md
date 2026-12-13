@@ -91,6 +91,7 @@ $$
 The exact solution from $(x, v) = (1, 0)$ is $x = \cos t$, $v = -\sin t$: a circle in phase space with constant energy $E = \tfrac{1}{2}v^2 + \tfrac{1}{2}x^2 = \tfrac{1}{2}$.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -229,6 +230,7 @@ $$
 Substituting step 1 into step 2 gives back $r_{t+\Delta t} = r_t + v_t \Delta t + \frac{F_t}{2m}\Delta t^2$. Each of the three sub-steps is a shear of phase space, which preserves area exactly, so the whole step is **symplectic** and time-reversible. The energy is not conserved exactly, but its error stays bounded for all time instead of accumulating.
 
 ```{code-cell} python
+:tags: [hide-input]
 def run_md_nve_1d(x, v, dt, t_max, en_force, m=1.0):
     '''Minimal 1D molecular dynamics at constant energy (NVE) with velocity Verlet.
 
@@ -262,6 +264,7 @@ def run_md_nve_1d(x, v, dt, t_max, en_force, m=1.0):
 To make the contrast quantitative, run both integrators on the same harmonic oscillator, $U = \tfrac{1}{2} k x^2$ with $k = 3$, with the same time step, and plot the relative energy error $|E(t) - E(0)|/E(0)$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def ho_en_force(x, k=3.0):
     '''Harmonic oscillator: returns potential energy and force.'''
     return 0.5 * k * x**2, -k * x
@@ -331,6 +334,7 @@ Velocity Verlet is stable only for $\omega \Delta t < 2$, where $\omega$ is the 
 With velocity Verlet in hand, here is a complete constant-energy simulation of one oscillator. The time step is set to 1% of the period $2\pi/\omega$.
 
 ```{code-cell} python
+:tags: [hide-input]
 k, x0, v0 = 3.0, 1.0, 0.0
 omega = np.sqrt(k)
 period = 2 * np.pi / omega
@@ -479,7 +483,7 @@ $$
 
 :::
 
-Here $\gamma$ is the **friction rate**, with units of 1/time: $1/\gamma$ is the time over which the particle forgets its velocity. Many texts write the friction force as $-\zeta \dot{x}$ with a friction coefficient $\zeta = m \gamma$; we use the rate because that is what MD programs ask for (OpenMM's `friction`, in $\mathrm{ps^{-1}}$). $R(t)$ is a random force with zero mean.
+Here $\gamma$ is the **friction rate**, with units of 1/time: $1/\gamma$ is the time over which the particle forgets its velocity. Many texts write the friction force as $-\zeta \dot{x}$ with a friction coefficient $\zeta = m \gamma$; we use the rate because that is the quantity MD programs take as input, in $\mathrm{ps^{-1}}$. $R(t)$ is a random force with zero mean.
 
 When friction is strong the inertial term is negligible, $m \ddot{x} \approx 0$, and the velocity is set by the balance of the remaining forces.
 
@@ -614,6 +618,7 @@ One step applies them in the order **B → A → O → A → B**.
 The O step keeps a fraction $e^{-\gamma \Delta t}$ of the old velocity and replaces the rest with a fresh draw from the Maxwell–Boltzmann distribution, whose variance is $k_B T/m$. This is the FDT at work: the same $\gamma$ sets how much velocity is removed and how much noise is added.
 
 ```{code-cell} python
+:tags: [hide-input]
 def langevin_md_1d(x, v, dt, kBT, gamma, t_max, en_force, m=1.0, seed=None):
     '''Langevin dynamics in a 1D potential with the BAOAB integrator.
 
@@ -656,6 +661,7 @@ def langevin_md_1d(x, v, dt, kBT, gamma, t_max, en_force, m=1.0, seed=None):
 The first test is the harmonic oscillator, where every distribution is known. The particle starts far from equilibrium, at $x = 2$ with energy $8\,k_B T$.
 
 ```{code-cell} python
+:tags: [hide-input]
 k, m = 1.0, 1.0
 kBT, gamma = 0.25, 0.2
 dt, t_max = 0.05, 50000                  # omega*dt = 0.05: 126 steps per period
@@ -718,6 +724,7 @@ $$
 With $k = 1$ and $a = 3$ the minima sit at $x = \pm 3$ and the barrier at $x = 0$ is $k a^4/4 = 20.25$ high.
 
 ```{code-cell} python
+:tags: [hide-input]
 def double_well(x, k=1, a=3):
     energy = 0.25 * k * (x - a)**2 * (x + a)**2
     force = -k * x * (x - a) * (x + a)
@@ -746,6 +753,7 @@ plt.show()
 Run the same Langevin simulation at two temperatures: $k_B T = 5$, where the barrier is about $4\,k_B T$, and $k_B T = 2.5$, where it is $8\,k_B T$.
 
 ```{code-cell} python
+:tags: [hide-input]
 gamma, dt, t_max = 1.0, 0.05, 40000      # vary the friction and the temperatures
 runs = {}
 for kBT in [5.0, 2.5]:
@@ -811,13 +819,13 @@ The same experiment in reduced units: $U(x) = (x^2 - 1)^2$, with $k_B T$ measure
 
 ## Problems
 
-1. **Time step and stability.** Run the velocity-Verlet harmonic oscillator (`run_md_nve_1d`) with $\Delta t \in \{0.01, 0.05, 0.1, 0.2, 0.4\} \cdot 2\pi/\omega$. Plot the relative energy error vs. time on log axes. Where does the integrator become unstable? Why is the criterion $\omega \Delta t \lesssim 1$ universal for explicit symplectic integrators?
+1. **Time step and stability.** Run the velocity-Verlet harmonic oscillator with $\Delta t \in \{0.01, 0.05, 0.1, 0.2, 0.4\} \cdot 2\pi/\omega$. Plot the relative energy error vs. time on log axes. Where does the integrator become unstable? Why is the criterion $\omega \Delta t \lesssim 1$ universal for explicit symplectic integrators?
 
 2. **Boltzmann sampling.** Run the Langevin harmonic oscillator at $T = 0.25$, $\gamma = 0.5$ for $t_{\max} = 10^4$. Histogram the position trace and overlay the analytical Gaussian $P(x) \propto e^{-\beta\,\tfrac{1}{2} k x^2}$. Check that the variance equals $k_B T / k$ — equipartition.
 
 3. **Friction limits.** For the same harmonic oscillator, vary $\gamma \in \{0.01, 0.1, 1, 10\}$ at fixed $T$ and $\Delta t$. Plot $\langle x^2\rangle$ vs. simulation time. Which $\gamma$ equilibrates fastest? Which is closest to underdamped (oscillatory) vs. overdamped (purely diffusive)?
 
-4. **Custom 1D potential.** Implement Langevin dynamics for $V(x) = A x^2 + B x^3 + C x^4$. Try (a) a symmetric double well $A=-1, B=0, C=1$, (b) an asymmetric well $A=-1, B=-1, C=1$. In each case histogram $x(t)$ and overlay $e^{-V(x)/k_B T}$ — do they agree? How does the agreement depend on the simulation length and on $\gamma$?
+4. **Custom 1D potential.** Run Langevin dynamics for $V(x) = A x^2 + B x^3 + C x^4$. Try (a) a symmetric double well $A=-1, B=0, C=1$, (b) an asymmetric well $A=-1, B=-1, C=1$. In each case histogram $x(t)$ and overlay $e^{-V(x)/k_B T}$ — do they agree? How does the agreement depend on the simulation length and on $\gamma$?
 
 ## References
 

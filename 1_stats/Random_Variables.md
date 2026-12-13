@@ -33,15 +33,18 @@ A random variable is what we interact with in experiments and simulations to inf
     - **Discrete random variable:** it assumes a number of distinct values. Discrete random variables model scenarios where outcomes can be counted, such as the number of particles emitted by a radioactive source in a given time interval or the number of photons hitting a detector in a certain period.
     - **Continuous random variable:** it can take any value within a continuous range. These variables describe quantities that vary smoothly, such as the position of a particle in space, the velocity of a molecule in a gas, or the energy of a molecule in a liquid.
 
-### Random numbers in Python
+### Random numbers
 
-- The [**numpy.random**](https://numpy.org/doc/stable/reference/random/index.html) module provides highly efficient random number generators, implemented in optimized C code.
-- The most commonly used generators are:
-  - `np.random.rand()` – **uniform** random numbers in the interval $[0,1]$.
-  - `np.random.randn()` – **standard normal** (Gaussian) random numbers with a **mean of 0** and a **variance of 1**.
-- Random numbers are unpredictable, so running the same code twice gives different results. To ensure **reproducibility**, set a fixed random seed before generating them: the same sequence is then produced each time the code runs.
+- A computer produces **pseudo-random numbers**: a deterministic sequence that passes the statistical tests of randomness. Two generators are enough to build everything else on this page:
+  - **uniform** random numbers in the interval $[0,1]$;
+  - **standard normal** (Gaussian) random numbers with a **mean of 0** and a **variance of 1**.
+- The sequence is fixed by its starting point, the **seed**. Fixing the seed makes a numerical experiment reproducible: the same sequence is produced each time.
+
+Fifty uniform random numbers, with the first ten printed:
+
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -69,9 +72,10 @@ plt.xlabel('sample'); plt.ylabel('X');
 - For **discrete distributions**, histograms approximate the **probability mass function (PMF)**.
 - The choice of **bin width** matters: too few bins obscure details, too many introduce noise.
 
-`np.histogram(X, bins=20)` divides the range of values of `X` into 20 bins and counts how many data points fall into each. It returns the `counts` in each bin and the `bin_edges`. For plotting, `plt.hist()` histograms a random variable directly, and Seaborn's `sns.histplot(np.random.randn(1000), kde=True)` adds a smooth density curve.
+A histogram with 20 bins divides the range of values of $X$ into 20 intervals and counts how many data points fall into each. Dividing the counts by the number of points and by the bin width turns them into an estimate of the density, and a kernel density estimate replaces the bars by a smooth curve.
 
 ```{code-cell} python
+:tags: [hide-input]
 # Generate 1000 random values from a uniform distribution
 X = np.random.rand(1000)
 
@@ -175,9 +179,9 @@ $$P(n |p, N) =  \frac{N!}{(N-n)! n!}p^n (1-p)^{N-n}$$
 
 - $E[n] = Np$
 - $V[n] = Np(1-p)$
-- $B(n, p)$ is modeled by `np.random.binomial(n, p, size)`
 
 ```{code-cell} python
+:tags: [hide-input]
 r = np.random.binomial(n=1, p=0.6, size=2000)
 plot_samples(r)
 ```
@@ -190,10 +194,9 @@ $$P(x |\mu, \sigma) = \frac{1}{\sigma \sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2
 
 - $E[x] = \mu$
 - $V[x] = \sigma^2$
-- $N(\mu, \sigma^2)$ is modeled by `np.random.normal(loc, scale, size=(N, M))`
-- $N(0, 1)$ is modeled by `np.random.randn(N, M, P, ...)`
 
 ```{code-cell} python
+:tags: [hide-input]
 r = np.random.randn(200)   # standard normal: mu=0, sigma=1
 plot_samples(r)
 ```
@@ -212,10 +215,9 @@ $$
 
 - $E[x] = \frac{a + b}{2}$
 - $V[x] = \frac{(b - a)^2}{12}$
-- $U(a, b)$ is modeled by `np.random.uniform(low, high, size=(N, M))`
-- $U(0,1)$ is modeled by `np.random.rand(N, M, P, ...)`
 
 ```{code-cell} python
+:tags: [hide-input]
 r = np.random.random(200)  # standard uniform
 plot_samples(r)
 ```
@@ -295,6 +297,7 @@ $$
 :::
 
 ```{code-cell} python
+:tags: [hide-input]
 mu, sigma = 5, 2  # Mean and standard deviation for the Gaussian
 a, b = 2, 8       # Bounds for the uniform
 
@@ -343,9 +346,7 @@ $$
 
 :::{admonition} **Play with sums of RVs**
 :class: note, dropdown
-Take uniform random numbers between 0 and 1. Generate 10, 20, 100 of them and see how their sums behave. Some helpful tips:
-- `np.random.random(n)` generates an array of random variables of size $n$
-- `np.random.random((n, m))` generates an array of random variables of shape $(n, m)$
+Take uniform random numbers between 0 and 1. Generate 10, 20, 100 of them and see how their sums behave.
 :::
 
 ### Expectation and variance of the sum
@@ -478,6 +479,7 @@ $$
 Thirty runs of $10^5$ coin tosses: the running fraction of heads is a cumulative sum divided by the number of tosses so far.
 
 ```{code-cell} python
+:tags: [hide-input]
 N, runs = int(1e5), 30
 
 tosses = np.random.randint(2, size=(runs, N))               # 0 for tails, 1 for heads
@@ -569,6 +571,7 @@ $$Z_i = \frac{X_i - \mu}{\sigma}$$
 Ten thousand experiments of a thousand coin tosses each, with the sums standardized:
 
 ```{code-cell} python
+:tags: [hide-input]
 N, runs = 1000, 10000    # coin tosses in each experiment, number of experiments
 
 tosses = np.random.randint(2, size=(N, runs))   # one column per experiment
@@ -628,9 +631,10 @@ $$
 ### Random walk in 1D
 
 - Each step of a random walker is modeled by a random variable $X_i$, taking the value $+1$ or $-1$. We follow $N$ random walkers (columns) over $n$ steps (rows).
-- We then take the **cumulative sum over the $n$ steps**, thereby summing $n$ random variables for each of the **$N$ walkers**. The convenient `np.cumsum()` method does this.
+- We then take the **cumulative sum over the $n$ steps**, thereby summing $n$ random variables for each of the **$N$ walkers**.
 
 ```{code-cell} python
+:tags: [hide-input]
 def rw_1d(n, N):
     """
     Simulates a 1D symmetric random walk.
@@ -688,6 +692,7 @@ plt.show()
 On a square lattice the walker picks one of four directions at each step; the trajectory is again a cumulative sum.
 
 ```{code-cell} python
+:tags: [hide-input]
 def rw_2d(n, N):
     """
     Simulates a 2D symmetric random walk.
@@ -761,22 +766,15 @@ plt.show()
 - In the limit $N\rightarrow \infty$ but for very small values of $p \rightarrow 0$ such that $\lambda =pN=const$, there is another distribution that better approximates the binomial distribution: $p(k)=\frac{\lambda^k}{k!}e^{-\lambda}$. It is known as the Poisson distribution. <br>
 The Poisson distribution is an excellent approximation for probabilities of rare events, such as infrequently firing neurons in the brain, radioactive decay events of plutonium or rains in the desert. <br> Derive the Poisson distribution by taking the limit of $p\rightarrow 0$ in the binomial distribution.
 
-- Using numpy and matplotlib, plot the binomial probability distribution
+- Plot the binomial probability distribution
 against the Gaussian and Poisson distributions for different values of N=(10,100,1000,10000). <br>
 - For a value N=10000 do four plots with the following values
-p=0.0001, 0.001, 0.01, 0.1. You can use the subplot functionality to make a pretty 4 column plot. (See plotting module)
+p=0.0001, 0.001, 0.01, 0.1, side by side. For which values of $Np$ is the Gaussian a good approximation, and for which the Poisson? Explain the answer from the derivations of the two limits.
 
-```python
-fig, ax =  plt.subplots(nrows=1, ncols=4)
-ax[0].plot()
-ax[1].plot()
-ax[2].plot()
-ax[3].plot()
-```
 
 ### Problem-2 Confined diffusion.
 
-Simulate a 2D random walk in a circular confinement. Re-write the 2D random walk code to simulate diffusion of a particle which is stuck inside a sphere.
+Simulate a 2D random walk in a circular confinement. The walker diffuses freely but cannot leave a disk of radius $R$.
 Study how the root mean square deviation of position scales with time.
 - Carry out simulations for different confinement sizes.
 - Make plots of simulated trajectories.
@@ -798,13 +796,10 @@ You will also need uniform random numbers to sample angles in 2D, giving you a c
 - Cauchy distribution (long tails, infinite variance) $r\sim Cauchy(0,1)$
 - Uniform angles $\theta \sim U(0,2\pi)$
 
-Visualize the random walk using matplotlib and study the statistics of the random walkers the way it is done for the normal random walk/Brownian motion examples!
+Visualize the random walks and study the statistics of the random walkers the way it is done for the normal random walk/Brownian motion examples!
 
 ### Problem-5 Continuous time random walk (CTRW)
 
 Simulate a 1D random walk but instead of picking times at regular intervals pick them from an exponential distribution. <br>
-Hint: you may want to use random variables from scipy.stats.expon <br>
-
-[scipy.stats.expon](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.expon.html) <br>
 
 Study the root mean square deviation as a function of the decay parameter $\lambda$ of the exponential distribution $e^{-\lambda x}$.

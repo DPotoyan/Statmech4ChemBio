@@ -112,9 +112,10 @@ $$
 
 ### Visualizing events as Venn diagrams
 
-Sets in Python do the counting for us. The intersection `A & B` is the event "both $A$ and $B$", the union `A | B` is "either $A$ or $B$".
+Events are sets, and probabilities are found by counting their elements. The intersection $A \cap B$ is the event "both $A$ and $B$", the union $A \cup B$ is "either $A$ or $B$".
 
 ```{code-cell} python
+:tags: [hide-input]
 Omega = {1, 2, 3, 4, 5, 6}     # sample space of one die roll
 A = {1, 2, 3, 4, 5}            # event: anything but a six
 B = {4, 5, 6}                  # event: more than three
@@ -304,9 +305,10 @@ $$n(C) = \frac{1000!}{100!\cdot 200! \cdot 700!}, \qquad P(C) = \frac{n(C)}{3^{1
 
 ::::
 
-The numbers are worth computing. Python integers have no size limit, so the factorials can be evaluated exactly:
+The numbers are worth computing. The factorials can be evaluated exactly:
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.special import comb
 
 N = 1000
@@ -360,9 +362,10 @@ $$p(up) =\frac{n(up)}{n(S)} \approx 0.33$$
 
 ::::
 
-The multinomial coefficient in code, for a gas partitioned among three regions. The more even the partition, the more microstates it has:
+The multinomial coefficient for a gas partitioned among three regions. The more even the partition, the more microstates it has:
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.special import factorial
 
 def gas_partition(k1=30, k2=30, k3=30):
@@ -451,7 +454,7 @@ A container of volume $V$ contains $N$ molecules of a gas. We assume that the ga
 A simple model of a porous rock can be imagined by placing a series of overlapping spheres at random into a container of fixed volume $V$. The spheres represent the rock and the space between the spheres represents the pores. If we write the volume of the sphere as $v$, it can be shown that the fraction of the space between the spheres, or the porosity $\phi$, is $\phi =e^{-Nv/V}$, where $N$ is the number of spheres.
 
 For simplicity, consider a 2D system (e.g. $v=\frac{1}{4}\pi d^2$, see [wiki](https://en.wikipedia.org/wiki/Area_of_a_circle) if you forgot the formula).
-Write a python function which places disks of $d=1$ into a square box. The disks can overlap. Divide the box into square cells, each of which has an edge length equal to the diameter of the disks. Find the probability of having 0, 1, 2, or 3 disks in a cell for $\phi$ = 0.03, 0.1, and 0.5.
+Place disks of $d=1$ at uniformly random positions in a square box. The disks can overlap. Divide the box into square cells, each of which has an edge length equal to the diameter of the disks. Find the probability of having 0, 1, 2, or 3 disks in a cell for $\phi$ = 0.03, 0.1, and 0.5.
 
-> You will need [np.random.uniform()](https://docs.scipy.org/doc/numpy-1.14.0/reference/generated/numpy.random.uniform.html) to randomly place N disks of volume v into volume V.
-> Check out this cool python lib for porosity evaluation of materials [R Shkarin, et al Plos Comp Bio 2019](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0215137&type=printable)
+> Before simulating, predict the answer: for randomly placed disks the number per cell should follow a Poisson distribution. With what mean? Compare the prediction with the counts.
+> Random disk placement is also used to evaluate the porosity of materials, see [R Shkarin, et al Plos Comp Bio 2019](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0215137&type=printable)

@@ -374,6 +374,7 @@ plt.show()
 How sharply is one partitioning preferred? Take two ideal gases with $\Omega \sim E^{3N/2}$ each, give them a total energy to share, and compute $p(E_1)$ for growing system sizes:
 
 ```{code-cell} python
+:tags: [hide-input]
 def p_partition(N1, N2, E_total=5.0, n=400):
     """Probability density of system 1 holding energy E1, for two ideal gases with Omega ~ E^(3N/2)"""
     E1 = np.linspace(0.01, E_total - 0.01, n)
@@ -833,6 +834,7 @@ $$\langle (\Delta E)^2 \rangle = k_B T^2 C_V $$
 Both identities are easy to check numerically. For the three spins of the example above, compare the moments computed from the microstate probabilities with finite-difference derivatives of $\log Z$:
 
 ```{code-cell} python
+:tags: [hide-input]
 eps = 1.0
 E_i = eps * np.array([0, 1, 1, 1, 2, 2, 2, 3])        # energies of the 8 microstates of three spins
 

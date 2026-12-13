@@ -45,6 +45,7 @@ Two answers to the inverse question made history, and both are Ising models.
 - A **Boltzmann machine** finds the couplings by maximum likelihood, so that $p(\mathbf{s})$ is as close as possible to the distribution of the data. It is a model of a probability distribution.
 
 ```{code-cell} python
+:tags: [hide-input]
 import itertools
 import numpy as np
 import matplotlib.pyplot as plt
@@ -148,6 +149,7 @@ pictures = np.array([[1.0 if ch == '#' else -1.0 for row in rows for ch in row] 
 ```
 
 ```{code-cell} python
+:tags: [hide-input]
 def hebb(xi):
     '''Hopfield couplings J_ij = (1/N) sum_mu xi_i xi_j for the patterns in the rows of xi.'''
     P, N = xi.shape
@@ -186,6 +188,7 @@ $$
 The energy is bounded from below and there are finitely many configurations, so the dynamics must stop. It stops in a configuration where every spin is aligned with its local field, which is a local minimum of the energy with respect to single spin flips. This is [Metropolis or Glauber dynamics](../4_ising/02_MCMC.md) at zero temperature: only downhill moves are accepted.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def run_network(J, s, T, n_sweeps, seed):
     '''Asynchronous dynamics of N spins with couplings J at temperature T (T = 0: align with the local field).
@@ -210,6 +213,7 @@ def run_network(J, s, T, n_sweeps, seed):
 Start the network from the letter X with 30 of its 100 pixels flipped and follow the energy and the four overlaps, one update at a time.
 
 ```{code-cell} python
+:tags: [hide-input]
 def recall_trace(J, xi, s0, n_updates, rng):
     '''Zero-temperature recall, one random spin at a time, recording the energy and the overlaps.'''
     s = s0.copy()
@@ -274,6 +278,7 @@ The network restores the picture in about three sweeps. It was never told which 
 Recall is not guaranteed. With 30 of 100 pixels flipped the starting point sometimes lies in the basin of a different minimum, and how often depends on the picture:
 
 ```{code-cell} python
+:tags: [hide-input]
 rng_recall = np.random.default_rng(6)
 for name, picture in zip(PICTURES, pictures):
     restored = 0
@@ -307,6 +312,7 @@ P_{\rm error} = \frac{1}{2} \operatorname{erfc}\!\left( \frac{1}{\sqrt{2 \alpha}
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 N = 1000
 crosstalk, measured = {}, {}
 loads = np.array([0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5])
@@ -364,6 +370,7 @@ A network of $N$ neurons stores about $0.14\,N$ random patterns, and it fails ab
 The simulation below starts the network exactly in a stored pattern, lets it relax and records the overlap that is left.
 
 ```{code-cell} python
+:tags: [hide-input]
 alphas = np.array([0.02, 0.05, 0.08, 0.10, 0.12, 0.13, 0.14, 0.15, 0.16, 0.18, 0.20, 0.25])
 final_overlap = {}
 for N in (500, 1000, 2000):
@@ -417,6 +424,7 @@ $$
 which has an overlap of $\tfrac{1}{2}$ with each of the three (a spin agrees with a given pattern unless the other two both disagree with it, so it agrees with probability $\tfrac{3}{4}$). It is a memory that was never stored.
 
 ```{code-cell} python
+:tags: [hide-input]
 N = 2000
 xi = rng.choice([-1.0, 1.0], size=(5, N))                      # five random patterns, alpha = 0.0025
 J5 = hebb(xi)
@@ -432,7 +440,7 @@ The mixture is a fixed point of the dynamics. Its energy per spin, close to $-\t
 
 ### Temperature
 
-At finite temperature the spins follow Glauber dynamics, the rule of the [Glauber dynamics tutorial](../labs/lab5/glauber.ipynb): spin $i$ is set to $+1$ with probability
+At finite temperature the spins follow Glauber dynamics, the heat-bath rule: spin $i$ is set to $+1$ with probability
 
 $$
 P(s_i = +1) = \frac{1}{1 + e^{-2 \beta h_i}} ,
@@ -449,6 +457,7 @@ $$
 This is the self-consistency equation of [mean-field theory](../4_ising/03_MF.md), $m = \tanh(\beta J q m)$ with $J q = 1$: every spin has $q = N - 1$ neighbors and a coupling of strength $1/N$ to each. Mean-field theory was an approximation for the lattice magnet. Here every spin interacts with every other, each local field is a sum over $N$ spins, and the theory is exact as $N \to \infty$ as long as $P$ stays finite. A memory is a ferromagnetic phase, recall is spontaneous symmetry breaking, and the memory melts at $T_c = 1$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def overlap_vs_T(P, N, temperatures, seed=0):
     '''Largest overlap |m_mu| in equilibrium at each temperature, starting from pattern 0.'''
     xi = np.random.default_rng(seed).choice([-1.0, 1.0], size=(P, N))
@@ -562,6 +571,7 @@ The difficulty lies elsewhere. The model average requires either the partition f
 With $N = 10$ spins there are only 1024 configurations, the model average can be computed exactly, and learning can be watched without any approximation. The true model is a ring of ten spins with $J = 0.6$ between neighbors, two additional bonds across the ring ($J_{0,5} = -0.8$ and $J_{2,7} = 0.5$) and a small field $h = 0.1$ on every spin. We draw $M$ configurations from it and learn the 45 couplings and 10 fields back.
 
 ```{code-cell} python
+:tags: [hide-input]
 N = 10
 states = np.array(list(itertools.product([-1.0, 1.0], repeat=N)))        # all 2^N configurations
 iu = np.triu_indices(N, 1)
@@ -600,6 +610,7 @@ for M in (300, 10_000):
 How accurate should the answer be? Near its maximum the log-likelihood is a paraboloid whose curvature is the covariance matrix $F$ of the quantities $s_i s_j$ and $s_i$ in the model (the **Fisher information**). The statistical error of the learned parameters is therefore Gaussian with covariance $F^{-1}/M$ for large $M$, which can be computed exactly here and compared with repeated experiments.
 
 ```{code-cell} python
+:tags: [hide-input]
 phi = np.hstack([pairs, states])                               # the 55 quantities whose averages are matched
 mean_phi = p_true @ phi
 fisher = (phi * p_true[:, None]).T @ phi - np.outer(mean_phi, mean_phi)
@@ -704,6 +715,7 @@ $$
 where in the first average $\mathbf{v}$ is a data point and $h_\mu$ is drawn from $P(h_\mu \mid \mathbf{v})$, which costs nothing. The model average still needs equilibrium samples. **Contrastive divergence** (CD-$k$), introduced by Hinton in 2002, replaces them with the result of only $k$ block Gibbs steps started from the data. The chain does not reach equilibrium; it moves a little way from the data toward what the model prefers, and that displacement is used as the direction of the update. It is an approximation, and how good it is can be measured here.
 
 ```{code-cell} python
+:tags: [hide-input]
 def bars_and_stripes(L=4):
     '''All L x L images made of full columns (bars) or full rows (stripes), as rows of +-1.'''
     images = set()
@@ -806,6 +818,7 @@ plt.show()
 A trained model can generate. Start block Gibbs chains from random noise, run them, and look at what they produce.
 
 ```{code-cell} python
+:tags: [hide-input]
 a, b, W = rbm['CD-10'][0]
 rng_gen = np.random.default_rng(11)
 v = rng_gen.choice([-1.0, 1.0], size=(2000, n_v))                   # 2000 chains started from noise
@@ -864,11 +877,11 @@ The fraction of valid images among the samples agrees with the exact probability
 
 2. **Capacity without errors.** The capacity $\alpha_c \approx 0.138$ allows a few percent of wrong bits. Demand instead that a stored pattern be exactly stable. (a) Use the asymptotic form $\tfrac{1}{2} \operatorname{erfc}(z) \approx e^{-z^2} / (2 z \sqrt{\pi})$ and the condition $N P_{\rm error} < 1$ to show that a given pattern is stable in all of its bits only if $P \lesssim N / (2 \ln N)$, to leading order. (b) Show that requiring all $P$ patterns to be stable gives $P \lesssim N / (4 \ln N)$. (c) Evaluate both bounds for $N = 100$ and $N = 10^4$ and compare with $0.138\,N$. (d) Explain in two sentences why a memory that tolerates a small fraction of errors can store so many more patterns.
 
-3. **One pattern is a ferromagnet (with an AI agent).** (a) Show with the change of variables $\sigma_i = \xi_i s_i$ that the partition function of a Hopfield network with one stored pattern does not depend on the pattern. (b) Expand $m = \tanh(m / T)$ just below $T_c = 1$ and show that $m \approx \sqrt{3 (1 - T)}$. Which critical exponent is this, and where did it appear before in the course? (c) Have an AI agent write a Glauber simulation of the network with one stored pattern for $N = 250$, $1000$ and $4000$, and plot $\langle |m| \rangle$ against $T$ together with the solution of $m = \tanh(m/T)$. Verify the code yourself in two ways: at $T = 0.5$ the result must agree with the mean-field value to within its statistical error for the largest $N$, and at $T = 1.5$ the value of $\langle m^2 \rangle$ must be close to $1 / [N (1 - 1/T)]$, the Gaussian fluctuation of the high-temperature phase. Derive that last formula from the mean-field free energy.
+3. **One pattern is a ferromagnet.** (a) Show with the change of variables $\sigma_i = \xi_i s_i$ that the partition function of a Hopfield network with one stored pattern does not depend on the pattern. (b) Expand $m = \tanh(m / T)$ just below $T_c = 1$ and show that $m \approx \sqrt{3 (1 - T)}$. Which critical exponent is this, and where did it appear before in the course? (c) Write a Glauber simulation of the network with one stored pattern for $N = 250$, $1000$ and $4000$, and plot $\langle |m| \rangle$ against $T$ together with the solution of $m = \tanh(m/T)$. Verify the code yourself in two ways: at $T = 0.5$ the result must agree with the mean-field value to within its statistical error for the largest $N$, and at $T = 1.5$ the value of $\langle m^2 \rangle$ must be close to $1 / [N (1 - 1/T)]$, the Gaussian fluctuation of the high-temperature phase. Derive that last formula from the mean-field free energy.
 
-4. **Correlations are not couplings (with an AI agent).** (a) For two spins with coupling $J$ and no fields, show that $\langle s_1 s_2 \rangle = \tanh J$, so that the inverse problem is solved by $J = \operatorname{artanh} \langle s_1 s_2 \rangle$. (b) For an open chain of three spins with couplings $J_{12}$ and $J_{23}$ and $J_{13} = 0$, show that $\langle s_1 s_3 \rangle = \tanh J_{12} \tanh J_{23}$. A naive reading of the correlations would report a bond between 1 and 3. (c) Have an AI agent replace the exact model averages in the ten-spin example of this page by Metropolis sampling, and learn the couplings from $M = 10^4$ samples. Verify the result against the exact learner of this page, using the same data. Then find out how long the Monte Carlo runs must be for the difference between the two answers to drop below the statistical error predicted by the Fisher information, and explain what limits the accuracy when the runs are too short.
+4. **Correlations are not couplings.** (a) For two spins with coupling $J$ and no fields, show that $\langle s_1 s_2 \rangle = \tanh J$, so that the inverse problem is solved by $J = \operatorname{artanh} \langle s_1 s_2 \rangle$. (b) For an open chain of three spins with couplings $J_{12}$ and $J_{23}$ and $J_{13} = 0$, show that $\langle s_1 s_3 \rangle = \tanh J_{12} \tanh J_{23}$. A naive reading of the correlations would report a bond between 1 and 3. (c) Replace the exact model averages in the ten-spin example of this page by Metropolis sampling, and learn the couplings from $M = 10^4$ samples. Verify the result against the exact learner of this page, using the same data. Then find out how long the Monte Carlo runs must be for the difference between the two answers to drop below the statistical error predicted by the Fisher information, and explain what limits the accuracy when the runs are too short.
 
-5. **One hidden unit (with an AI agent).** Consider an RBM with $n$ visible units, one hidden unit, $a_i = 0$ and $b = 0$. (a) Sum over the hidden unit and write the effective energy of the visible units. (b) For small weights show that it is a Hopfield network storing a single pattern, and identify the pattern and the temperature in terms of $W_i$. (c) Verify the block Gibbs conditional $P(h = +1 \mid \mathbf{v})$ directly from the joint distribution. (d) Have an AI agent train an RBM with 6 hidden units on the 14 bars-and-stripes images of $3 \times 3$ pixels with CD-1 and CD-10. Check the code against exact results: the log-likelihood computed by enumerating the 512 visible configurations can never exceed $-\ln 14$, the probabilities of all 512 configurations must sum to one, and the frequencies of the images generated by long Gibbs chains must agree with their exact probabilities within sampling error.
+5. **One hidden unit.** Consider an RBM with $n$ visible units, one hidden unit, $a_i = 0$ and $b = 0$. (a) Sum over the hidden unit and write the effective energy of the visible units. (b) For small weights show that it is a Hopfield network storing a single pattern, and identify the pattern and the temperature in terms of $W_i$. (c) Verify the block Gibbs conditional $P(h = +1 \mid \mathbf{v})$ directly from the joint distribution. (d) Train an RBM with 6 hidden units on the 14 bars-and-stripes images of $3 \times 3$ pixels with CD-1 and CD-10. Check the code against exact results: the log-likelihood computed by enumerating the 512 visible configurations can never exceed $-\ln 14$, the probabilities of all 512 configurations must sum to one, and the frequencies of the images generated by long Gibbs chains must agree with their exact probabilities within sampling error.
 
 ## References
 

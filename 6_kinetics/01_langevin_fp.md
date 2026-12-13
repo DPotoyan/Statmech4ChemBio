@@ -50,6 +50,7 @@ x_{n+1} = x_n - \frac{U'(x_n)}{m\gamma}\, \Delta t + \sqrt{2 D \Delta t}\; \xi_n
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -69,9 +70,10 @@ Throughout this page the units are reduced: $m\gamma = 1$, so that the mobility 
 
 ### An ensemble of trajectories
 
-The function above moves a whole array of particles at once, and that is the point. Release $N = 10\,000$ independent particles from the same position $x_0 = 2$ in a harmonic trap $U = \tfrac{1}{2}\kappa x^2$ and follow all of them.
+A single trajectory is one realization of a random process. The object of the theory is the ensemble. Release $N = 10\,000$ independent particles from the same position $x_0 = 2$ in a harmonic trap $U = \tfrac{1}{2}\kappa x^2$ and follow all of them.
 
 ```{code-cell} python
+:tags: [hide-input]
 kappa, kBT, x0 = 1.0, 0.5, 2.0           # trap stiffness, temperature, release point
 dt, n_steps, N = 0.01, 500, 10000
 rng = np.random.default_rng(1)
@@ -281,6 +283,7 @@ $$
 and a stationary density needs only $J = \text{constant}$. To find it we solve the Fokker–Planck equation numerically. The method is explained in the [next section](#fp-numerics); here are its results next to a Langevin simulation.
 
 ```{code-cell} python
+:tags: [hide-input]
 def fp_generator(U, kBT, h, m_gamma=1.0, f=0.0, periodic=False):
     '''Rate matrix L of the Smoluchowski equation on a grid of spacing h: dP/dt = L P.
 
@@ -307,6 +310,7 @@ def steady_state(L):
 ```
 
 ```{code-cell} python
+:tags: [hide-input]
 U0, kBT_ring, n_ring = 1.0, 0.5, 200
 h_ring = 2 * np.pi / n_ring
 x_ring = h_ring * np.arange(n_ring)
@@ -490,7 +494,7 @@ This is a **master equation**, the same object that the [Monte Carlo page](../4_
 - **Free diffusion.** With $U = 0$ every hop has the rate $D/h^2$, and the master equation is the finite-difference form of the diffusion equation.
 - **Detailed balance.** The forward and backward rates of every bond obey $k_{i \to j}/k_{j \to i} = e^{-\beta (U_j - U_i)}$. The stationary solution is therefore the Boltzmann distribution on the grid, exactly, for any spacing $h$.
 
-Expanding the rates to first order in $h$ recovers the drift and diffusion currents, so as $h \to 0$ the master equation becomes the Smoluchowski equation. The function `fp_generator`, defined above for the ring, builds the rate matrix $\mathbf{L}$ with $d\mathbf{P}/dt = \mathbf{L}\mathbf{P}$.
+Expanding the rates to first order in $h$ recovers the drift and diffusion currents, so as $h \to 0$ the master equation becomes the Smoluchowski equation. Collecting the rates gives the rate matrix $\mathbf{L}$ with $d\mathbf{P}/dt = \mathbf{L}\mathbf{P}$, the same construction as for the ring above.
 
 A linear equation with a constant matrix is solved by its eigenvectors. If $\mathbf{L}\, \mathbf{r}_k = -\lambda_k\, \mathbf{r}_k$, then
 
@@ -501,6 +505,7 @@ $$
 with coefficients $c_k$ set by the initial condition. Each eigenvector is a **relaxation mode** that decays at its own rate $\lambda_k$. Detailed balance guarantees that the rates are real and non-negative: the matrix $\mathbf{L}$ becomes symmetric after rescaling by $\sqrt{p_{\text{eq}}}$, which is also the numerically stable way to diagonalize it.
 
 ```{code-cell} python
+:tags: [hide-input]
 def fp_modes(L, P_eq):
     '''Relaxation rates and modes of a rate matrix L that satisfies detailed balance with P_eq.
 
@@ -528,6 +533,7 @@ $$
 with minima at $x = \pm 1$ and a barrier of height 1 at $x = 0$. The temperature is $k_B T = 0.25$, so the barrier is $4\, k_B T$, and all particles start on the outer slope of the left well at $x_0 = -1.5$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def U_dw(x): return (x**2 - 1)**2
 def F_dw(x): return -4 * x * (x**2 - 1)
 
@@ -704,6 +710,7 @@ $$
 The first step drops a term $k_B T \int \partial_t p\, dx$, which vanishes because $p$ stays normalized, and the last step uses $J = -(p/m\gamma)\, \partial_x (U + k_B T \ln p)$, the chemical-potential form of the current. The free energy falls as long as any current flows and stops only when $J = 0$ everywhere, which is the Boltzmann distribution. This is the second law for a system in a heat bath, and an **H-theorem** for the Smoluchowski equation: $F[p]$ runs downhill and can never come back up.
 
 ```{code-cell} python
+:tags: [hide-input]
 def free_energy(P, U, kBT, h):
     '''Mean energy, -T S and F = <U> - T S of the probabilities P on a grid of spacing h.'''
     nz = P > 0
@@ -792,12 +799,12 @@ The next three lectures stay with physics and each take one thread from this pag
 
 3. **How wrong is Euler–Maruyama?** For the harmonic trap one Euler–Maruyama step is $x_{n+1} = (1 - a)\, x_n + \sqrt{2 D \Delta t}\; \xi_n$ with $a = \kappa \Delta t/(m\gamma) = \Delta t/\tau$.
    (a) Show that the stationary variance of this recursion is $\dfrac{k_B T}{\kappa}\, \dfrac{1}{1 - a/2}$, so the integrator samples a temperature that is too high by the factor $1/(1 - a/2)$. For which $a$ does the recursion become unstable?
-   (b) Have an AI agent write the simulation for the bead of the optical-trap example, in SI units, for $\Delta t/\tau = 0.02, 0.1, 0.5, 1, 1.5$. Verify its output against three exact results: the stationary variance of part (a), the decay of the mean (which the recursion gives as $(1 - a)^n$, not $e^{-t/\tau}$), and $\sqrt{\langle x^2 \rangle} \to 9.1$ nm as $\Delta t \to 0$.
+   (b) Write the simulation for the bead of the optical-trap example, in SI units, for $\Delta t/\tau = 0.02, 0.1, 0.5, 1, 1.5$. Verify its output against three exact results: the stationary variance of part (a), the decay of the mean (which the recursion gives as $(1 - a)^n$, not $e^{-t/\tau}$), and $\sqrt{\langle x^2 \rangle} \to 9.1$ nm as $\Delta t \to 0$.
 
-4. **Spectrum of a tilted double well.** Have an AI agent build the rate matrix for $U(x) = (x^2 - 1)^2 + c\,x$ at $k_B T = 0.25$ and compute its stationary distribution and its relaxation rates for $c = 0, 0.1, 0.2, 0.3$. Before trusting the numbers, check that (i) every column of the matrix sums to zero, (ii) the stationary vector equals $e^{-\beta U}/Z$ on the grid to machine precision, (iii) for $c = 0$ the rate $\lambda_1$ agrees with the value on this page, and (iv) halving the grid spacing changes $\lambda_1$ by less than 1%. Then answer: how do the equilibrium populations of the two wells and the rate $\lambda_1$ change with the tilt? Using $\lambda_1 = k_{L \to R} + k_{R \to L}$ and the ratio of the populations, extract the two rate constants and explain which one the tilt speeds up.
+4. **Spectrum of a tilted double well.** Build the rate matrix for $U(x) = (x^2 - 1)^2 + c\,x$ at $k_B T = 0.25$ and compute its stationary distribution and its relaxation rates for $c = 0, 0.1, 0.2, 0.3$. Before trusting the numbers, check that (i) every column of the matrix sums to zero, (ii) the stationary vector equals $e^{-\beta U}/Z$ on the grid to machine precision, (iii) for $c = 0$ the rate $\lambda_1$ agrees with the value on this page, and (iv) halving the grid spacing changes $\lambda_1$ by less than 1%. Then answer: how do the equilibrium populations of the two wells and the rate $\lambda_1$ change with the tilt? Using $\lambda_1 = k_{L \to R} + k_{R \to L}$ and the ratio of the populations, extract the two rate constants and explain which one the tilt speeds up.
 
 5. **Dissipation.** (a) Fill in the steps of $dF/dt = -m\gamma \int (J^2/p)\, dx$.
-   (b) Have an AI agent evaluate both sides of this identity for the double-well relaxation of this page, the left side by a finite difference of $F[p(t)]$ and the right side from the currents through the bonds of the grid, and plot them against time on logarithmic axes. They must agree at every time.
+   (b) Evaluate both sides of this identity for the double-well relaxation of this page, the left side by a finite difference of $F[p(t)]$ and the right side from the currents through the bonds of the grid, and plot them against time on logarithmic axes. They must agree at every time.
    (c) For a particle on a ring with $U = 0$ and a constant force $f$, show that the steady state is uniform with $J = f/(m\gamma L)$, and that the heat dissipated per unit time is $f \langle v \rangle = f^2/(m\gamma)$. Why can no free energy functional of the form $F[p]$ decrease forever here?
 
 ## References

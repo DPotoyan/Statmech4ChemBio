@@ -41,6 +41,7 @@ $$
 A random walk is a cumulative sum of random steps:
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -122,6 +123,7 @@ $$
 Two ways to measure $D$ from the simulated walks, the slope of the MSD and the variance of a single step:
 
 ```{code-cell} python
+:tags: [hide-input]
 def mean_square_displacement(walks):
     """MSD over all walkers at every step: <|R(t)|^2>."""
     return np.mean(np.sum(walks**2, axis=2), axis=0)
@@ -496,7 +498,7 @@ plt.show()
 :class: note dropdown
 
 - Write down the first and second derivatives of a function $p(x)$ as limits of differences.
-- Take a 1D function $p(x)$ in numpy, plot it, then compute its first and second derivatives at different points.
+- Take a simple function $p(x)$, for example a Gaussian, and sketch its first and second differences on a grid of spacing $\Delta x$. Where is the second difference negative, and what does the diffusion equation do to $p$ there?
 :::
 
 ### Simulating Brownian motion
@@ -531,9 +533,10 @@ $$
 
 - Later we will meet the Langevin equation, also a mesoscopic model, which sits at a finer level of description: it models the forces on the Brownian particle and the relaxation of its momentum explicitly.
 
-The recipe in code, for 10,000 independent particles:
+The recipe applied to 10,000 independent particles:
 
 ```{code-cell} python
+:tags: [hide-input]
 num_steps, num_walks = 1000, 10000
 dt, D = 1, 1
 
@@ -729,9 +732,10 @@ $$
 - Each mode decays on its own, the higher $n$ the faster, which is how an arbitrary initial condition smooths out over time.
 :::
 
-The series in code: density starts in the left quarter of a box whose walls hold $\rho = 0$.
+The series at work: density starts in the left quarter of a box whose walls hold $\rho = 0$.
 
 ```{code-cell} python
+:tags: [hide-input]
 L, D, N = 1.0, 0.1, 50                  # box length, diffusion coefficient, number of Fourier modes
 x = np.linspace(0, L, 100)
 rho_0 = np.where(x < L / 4, 1.0, 0.0)   # initial condition: a step in the left-hand quarter
@@ -806,22 +810,15 @@ $$
 \rho(x, 0) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-x^2 / (2\sigma^2)}
 $$
 
-**Boundary conditions.** We implement **fixed boundary conditions**, in which the values at the boundaries stay constant over time. One could also have periodic or absorbing boundary conditions.
-
-```python
-rho_new[1:-1] = rho[1:-1] + alpha * (rho[:-2] - 2 * rho[1:-1] + rho[2:])
-```
-
-- `rho[1:-1]` selects the **interior points** (indices 1 to N-2).
-- `rho[:-2]` shifts the array left, providing $\rho_{i-1}$.
-- `rho[2:]` shifts the array right, providing $\rho_{i+1}$.
-- Only the interior indices are updated: the boundary points `rho[0]` and `rho[-1]` keep their values.
+**Boundary conditions.** We use **fixed boundary conditions**, in which the values at the two ends of the grid stay constant over time: the update is applied to the interior points $i = 1, \dots, N-2$ only, and $\rho_0$ and $\rho_{N-1}$ keep their values. One could also have periodic or absorbing boundary conditions.
 
 :::
 
-The whole solver is one line inside a loop:
+
+The whole solver is this one update, applied to every interior point at every time step:
 
 ```{code-cell} python
+:tags: [hide-input]
 D, L, dx, dt = 1, 100, 1.0, 0.1         # diffusion coefficient, domain length, grid spacing, time step
 alpha = D * dt / dx**2
 assert alpha <= 0.5, "Choose a smaller dt or larger dx for numerical stability."
@@ -872,6 +869,7 @@ $$
 - The **numerical stability condition** is tighter in two dimensions: $\alpha = \frac{D \Delta t}{\Delta x^2} \leq \frac{1}{4}$.
 
 ```{code-cell} python
+:tags: [hide-input]
 D, L, dx, dt = 1, 20, 1.0, 0.1          # L x L grid
 alpha = D * dt / dx**2
 assert alpha <= 0.25, "Choose a smaller dt or larger dx for numerical stability."

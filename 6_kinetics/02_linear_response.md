@@ -89,6 +89,7 @@ $$
 Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n \log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms (the Wiener–Khinchin theorem, which returns below as a statement about spectra).
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import njit
@@ -153,9 +154,10 @@ $$
 
 ### Simulation
 
-The integrator is BAOAB, as on the molecular dynamics page, compiled with Numba because correlation functions need long trajectories. One function covers every Brownian example on this page: the potential is $U(x) = \tfrac{1}{2} k_2 x^2 + \tfrac{1}{4} k_4 x^4$, and an external force $f_0 \cos \omega t$ can be switched on. Throughout, $m = 1$ and $k_B T = 1$.
+The integrator is BAOAB, as on the molecular dynamics page, and the trajectories are long because correlation functions need them. One model covers every Brownian example on this page: the potential is $U(x) = \tfrac{1}{2} k_2 x^2 + \tfrac{1}{4} k_4 x^4$, and an external force $f_0 \cos \omega t$ can be switched on. Throughout, $m = 1$ and $k_B T = 1$.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def baoab(x, v, n_steps, dt, kBT, gamma, k2, k4, f0, w, seed):
     '''Langevin dynamics of a particle of mass 1 in U(x) = k2 x^2/2 + k4 x^4/4,
@@ -179,6 +181,7 @@ def baoab(x, v, n_steps, dt, kBT, gamma, k2, k4, f0, w, seed):
 ```
 
 ```{code-cell} python
+:tags: [hide-input]
 kBT, dt = 1.0, 0.05
 burn = int(20 / dt)                               # discard the approach to equilibrium
 
@@ -311,6 +314,7 @@ the plateau reached by the blue curve above. For the trapped particle the integr
 A Langevin particle forgets its velocity exponentially because the bath was assumed to have no memory. A molecule in a real liquid is surrounded by neighbors that it has to push out of the way, and they push back. To see what that does to the VACF we run the Lennard-Jones fluid of the [previous page](../5_fluids/md_lj.md): 108 particles, velocity Verlet, a thermostat while the lattice melts and constant energy afterwards. The force loop is written out and compiled, since we need ten times more steps than before.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def lj_forces(pos, L, rc2):
     '''Lennard-Jones forces with the minimum image convention and a cutoff.'''
@@ -359,6 +363,7 @@ def lj_md(pos, vel, L, dt, n_steps, T_rescale, save_every):
 Two densities are simulated at $T \approx 1$: $\rho = 0.88$, the dense liquid whose structure was studied on the previous page, and $\rho = 0.7$, the state point at which that page measured $D$ from the mean squared displacement. For each we compute $D$ twice from the same trajectory: from the integral of the VACF, and from the slope of the mean squared displacement.
 
 ```{code-cell} python
+:tags: [hide-input]
 def lj_transport(rho, seed, n_cell=3, T=1.0, dt=0.005, n_therm=2000, n_prod=40000, save_every=2, max_lag=800):
     '''Melt an FCC lattice, run at constant energy, return the VACF and the MSD.'''
     N = 4 * n_cell**3
@@ -567,6 +572,7 @@ $$
 This is the **Einstein relation**. Mobility is a response to a force. Diffusion happens with no force at all. They are tied together because the same molecular collisions cause both. For the Langevin particle $\mu = 1/m\gamma$, the inverse of the friction coefficient.
 
 ```{code-cell} python
+:tags: [hide-input]
 # Constant force on a free Langevin particle: drift velocity against the Einstein relation
 f_pull = 0.5
 _, v_pulled = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma_free, 0.0, 0.0, f_pull, 0.0, 3)
@@ -581,6 +587,7 @@ print(f'exact, f / m gamma = {f_pull / gamma_free:.3f}')
 The test is a direct one. Hold the particle with a constant force $f$ until it has equilibrated, switch the force off, record $x(t)$, and repeat $M$ times to average out the noise. Then compare $\langle x(t) \rangle / \beta f$ with the autocorrelation function $C_{xx}(t)$ of a separate run in which nothing was ever done to the particle.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def release(M, t_on, t_off, dt, kBT, gamma, k2, k4, f, seed):
     '''Average of x(t) over M repetitions: constant force f for a time t_on, then no force.'''
@@ -673,7 +680,7 @@ $$
 \hat{C}(\omega) = \lim_{T \to \infty} \frac{1}{T} \left\langle \left| \int_0^T \delta A(t)\, e^{i \omega t}\, dt \right|^2 \right\rangle ,
 $$
 
-which is what a spectrum analyzer measures and what the FFT in `autocorrelation` exploits.
+which is what a spectrum analyzer measures, and what makes the fast Fourier transform the efficient way to compute a correlation function from a trajectory.
 
 ### The fluctuation–dissipation theorem in frequency
 
@@ -726,9 +733,10 @@ $$
 
 When the friction is weak the loss is a narrow **resonance** at $\omega_0$. When it is strong, $\gamma \gg \omega_0$, the same formula reduces to Debye relaxation with $\tau = \gamma/\omega_0^2$. One model contains both shapes.
 
-Both are checked below from equilibrium trajectories. The spectral density is estimated with Welch's method (`scipy.signal.welch`), which cuts the trajectory into segments and averages their periodograms.
+Both are checked below from equilibrium trajectories. The spectral density is estimated with Welch's method, which cuts the trajectory into segments and averages their periodograms.
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.signal import welch
 
 def spectral_density(x, dt, nperseg=2**15):
@@ -793,6 +801,7 @@ The points are spectra of trajectories on which no force acted; the lines are th
 The last test is the spectroscopic one. Drive the weakly damped oscillator at a frequency $\omega$, wait for the transient to die, and measure two things: the average response as a function of the phase of the drive, and the average power $\overline{f(t)\, v(t)}$ delivered by the force. Then compare with what the **undriven** fluctuations predict.
 
 ```{code-cell} python
+:tags: [hide-input]
 f0, gamma = 0.5, 0.5
 w_drive = np.array([0.4, 0.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.7, 2.0])
 power, folded = [], {}
@@ -885,13 +894,13 @@ The theorem of this page holds near equilibrium. The [fluctuation theorems](04_f
 
 1. **Stationarity at work.** (a) Show from stationarity that $\langle A(0)\, \dot{A}(0) \rangle = 0$ for any observable, and that $\ddot{C}_{xx}(t) = -C_{vv}(t)$. (b) Starting from the $C_{xx}(t)$ of the harmonically bound particle given on this page, derive $C_{vv}(t)$ and show that $\int_0^\infty C_{vv}(t)\, dt = 0$ without evaluating the integral explicitly. (c) Explain in two sentences why the mean squared displacement of a trapped particle saturates, and at what value.
 
-2. **Green–Kubo with an agent.** Have an AI agent write a simulation of a free Langevin particle and compute $D$ in two ways, from the integral of the VACF and from the slope of the mean squared displacement, for $\gamma = 0.2$, $1$ and $5$ at $k_B T/m = 1$. Verify both against $D = k_B T/m\gamma$. Then ask for the Green–Kubo estimate as a function of the upper limit of the integral for ten independent runs, and verify that the spread between runs grows as the square root of the upper limit. State which checks you asked the agent to build in and which you did yourself.
+2. **Green–Kubo.** Write a simulation of a free Langevin particle and compute $D$ in two ways, from the integral of the VACF and from the slope of the mean squared displacement, for $\gamma = 0.2$, $1$ and $5$ at $k_B T/m = 1$. Verify both against $D = k_B T/m\gamma$. Then compute the Green–Kubo estimate as a function of the upper limit of the integral for ten independent runs, and verify that the spread between runs grows as the square root of the upper limit. State which checks you used to validate the simulation.
 
 3. **Debye relaxation.** A correlation function decays as $C(t) = C(0)\, e^{-|t|/\tau}$. (a) Derive $\chi(t)$, $\chi'(\omega)$ and $\chi''(\omega)$ from the fluctuation–dissipation theorem and confirm that $\chi''(\omega) = \tfrac{1}{2}\beta\omega\, \hat{C}(\omega)$. (b) Show that $\chi''$ is largest at $\omega\tau = 1$ and that its maximum is half the static susceptibility. (c) Show that a plot of $\chi''$ against $\chi'$ (a Cole–Cole plot) is a semicircle.
 
-4. **Where linear response ends.** For a particle in the quartic well $U(x) = x^4/4$ at $k_B T = 1$, have an AI agent run the release experiment of this page for a range of forces. (a) Verify that for the weakest force the relaxation agrees with $\beta f\, C_{xx}(t)$ from an independent equilibrium run. (b) Find the force at which the static displacement deviates from $\beta f \langle x^2 \rangle$ by 10%. (c) Compare with the next term of the expansion, $\langle x \rangle_f = \beta f \langle x^2 \rangle + \tfrac{1}{6} (\beta f)^3 \big[ \langle x^4 \rangle - 3 \langle x^2 \rangle^2 \big]$, where the averages are those of the unperturbed well and can be computed by numerical integration.
+4. **Where linear response ends.** For a particle in the quartic well $U(x) = x^4/4$ at $k_B T = 1$, run the release experiment of this page for a range of forces. (a) Verify that for the weakest force the relaxation agrees with $\beta f\, C_{xx}(t)$ from an independent equilibrium run. (b) Find the force at which the static displacement deviates from $\beta f \langle x^2 \rangle$ by 10%. (c) Compare with the next term of the expansion, $\langle x \rangle_f = \beta f \langle x^2 \rangle + \tfrac{1}{6} (\beta f)^3 \big[ \langle x^4 \rangle - 3 \langle x^2 \rangle^2 \big]$, where the averages are those of the unperturbed well and can be computed by numerical integration.
 
-5. **Line shape and dephasing.** The dipole autocorrelation function of a vibrational band is $C(t) = C(0)\, e^{-|t|/T_2} \cos \omega_0 t$. (a) Compute $\hat{C}(\omega)$ and show that for $\omega_0 T_2 \gg 1$ the band is a Lorentzian centered at $\omega_0$ with full width at half maximum $2/T_2$. (b) A band in a liquid has a width of 10 cm$^{-1}$. What is $T_2$ in picoseconds? (c) Have an AI agent simulate the damped oscillator of this page for $\gamma = 0.1$, $0.3$ and $1$, compute the spectrum $\omega^2 \hat{C}_{xx}(\omega)$ from the trajectory, and verify that the width of the line equals $\gamma$.
+5. **Line shape and dephasing.** The dipole autocorrelation function of a vibrational band is $C(t) = C(0)\, e^{-|t|/T_2} \cos \omega_0 t$. (a) Compute $\hat{C}(\omega)$ and show that for $\omega_0 T_2 \gg 1$ the band is a Lorentzian centered at $\omega_0$ with full width at half maximum $2/T_2$. (b) A band in a liquid has a width of 10 cm$^{-1}$. What is $T_2$ in picoseconds? (c) Simulate the damped oscillator of this page for $\gamma = 0.1$, $0.3$ and $1$, compute the spectrum $\omega^2 \hat{C}_{xx}(\omega)$ from the trajectory, and verify that the width of the line equals $\gamma$.
 
 ## References
 

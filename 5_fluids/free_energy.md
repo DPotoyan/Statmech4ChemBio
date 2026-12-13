@@ -70,6 +70,7 @@ $$
 This is **free-energy perturbation** (FEP), due to Zwanzig. It is exact for any two potentials, not only for small perturbations. The recipe is short: simulate state 0, evaluate for each saved configuration the energy it would have in state 1, and average the Boltzmann factor of the difference. It is the [importance sampling](../4_ising/01_MC.md) of the Monte Carlo lecture, with state 0 as the sampling distribution and state 1 as the target.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import njit
@@ -91,6 +92,7 @@ $$
 Moving a well does not change its free energy, so the exact answer is zero. The samples of state 0 can be drawn exactly, as Gaussian random numbers, which leaves the estimator as the only source of error.
 
 ```{code-cell} python
+:tags: [hide-input]
 rng = np.random.default_rng(0)
 N = 2000
 for d in [1, 2, 4]:
@@ -159,6 +161,7 @@ $$
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 n, k0, k1 = 10, 1.0, 4.0
 exact = 0.5 * n * np.log(k1 / k0)
 
@@ -189,9 +192,10 @@ $$
 \sum_{i \in 0} f\big(\beta[\Delta U_i - \Delta F]\big) = \sum_{j \in 1} f\big(-\beta[\Delta U_j - \Delta F]\big), \qquad f(z) = \frac{1}{1 + e^{z}},
 $$
 
-for equal numbers of samples from the two states (for $n_0 \ne n_1$, replace $\Delta F$ by $\Delta F + k_B T \ln(n_1/n_0)$ inside both arguments). The Fermi function $f$ is bounded between 0 and 1, so no single sample can dominate either sum, which is what went wrong with the exponential. The equation has one unknown and is solved by a root finder. This is the **Bennett acceptance ratio** (BAR). Its extension to many states at once is MBAR, which the [enhanced sampling tutorial](../labs/lab5/enhance-sampling.ipynb) uses through the `pymbar` package.
+for equal numbers of samples from the two states (for $n_0 \ne n_1$, replace $\Delta F$ by $\Delta F + k_B T \ln(n_1/n_0)$ inside both arguments). The Fermi function $f$ is bounded between 0 and 1, so no single sample can dominate either sum, which is what went wrong with the exponential. The equation has one unknown and is solved by a root finder. This is the **Bennett acceptance ratio** (BAR). Its extension to many states at once is MBAR, the multistate Bennett acceptance ratio.
 
 ```{code-cell} python
+:tags: [hide-input]
 def bar(dU0, dU1):
     '''Bennett acceptance ratio. dU0 and dU1 are (U1 - U0) / kT on samples of state 0 and of state 1.'''
     M = np.log(len(dU1) / len(dU0))
@@ -262,6 +266,7 @@ The path is ours to choose, and the choice matters. Take the $n = 10$ modes agai
 - a **geometric** path, $k(\lambda) = k_0 (k_1/k_0)^\lambda$, linear in $\ln k$.
 
 ```{code-cell} python
+:tags: [hide-input]
 k1 = 100.0
 exact = 0.5 * n * np.log(k1 / k0)
 
@@ -387,9 +392,10 @@ $$
 U(x) = \Delta U\, (x^2 - 1)^2, \qquad \Delta U = 8\, k_B T,
 $$
 
-sampled by the same Langevin dynamics with the BAOAB integrator ($m = 1$, friction rate $\gamma = 5$). In one dimension there is nothing to integrate out, so the exact profile is the potential itself, $F(x) = U(x)$ up to a constant. That makes it a test with a known answer. The function below also accepts a harmonic restraint, which is switched off for now.
+sampled by the same Langevin dynamics with the BAOAB integrator ($m = 1$, friction rate $\gamma = 5$). In one dimension there is nothing to integrate out, so the exact profile is the potential itself, $F(x) = U(x)$ up to a constant. That makes it a test with a known answer. The same dynamics will later carry a harmonic restraint, which is switched off for now.
 
 ```{code-cell} python
+:tags: [hide-input]
 DU = 8.0                                   # barrier height in units of kT
 
 def U(x):
@@ -477,6 +483,7 @@ $$
 Each window samples a narrow stretch of the coordinate well, including stretches at the top of the barrier. The spring must be stiff enough to hold the system on the barrier ($\kappa$ larger than the downward curvature, here 32) and the centres close enough for neighbouring histograms to overlap.
 
 ```{code-cell} python
+:tags: [hide-input]
 centers = np.linspace(-1.375, 1.375, 23)
 kappa = 50.0
 windows = [langevin(c, 22_000, kappa, c, seed=10 + k)[200:] for k, c in enumerate(centers)]   # 200 time units each
@@ -500,6 +507,7 @@ $$
 The two equations are solved by iterating them until the offsets stop changing. The same equations are the maximum-likelihood estimate of $P$ from the histograms.
 
 ```{code-cell} python
+:tags: [hide-input]
 def wham(samples, centers, kappa, edges, tol=1e-10):
     '''Weighted histogram analysis: unbiased bin probabilities P and the offsets f_k / kT of the windows.'''
     xb = 0.5 * (edges[1:] + edges[:-1])
@@ -551,7 +559,7 @@ plt.show()
 
 The 23 windows together used about as many steps as five of the brute-force runs above, and they give the whole profile, barrier included, to within a few tenths of $k_B T$. Each window by itself is an ordinary equilibrium simulation; the gain comes from never waiting for a rare event.
 
-The [tutorial](../labs/lab5/enhance-sampling.ipynb) applies the same procedure to the magnetisation of the Ising model below $T_c$, where the two wells are the two signs of the magnetisation.
+
 
 ### Metadynamics
 
@@ -582,6 +590,7 @@ $$
 The coordinate ends up sampled as if it were at the higher temperature $T + \Delta T$, while everything else stays at $T$. The limit $\Delta T \to \infty$ is ordinary metadynamics and $\Delta T = 0$ is no bias at all.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def metadynamics(x, n_steps, height, sigma, dT, seed, grid, n_snap=40, pace=50, kT=1.0, dt=0.01, gamma=5.0):
     '''Langevin dynamics with a bias V(x, t) of Gaussian hills, stored on a grid. dT = 0: ordinary; dT > 0: well-tempered.'''
@@ -678,6 +687,7 @@ $$
 If the colder replica happens to hold the configuration of higher energy the swap is always accepted, and otherwise with a Boltzmann factor. Each temperature keeps sampling its own canonical distribution, exactly. But a given configuration now wanders up and down the ladder of temperatures: it crosses barriers while it is hot and brings the new state down when it cools.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def replica_exchange(kTs, n_blocks, seed, block=50, dt=0.01, gamma=5.0):
     '''Langevin replicas at the temperatures kTs. Every `block` steps neighbours try to swap configurations.'''
@@ -753,6 +763,7 @@ Umbrella sampling and metadynamics accelerate motion along the coordinate that i
 A two-dimensional example shows what goes wrong. Two valleys, A and B, run parallel to the $x$ axis. They are far apart in $x$ and close in $y$, so $x$ is the coordinate that distinguishes the states best and looks like the natural choice. But the valleys overlap in $x$, and the ridge between them must be crossed in $y$.
 
 ```{code-cell} python
+:tags: [hide-input]
 KX, KY, XC, YC = 0.5, 30.0, 1.5, 0.5       # valley A around (-1.5, -0.5), valley B around (+1.5, +0.5)
 
 @njit
@@ -799,6 +810,7 @@ print(f'energy at the minima: {U2(-XC, -YC):.2f} and {U2(XC, YC):.2f} kT;   at t
 The exact profile along $x$ follows from integrating out $y$. Along $y$ it is computed by quadrature. Umbrella sampling is then run along each coordinate twice: once with the windows visited from A to B, and once from B to A, each window starting from the last configuration of the one before. The windows along $y$ are run ten times longer than those along $x$, for a reason that will appear.
 
 ```{code-cell} python
+:tags: [hide-input]
 cx, kx = np.linspace(-2.5, 2.5, 21), 8.0
 cy, ky = np.linspace(-0.8, 0.8, 21), 150.0
 ex, ey = np.linspace(-3.2, 3.2, 81), np.linspace(-1.0, 1.0, 81)
@@ -904,17 +916,17 @@ Two later lectures return to this problem from other directions. Every method he
 
 1. **How many samples does free-energy perturbation need?** For the displaced harmonic wells of this page, $U_0 = \tfrac{1}{2} k x^2$ and $U_1 = \tfrac{1}{2} k (x - d)^2$. (a) Show that in state 0 the energy difference $\Delta U$ is Gaussian with mean $\tfrac{1}{2} k d^2$ and variance $k d^2\, k_B T$, and verify $\langle e^{-\beta \Delta U} \rangle_0 = 1$. (b) Compute $\langle e^{-2\beta \Delta U} \rangle_0$ and show that the relative variance of the mean of $N$ samples of $e^{-\beta \Delta U}$ is $(e^{(d/\sigma)^2} - 1)/N$, with $\sigma^2 = k_B T/k$. (c) With $M$ equal stages the total cost is about $M\, e^{(d/\sigma)^2/M^2}$. Find the number of stages that minimises it and the displacement per stage at the optimum. What does the result say about how much neighbouring ensembles should overlap?
 
-2. **An anharmonic perturbation (with an AI agent).** Take $U_0 = \tfrac{1}{2} x^2$ and $U_1 = \tfrac{1}{2} x^2 + x^4$ at $k_B T = 1$. (a) Compute the exact $\Delta F$ by numerical quadrature of the two partition functions. (b) Have an AI agent estimate $\Delta F$ by thermodynamic integration along $U(x; \lambda) = \tfrac{1}{2} x^2 + \lambda x^4$, sampling each $\lambda$ with the Metropolis algorithm. Verify that the result agrees with (a) within its statistical error, and that the integrand $\langle x^4 \rangle_\lambda$ at $\lambda = 0$ equals 3. (c) Show that $d^2F/d\lambda^2 = -\beta\, \mathrm{var}(\partial U/\partial\lambda) \le 0$ whenever $U$ is linear in $\lambda$, so that the integrand can only decrease along such a path. If the integrand is also convex, as it is in the figure of this page, on which side of the exact answer does the trapezoid rule land?
+2. **An anharmonic perturbation.** Take $U_0 = \tfrac{1}{2} x^2$ and $U_1 = \tfrac{1}{2} x^2 + x^4$ at $k_B T = 1$. (a) Compute the exact $\Delta F$ by numerical quadrature of the two partition functions. (b) Estimate $\Delta F$ by thermodynamic integration along $U(x; \lambda) = \tfrac{1}{2} x^2 + \lambda x^4$, sampling each $\lambda$ with the Metropolis algorithm. Verify that the result agrees with (a) within its statistical error, and that the integrand $\langle x^4 \rangle_\lambda$ at $\lambda = 0$ equals 3. (c) Show that $d^2F/d\lambda^2 = -\beta\, \mathrm{var}(\partial U/\partial\lambda) \le 0$ whenever $U$ is linear in $\lambda$, so that the integrand can only decrease along such a path. If the integrand is also convex, as it is in the figure of this page, on which side of the exact answer does the trapezoid rule land?
 
-3. **Deriving and testing the acceptance ratio (with an AI agent).** (a) Show that for any constant $C$ and $f(z) = 1/(1 + e^z)$,
+3. **Deriving and testing the acceptance ratio.** (a) Show that for any constant $C$ and $f(z) = 1/(1 + e^z)$,
 
    $$
    \frac{\big\langle f\big(\beta[\Delta U - C]\big) \big\rangle_0}{\big\langle f\big(-\beta[\Delta U - C]\big) \big\rangle_1} = e^{-\beta(\Delta F - C)} .
    $$
 
-   (b) Setting $C = \Delta F$ gives the equation of this page for equal sample sizes. Why is an estimator built from $f$ better behaved than one built from $e^{-\beta \Delta U}$? (c) Have an AI agent apply forward FEP, reverse FEP and BAR to the stiffness change $k_0 = 1 \to k_1 = 3$ of a single harmonic mode. Verify all three against $\tfrac{1}{2} \ln 3$, and verify that the spread of the reverse estimate over repeated runs does not fall as $1/\sqrt{N}$, as this page predicts for $k_1 > 2k_0$.
+   (b) Setting $C = \Delta F$ gives the equation of this page for equal sample sizes. Why is an estimator built from $f$ better behaved than one built from $e^{-\beta \Delta U}$? (c) Apply forward FEP, reverse FEP and BAR to the stiffness change $k_0 = 1 \to k_1 = 3$ of a single harmonic mode. Verify all three against $\tfrac{1}{2} \ln 3$, and verify that the spread of the reverse estimate over repeated runs does not fall as $1/\sqrt{N}$, as this page predicts for $k_1 > 2k_0$.
 
-4. **Umbrella integration (with an AI agent).** In a window with a stiff spring, $w_k = \tfrac{1}{2}\kappa(\xi - \xi_k)^2$, the profile is nearly linear across the window. (a) Show that the mean position then satisfies $F'(\bar{\xi}_k) \approx \kappa\,(\xi_k - \bar{\xi}_k)$: the spring measures the mean force. (b) Have an AI agent run umbrella windows on the double well of this page, compute the mean force in each window from this formula, and integrate it over $\xi$ with the trapezoid rule. Verify the barrier against $8\,k_B T$ and the whole curve against $U(x)$. (c) This is thermodynamic integration along the coordinate. Which quantity plays the role of $\lambda$, and which the role of $\langle \partial U/\partial\lambda \rangle$? What replaces the requirement that histograms overlap?
+4. **Umbrella integration.** In a window with a stiff spring, $w_k = \tfrac{1}{2}\kappa(\xi - \xi_k)^2$, the profile is nearly linear across the window. (a) Show that the mean position then satisfies $F'(\bar{\xi}_k) \approx \kappa\,(\xi_k - \bar{\xi}_k)$: the spring measures the mean force. (b) Run umbrella windows on the double well of this page, compute the mean force in each window from this formula, and integrate it over $\xi$ with the trapezoid rule. Verify the barrier against $8\,k_B T$ and the whole curve against $U(x)$. (c) This is thermodynamic integration along the coordinate. Which quantity plays the role of $\lambda$, and which the role of $\langle \partial U/\partial\lambda \rangle$? What replaces the requirement that histograms overlap?
 
 5. **What well-tempered metadynamics converges to.** In the long-time limit the bias grows at a rate proportional to the hill height times the probability of visiting each point, $\dot{V}(\xi) \propto e^{-V(\xi)/k_B \Delta T}\, P_V(\xi)$, where $P_V(\xi) \propto e^{-\beta[F(\xi) + V(\xi)]}$ is the distribution sampled under the current bias. (a) The bias keeps its shape only if $\dot{V}$ is the same at every $\xi$. Show that this requires $V(\xi) = -\frac{\Delta T}{T + \Delta T} F(\xi)$ up to a constant. (b) Show that the coordinate is then distributed as $e^{-F(\xi)/k_B(T + \Delta T)}$. (c) A barrier is $12\,k_B T$ high. Which $\Delta T$ reduces the effective barrier to $3\,k_B T$? (d) Use the widget above at $k_B T = 0.15$: record the error in the barrier after a fixed number of crossings with the well-tempered switch off and on, for two hill heights, and explain the trend.
 

@@ -105,6 +105,7 @@ $$
 The binomial probability, written in terms of the displacement $x$:
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.special import comb
@@ -390,6 +391,7 @@ $$
 For a biased walk, the three functions and the probability they predict take a few lines:
 
 ```{code-cell} python
+:tags: [hide-input]
 p = 0.7                                   # bias: probability of a '+' step
 f = np.linspace(0.01, 0.99, 200)          # fraction of '+' steps (avoiding log 0)
 

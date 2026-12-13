@@ -264,6 +264,7 @@ $$g(p) = \max_x \Big[ p\, x - f(x) \Big ] = p^2/2 - p^2/4 = p^2/4$$
 The definition can be used as it stands: for every slope $p$, take the largest value of $p\,x - f(x)$ over a grid of $x$. No derivative is needed.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 
 x = np.linspace(-3, 3, 601)

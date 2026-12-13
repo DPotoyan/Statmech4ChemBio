@@ -54,6 +54,7 @@ $$
 Real chains have fixed bond angles and hindered rotations, so neighbouring bonds are correlated. The correlations decay along the chain, and on scales longer than the decay length the chain is again a random walk, with $b$ replaced by an effective segment length (the Kuhn length). The exponent $1/2$ does not depend on these chemical details.
 
 ```{code-cell} python
+:tags: [hide-input]
 import itertools
 import numpy as np
 import matplotlib.pyplot as plt
@@ -169,9 +170,10 @@ $$
 
 The argument is right in one, two and four dimensions and off by 2% in three. It is better than it deserves to be: both terms are overestimated, because the mean-field counting of overlaps ignores the correlations between segments and the elastic term ignores the non-Gaussian statistics of a swollen chain, and the two errors nearly cancel. The exact treatment of the exponent uses the [renormalization group](04_RG.md). The self-avoiding walk is a critical system, with $1/N$ in the role of the distance from the critical point and $\nu$ the correlation-length exponent.
 
-We can measure $\nu$ directly. The **pivot algorithm** is a Monte Carlo method made for this problem: pick a random site of the chain, apply a random symmetry operation of the lattice (a rotation or reflection) to the part of the chain beyond it, and accept the new conformation if it does not overlap. One accepted pivot changes the whole shape of the chain, so few moves are needed. The function below also carries an attractive energy $-\varepsilon$ for every pair of segments on neighbouring sites, switched off for now ($\beta\varepsilon = 0$) and used in the next section. The same move drives the [lattice protein folding tutorial](../labs/lab5/hp_lattice_folding.ipynb).
+We can measure $\nu$ directly. The **pivot algorithm** is a Monte Carlo method made for this problem: pick a random site of the chain, apply a random symmetry operation of the lattice (a rotation or reflection) to the part of the chain beyond it, and accept the new conformation if it does not overlap. One accepted pivot changes the whole shape of the chain, so few moves are needed. The simulation below also carries an attractive energy $-\varepsilon$ for every pair of segments on neighbouring sites, switched off for now ($\beta\varepsilon = 0$) and used in the next section. The same move is used in lattice models of protein folding.
 
 ```{code-cell} python
+:tags: [hide-input]
 def lattice_symmetries():
     """The 47 rotations and reflections of the cubic lattice (signed permutation matrices), identity left out."""
     ops = []
@@ -291,6 +293,7 @@ the same integral that gives the second virial coefficient of a gas. The hard co
 The simulation shows all three. Give each pair of non-bonded segments on neighbouring lattice sites an energy $-\varepsilon$; the solvent is the empty sites. Raising $\beta\varepsilon = \varepsilon / k_B T$ is the same as cooling or as making the solvent poorer.
 
 ```{code-cell} python
+:tags: [hide-input]
 beps_grid = np.array([0.0, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6])
 N_collapse = (32, 64, 128)
 Rg2_over_N, snapshots = {}, {}
@@ -339,7 +342,7 @@ Two things about this transition matter for the rest of the lecture.
 - **It sharpens with chain length.** The curve for $N = 128$ drops faster than the one for $N = 32$. In the limit $N \to \infty$ the collapse becomes a true phase transition at $T_\theta$.
 - **A globule is a droplet made of one chain.** It has a uniform density set by the interactions, $|v|/w$, and a surface. The collapse of one chain is phase separation in the smallest possible system, and the next section shows that the density of the globule and the density of the macroscopic dense phase are the same number.
 
-A [tutorial of the simulation module](../labs/lab6/lj_ab_polymer.ipynb) repeats the experiment off-lattice, with a copolymer whose sequence decides how it collapses.
+
 
 ## Flory–Huggins theory for chains
 
@@ -367,6 +370,7 @@ $$
 The coefficient of $\phi^2$ is the two-body interaction, so the excluded volume of a lattice segment is $v = b^3 (1 - 2\chi)$, and the three-body term is positive. **The theta point is $\chi = 1/2$**: below it the solvent is good, above it poor.
 
 ```{code-cell} python
+:tags: [hide-input]
 def f_fh(phi, chi, N):
     return phi / N * np.log(phi) + (1 - phi) * np.log1p(-phi) + chi * phi * (1 - phi)
 
@@ -404,7 +408,7 @@ print(f'equal slopes:     {slope(u1, 0.8, 100):.8f}  {slope(np.log(p2), 0.8, 100
 print(f'equal intercepts: {intercept(u1, 0.8, 100):.8f}  {intercept(np.log(p2), 0.8, 100):.8f}')
 ```
 
-The function `binodal` is the common-tangent construction of the [mean-field lecture](03_MF.md) without the symmetry shortcut. Two phases coexist when the free energy curve has the same slope at both compositions (equal exchange chemical potential) and the same tangent intercept (equal osmotic pressure). The code solves the two equations by nested root finding, and it works in $\ln \phi$ on the dilute side because, as the output shows, the dilute phase can be very dilute indeed.
+The binodal is computed with the common-tangent construction of the [mean-field lecture](03_MF.md) without the symmetry shortcut. Two phases coexist when the free energy curve has the same slope at both compositions (equal exchange chemical potential) and the same tangent intercept (equal osmotic pressure). The two equations are solved numerically, in the variable $\ln \phi$ on the dilute side because, as the result shows, the dilute phase can be very dilute indeed.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -481,6 +485,7 @@ For $N = 1$ this is the symmetric mixture, $\phi_c = 1/2$ and $\chi_c = 2$. As $
 The figure computes binodals and spinodals for four chain lengths and puts the formula on top. As a check that is independent of the algebra, the last panel finds the minimum of $\chi_s(\phi)$ numerically.
 
 ```{code-cell} python
+:tags: [hide-input]
 N_list = (1, 10, 100, 1000)
 curves = {}
 for N in N_list:
@@ -551,6 +556,7 @@ $\Delta$ is the free energy, in units of $k_B T$ **per segment**, gained when a 
 A chain is transferred as one object. Its translational entropy, which favours the dilute phase, is that of one particle, $\ln \phi$. Its gain from the dense phase is $N$ times the gain of one segment. This is Boltzmann's factor with an energy proportional to $N$, and it makes the **saturation concentration** $c_{\rm sat}$, the concentration of the dilute phase, exponentially sensitive to chain length at fixed chemistry.
 
 ```{code-cell} python
+:tags: [hide-input]
 chi_demo = 0.8
 N_grid = np.array([25, 35, 50, 70, 100, 140, 200, 280, 400])
 coex_N = np.array([binodal(chi_demo, N) for N in N_grid])                     # ln(phi_dilute), phi_dense
@@ -710,7 +716,7 @@ Thermodynamics says which phases coexist at equilibrium. It does not say how a u
 ### Two routes: spinodal decomposition and nucleation
 
 - **Inside the spinodal** the uniform state is unstable, $f'' < 0$. Any small ripple in concentration lowers the free energy and grows, everywhere at once. This is **spinodal decomposition**, and the [Cahn–Hilliard equation of the mean-field lecture](03_MF.md) describes it: uphill diffusion, a fastest-growing wavelength, and an interconnected pattern that coarsens.
-- **Between the binodal and the spinodal** the uniform state is metastable, $f'' > 0$. Small ripples decay. Only a large enough fluctuation, a droplet of the dense phase bigger than a critical size, can grow. This is **nucleation**, and it is a rare event. The [nucleation tutorial](../labs/lab5/nucleation.ipynb) watches it happen in the Ising model.
+- **Between the binodal and the spinodal** the uniform state is metastable, $f'' > 0$. Small ripples decay. Only a large enough fluctuation, a droplet of the dense phase bigger than a critical size, can grow. This is **nucleation**, and it is a rare event.
 
 For long chains the dilute branch of the binodal lies many decades in concentration below the spinodal (look again at the logarithmic panel of the phase diagrams). A dilute solution brought just past $c_{\rm sat}$ is therefore metastable, and it has to nucleate.
 
@@ -794,6 +800,7 @@ For both mechanisms in a simple liquid, theory gives the same growth law for the
 To watch this, we need dynamics that conserve the number of molecules. Take the **lattice gas**, the Flory–Huggins lattice with $N = 1$ and without the mean-field approximation: each site of a square lattice holds a particle or solvent, and neighbouring particles attract with energy $-\varepsilon$. A Monte Carlo move exchanges a particle with a neighbouring empty site and is accepted by the Metropolis rule (**Kawasaki dynamics**). Particles diffuse, and their number never changes. The model is the [Ising model](02_MCMC.md) in other variables, with $J = \varepsilon / 4$, so its critical temperature is known exactly, $k_B T_c = \varepsilon / [2 \ln(1 + \sqrt{2})] = 0.567\, \varepsilon$.
 
 ```{code-cell} python
+:tags: [hide-input]
 T_c = 0.5 / np.log(1 + np.sqrt(2))                     # exact critical temperature, in units of eps / k_B
 
 @njit
@@ -854,7 +861,7 @@ The number of particles is the same in every frame; only their arrangement chang
 
 ### Coexistence: simulation against exact result and mean field
 
-The same model tests Flory–Huggins quantitatively. Put a slab of dense phase in a box that is longer than it is wide, let it equilibrate with the dilute phase around it, and measure the density on both sides of the interface. For equilibrium averages the dynamics need not be physical, so we let particles jump to any empty site (`local=False`), which equilibrates the two phases much faster than diffusion and samples the same Boltzmann distribution.
+The same model tests Flory–Huggins quantitatively. Put a slab of dense phase in a box that is longer than it is wide, let it equilibrate with the dilute phase around it, and measure the density on both sides of the interface. For equilibrium averages the dynamics need not be physical, so we let particles jump to any empty site, which equilibrates the two phases much faster than diffusion and samples the same Boltzmann distribution.
 
 Two predictions are available for the coexisting densities $\rho_\pm$.
 
@@ -862,6 +869,7 @@ Two predictions are available for the coexisting densities $\rho_\pm$.
 - **Mean field.** Flory–Huggins with $N = 1$ and $\chi = q \varepsilon / 2 k_B T = 2 \varepsilon / k_B T$ on the square lattice, whose binodal is the solution of $m = \tanh(m\, \varepsilon / k_B T)$ and whose critical point, $\chi_c = 2$, is at $k_B T_c = \varepsilon$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def m_exact(T):                                        # Onsager-Yang spontaneous magnetization, T in eps / k_B
     s = np.sinh(1 / (2 * T))
     return (1 - s**-4.0)**0.125 if s > 1 else 0.0
@@ -964,7 +972,7 @@ The standard tool for the sequence problem is a **coarse-grained simulation**: e
 
 ## Problems
 
-1. **Pulling on a chain (with an AI agent).** A freely jointed chain of $N$ bonds of length $b$ is pulled at its ends with a constant force $f$ along $z$, so that each bond has energy $-f b \cos\theta$. (a) Show that the bonds are independent and that the mean extension is $\langle z \rangle / N b = \coth x - 1/x$ with $x = f b / k_B T$ (the Langevin function). (b) Expand for small $x$ and show that you recover the entropic spring, $\langle z \rangle = f N b^2 / 3 k_B T$. Why does the spring get stiffer than Hooke's law at large extension? (c) Have an AI agent write a Metropolis Monte Carlo simulation of the chain under force, with moves that rotate one bond at a time. Verify it against the Langevin function for $x$ between 0.1 and 10 with error bars, and against $\langle z^2 \rangle - \langle z \rangle^2$, which you should derive from the same partition function. (d) Taking $b = 0.8$ nm at 300 K, what force stretches the chain to half its contour length? Compare with $k_B T / b$.
+1. **Pulling on a chain.** A freely jointed chain of $N$ bonds of length $b$ is pulled at its ends with a constant force $f$ along $z$, so that each bond has energy $-f b \cos\theta$. (a) Show that the bonds are independent and that the mean extension is $\langle z \rangle / N b = \coth x - 1/x$ with $x = f b / k_B T$ (the Langevin function). (b) Expand for small $x$ and show that you recover the entropic spring, $\langle z \rangle = f N b^2 / 3 k_B T$. Why does the spring get stiffer than Hooke's law at large extension? (c) Write a Metropolis Monte Carlo simulation of the chain under force, with moves that rotate one bond at a time. Verify it against the Langevin function for $x$ between 0.1 and 10 with error bars, and against $\langle z^2 \rangle - \langle z \rangle^2$, which you should derive from the same partition function. (d) Taking $b = 0.8$ nm at 300 K, what force stretches the chain to half its contour length? Compare with $k_B T / b$.
 
 2. **Flory's argument in other settings.** (a) Repeat the argument in $d$ dimensions and confirm the entries of the table. For $d > 4$ the formula gives $\nu < 1/2$. Evaluate the repulsive term for an ideal chain, $v N^2 / R^d$ with $R = b N^{1/2}$, and explain what actually happens above four dimensions. (b) At the theta point $v = 0$ and the leading repulsion is the three-body term $w N^3 / R^{2d}$. Find the exponent $\nu_\theta(d)$ from the Flory balance, and show that $d = 3$ is the dimension in which this term is marginal for an ideal chain. (c) In a poor solvent, $v < 0$, balance the two-body attraction against the three-body repulsion in three dimensions. Find the density of the globule and its radius, and show that the elastic term is negligible for large $N$. (d) Estimate the width of the coil–globule transition in $\chi$ for a chain of length $N$ by asking when $|v| N^2 / R^3$ is of order one for an ideal coil.
 
@@ -972,7 +980,7 @@ The standard tool for the sequence problem is a **coarse-grained simulation**: e
 
 4. **Nucleation barriers.** (a) Derive $R^*$ and $\Delta G^*$ from $\Delta G(R)$, and show that $\Delta G^* = \tfrac{1}{2} n^* \Delta\mu$, where $n^*$ is the number of molecules in the critical nucleus. (b) For $\gamma a^2 = 1.0\, k_B T$ compute $R^*/a$, $n^*$ and $\Delta G^* / k_B T$ at $S = 1.5$, 3 and 6. If the nucleation rate per unit volume is $J = J_0\, e^{-\Delta G^* / k_B T}$, by what factor does it change between $S = 3$ and $S = 6$? (c) Repeat for $\gamma a^2 = 0.3\, k_B T$. At which of these supersaturations does the critical nucleus contain fewer than ten molecules, and what does that say about the theory? (d) A droplet forms on a flat surface with contact angle $\theta$, as a spherical cap. The barrier is reduced by the factor $(2 + \cos\theta)(1 - \cos\theta)^2 / 4$. Evaluate it at $\theta = 30°$, $90°$ and $150°$ and interpret the two limits.
 
-5. **Coarsening, measured (with an AI agent).** Have an AI agent write a Kawasaki simulation of the two-dimensional lattice gas that measures a domain size $\ell(t)$ during a quench, for example from the first zero of the density correlation function or from the inverse of the interface length per site. Before trusting any growth law, verify the code: (a) the particle number is conserved exactly; (b) with a slab initial condition, the coexisting densities at $T = 0.7\, T_c$ and $0.9\, T_c$ agree with the Onsager–Yang formula of this page within error bars; (c) at $T = 1.5\, T_c$ the energy per site is the same, within error bars, whether particles exchange with neighbouring sites only or with any site of the lattice. Then quench a system of at least $256^2$ sites at 50% particles to $0.6\, T_c$, average over several seeds, and plot $\ell(t)$ on logarithmic axes. (d) Report the effective exponent over your time window and state honestly whether your data support $1/3$. (e) Repeat at 10% particles, where the pattern is droplets and not a bicontinuous network, and compare.
+5. **Coarsening, measured.** Write a Kawasaki simulation of the two-dimensional lattice gas that measures a domain size $\ell(t)$ during a quench, for example from the first zero of the density correlation function or from the inverse of the interface length per site. Before trusting any growth law, verify the simulation: (a) the particle number is conserved exactly; (b) with a slab initial condition, the coexisting densities at $T = 0.7\, T_c$ and $0.9\, T_c$ agree with the Onsager–Yang formula of this page within error bars; (c) at $T = 1.5\, T_c$ the energy per site is the same, within error bars, whether particles exchange with neighbouring sites only or with any site of the lattice. Then quench a system of at least $256^2$ sites at 50% particles to $0.6\, T_c$, average over several seeds, and plot $\ell(t)$ on logarithmic axes. (d) Report the effective exponent over your time window and state honestly whether your data support $1/3$. (e) Repeat at 10% particles, where the pattern is droplets and not a bicontinuous network, and compare.
 
 ## References
 

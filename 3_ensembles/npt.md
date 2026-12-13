@@ -601,6 +601,7 @@ For a **non-interacting** lattice gas ($\Delta E = 0$), the acceptance simplifie
 The whole algorithm is the loop below:
 
 ```{code-cell} python
+:tags: [hide-input]
 def gcmc_lattice_gas(beta_mu, n_steps=1_000_000, L=20, seed=0):
     """Grand canonical Monte Carlo of a non-interacting lattice gas.
 
@@ -632,6 +633,7 @@ def gcmc_lattice_gas(beta_mu, n_steps=1_000_000, L=20, seed=0):
 This lattice is the adsorbing surface of the Langmuir model with the chemical potential measured from the binding energy, so the sites are independent and we know what to expect: a coverage $\theta = 1/(1 + e^{-\beta\mu})$ and, for $M$ independent sites, a binomial particle number with variance $M\theta(1-\theta)$.
 
 ```{code-cell} python
+:tags: [hide-input]
 L = 20
 M = L * L
 burn_in = 50_000

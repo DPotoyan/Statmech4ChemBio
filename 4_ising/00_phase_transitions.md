@@ -332,6 +332,7 @@ In the thermodynamic limit ($N \to \infty$), only the largest eigenvalue matters
 The whole solution is a $2\times 2$ eigenvalue problem:
 
 ```{code-cell} python
+:tags: [hide-input]
 def transfer_matrix(T, J=1.0, h=0.0):
     """2x2 transfer matrix of the 1D Ising model, rows and columns ordered as s = +1, -1."""
     b = 1.0 / T
@@ -392,6 +393,7 @@ The 1D results confirm the Peierls argument: energy and magnetization change smo
 For small enough lattices, we can enumerate **every microstate** and compute the partition function exactly. A $4 \times 4$ lattice has $2^{16} = 65{,}536$ states — perfectly tractable.
 
 ```{code-cell} python
+:tags: [hide-input]
 def enumerate_ising_2d(L, J=1.0):
     """Energy and magnetization of every one of the 2^(L*L) states of an L x L lattice with periodic boundaries."""
     N = L * L

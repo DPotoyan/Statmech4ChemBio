@@ -43,7 +43,7 @@ $$
 - The **posterior** $P(\theta \mid D)$ is what we know afterward. It is the answer to the inverse problem.
 - The **evidence** $P(D)$ normalizes the posterior. It looks like a nuisance, and it will turn out to be the quantity that compares models.
 
-The [coin tutorial](../labs/np-lab/coin_bayes.ipynb) works through the standard first example, the bias of a coin. Here we use an example from the previous module.
+The standard first example is the bias of a coin. Here we use an example from the previous module.
 
 ### A rate constant from lifetimes
 
@@ -71,9 +71,10 @@ $$
 P(k \mid D) = \frac{(N \bar t)^{N+1}}{N!}\; k^{N} e^{-k N \bar t} .
 $$
 
-A prior of the form $k^{a_0 - 1} e^{-b_0 k}$ only shifts the two exponents, to $k^{a_0 - 1 + N} e^{-(b_0 + N \bar t) k}$, so the code below takes $a_0$ and $b_0$ as optional arguments. We draw 100 lifetimes from a molecule with $k = 1$ and look at the posterior after the first 3, 10, 30 and 100 of them.
+A prior of the form $k^{a_0 - 1} e^{-b_0 k}$ only shifts the two exponents, to $k^{a_0 - 1 + N} e^{-(b_0 + N \bar t) k}$, so a conjugate prior costs nothing extra. We draw 100 lifetimes from a molecule with $k = 1$ and look at the posterior after the first 3, 10, 30 and 100 of them.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import njit
@@ -208,6 +209,7 @@ $$
 The relative uncertainty of a rate constant measured from $N$ events is $1/\sqrt{N}$, whatever the rate.
 
 ```{code-cell} python
+:tags: [hide-input]
 def laplace(t):
     '''Gaussian approximation to the posterior: centre at the maximum, variance 1 / (N * Fisher information).'''
     N, k_hat = len(t), 1 / np.mean(t)
@@ -258,6 +260,7 @@ To halve the error bar you need four times as many events.
 :::
 
 ```{code-cell} python
+:tags: [hide-input]
 exact = stats.gamma(a=21, scale=1 / 10.0)
 print('exact posterior: mean %.2f, sd %.2f, 95%% interval %.2f to %.2f per second' % (exact.mean(), exact.std(), *exact.ppf([0.025, 0.975])))
 ```
@@ -307,6 +310,7 @@ A flexible model spreads its prior probability over a large volume of possible d
 We compute both evidences by brute force. The priors are uniform in $\ln k$ between $k = 0.05$ and $k = 20$ (a rate is a scale: we know its order of magnitude to within a factor of 400), and uniform in $w$. With $k_1 < k_2$, the two-state model has three parameters, and its likelihood is tabulated on a grid of $5050 \times 33$ points.
 
 ```{code-cell} python
+:tags: [hide-input]
 LNK = np.linspace(np.log(0.05), np.log(20.0), 101)     # grid in ln k
 KG, WG = np.exp(LNK), np.linspace(0.0, 1.0, 33)
 trap = lambda n: np.r_[0.5, np.ones(n - 2), 0.5]        # trapezoid weights
@@ -341,6 +345,7 @@ def compare(t):
 Two kinds of synthetic data test the method: lifetimes from a single state with $k = 1$, and lifetimes from two equally populated states with $k_1 = 0.3$ and $k_2 = 3$. Six independent data sets of each kind are analyzed as they grow from 5 to 200 lifetimes.
 
 ```{code-cell} python
+:tags: [hide-input]
 rng_m = np.random.default_rng(3)
 Ns = np.array([5, 10, 20, 50, 100, 200])
 
@@ -467,6 +472,7 @@ Three consequences follow.
 A concrete case: 2000 positions of a particle are recorded, and we want the potential it moves in. Take the model $p(x) \propto \exp(\theta_1 x + \theta_2 x^2 + \dots)$, so that the learned energy function is the polynomial $E(x) = -\sum_a \theta_a x^a$ in units of $k_B T$. The moments $\langle x^a \rangle$ are the sufficient statistics. Newton's method climbs the likelihood: the gradient is data minus model, and the curvature is the covariance matrix.
 
 ```{code-cell} python
+:tags: [hide-input]
 def fit_maxent(f_data, F, x, n_iter=30):
     '''Find theta so that p(x) ~ exp(theta . f(x)) on the grid x has the averages f_data. F[a] = f_a(x).'''
     dx = x[1] - x[0]
@@ -546,6 +552,7 @@ $$
 which is $\chi^2/2$. A least-squares fit finds the minimum of this energy, the ground state. The posterior is the whole thermal distribution around it.
 
 ```{code-cell} python
+:tags: [hide-input]
 R = 8.314e-3                                             # kJ / (mol K)
 
 def f_unfolded(T, dH, Tm):
@@ -652,6 +659,7 @@ The minimal correction is an **exponential tilt** of the weights, with one Lagra
 The test below uses a double well. The "force field" is the symmetric potential $U_0 = (x^2 - 1)^2$. The "true" system has an additional tilt, $U = U_0 - 0.2\,x$, which favors the right-hand well, and the "experiment" reports its exact average position.
 
 ```{code-cell} python
+:tags: [hide-input]
 def tilt(lam, f):
     '''Maximum-entropy weights w_i ~ exp(-lam * f_i), normalized.'''
     a = -lam * f
@@ -732,13 +740,13 @@ The widget draws lifetimes from a molecule with a hidden rate constant and updat
 
 1. **Counting photons.** A detector records the numbers of photons $n_1, \dots, n_N$ that arrive in $N$ time bins of equal length. The counts are independent and Poisson distributed, $P(n \mid \mu) = \mu^n e^{-\mu} / n!$. (a) Write the likelihood and show that the data enter only through $N$ and the mean count $\bar n$. Find the maximum-likelihood estimate $\hat\mu$. (b) Show that the energy above its minimum is $E(\mu) - E(\hat\mu) = N\, D_{\rm KL}(P_{\hat\mu} \| P_\mu)$, with $D_{\rm KL}(P_a \| P_b) = a \ln(a/b) - a + b$ for two Poisson distributions. (c) Compute the Fisher information and the Laplace error bar on $\mu$. If $\mu \approx 4$ photons per bin, how many bins are needed to know $\mu$ to 1%? Express the answer as a total number of photons and comment.
 
-2. **Do 95% intervals contain the truth 95% of the time? (with an AI agent).** Have an AI agent write a program that repeats the following experiment 20,000 times: draw $N$ exponential lifetimes with $k = 1$, compute the central 95% interval of the posterior of $k$, and record whether it contains the true value. (a) With the prior $P(k) \propto 1/k$ the posterior is a Gamma distribution with shape $N$ and rate $N \bar t$. Show that $2 k N \bar t$ then has the same distribution under the posterior (data fixed, $k$ random) as under repeated sampling ($k$ fixed, data random), so that the coverage must be exactly 95% for every $N$. Verify this with the program for $N = 3$ and $N = 30$. (b) With a flat prior the posterior has shape $N + 1$. Compute the exact coverage, $F_N(q_{0.975}) - F_N(q_{0.025})$, where $q$ are quantiles of a Gamma distribution of shape $N + 1$ and $F_N$ is the cumulative distribution of one of shape $N$, and check that the program reproduces it for $N = 3$. (c) How does the difference between the two priors depend on $N$, and why?
+2. **Do 95% intervals contain the truth 95% of the time?** Write a program that repeats the following experiment 20,000 times: draw $N$ exponential lifetimes with $k = 1$, compute the central 95% interval of the posterior of $k$, and record whether it contains the true value. (a) With the prior $P(k) \propto 1/k$ the posterior is a Gamma distribution with shape $N$ and rate $N \bar t$. Show that $2 k N \bar t$ then has the same distribution under the posterior (data fixed, $k$ random) as under repeated sampling ($k$ fixed, data random), so that the coverage must be exactly 95% for every $N$. Verify this with the program for $N = 3$ and $N = 30$. (b) With a flat prior the posterior has shape $N + 1$. Compute the exact coverage, $F_N(q_{0.975}) - F_N(q_{0.025})$, where $q$ are quantiles of a Gamma distribution of shape $N + 1$ and $F_N$ is the cumulative distribution of one of shape $N$, and check that the program reproduces it for $N = 3$. (c) How does the difference between the two priors depend on $N$, and why?
 
 3. **Is the coin fair?** A coin is tossed $N$ times and lands heads $n$ times. Compare $M_0$, a fair coin with $\theta = \tfrac12$ and no free parameter, with $M_1$, a coin of unknown bias with a uniform prior on $\theta$. (a) Show that $Z_0 = 2^{-N}$ and $Z_1 = n!\,(N - n)!/(N + 1)!$ for a given sequence of tosses. (b) For $N = 20$ compute the ratio $Z_1/Z_0$ for $n = 10$, $14$ and $17$. Which outcomes favor the biased coin, and how strongly? (c) For $n = N/2$ and large $N$ use Stirling's formula to show that $Z_1/Z_0 \approx \sqrt{\pi/2N}$, and identify this number as the Occam factor of the section on model comparison: the width of the posterior of $\theta$ divided by the width of its prior.
 
 4. **Families from constraints.** (a) Use maximum entropy to find the distribution of a positive variable $x$ when only $\langle x \rangle$ is known, and when $\langle x \rangle$ and $\langle \ln x \rangle$ are both known. Name the two families. (b) For a real variable with known $\langle x \rangle$ and $\langle x^2 \rangle$ the result is $p(x) = e^{\theta_1 x + \theta_2 x^2}/Z$ with $\theta_2 < 0$. Compute $\ln Z(\theta_1, \theta_2)$, express the mean $\mu$ and variance $\sigma^2$ in terms of $\theta_1$ and $\theta_2$, and verify that $\partial \ln Z/\partial \theta_1 = \mu$ and $\partial^2 \ln Z/\partial \theta_1^2 = \sigma^2$. (c) Show that the maximum-likelihood fit of this family to $N$ samples reproduces the sample mean and the sample variance, and explain why the two-moment curve in the figure of this page had to be a Gaussian. (d) Which [ensemble](../3_ensembles/npt.md) follows from constraining $\langle E \rangle$ and $\langle N \rangle$, and what are its two conjugate parameters?
 
-5. **Reweighting a simulation (with an AI agent).** Have an AI agent write a Metropolis simulation of a particle in the double well $U_0(x) = (x^2 - 1)^2$ at $k_B T = 0.4$, and a function that finds the maximum-entropy weights reproducing a target average $\langle x \rangle = 0.3$. (a) Verify the multiplier: find by numerical quadrature the tilt $c$ for which the potential $U_0 + c\,x$ has $\langle x \rangle = 0.3$ exactly, and check that $k_B T\, \lambda = c$ within the statistical error. (b) Verify the free energy: compare $-k_B T \ln \langle e^{-\lambda x} \rangle_0$ from the simulation with $-k_B T \ln (Z_c/Z_0)$ from quadrature. (c) Plot the effective sample size against the target average. Beyond which target has the simulation lost 90% of its samples? Is the Metropolis chain's own correlation time a further reduction, and how would you account for it? (d) Now constrain $\langle x^2 \rangle$ instead of $\langle x \rangle$. To what change of the potential does this correspond, and which physical property of the double well does it adjust?
+5. **Reweighting a simulation.** Write a Metropolis simulation of a particle in the double well $U_0(x) = (x^2 - 1)^2$ at $k_B T = 0.4$, and a function that finds the maximum-entropy weights reproducing a target average $\langle x \rangle = 0.3$. (a) Verify the multiplier: find by numerical quadrature the tilt $c$ for which the potential $U_0 + c\,x$ has $\langle x \rangle = 0.3$ exactly, and check that $k_B T\, \lambda = c$ within the statistical error. (b) Verify the free energy: compare $-k_B T \ln \langle e^{-\lambda x} \rangle_0$ from the simulation with $-k_B T \ln (Z_c/Z_0)$ from quadrature. (c) Plot the effective sample size against the target average. Beyond which target has the simulation lost 90% of its samples? Is the Metropolis chain's own correlation time a further reduction, and how would you account for it? (d) Now constrain $\langle x^2 \rangle$ instead of $\langle x \rangle$. To what change of the potential does this correspond, and which physical property of the double well does it adjust?
 
 ## References
 

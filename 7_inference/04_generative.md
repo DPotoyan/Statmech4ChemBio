@@ -41,6 +41,7 @@ Every sample is independent of the last one: there is no correlation time and no
 The test case throughout is a particle in a tilted double well at a temperature where the barrier is $10\, k_B T$.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import minimize
@@ -89,7 +90,7 @@ In $d$ dimensions $g'(z)$ becomes the Jacobian determinant $\left| \det \partial
 
 :::
 
-This is the Jacobian rule of the [random variables page](../1_stats/Random_Variables.md), and the tutorial on [change of variables with automatic differentiation](../labs/rw-lab/change_rv_jax.ipynb) computes the same factor for maps that are too complicated to differentiate by hand. Where the map stretches ($g' > 1$) the density is diluted, and where it compresses ($g' < 1$) the density piles up.
+This is the Jacobian rule of the [random variables page](../1_stats/Random_Variables.md). For maps that are too complicated to differentiate by hand, automatic differentiation computes the same factor. Where the map stretches ($g' > 1$) the density is diluted, and where it compresses ($g' < 1$) the density piles up.
 
 A **normalizing flow** is a family of invertible maps $g_\theta$ flexible enough to bend a Gaussian into a complicated distribution, and built so that the Jacobian is cheap to compute. The model then has two properties that almost no other model of a high-dimensional distribution has at the same time: it can be **sampled** in one step, and its density $q_\theta(x)$ can be **evaluated** exactly, normalisation included.
 
@@ -104,6 +105,7 @@ $$
 with $2 + 3K = 11$ parameters. Each step moves all the noise above $d_k$ to the right by $2 c_k$, and the slope $b$ sets how wide the pieces are.
 
 ```{code-cell} python
+:tags: [hide-input]
 K = 3                                                    # number of tanh steps
 
 def flow(z, theta):
@@ -190,6 +192,7 @@ $$
 Minimising this over $\theta$ is **training by energy**. It needs no data at all: only the energy function, evaluated at the generator's own samples. The two terms compete in the usual way. The energy term wants every sample at the bottom of a well, and the entropy term, $-\langle \ln g' \rangle$, penalises the compression that would take.
 
 ```{code-cell} python
+:tags: [hide-input]
 z_batch = norm.ppf((np.arange(2000) + 0.5) / 2000)       # a fixed batch of noise, spread evenly over the Gaussian
 
 def free_energy(theta, potential=U, kT=kBT):
@@ -216,6 +219,7 @@ If samples from the target are available, the flow can be fitted to them as any 
 There is an obvious objection: equilibrium samples from every well are the thing we could not get. What we can get are short simulations started in each known state. Each explores its own well thoroughly and never crosses, so together they show where the wells are and say nothing about their relative populations. We imitate that with 1000 examples from each well: a 50:50 data set for a system whose equilibrium populations are 76:24.
 
 ```{code-cell} python
+:tags: [hide-input]
 rng = np.random.default_rng(0)
 u_left, u_right = rng.uniform(0, 1 - P_R, 1000), rng.uniform(1 - P_R, 1, 1000)
 examples = np.interp(np.concatenate([u_left, u_right]), cdf_target, xq)    # two "short simulations", one per well
@@ -257,7 +261,7 @@ Trained by example, the generator covers both wells and reproduces what it was s
 
 Why could energy training move a quarter of the samples across the barrier now, when it could not move any before? Look at the hand-built flow above. Once both wells are populated, the populations are set by the position of the step, and sliding the step moves probability from one well to the other without putting more samples on the barrier.
 
-One technical remark. The limits `box` on the parameters matter for training by example: without them the likelihood can be raised without bound by placing an infinitely sharp step on a single data point. This is overfitting, and the limits are the crudest form of the priors of [lecture 7.1](01_bayes_maxent.md).
+One technical remark. The limits imposed on the parameters matter for training by example: without them the likelihood can be raised without bound by placing an infinitely sharp step on a single data point. This is overfitting, and the limits are the crudest form of the priors of [lecture 7.1](01_bayes_maxent.md).
 
 ### Mode collapse is the rare-event problem again
 
@@ -266,6 +270,7 @@ Why did energy training fail? A generator trained by energy learns about $U$ onl
 The barrier height decides whether it happens. Repeat the energy training at a series of temperatures, keeping the tilt at $1.2\, k_B T$ and starting from Gaussians of three different widths in the right well:
 
 ```{code-cell} python
+:tags: [hide-input]
 barriers = np.array([2, 3, 4, 5, 6, 7, 8, 9, 10, 12])                       # barrier height in units of k_B T
 widths = (0.1, 0.2, 0.3)                                                     # three starting widths, all in the right well
 excess, one_well = [], []
@@ -317,6 +322,7 @@ $$
 This is the [importance sampling](../4_ising/01_MC.md) of the Monte Carlo lecture with a learned proposal. The mean weight is the partition function itself, something neither Metropolis nor molecular dynamics gives. The **effective sample size** $N_{\text{eff}}$ says how many equally weighted samples the weighted set is worth: it equals $N$ when all weights are equal and drops toward 1 when a few samples carry everything.
 
 ```{code-cell} python
+:tags: [hide-input]
 def reweight(theta, n=200_000, seed=0):
     '''Samples of the generator and their log importance weights ln w = -U/kT - ln q.'''
     z = np.random.default_rng(seed).standard_normal(n)
@@ -422,6 +428,7 @@ p_t(x) = \int p_0(x_0)\; \mathcal{N}\!\big(x;\ \alpha_t x_0,\ \sigma_t^2\big)\, 
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 def signal_noise(t):
     '''alpha_t and sigma_t of the Ornstein-Uhlenbeck process with relaxation time 1 and D = 1.'''
     alpha = np.exp(-t)
@@ -608,6 +615,7 @@ Since $v_t \le 1$, the bracket is at least 1: the reversed particle sits in a ha
 :::
 
 ```{code-cell} python
+:tags: [hide-input]
 def generate(score_table, n, seed, flow_only=False, keep=0):
     '''Run time backward from Gaussian noise at t_end to t_min with a score tabulated on (ts, xg).'''
     rng = np.random.default_rng(seed)
@@ -639,6 +647,7 @@ Both equations return the variance of the data, to within the error of the finit
 Now the double well. The exact score is in the table computed above, so we can run the reversed process and see whether noise becomes data.
 
 ```{code-cell} python
+:tags: [hide-input]
 x_sde, path_sde = generate(exact_score, 100_000, seed=1, keep=14)
 x_ode, path_ode = generate(exact_score, 100_000, seed=1, flow_only=True, keep=14)
 
@@ -705,6 +714,7 @@ $$
 The first term is the answer for pure noise, where the score is $-x$. The bumps, on a $59 \times 10$ grid, learn only the departure from it, which is the part of the reverse force that knows about the data.
 
 ```{code-cell} python
+:tags: [hide-input]
 centers_x = np.linspace(-4.4, 4.4, 59)                                       # bump centres in position ...
 centers_s = np.linspace(np.log(signal_noise(t_min)[1]), 0.0, 10)             # ... and in ln(sigma)
 width_x, width_s = centers_x[1] - centers_x[0], centers_s[1] - centers_s[0]
@@ -770,6 +780,7 @@ The left panel is the whole method in one picture. The grey cloud is the trainin
 ### Generating with the learned score
 
 ```{code-cell} python
+:tags: [hide-input]
 x_learned, _ = generate(learned_score, 100_000, seed=1)
 x_learned_ode, _ = generate(learned_score, 100_000, seed=1, flow_only=True)
 
@@ -839,6 +850,7 @@ $$
 The inequality holds because looking only at the endpoints of trajectories can never make two ensembles easier to tell apart. On the right is the score-matching error, integrated over time. So training by denoising minimises a bound on the relative entropy between the data and what the model generates: it makes the generated film as hard as possible to distinguish from the noising film played backward. With a perfect score the two films are the same and nothing is dissipated in the comparison.
 
 ```{code-cell} python
+:tags: [hide-input]
 # both sides for the learned score, between t_min and t_end
 bound = kl_t[-1] + np.sum(np.diff(ts) * score_err[1:])
 counts, edges = np.histogram(x_learned, bins=60, range=(-1.8, 1.8))
@@ -919,15 +931,15 @@ This lecture used something from every module, which is a fair summary of the co
    (b) Away from the minimum, show that $F[q] - F$ equals $k_B T$ times the relative entropy between two Gaussians, using the closed form on the [entropy page](../1_stats/Entropy.md).
    (c) Compute the importance weight $w(z)$ for a flow with the right $\mu$ and a width $s$ that is too small by a factor $\lambda < 1$. For a large sample $N_{\text{eff}}/N = \langle w \rangle_q^2 / \langle w^2 \rangle_q$. Show that this equals $\sqrt{2\lambda^2 - 1}\,/\lambda^2$ for one degree of freedom when $\lambda > 1/\sqrt{2}$, and therefore its $d$-th power for $d$ independent ones. How many independent degrees of freedom can a generator with $\lambda = 0.9$ handle before fewer than 1% of its samples count? What happens to $\langle w^2 \rangle_q$ when $\lambda \le 1/\sqrt{2}$, and why is a generator that is too narrow more dangerous than one that is too broad?
 
-3. **Mode collapse, measured (with an AI agent).** Have an AI agent reproduce the flow of this page and train it by energy for the symmetric double well $U = (x^2 - 1)^2$ at $k_B T = 0.08, 0.1, 0.15, 0.2, 0.3$, starting once from a narrow Gaussian in the right well and once from a broad Gaussian centred on the barrier. Before using the results, verify the code against three exact statements from this page: (i) the density of the trained flow integrates to 1; (ii) whenever all samples end in one well, $F[q] - F = k_B T \ln 2$ to three digits; (iii) the reweighted estimate of $\ln Z$ agrees with quadrature whenever both wells are populated, and is low by exactly $\ln 2$ when one is not. Then answer: below which barrier height does energy training find both wells from each start? Does adding more $\tanh$ steps change the answer? Propose one change to the training procedure that helps, and test it.
+3. **Mode collapse, measured.** Reproduce the flow of this page and train it by energy for the symmetric double well $U = (x^2 - 1)^2$ at $k_B T = 0.08, 0.1, 0.15, 0.2, 0.3$, starting once from a narrow Gaussian in the right well and once from a broad Gaussian centred on the barrier. Before using the results, verify the calculation against three exact statements from this page: (i) the density of the trained flow integrates to 1; (ii) whenever all samples end in one well, $F[q] - F = k_B T \ln 2$ to three digits; (iii) the reweighted estimate of $\ln Z$ agrees with quadrature whenever both wells are populated, and is low by exactly $\ln 2$ when one is not. Then answer: below which barrier height does energy training find both wells from each start? Does adding more $\tanh$ steps change the answer? Propose one change to the training procedure that helps, and test it.
 
 4. **The score of a finite data set.** Let the data consist of just two points, $x_0 = \pm a$, with equal weight.
    (a) Show that $p_t$ is a mixture of two Gaussians and that the score is $\partial_x \ln p_t(x) = \big[ -x + \alpha_t a \tanh(\alpha_t a\, x/\sigma_t^2) \big]/\sigma_t^2$.
    (b) Show that as $t \to 0$ the reversed process ends exactly at $+a$ or $-a$: with the exact score of a finite data set, a diffusion model returns its training points.
-   (c) Have an AI agent train the bump model of this page on these two points with $a = 1$ and generate 50 000 samples. Verify the learned score against the formula of part (a) at $t = 0.05, 0.3, 1$. Are the generated samples exactly $\pm 1$? Measure their spread, and explain what limited capacity does to memorisation.
+   (c) Train the bump model of this page on these two points with $a = 1$ and generate 50 000 samples. Verify the learned score against the formula of part (a) at $t = 0.05, 0.3, 1$. Are the generated samples exactly $\pm 1$? Measure their spread, and explain what limited capacity does to memorisation.
    (d) Estimate the time $t^*$ at which $p_t$ changes from one peak to two, by finding where the curvature of $\ln p_t$ at $x = 0$ changes sign. What is decided about a sample before $t^*$ and what after?
 
-5. **Annealed importance sampling and the Jarzynski equality (with an AI agent).** Define the intermediate distributions $p_\lambda(x) \propto \mathcal{N}(x)^{1 - \lambda}\, e^{-\lambda \beta U(x)}$ between the standard normal ($\lambda = 0$) and the double well of this page ($\lambda = 1$). Have an AI agent implement annealed importance sampling: start from Gaussian samples, raise $\lambda$ in $n$ equal steps, accumulate the work $\beta W = \sum_k (\lambda_{k+1} - \lambda_k) \big[ \beta U(x_k) + \ln \mathcal{N}(x_k) \big]$, and apply a few Metropolis moves that leave $p_{\lambda}$ invariant after each step.
+5. **Annealed importance sampling and the Jarzynski equality.** Define the intermediate distributions $p_\lambda(x) \propto \mathcal{N}(x)^{1 - \lambda}\, e^{-\lambda \beta U(x)}$ between the standard normal ($\lambda = 0$) and the double well of this page ($\lambda = 1$). Implement annealed importance sampling: start from Gaussian samples, raise $\lambda$ in $n$ equal steps, accumulate the work $\beta W = \sum_k (\lambda_{k+1} - \lambda_k) \big[ \beta U(x_k) + \ln \mathcal{N}(x_k) \big]$, and apply a few Metropolis moves that leave $p_{\lambda}$ invariant after each step.
    (a) Verify that $-\ln \langle e^{-\beta W} \rangle$ equals $-\ln Z$ from quadrature for $n = 1, 10, 100, 1000$ (the normalised $\mathcal{N}$ has partition function 1), and that $\langle \beta W \rangle$ is always larger, as the second law requires.
    (b) The case $n = 1$ is free-energy perturbation from the Gaussian. What is its effective sample size, and how does $N_{\text{eff}}$ grow with $n$?
    (c) Check the populations of the two wells in the weighted sample against $P_R$. At $10\, k_B T$ the Metropolis moves cannot cross the barrier at $\lambda = 1$. Why does the method work anyway, and for which protocols would it fail?

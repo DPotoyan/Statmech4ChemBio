@@ -48,6 +48,7 @@ $$
 Quantum statistics matters when particles are **light** (small $m \Rightarrow$ large $\lambda$), **cold** (small $T \Rightarrow$ large $\lambda$), or **dense** (large $n$).
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.constants import h, k, N_A, m_e, m_p
@@ -153,6 +154,7 @@ $$
 The three laws differ by one constant in the denominator. A few numbers show where that constant matters and where it does not:
 
 ```{code-cell} python
+:tags: [hide-input]
 def n_BE(x): return 1 / (np.exp(x) - 1)     # bosons;   x = beta (eps - mu) > 0
 def n_FD(x): return 1 / (np.exp(x) + 1)     # fermions
 def n_MB(x): return np.exp(-x)              # classical limit
@@ -330,9 +332,10 @@ where $\Theta_D = \hbar \omega_D / k_B$ is the **Debye temperature**.
 | $T \gg \Theta_D$ | $3Nk_B$ (Dulong-Petit) | All modes classically excited |
 | $T \ll \Theta_D$ | $\frac{12\pi^4}{5}Nk_B\left(\frac{T}{\Theta_D}\right)^3 \propto T^3$ | Only low-frequency acoustic modes are excited |
 
-The integral has no closed form, but it is one line of numerical quadrature. Both limits come out of it:
+The integral has no closed form, but it is a routine numerical quadrature. Both limits come out of it:
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.integrate import quad
 
 def debye_cv(T, T_D):

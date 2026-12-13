@@ -79,9 +79,10 @@ On a computer the protocol is a sequence $\lambda_0, \lambda_1, \dots, \lambda_n
 1. **Work step.** Change $\lambda_j \to \lambda_{j+1}$ with the particle frozen at $x_j$. The energy changes by $U(x_j, \lambda_{j+1}) - U(x_j, \lambda_j)$, and all of it is work.
 2. **Heat step.** Let the particle move, $x_j \to x_{j+1}$, for a time $\Delta t$ in the fixed potential $U(x, \lambda_{j+1})$. The energy changes by $U(x_{j+1}, \lambda_{j+1}) - U(x_j, \lambda_{j+1})$, and all of it is heat.
 
-The function below does exactly this for many independent trajectories at once and returns the work of each.
+The simulations below do exactly this for many independent trajectories at once and record the work of each.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm
@@ -105,7 +106,12 @@ def switch_work(U, relax, lam, x, rng):
 
 For the heat step we need overdamped Langevin dynamics in a fixed potential. Both examples of this lecture use harmonic traps, for which one step can be taken exactly. In the potential $\tfrac{1}{2} k (x - c)^2$ the displacement from the centre decays as $e^{-k \Delta t / m\gamma}$ and the noise restores the equilibrium variance $k_B T / k$:
 
+$$
+x_{j+1} = c + (x_j - c)\, a + \sqrt{\frac{k_B T}{k}\,(1 - a^2)}\;\xi_j, \qquad a = e^{-k \Delta t / m\gamma}, \qquad \xi_j \sim \mathcal{N}(0, 1).
+$$
+
 ```{code-cell} python
+:tags: [hide-input]
 def ou_step(x, center, k, dt, rng):
     '''Exact overdamped Langevin step of length dt in the potential k (x - center)^2 / 2.'''
     c = np.exp(-k * dt / zeta)
@@ -131,6 +137,7 @@ $$
 Every bit of work done on the bead is, on average, dissipated. We use reduced units throughout: energies in $k_B T$, lengths in the thermal width of the trap $\sigma = \sqrt{k_B T/k}$, and times in the relaxation time of the bead in the trap, $\tau_r = m\gamma/k$. For a bead of 1 μm diameter in water, in a trap of stiffness 1 pN/μm, Stokes' law gives $m\gamma = 6\pi\eta a \approx 9.4 \times 10^{-9}$ kg/s, so $\sigma \approx 64$ nm and $\tau_r \approx 9$ ms.
 
 ```{code-cell} python
+:tags: [hide-input]
 k, L = 1.0, 4.0             # trap stiffness and dragging distance (in units of sigma)
 
 def U_drag(x, lam):
@@ -218,6 +225,7 @@ $$
 :::
 
 ```{code-cell} python
+:tags: [hide-input]
 def mean_work_drag(tau):
     '''Exact mean work for the dragged trap; the variance is 2 kBT times the mean.'''
     tau_r = zeta / k
@@ -308,7 +316,7 @@ The two ends of the left panel are the two classical routes to a free energy dif
   \big\langle e^{-\beta \Delta U} \big\rangle_0 = \frac{1}{Z_0} \int e^{-\beta U(x, \lambda_0)}\, e^{-\beta [U(x, \lambda_1) - U(x, \lambda_0)]}\, dx = \frac{Z_1}{Z_0} = e^{-\beta \Delta F} .
   $$
 
-  This is **free-energy perturbation**. In the code above it is the protocol with a single step.
+  This is **free-energy perturbation**. It is the protocol above with a single step.
 
 At one end the work equals $\Delta F$; at the other the exponential average of the work gives $\Delta F$. Jarzynski's discovery was that the second statement is true at every speed in between.
 
@@ -479,6 +487,7 @@ $$
 a distribution with a divergence at $W = 0$ and a long exponential tail.
 
 ```{code-cell} python
+:tags: [hide-input]
 k0, k1 = 1.0, 4.0
 dF = 0.5 * kBT * np.log(k1 / k0)
 
@@ -549,6 +558,7 @@ In words: seeing work $W$ in the forward process is more likely than seeing $-W$
 For the tightened trap the reverse process is loosening, $k_1 \to k_0$, starting from equilibrium in the tight trap. Loosening returns work, so $W$ is negative in the reverse process.
 
 ```{code-cell} python
+:tags: [hide-input]
 tau = 1.0
 W_F = stiffen(k0, k1, tau, n_traj=200000, seed=7)          # forward: tighten
 W_R = stiffen(k1, k0, tau, n_traj=200000, seed=8)          # reverse: loosen
@@ -636,7 +646,7 @@ $$
 \frac{\mathcal{P}_F[\text{path}]}{\mathcal{P}_R[\text{reversed path}]} = e^{\beta (W - \Delta F)} .
 $$
 
-The reversed path has work $-W$. Summing the forward probabilities over all paths with work $W$ gives $P_F(W)$ on the left and $e^{\beta(W - \Delta F)} P_R(-W)$ on the right, which is the Crooks theorem. Nothing in the argument requires the steps to be small: it holds exactly for the discrete protocol used in the code, which is why the simulations above obey the theorems to within sampling error at any number of steps.
+The reversed path has work $-W$. Summing the forward probabilities over all paths with work $W$ gives $P_F(W)$ on the left and $e^{\beta(W - \Delta F)} P_R(-W)$ on the right, which is the Crooks theorem. Nothing in the argument requires the steps to be small: it holds exactly for the discrete protocol of work steps and heat steps, which is why the simulations above obey the theorems to within sampling error at any number of steps.
 :::
 
 The chain of ideas is worth stating in one line. Detailed balance (equilibrium, one step) becomes microscopic reversibility (a driven path and its reverse), which becomes the Crooks theorem (work distributions), which becomes the Jarzynski equality (one average), which becomes the second law (one inequality). Each step discards information.
@@ -789,14 +799,14 @@ Detailed balance is broken in such a state: a trajectory once around the ring in
    - Find the mean dissipated work in each direction. They are not equal.
    - Show that for loosening, the variance of $e^{-\beta W}$ is infinite when $k_1 \ge 2 k_0$, while for tightening it is always finite. Which direction would you use to estimate $\Delta F$ with the Jarzynski equality? Connect your answer to the statement that the convergence of the forward estimator is controlled by the dissipation of the reverse process.
 
-3. **Verify a dragged-trap simulation.** Have an AI agent write a simulation of an overdamped bead in a harmonic trap dragged a distance $L = 4\sigma$ at constant speed, with the Euler–Maruyama integrator, returning the work of each of $10^4$ trajectories. Do not trust it until it passes these tests, at switching times $\tau/\tau_r = 0.5, 2, 8, 32$:
+3. **Verify a dragged-trap simulation.** Write a simulation of an overdamped bead in a harmonic trap dragged a distance $L = 4\sigma$ at constant speed, with the Euler–Maruyama integrator, returning the work of each of $10^4$ trajectories. Do not trust it until it passes these tests, at switching times $\tau/\tau_r = 0.5, 2, 8, 32$:
    - the mean work matches the exact formula of this page;
    - the variance equals $2 k_B T \langle W \rangle$, and the histogram matches the Gaussian;
    - the Jarzynski estimate of $\Delta F$ is zero within its statistical error (estimate the error by splitting the trajectories into ten blocks).
 
-   Then reduce the number of time steps per trajectory until one of the tests fails. Which fails first, and why does the exact update `ou_step` of this page not have this problem?
+   Then reduce the number of time steps per trajectory until one of the tests fails. Which fails first, and why does the exact harmonic update of this page not have this problem?
 
-4. **Crooks for an anharmonic trap.** Have an AI agent simulate a bead in the quartic potential $U(x, \lambda) = \lambda x^4$, with $\lambda$ switched linearly from 1 to 16 in a time $\tau$, and the reverse process from 16 to 1. Use a Metropolis Monte Carlo move for the heat step.
+4. **Crooks for an anharmonic trap.** Simulate a bead in the quartic potential $U(x, \lambda) = \lambda x^4$, with $\lambda$ switched linearly from 1 to 16 in a time $\tau$, and the reverse process from 16 to 1. Use a Metropolis Monte Carlo move for the heat step.
    - Show analytically that $\Delta F = \tfrac{1}{4} k_B T \ln 16 = k_B T \ln 2$.
    - Check that the forward and reverse work histograms cross at this value, and that $\ln [P_F(W)/P_R(-W)]$ is a straight line of slope $\beta$.
    - Estimate $\Delta F$ three ways (Jarzynski forward, Jarzynski reverse, Crooks crossing) from 500 trajectories each. Repeat ten times. Which estimate scatters least?

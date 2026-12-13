@@ -79,6 +79,7 @@ where $\langle n_{\text{pair}}(r) \rangle$ is the average histogram count of pai
 The simulation is the Metropolis algorithm of the previous module applied to particle positions: pick a particle, propose a small displacement, and accept it with probability $\min(1, e^{-\beta \Delta U})$.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import njit
@@ -147,6 +148,7 @@ def lj_mc_2d(pos0, Lx, Ly, T, n_sweeps, max_disp, n_bins, seed):
 Three small helpers set up a run and turn the histogram into $g(r)$. The particles start on a triangular lattice, the densest packing in 2D, in a nearly square box that holds it exactly. A fluid forgets this start within a few hundred sweeps, and a crystal can keep it.
 
 ```{code-cell} python
+:tags: [hide-input]
 def triangular_lattice(nx, ny, rho):
     '''nx * ny particles on a triangular lattice at density rho, and the periodic box that holds it.'''
     a = np.sqrt(2.0 / (np.sqrt(3.0) * rho))               # nearest-neighbor distance
@@ -222,6 +224,7 @@ Three features of a liquid's $g(r)$ encode different physics:
 The figure below runs the same simulation at four state points and contrasts a dilute gas, a dense gas, a liquid-like dense fluid, and a crystal. Each snapshot shows a window of the same size, $13\sigma$ on a side.
 
 ```{code-cell} python
+:tags: [hide-input]
 # Three fluid states along the isotherm T = 1.0, and a cold dense state that stays crystalline
 states = {
     'dilute gas':    simulate(rho=0.05, T=1.0, max_disp=1.5),

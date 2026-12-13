@@ -7,5 +7,3 @@ Statistical mechanics starts from an energy function and asks what configuration
 - **Hopfield networks and Boltzmann machines**: Ising models whose couplings are learned from data, with memories as energy minima.
 - **Variational free energy and variational inference**: the inequality behind mean-field theory is the one behind approximate inference.
 - **Diffusion models and Boltzmann generators**: Langevin dynamics run backward in time turns noise into data, and learned maps turn noise into Boltzmann samples.
-
-The tutorials for this module are [coin, Bayes and maximum likelihood](../labs/np-lab/coin_bayes.ipynb) and [change of variables with automatic differentiation](../labs/rw-lab/change_rv_jax.ipynb).

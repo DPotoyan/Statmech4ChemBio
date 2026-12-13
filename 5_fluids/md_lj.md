@@ -113,13 +113,19 @@ $$
 
 :::
 
-The force of step 4 is the force of step 1 of the next time step, so a well-written integrator evaluates the forces **once** per step and keeps them. The force evaluation is the expensive part of MD: it visits all $N(N-1)/2$ pairs.
+The force of step 4 is the force of step 1 of the next time step, so the forces are evaluated **once** per step and keeps them. The force evaluation is the expensive part of MD: it visits all $N(N-1)/2$ pairs.
 
-### The code
+### What goes into one step
 
-The simulation is written with NumPy only and organized in classes. `LJBase` holds what MD and MC share: the box, the lattice, and the minimum image. `LJSystem` adds velocities, forces, and the integrator.
+Three ingredients define the simulation, and none of them depends on how it is programmed:
+
+- **The pair force.** From $u(r) = 4(r^{-12} - r^{-6})$ the force on particle $i$ from particle $j$ is $\mathbf{F}_{ij} = 24\,(2 r^{-14} - r^{-8})\,\mathbf{r}_{ij}$ for $r < r_c$ and zero beyond.
+- **The minimum image.** Each component of $\mathbf{r}_{ij}$ is replaced by $r - L\,\mathrm{round}(r/L)$, so every particle interacts with the nearest periodic copy of every other.
+- **The sums that are accumulated.** The same pass over the pairs gives the potential energy $U = \sum_{i<j} u(r_{ij})$, the virial $W = \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij}$ and a histogram of the pair distances. The kinetic energy comes from the velocities.
+
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -241,6 +247,7 @@ We simulate $N = 108$ particles at $\rho = 0.88$ and $T = 1.0$, a dense liquid n
 The time step $\Delta t = 0.005$ is about 10 fs for argon, so the production phase covers 50 time units, roughly 100 ps.
 
 ```{code-cell} python
+:tags: [hide-input]
 dt, freq_out, n_thermalize = 0.005, 50, 2000
 
 lj = LJSystem(rho=0.88, N_cell=3, T=1.0, seed=8)
@@ -249,7 +256,7 @@ kins, pots, virs, hist_md = lj.simulate(dt=dt, nsteps=12000, freq_out=freq_out, 
 print(f'N = {lj.N},  L = {lj.L:.3f},  cutoff = {lj.rcut:.3f}  (L/2 = {lj.L/2:.3f})')
 ```
 
-Note the cutoff: the box is slightly too small for $r_c = 2.5$, so the code reduced it to $L/2$.
+Note the cutoff: the box is slightly too small for $r_c = 2.5$, so it is reduced to $L/2$, the largest value the minimum image convention allows.
 
 Plotting the energies and the temperature as time series is the first thing to do for *any* MD run. It tells you whether the system equilibrated, whether energy is conserved during production, and whether the temperature is the one you asked for. The instantaneous temperature follows from the kinetic energy through equipartition:
 
@@ -326,7 +333,7 @@ This is the $g(r)$ of a liquid: no particles inside the core, a sharp first shel
 
 ### Pressure from the virial
 
-The force routine also returned the **virial sum** $W = \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij}$. It is not a pressure yet. The pressure is the ideal-gas term plus the virial contribution:
+The pass over the pairs also gave the **virial sum** $W = \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij}$. It is not a pressure yet. The pressure is the ideal-gas term plus the virial contribution:
 
 $$
 P = \rho k_B T + \frac{\langle W \rangle}{3V}
@@ -342,6 +349,7 @@ $$
 Both are negative, and with a cutoff this short neither is small.
 
 ```{code-cell} python
+:tags: [hide-input]
 def tail_corrections(rho, rc):
     '''Energy per particle and pressure contributed by pairs beyond the cutoff, assuming g(r) = 1.'''
     u_tail = (8 / 3) * np.pi * rho * (1 / (3 * rc**9) - 1 / rc**3)
@@ -377,6 +385,7 @@ The pressure is positive and large: at this density and temperature the liquid i
 A second, shorter run at a lower density, $\rho = 0.7$, records the positions as it goes. We save two things: a few snapshots of the box, and the **unwrapped** trajectory, in which a particle that leaves through one face is *not* folded back. The unwrapped positions are needed for diffusion below.
 
 ```{code-cell} python
+:tags: [hide-input]
 lj2 = LJSystem(rho=0.7, N_cell=3, T=1.0, seed=3)
 n_therm2, n_prod2, save_every = 1000, 4000, 10
 
@@ -446,6 +455,7 @@ Before its first collisions a particle flies straight with its thermal velocity,
 To improve the statistics we average not only over particles but over all **time origins**: every saved frame serves as $t = 0$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def mean_squared_displacement(traj, max_lag):
     '''MSD for lags 1..max_lag-1 frames, averaged over particles and time origins.'''
     return np.array([np.mean(np.sum((traj[lag:] - traj[:-lag]) ** 2, axis=-1))
@@ -497,9 +507,10 @@ $$
 P_\text{accept} = \min\!\left(1,\ e^{-\beta \Delta E}\right)
 $$
 
-No forces, no velocities, no time step. Moving one particle changes only its own $N - 1$ pair energies, so one trial move is cheap. The size of the displacement, `max_disp`, is the tuning knob: too small and every move is accepted but goes nowhere, too large and nearly every move is rejected.
+No forces, no velocities, no time step. Moving one particle changes only its own $N - 1$ pair energies, so one trial move is cheap. The maximum displacement $\delta_{\max}$ is the tuning knob: too small and every move is accepted but goes nowhere, too large and nearly every move is rejected.
 
 ```{code-cell} python
+:tags: [hide-input]
 class LJ_MC_System(LJBase):
     '''Lennard-Jones fluid sampled with Metropolis Monte Carlo.'''
 
@@ -553,6 +564,7 @@ class LJ_MC_System(LJBase):
 We run MC at the same state point as the first MD run: the same density, $\rho = 0.88$, and the temperature that the MD production phase *actually had*, which was printed above. MC takes the temperature as an input, so matching it is free. One practical point: the chain is started from the last configuration of the MD run, which is already a liquid. Started from the FCC lattice, single-particle moves need more than a thousand sweeps (one sweep is $N$ trial moves) to melt this small crystal, and everything measured before that describes a half-melted solid.
 
 ```{code-cell} python
+:tags: [hide-input]
 lj_mc = LJ_MC_System(rho=0.88, N_cell=3, T=T_md, seed=3)   # T_md: measured MD temperature
 lj_mc.pos = lj.pos.copy()                             # start from the equilibrated MD liquid
 
@@ -584,7 +596,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-The two $g(r)$ curves fall on top of each other, and the energy and pressure agree within the statistical scatter of runs this short: a few hundredths in $U/N$ and a tenth or two in $P$. The agreement is not exact for two reasons. The runs are short, and block-averaged error bars from five blocks are themselves rough estimates. And the ensembles differ: MC samples the canonical ensemble, MD the microcanonical one, and for only 108 particles their averages differ by terms of order $1/N$. With a bit under half of the moves accepted, the displacement `max_disp = 0.1` is in the useful range.
+The two $g(r)$ curves fall on top of each other, and the energy and pressure agree within the statistical scatter of runs this short: a few hundredths in $U/N$ and a tenth or two in $P$. The agreement is not exact for two reasons. The runs are short, and block-averaged error bars from five blocks are themselves rough estimates. And the ensembles differ: MC samples the canonical ensemble, MD the microcanonical one, and for only 108 particles their averages differ by terms of order $1/N$. With a bit under half of the moves accepted, the displacement $\delta_{\max} = 0.1$ is in the useful range.
 
 ### Tagged particle: MD trajectory and MC walk
 
@@ -593,6 +605,7 @@ Both methods sample the same equilibrium distribution, but the *history* of a si
 Tracking the unwrapped $x$-coordinate of particle 0 in both makes the contrast visible. Both runs are at $\rho = 0.7$, $T = 1.0$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def mc_sweep(system, max_disp=0.1):
     '''One sweep = N attempted single-particle moves.'''
     for _ in range(system.N):
@@ -647,9 +660,10 @@ The MD curve is smooth, because the velocity is continuous. The MC curve is a st
 | Needs only energies | Needs forces and an integrator |
 | Static properties such as $g(r)$, $U$, $P$; any move that satisfies detailed balance is allowed | Static properties and dynamics: diffusion, viscosity, relaxation times |
 
-## Beyond hand-coded forces
+## Forces from the energy alone
 
-The LJ force routine above had to be derived analytically from the potential. An alternative is to write only the *energy* and let automatic differentiation produce forces, pressures, and parameter sensitivities, the basis of modern *differentiable simulation*. For a self-contained walk-through using JAX, see [labs/lab6/jax_md.ipynb](../labs/lab6/jax_md.ipynb).
+The LJ force above was derived analytically from the potential. For a complicated energy function this is laborious, and it is not necessary: **automatic differentiation** computes exact derivatives of any function that can be evaluated, at a cost comparable to evaluating the function itself. Given only $U(\mathbf{r}^N; \theta)$ it supplies the forces $-\partial U/\partial \mathbf{r}_i$, the pressure through $\partial U/\partial V$, and the sensitivities $\partial \langle A \rangle / \partial \theta$ of averages to the parameters of the model. This is the basis of *differentiable simulation* and of the machine-learned potentials of the [last module](../7_inference/intro.md).
+
 
 ## Takeaways
 
@@ -673,7 +687,7 @@ The LJ force routine above had to be derived analytically from the potential. An
 
 **Vary sim parameters**
 
-6. **Tune maximum displacement** (`max_disp`) to optimize acceptance rate (~40%-50% is ideal).
+6. **Tune the maximum displacement** $\delta_{\max}$ to optimize acceptance rate (~40%-50% is ideal).
 7. **Check how $g(r)$** changes when density or temperature changes.
 8. **Implement energy cutoffs with shifted potentials** to smooth out the energy at $r_c$.
 9. **Try simulating hard spheres** (infinite repulsion at contact).

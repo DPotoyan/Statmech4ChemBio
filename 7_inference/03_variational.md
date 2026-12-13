@@ -69,6 +69,7 @@ F[q] = \underbrace{\mu^4 + 6\mu^2\sigma^2 + 3\sigma^4 - 2(\mu^2 + \sigma^2) + 1}
 $$
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy import optimize, special
@@ -220,6 +221,7 @@ $$
 The exact partition function is $Z = \int e^{-\beta \lambda x^4} dx = 2\,\Gamma(\tfrac{5}{4})\, (k_B T / \lambda)^{1/4}$. Both free energies depend on $\lambda$ and $T$ through the same term $-\tfrac{1}{4} k_B T \ln(k_B T/\lambda)$, so their difference is a pure number times $k_B T$:
 
 ```{code-cell} python
+:tags: [hide-input]
 gap_quartic = 0.25 - 0.5 * np.log(2 * np.pi * np.e) + 0.25 * np.log(12) + np.log(2 * special.gamma(1.25))
 print(f"(F[q] - F) / kT = {gap_quartic:.4f} for the best Gaussian in a quartic well, at every temperature")
 ```
@@ -271,6 +273,7 @@ If each spin is allowed its own $m_i$, the same minimisation gives $m_i = \tanh\
 The inequality says mean field is never below the exact free energy. It does not say how far above. That has to be checked against cases we can solve: the infinite chain ($c = 2$) by the [transfer matrix](../4_ising/00_phase_transitions.md), a $4 \times 4$ periodic square lattice ($c = 4$) by enumerating its $2^{16}$ states, and the **complete graph**, in which every spin interacts with every other with strength $J/N$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def s_mix(m):
     m = np.clip(m, -1 + 1e-12, 1 - 1e-12)
     return -((1 + m) / 2 * np.log((1 + m) / 2) + (1 - m) / 2 * np.log((1 - m) / 2))
@@ -388,6 +391,7 @@ This is a result of the [last lecture](../6_kinetics/04_fluctuation_theorems.md)
 A harmonic oscillator with a quartic perturbation makes a simple test: $U_0 = \tfrac{1}{2} x^2$ and $U_1 = \tfrac{1}{2} x^2 + \lambda x^4$ at $k_B T = 1$. The upper bound is $\langle \lambda x^4 \rangle_0 = 3\lambda$, a straight line in $\lambda$.
 
 ```{code-cell} python
+:tags: [hide-input]
 kT = 1.0
 xs = np.linspace(-8, 8, 16001); dxs = xs[1] - xs[0]
 rng = np.random.default_rng(3)
@@ -486,6 +490,7 @@ The free energy $F[q, \theta]$ depends on two things, the trial distribution and
 Neither step can raise $F$. The standard example is a **Gaussian mixture**: each data point $x_i$ was drawn from one of $K$ Gaussians, and the hidden variable $z_i$ says which. In physical terms each data point is a "spin" with $K$ states and energy $-\ln[\pi_k\, \mathcal{N}(x_i \mid \mu_k, \sigma_k)]$ in state $k$. The spins do not interact, so the posterior is a product of single-spin Boltzmann distributions, the **responsibilities** $r_{ik}$, and the E-step is exact.
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.special import logsumexp
 
 def log_joint(data, pi, mu, sig):
@@ -577,6 +582,7 @@ The relative entropy is [not symmetric](../1_stats/Entropy.md), and the two orde
 Back to the double well at $k_B T = 0.3$, with all three fits side by side:
 
 ```{code-cell} python
+:tags: [hide-input]
 kT = 0.3
 F, ln_p = exact(kT)
 p = np.exp(ln_p)
@@ -624,6 +630,7 @@ The mode-seeking direction has a second consequence that matters for mean-field 
 - Minimising $D_{\mathrm{KL}}(p \,\|\, q)$ gives each factor the **marginal** variance, $\sigma_i^2 = 1$: the true spread of each variable.
 
 ```{code-cell} python
+:tags: [hide-input]
 rho = 0.9
 Sigma = np.array([[1, rho], [rho, 1]])
 
@@ -702,9 +709,9 @@ Two uses of the same ideas are close to chemistry.
 
 3. **Bracketing the free energy of a stiffer spring.** Two harmonic potentials, $U_0 = \tfrac{1}{2} k_0 x^2$ and $U_1 = \tfrac{1}{2} k_1 x^2$, are the two ends of the trap-tightening protocol of the [fluctuation theorems lecture](../6_kinetics/04_fluctuation_theorems.md), where $\Delta F = \tfrac{1}{2} k_B T \ln(k_1/k_0)$. (a) Compute $\langle \Delta U \rangle_0$ and $\langle \Delta U \rangle_1$ and show that the two-sided bound reduces to $1 - 1/r \le \ln r \le r - 1$ with $r = k_1/k_0$. (b) Compute both relative entropies between the two Gaussians with the formula of the [entropy lecture](../1_stats/Entropy.md) and verify that they equal the two gaps. (c) For $r = 4$, which bound is tighter? Explain the answer in terms of which ensemble visits configurations that are improbable in the other.
 
-4. **EM for two rate constants (with an AI agent).** A single-molecule experiment records 2000 waiting times. They come from two populations of molecules: a fraction $\pi$ reacts with rate constant $k_a$ and the rest with rate constant $k_b$, so each waiting time is drawn from $\pi\, k_a e^{-k_a t} + (1 - \pi)\, k_b e^{-k_b t}$ (the exponential waiting times of the [rates lecture](../6_kinetics/03_rates.md)). Generate such data with $\pi = 0.3$, $k_a = 5$ and $k_b = 0.5$. Derive the E-step and the M-step for this mixture yourself. Then have an AI agent write the EM code, and verify it against the properties shown on this page: (a) the free energy never increases, at either half step; (b) after every E-step it equals $-\ln p(x \mid \theta)$ computed directly; (c) the fitted parameters agree with the true ones within the scatter found by repeating the fit on fresh data. (d) Repeat with $k_a = 1$ and $k_b = 0.5$. What happens to the convergence and to the scatter, and why?
+4. **EM for two rate constants.** A single-molecule experiment records 2000 waiting times. They come from two populations of molecules: a fraction $\pi$ reacts with rate constant $k_a$ and the rest with rate constant $k_b$, so each waiting time is drawn from $\pi\, k_a e^{-k_a t} + (1 - \pi)\, k_b e^{-k_b t}$ (the exponential waiting times of the [rates lecture](../6_kinetics/03_rates.md)). Generate such data with $\pi = 0.3$, $k_a = 5$ and $k_b = 0.5$. Derive the E-step and the M-step for this mixture yourself. Then write the EM code, and verify it against the properties shown on this page: (a) the free energy never increases, at either half step; (b) after every E-step it equals $-\ln p(x \mid \theta)$ computed directly; (c) the fitted parameters agree with the true ones within the scatter found by repeating the fit on fresh data. (d) Repeat with $k_a = 1$ and $k_b = 0.5$. What happens to the convergence and to the scatter, and why?
 
-5. **Mean field without translational symmetry (with an AI agent).** Take a $4 \times 4$ Ising lattice with **free** boundaries, so that corner spins have two neighbours, edge spins three and inner spins four. Have an AI agent (i) enumerate all $2^{16}$ states to get the exact free energy and the exact $\langle s_i s_j \rangle$ for neighbours, and (ii) minimise the variational free energy of a product distribution with a separate $m_i$ on every site, in a small field $h = 0.05\,J$. Verify that (a) $F[q] \ge F$ at every temperature between $0.5\,J$ and $6\,J$; (b) the minimiser satisfies $m_i = \tanh\!\big(\beta (J \sum_{j \in \mathrm{nn}(i)} m_j + h)\big)$ on every site to numerical precision; (c) the gap equals $k_B T\, D_{\mathrm{KL}}(q \,\|\, p)$ computed state by state. Then compare $m_i$ at a corner, an edge and an inner site with the exact $\langle s_i \rangle$ at $k_B T = 3\,J$, and explain the sign of the error.
+5. **Mean field without translational symmetry.** Take a $4 \times 4$ Ising lattice with **free** boundaries, so that corner spins have two neighbours, edge spins three and inner spins four. Numerically, (i) enumerate all $2^{16}$ states to get the exact free energy and the exact $\langle s_i s_j \rangle$ for neighbours, and (ii) minimise the variational free energy of a product distribution with a separate $m_i$ on every site, in a small field $h = 0.05\,J$. Verify that (a) $F[q] \ge F$ at every temperature between $0.5\,J$ and $6\,J$; (b) the minimiser satisfies $m_i = \tanh\!\big(\beta (J \sum_{j \in \mathrm{nn}(i)} m_j + h)\big)$ on every site to numerical precision; (c) the gap equals $k_B T\, D_{\mathrm{KL}}(q \,\|\, p)$ computed state by state. Then compare $m_i$ at a corner, an edge and an inner site with the exact $\langle s_i \rangle$ at $k_B T = 3\,J$, and explain the sign of the error.
 
 ## References
 

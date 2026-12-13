@@ -36,9 +36,10 @@ $$Z = \sum_{[s]} e^{-H([s])/k_B T}$$
 
 ### Microstates of Ising model
 
-Every call draws a new microstate of an $8 \times 8$ lattice, one of $2^{64}$:
+One randomly drawn microstate of an $8 \times 8$ lattice, out of $2^{64}$:
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -110,6 +111,7 @@ $$
 - This brings the index back to $0$ when it exceeds $L - 1$.
 
 ```{code-cell} python
+:tags: [hide-input]
 L = 10  # Lattice size
 spins = np.random.choice([-1, 1], size=(L, L))
 
@@ -143,7 +145,14 @@ plt.show()
 
 Flipping one spin changes only its four bonds, so the energy change is a **local** calculation:
 
+$$
+\Delta E = 2\, s_{ij} \Big( J \sum_{\text{nn}} s_{\text{nn}} + B \Big),
+$$
+
+where the sum runs over the four neighbors of the flipped spin.
+
 ```{code-cell} python
+:tags: [hide-input]
 def get_dE(spins, i, j, J=1, B=0):
     '''Change in energy of a 2D spin lattice after flipping the spin at (i, j)'''
     N = len(spins)
@@ -284,9 +293,10 @@ $$
 - It mimics a molecular free energy landscape with multiple metastable states separated by barriers.
 - By running Metropolis at different temperatures, we can see how thermal fluctuations help the system **cross barriers** and explore all minima.
 
-The sampler is the recipe above, line for line: propose a random displacement, compute $\Delta V$, accept or reject.
+The sampler is the recipe above, step for step: propose a random displacement, compute $\Delta V$, accept or reject.
 
 ```{code-cell} python
+:tags: [hide-input]
 # Müller-Brown potential
 A  = np.array([-200, -100, -170,  15])
 a  = np.array([  -1,   -1, -6.5, 0.7])
@@ -436,9 +446,10 @@ Two ideas worth pausing on:
 - **$V$ and $F$ are not the same thing.** Well *depths* in $F(x)$ differ from well depths in $V$ because entropy reshapes them — a wide shallow basin can dominate a narrow deep one. $F = U - TS$ made concrete.
 - **This is exactly umbrella sampling / WHAM / metadynamics — in its honest form.** Everything fancier exists to *force* the histogram to converge when direct MCMC can't cross barriers fast enough.
 
-At medium temperature the chain crosses all three wells, so the histogram converges and three lines turn samples into a free energy:
+At medium temperature the chain crosses all three wells, so the histogram converges and $F(x) = -k_B T \ln p(x)$ can be read off directly:
 
 ```{code-cell} python
+:tags: [hide-input]
 beta = 0.05
 samples, acc = metropolis_2d(muller_brown, N=500_000, beta=beta, delta=0.15)
 burn = 20_000
@@ -506,16 +517,17 @@ plt.tight_layout(); plt.show()
 print(f'bins visited at beta={beta_low}: {(hist_low > 0).sum()} / {len(hist_low)}')
 ```
 
-## Code for running 2D Ising MCMC Simulations
+## Metropolis sampling of the 2D Ising model
 
-**Design choices:**
-- Numba `@njit` kernels for performance — these must be standalone functions (not class methods).
-- `run_ising2d` takes `spins` as input so you can **continue from a previous configuration** (needed for annealing, hysteresis, etc.).
-- A separate `compute_thermo` helper computes thermodynamic averages with proper burn-in removal.
+Three properties of the chain matter more than any detail of how it is programmed:
 
-The kernel is the Metropolis recipe again. The loop body is five lines: pick a spin, sum its neighbors, compute $\Delta E$, accept or reject, update the running $E$ and $M$.
+- **Every step is local.** One step is the Metropolis recipe again: pick a spin, sum its four neighbors, compute $\Delta E$, accept or reject. The total energy and magnetization are updated by $\Delta E$ and $\Delta M = -2 s_i$ and never recomputed, so the cost of a step does not depend on the lattice size.
+- **Time is counted in sweeps.** One sweep is $L^2$ attempted flips, one per spin on average. Relaxation and correlation times are quoted in sweeps so that lattices of different size can be compared.
+- **The chain has a transient.** The first part of the chain remembers the initial configuration and is discarded (the *burn-in*) before any average is taken. A run can also be started from the last configuration of a previous run, which is how the temperature and field sweeps below stay close to equilibrium.
+
 
 ```{code-cell} python
+:tags: [hide-input]
 from numba import njit
 
 @njit
@@ -617,6 +629,7 @@ def compute_thermo(E, M, T, n_spins, burnin=0.1):
 ```
 
 ```{code-cell} python
+:tags: [hide-input]
 # Simulation parameters
 N = 40
 T, J, B = 2.0, 1, 0
@@ -652,7 +665,7 @@ plt.show()
 
 ### Run it live
 
-The same kernel, running in your browser. Slide the temperature through $T_c \approx 2.27$ and watch the domains; start from *all up* at high $T$ to see the order melt; switch on a field and reverse it slowly.
+The same Markov chain, running in your browser. Slide the temperature through $T_c \approx 2.27$ and watch the domains; start from *all up* at high $T$ to see the order melt; switch on a field and reverse it slowly.
 
 ```{anywidget} ../widgets/ising_metropolis.mjs
 {"L": 64, "T": 2.0}
@@ -671,6 +684,7 @@ The same kernel, running in your browser. Slide the temperature through $T_c \ap
 Sweep the temperature from hot to cold, carrying the final configuration of each run into the next one (annealing), so that every run starts close to equilibrium:
 
 ```{code-cell} python
+:tags: [hide-input]
 Ts = np.linspace(4, 1, 40)          # hot to cold
 N = 40
 results = {key: [] for key in ['E', 'absM', 'Cv', 'chi']}
@@ -755,6 +769,7 @@ Before trusting any average from a Markov chain, eyeball the ACF and ask:
 4. **Does the tail look noisy?** The ACF estimator becomes unreliable at large lags; truncate the $\tau_{\text{int}}$ sum with a window proportional to $\tau$ itself (Sokal's automated windowing).
 
 ```{code-cell} python
+:tags: [hide-input]
 def autocorr(x):
     """Normalized autocorrelation function rho(n) of a 1D series.
 
@@ -800,9 +815,10 @@ def tau_exp_fit(acf, n_fit=None):
     return -1.0 / slope
 ```
 
-Run two simulations, well above $T_c$ and near $T_c$, with `out_freq=1` so that the lag is measured in single-flip steps:
+Run two simulations, well above $T_c$ and near $T_c$, recording $M$ after every step so that the lag is measured in single-flip steps:
 
 ```{code-cell} python
+:tags: [hide-input]
 N = 40
 n_steps = 200_000
 

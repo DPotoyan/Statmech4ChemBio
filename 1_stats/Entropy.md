@@ -510,9 +510,10 @@ $$ p_i = \frac{e^{- B x_i}}{Z}, \qquad Z = \sum_{i=1}^{6} e^{- B x_i}, $$
 
 $$ \sum_{i=1}^{6} x_i \frac{e^{- B x_i}}{Z} = 5.5. $$
 
-- This equation has no closed-form solution, but one line of root finding solves it numerically:
+- This equation has no closed-form solution, but its left side is monotonic in the unknown, so a numerical root finder solves it at once:
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.optimize import root
 
 x = np.arange(1, 7)
@@ -761,6 +762,7 @@ plt.show()
 The closed form for two Gaussians makes the asymmetry concrete. Take $P = \mathcal{N}(0, 1)$ and a model $Q$ that is either too broad or too narrow:
 
 ```{code-cell} python
+:tags: [hide-input]
 def kl_gauss(mu1, s1, mu2, s2):
     """D_KL(P || Q) for P = N(mu1, s1^2) and Q = N(mu2, s2^2)."""
     return np.log(s2 / s1) + (s1**2 + (mu1 - mu2)**2) / (2 * s2**2) - 0.5
@@ -885,58 +887,19 @@ $$
 
 ### Problem-2: Gaussians in 2D
 
-- Below we generate three 2D Gaussians $P(x,y)$ with varying degree of correlation between $x$ and $y$. Run the code to visualize.
+- Consider three 2D Gaussians $P(x,y)$ with zero means, unit variances and correlation coefficients $\rho = 0$, $0.5$ and $0.9$ between $x$ and $y$. Draw 1000 samples from each and plot them.
 
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-# Define mean values
-mu_x, mu_y = 0, 0  # Mean of x and y
-
-# Define standard deviations
-sigma_x, sigma_y = 1, 1  # Standard deviation of x and y
-
-# Define different correlation coefficients
-correlations = [0.0, 0.5, 0.9]  # Varying degrees of correlation
-
-# Generate and plot 2D Gaussian samples for different correlations
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-
-for i, rho in enumerate(correlations):
-    # Construct covariance matrix
-    covariance_matrix = np.array([[sigma_x**2, rho * sigma_x * sigma_y],
-                                   [rho * sigma_x * sigma_y, sigma_y**2]])
-
-    # Generate samples from the 2D Gaussian distribution
-    samples = np.random.multivariate_normal([mu_x, mu_y], covariance_matrix, size=1000)
-
-    # Plot scatter of samples
-    axes[i].scatter(samples[:, 0], samples[:, 1], alpha=0.5)
-    axes[i].set_title(f"2D Gaussian with Correlation ρ = {rho}")
-    axes[i].set_xlabel("X")
-    axes[i].set_ylabel("Y")
-
-plt.tight_layout()
-plt.show()
-```
 
 - Compute entropy using probability distributions $P(x,y)$, $P(x|y=0)$, $P(x)$ and $P(y)$
 - Compute relative entropy $D_{KL}(P(x,y)\| p(x) p(y))$, which is known as **Mutual Information**. How can you interpret this quantity?
-- You will need these functions. Also check out [`scipy.stats.entropy`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html)
+- Estimate the distributions from histograms of the samples, then compare with the exact results for a Gaussian. How does the mutual information depend on $\rho$?
 
-| Task | `numpy` Function |
-|------|-----------------|
-| Compute histogram for $P(x, y)$ | `numpy.histogram2d` |
-| Compute histogram for $P(x)$, $P(y)$ | `numpy.histogram` |
-| Normalize histograms to get probabilities | `numpy.sum()` |
-| Compute entropy manually | `numpy.log()`, `numpy.sum()` |
 
 ### Problem-3: Gambling with ten sided die
 
 - Take a ten sided die described by random variable $X =1,2,\dots,10$
 - Experiment shows that after many throws the average number the die shows is $E[x]=5$ with variance $V[X] = 1.5$.
-- Determine the probabilities of the ten die sides $p(x)$. You can use the code for the six sided die on this page. But remember there are now two constraints, one on the mean and one on the variance!
+- Determine the probabilities of the ten die sides $p(x)$. Follow the six sided die example on this page, but remember there are now two constraints, one on the mean and one on the variance!
 
 ### Problem-4: Biased Random walker in 2D
 
@@ -960,7 +923,7 @@ $$
 
 Using the **Maximum Entropy (MaxEnt) principle**, determine the probabilities $p^*$ by **numerically solving an optimization problem**.
 
-- You will need `scipy.optimize.minimize(entropy, initial_guess, bounds=bounds, constraints=constraints, method='SLSQP')` to do the minimization. Check [the documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html) to see how it works.
+- Maximize the entropy numerically under the two constraints and normalization, or solve for the two Lagrange multipliers.
 
 ### Problem-5: Arrow of time in 2D diffusion
 
@@ -971,7 +934,7 @@ Using the **Maximum Entropy (MaxEnt) principle**, determine the probabilities $p
      P(x, y, t) = \frac{1}{4\pi D t} \exp\left(-\frac{x^2 + y^2}{4 D t}\right)
      $$
 
-   - Generate samples at different time steps $t$ using **`numpy.random.normal`** with time-dependent variance.
+   - Generate samples at different time steps $t$ from a normal distribution with time-dependent variance.
 
 2. **Compute the relative entropy as a function of time $S_{\text{rel}}(t)$**
    - Use **relative entropy** (Kullback-Leibler divergence) to compare the probability distributions at time $t$ with a reference time $t_0 = 0.1$:

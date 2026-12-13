@@ -67,9 +67,10 @@ $$
 \omega_b = \sqrt{\frac{|U''(0)|}{m}} = \sqrt{\frac{4\,\Delta U}{m a^2}} .
 $$
 
-$\omega_0$ is the vibrational frequency in a well, and $\omega_b$ measures how sharp the barrier is. We use reduced units with $m = a = \Delta U = 1$, so that $\omega_0 = \sqrt{8}$, $\omega_b = 2$, and the temperature $k_B T$ is measured in units of the barrier. This is the potential of the live widget at the end of the page and, with a barrier of 2 energy units instead of 1, of the [barrier-crossing tutorial](../labs/lab6/tst.ipynb).
+$\omega_0$ is the vibrational frequency in a well, and $\omega_b$ measures how sharp the barrier is. We use reduced units with $m = a = \Delta U = 1$, so that $\omega_0 = \sqrt{8}$, $\omega_b = 2$, and the temperature $k_B T$ is measured in units of the barrier. This is the potential of the live widget at the end of the page.
 
 ```{code-cell} python
+:tags: [hide-input]
 import numpy as np
 import matplotlib.pyplot as plt
 from numba import njit
@@ -115,9 +116,10 @@ where $\gamma$ is the **friction rate** (units of 1/time). The bath does two job
 
 ### A rate constant from one trajectory
 
-The function below integrates the Langevin equation with the BAOAB scheme and records the time of every **hop** between the wells. Deciding what counts as a hop takes some care. A particle that reaches the barrier top often falls back to the side it came from, and counting every sign change of $x$ would count these failed attempts. We therefore use two thresholds with a dead zone between them: the particle is assigned to a well only when it is on that side with total energy below half the barrier, which confines it to $|x| > 0.54\,a$. In between it keeps its last label.
+The simulation below integrates the Langevin equation with the BAOAB scheme and records the time of every **hop** between the wells. Deciding what counts as a hop takes some care. A particle that reaches the barrier top often falls back to the side it came from, and counting every sign change of $x$ would count these failed attempts. We therefore use two thresholds with a dead zone between them: the particle is assigned to a well only when it is on that side with total energy below half the barrier, which confines it to $|x| > 0.54\,a$. In between it keeps its last label.
 
 ```{code-cell} python
+:tags: [hide-input]
 @njit
 def langevin_hops(kBT, gamma, dt, n_steps, seed, stride=1000, E_c=0.5):
     '''Langevin dynamics in the double well (BAOAB). Returns x every `stride` steps and the hop times.'''
@@ -149,6 +151,7 @@ def langevin_hops(kBT, gamma, dt, n_steps, seed, stride=1000, E_c=0.5):
 Run it at $k_B T = 0.25$, where the barrier is $4\,k_B T$, with friction $\gamma = 3$.
 
 ```{code-cell} python
+:tags: [hide-input]
 kBT, gamma, dt = 0.25, 3.0, 0.02
 
 xs_short, hops_short = langevin_hops(kBT, gamma, dt, 250_000, seed=7, stride=2)      # for the picture
@@ -230,6 +233,7 @@ The waiting times follow the exponential with the measured $k$ and no adjustable
 The same $k$ governs an ensemble. Start many particles in the left well and follow the fraction that is on the left. The rate law predicts $p_A(t) = \tfrac{1}{2}\big(1 + e^{-2kt}\big)$, a relaxation at rate $k_f + k_b = 2k$.
 
 ```{code-cell} python
+:tags: [hide-input]
 n_walkers, n_steps, stride = 3000, 22_500, 250
 left = np.zeros(n_steps // stride)
 for i in range(n_walkers):                                    # every walker starts at x = -a
@@ -314,6 +318,7 @@ The Eyring form shows that a rate is controlled by a free energy, not by an ener
 ### From a barrier to a rate
 
 ```{code-cell} python
+:tags: [hide-input]
 T = 300.0                                                    # K
 kT_over_h = constants.k * T / constants.h                    # 1/s
 RT = constants.R * T / 1000                                  # kJ/mol
@@ -337,6 +342,7 @@ Every 5.7 kJ/mol of barrier costs a factor of ten in rate at room temperature. A
 Is the no-recrossing assumption true? Measure the rate in the double well over a range of temperatures and compare with $k_{\rm TST}$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def k_tst(kBT):
     '''Harmonic transition state theory.'''
     return w0 / (2 * np.pi) * np.exp(-1.0 / kBT)
@@ -479,6 +485,7 @@ The exponential and the attempt frequency are those of TST. The new factor $\ome
 The first-passage integral is exact for any barrier height, so it can be tested directly. The cell below evaluates it by quadrature and simulates the first passage from $x = -a$ to $x = +a$ with overdamped (Brownian) dynamics. In this limit the friction only sets the clock, $\tau \propto \gamma$, so times are reported as $\tau / \gamma$.
 
 ```{code-cell} python
+:tags: [hide-input]
 def mfpt_exact(kBT):
     '''tau / gamma from the double integral, from x = -1 to x = +1 (m = 1).'''
     inner = lambda y: integrate.quad(lambda z: np.exp(-U(z) / kBT), -np.inf, y)[0]
@@ -583,6 +590,7 @@ up to a numerical factor of order one that depends on the shape of the potential
 Fix the temperature at $\Delta U = 4\,k_B T$ and vary the friction over four decades.
 
 ```{code-cell} python
+:tags: [hide-input]
 kBT = 0.25
 gammas = np.array([0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0])
 k_weak = 0.5 * gammas * (8 / 3) / kBT * k_tst(kBT)                    # Kramers' weak-friction estimate, halved
@@ -627,7 +635,7 @@ The rate is not a monotonic function of the friction.
 
 The formula for moderate to strong friction describes the right half of the curve within the 10% high-barrier correction. On the left the simulation has the predicted slope, and lies about a quarter below the weak-friction estimate with the factor of one half; that estimate is again a high-barrier limit, and its corrections decay slowly. No simple formula covers the turnover region itself; connecting the two branches took until the 1980s.
 
-One caution about the measurement. At weak friction a particle with energy above the barrier crosses $x = 0$ many times before the bath traps it, so the hop count depends on the energy threshold in `langevin_hops`. Half the barrier reproduces the rate obtained from the relaxation of an ensemble; a threshold near the barrier top overcounts by more than a factor of two.
+One caution about the measurement. At weak friction a particle with energy above the barrier crosses $x = 0$ many times before the bath traps it, so the hop count depends on the energy threshold used to assign the particle to a well. Half the barrier reproduces the rate obtained from the relaxation of an ensemble; a threshold near the barrier top overcounts by more than a factor of two.
 
 For a chemist the turnover has a practical reading. Friction is the coupling to the solvent. Most reactions in liquids are on the strong-coupling side, where a more viscous solvent slows the reaction, and reactions of small molecules in dilute gases are on the weak-coupling side, where more collisions speed it up (the pressure dependence of unimolecular reactions).
 
@@ -644,7 +652,7 @@ A [molecular dynamics](../5_fluids/Intro2MD.md) trajectory must resolve the vibr
 The theory of this lecture points to the ways out.
 
 - **Compute the free energy barrier instead of waiting.** The exponential factor is an equilibrium quantity, $e^{-\beta \Delta F^\ddagger}$, the probability of finding the system at the top. Enhanced sampling methods (umbrella sampling, metadynamics) are built to compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
-- **Use the rates and discard the vibrations.** Once the rate constants between states are known, the long-time dynamics is a random sequence of hops with exponential waiting times. [Kinetic Monte Carlo](../labs/lab5/kinetic_mc.ipynb) simulates exactly that, and reaches seconds or hours.
+- **Use the rates and discard the vibrations.** Once the rate constants between states are known, the long-time dynamics is a random sequence of hops with exponential waiting times. **Kinetic Monte Carlo** simulates exactly that, and reaches seconds or hours.
 
 ### Run it live
 
@@ -670,15 +678,15 @@ The widget runs the same Langevin particle in the same double well. At $k_B T = 
 
 3. **First-passage times without a barrier.** Use the mean first-passage time formula, with a reflecting wall at $x = 0$ in place of the lower limit $-\infty$. (a) For free diffusion, $U = 0$, show that the mean time to reach $x = L$ from $x = 0$ is $L^2 / 2D$, and connect the result to the mean squared displacement of the [diffusion lecture](../1_stats/Diffusion.md). (b) For a constant uphill force, $U = f x$, compute $\tau$ exactly and show that it grows as $e^{\beta f L}$ when $f L \gg k_B T$. (c) What plays the role of the well and of the barrier frequencies in (b)? Why does the prefactor differ from Kramers' formula?
 
-4. **First passage over a barrier of your choice (with an AI agent).** Pick a smooth one-dimensional potential with one well and one barrier that is *not* the quartic double well of this page (for example $U(x) = \Delta U\,[\,3 (x/a)^2 - 2 (x/a)^3\,]$ between a steep wall on the left and an absorbing point beyond the maximum). Have an AI agent write an overdamped Brownian dynamics simulation that measures the mean first-passage time over the barrier for $\Delta U / k_B T = 1, 2, \dots, 6$. Then verify it yourself: (a) evaluate the exact double integral by quadrature and plot simulation against it with error bars; (b) show that the result does not change when the time step is halved; (c) check that the first-passage times are exponentially distributed at the highest barrier and say why they are not at the lowest; (d) add the saddle-point formula and report the barrier height above which it is within 10% of the exact result.
+4. **First passage over a barrier of your choice.** Pick a smooth one-dimensional potential with one well and one barrier that is *not* the quartic double well of this page (for example $U(x) = \Delta U\,[\,3 (x/a)^2 - 2 (x/a)^3\,]$ between a steep wall on the left and an absorbing point beyond the maximum). Write an overdamped Brownian dynamics simulation that measures the mean first-passage time over the barrier for $\Delta U / k_B T = 1, 2, \dots, 6$. Then verify it yourself: (a) evaluate the exact double integral by quadrature and plot simulation against it with error bars; (b) show that the result does not change when the time step is halved; (c) check that the first-passage times are exponentially distributed at the highest barrier and say why they are not at the lowest; (d) add the saddle-point formula and report the barrier height above which it is within 10% of the exact result.
 
-5. **The transmission coefficient from the barrier top (with an AI agent).** The reactive flux method computes $\kappa$ without waiting for a rare event. Start many Langevin trajectories at $x = 0$ in the double well of this page, each with a velocity $v_0$ drawn from the Maxwell–Boltzmann distribution, and compute
+5. **The transmission coefficient from the barrier top.** The reactive flux method computes $\kappa$ without waiting for a rare event. Start many Langevin trajectories at $x = 0$ in the double well of this page, each with a velocity $v_0$ drawn from the Maxwell–Boltzmann distribution, and compute
 
    $$
    \kappa(t) = \frac{\langle v_0\; \theta[x(t)] \rangle}{\langle v_0\; \theta(v_0) \rangle} .
    $$
 
-   Have an AI agent write the simulation at $\Delta U = 4\,k_B T$. (a) Explain why $\kappa(0^+) = 1$, the TST value, and why $\kappa(t)$ can only decrease from there at short times. (b) For $\gamma = 3$ and $\gamma = 10$ verify that $\kappa(t)$ falls to a plateau within a few time units and that the plateau agrees with $\lambda_+ / \omega_b$ to within about 5%. Why does the plateau itself decay slowly, at the rate $2k$? (c) Repeat for $\gamma = 0.3$ and follow $\kappa(t)$ to $t = 20$. It first settles near $\lambda_+ / \omega_b$, then drops in steps to roughly half of that value. Use the picture of energy diffusion to explain the steps and the final value. (d) Estimate how many time steps the calculation in (b) took, and compare with the cost of obtaining $\kappa$ to the same precision by counting hops.
+   Write the simulation at $\Delta U = 4\,k_B T$. (a) Explain why $\kappa(0^+) = 1$, the TST value, and why $\kappa(t)$ can only decrease from there at short times. (b) For $\gamma = 3$ and $\gamma = 10$ verify that $\kappa(t)$ falls to a plateau within a few time units and that the plateau agrees with $\lambda_+ / \omega_b$ to within about 5%. Why does the plateau itself decay slowly, at the rate $2k$? (c) Repeat for $\gamma = 0.3$ and follow $\kappa(t)$ to $t = 20$. It first settles near $\lambda_+ / \omega_b$, then drops in steps to roughly half of that value. Use the picture of energy diffusion to explain the steps and the final value. (d) Estimate how many time steps the calculation in (b) took, and compare with the cost of obtaining $\kappa$ to the same precision by counting hops.
 
 ## References
 

@@ -470,6 +470,7 @@ where $\theta_{\text{rot}} = \hbar^2 / 2Ik_B$ is the **rotational temperature**.
 How high is "high"? Summing the levels directly shows when the integral can be trusted:
 
 ```{code-cell} python
+:tags: [hide-input]
 def z_rot(T):
     '''Rotational partition function by direct summation; T in units of theta_rot'''
     J = np.arange(0, 200)
@@ -600,9 +601,10 @@ $$
 
 :::
 
-The two models in code, per atom and in units of $k_B$. The Einstein model is a closed formula; the Debye model needs one numerical integral per temperature:
+The two models, per atom and in units of $k_B$. The Einstein model is a closed formula; the Debye model needs one numerical integral per temperature:
 
 ```{code-cell} python
+:tags: [hide-input]
 from scipy.integrate import quad
 
 def einstein_cv(T, T_E):
@@ -703,13 +705,13 @@ Use numerical integration to calculate the **fraction of molecules** that have s
 - **(a)** Greater than 1000 m/s
 - **(b)** Between 500 and 1000 m/s
 
-> **Hint**: Use `scipy.integrate.quad` to numerically integrate the Maxwell-Boltzmann distribution.
+> **Hint**: Both fractions can also be written in closed form with the error function. Check the numerical values against it.
 
 ### Problem-3 Elastic Collisions
 
-[Complete the lab](https://dpotoyan.github.io/Statmech4ChemBio/d-gas-sim-1/)
+- Simulate a two-dimensional gas of hard disks that move freely between elastic collisions with each other and with the walls. Start all disks with the same speed and random directions.
+- Show that the distribution of speeds relaxes to the two-dimensional Maxwell–Boltzmann distribution, and explain why collisions are needed for this to happen.
 
-- In this problem you need to modify the code to add elastic collisions to the ideal gas simulations
 
 ### Problem-4 Elementary derivation of Boltzmann's distribution
 
