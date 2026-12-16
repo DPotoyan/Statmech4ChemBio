@@ -1,0 +1,103 @@
+# Lecture template: notes page and slide deck
+
+Lecture 1.1, `1_stats/Probabilities_Counting.md` with its deck `slides/1_stats/Probabilities_Counting.qmd`, is the
+reference lecture. It follows the conventions of the Chem 3240 (quantum) notes. Copy its structure when a lecture is
+rewritten, and update this file when a convention changes.
+
+## Shared pieces
+
+| piece | file | what it does |
+| :-- | :-- | :-- |
+| plot style | `scripts/course_style.py` | palette and matplotlib defaults; `python scripts/sync_style.py` pastes it into every page cell marked `# synced: style` |
+| deck stills | `scripts/make_slide_figures.py <page>` | runs the page's cells and saves each figure whose cell starts with `# fig: NAME` to `figs/NAME.png` at 200 dpi |
+| animations | `scripts/make_animations.py` | one `@register` function per GIF, saved into the module's `figs/`; used by page and deck alike |
+| widgets | `widgets/*.mjs` | plain-JS anywidgets: `{anywidget}` on pages, a `<script type="module">` loader in decks |
+| site theme | `custom.css` | Iowa State fonts and colors; admonition palette (important = cardinal, solution = violet) |
+| deck theme | `slides/theme.scss` | `.keyeq`, `.worked`, `.soln` cards; same file as Chem 3240 |
+
+Palette, everywhere (figures, widgets, decks): TEAL `#107895` main data and simulation, CARDINAL `#C8102E` theory or
+the prediction being tested, ORANGE `#e07b00` a second quantity or contrasting case, PURPLE `#6a3d9a` a third, GRAY
+`#6c757d` references drawn underneath.
+
+## The notes page
+
+Order of a page:
+
+1. Frontmatter with the python3 kernelspec, `# Title`, the slide link.
+2. A `remove-cell` code cell starting `# synced: style` (filled in by `sync_style.py`).
+3. `:::{note} **What you need to know**`: five or six bullets, each a full sentence with the key term in bold. This
+   is the lecture in one screen.
+4. A motivating section that poses the questions the lecture answers (a figure or animation plus bold-led bullets).
+5. Sections as `###`, subsections as `####`. Each section: short prose, then at most one `:::{important}` box.
+6. `### Summary`: a `list-table` (widths 22 38 40) with columns idea, key equation, what it says; one row per
+   `important` box, copying its equation. Then one sentence that hands over to the next lecture.
+7. `### Problems`: 8 of them, `#### Problem N: Title`, opened by one line saying which are solved. Problems 1 to 5
+   carry worked solutions (dropdown `solution` cards); problems 6 to 8 are open, for class and homework, with the
+   last one a project when there is one. Mix derivations, numbers and chemistry or biology applications.
+
+Boxes, one meaning each:
+
+- `:::{important} **Title**`: a key equation, the equation first, then bullets naming every symbol. These and only
+  these become `.keyeq` cards in the deck and rows of the Summary.
+- `:::{note} **Example: what it shows**`: a worked example with an inline `**Solution.**` paragraph.
+- `:::{tip} **Going further: ...**` with `:class: dropdown`: derivations and side topics off the main line. Not in
+  the deck.
+- `:::{admonition} **Solution**` with `:class: dropdown solution`: the answer to a solved problem (violet card).
+- `:::{seealso}`: pointers to labs and notebooks.
+
+Figures:
+
+- Plotting code lives in `:tags: [hide-input]` cells that use the palette constants; short calculations that
+  teach (a count, a numpy line) may stay as separate hidden cells that print their result.
+- No in-figure titles. Below the cell, a caption paragraph starting `Fig.` that says what is drawn and what the
+  colors mean, then two or three bullets that **read** the figure, each led by a bold claim.
+- Label curves directly, or use a frameless legend; panels side by side instead of crowded single axes.
+- Prefer a widget to a slider in Python, and a GIF from `make_animations.py` to an animation built at page load.
+
+Widgets: every lecture should have one or two, embedded where the idea they show is introduced, introduced by one
+sentence on what to try and followed by bold-led bullets on what to notice. Follow the shape of
+`widgets/gas_halves.mjs` (anywidget `render({ model, el })`, CSS variables with a dark variant, pause when off
+screen, model keys documented in the header, a status readout and a note).
+
+Writing: plain sentences, no em dashes, define a term in bold where it first appears, link back to earlier
+lectures instead of repeating them.
+
+## Course rhythm: quizzes and homework
+
+- Class meets Monday and Wednesday, 1:40 to 3:00 pm. Homework is due every Monday.
+- **Homework** due Monday covers the material of the week before, drawn from the open problems (6 to 8) of
+  those lectures. Problems 1 to 5 stay
+  as worked examples and are never assigned.
+- **Top Hat quiz** for every lecture: 8 multiple-choice questions written alongside the page and deck, kept out of
+  this public repo in `~/Dropbox/Teaching/Chem5630_StatMech/Quiz/` (`mN-quiz-<slug>.txt`, built to a QTI zip with
+  `make_qti.py`; format and rules in that folder's README). A lecture is finished when its page, deck and quiz
+  exist. Quiz questions must not repeat the page's solved problems or the homework.
+
+## The slide deck
+
+A deck is a distillation of the page, in the page's order, not the page pasted onto slides.
+
+- Frontmatter as in the reference deck: `theme: [default, ../theme.scss]`, `incremental: false`,
+  `html-math-method: katex`, `footer: "Chem 5630 · Statistical Mechanics"`, `resources: ../../<module>/figs`.
+- 12 to 18 slides, one idea each: a title, a figure or one equation, at most four short bullets. Nothing touches
+  the footer; if a slide overflows, split it or cut.
+- Equations go in a `.keyeq` card (only those from `important` boxes) or on their own display line, never inside a
+  bullet.
+- Worked examples: `## Example: ...`, a `.worked` card with a one-line question, then one outer
+  `:::: {.fragment}` holding the `.soln` card and at most one bullet.
+- One `## Live: ...` slide with the lecture's main widget.
+- A `## Predict` slide early on that asks the room to guess before the answer appears (one fragment).
+- End with `## Summary`: the same three-column table as the page, shorter wording.
+- Every `##` and every `:::` fence needs a blank line before it. After editing, check
+  `grep -c '<section' deck.html` equals the number of `##` plus 1.
+
+Render and check:
+
+```bash
+python scripts/sync_style.py
+python scripts/make_slide_figures.py 1_stats/Probabilities_Counting.md
+quarto render slides/1_stats/Probabilities_Counting.qmd --to revealjs
+```
+
+Preview decks from a local server at the repo root (`python -m http.server`) so the widget imports resolve, and look
+at every slide at 1280 x 720.

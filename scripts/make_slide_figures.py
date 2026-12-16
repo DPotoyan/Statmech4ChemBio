@@ -31,6 +31,6 @@ for cell in re.finditer(r"```\{code-cell\}[^\n]*\n(.*?)\n```", page.read_text(en
     marker = re.match(r"# fig: (\S+)", code)
     if marker and plt.get_fignums():
         target = out / f"{marker.group(1)}.png"
-        plt.gcf().savefig(target, dpi=150, bbox_inches="tight", facecolor="white")
+        plt.gcf().savefig(target, dpi=200, bbox_inches="tight", facecolor="white")
         print(f"saved {target}")
     plt.close("all")

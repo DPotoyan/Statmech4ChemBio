@@ -4,457 +4,557 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Probability theory
+# Probability Theory
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Probabilities_Counting.html)
 
-:::{admonition} **What you will learn**
+```{code-cell} python
+:tags: [remove-cell]
+# synced: style
+import numpy as np
+import matplotlib.pyplot as plt
 
-- **Sample space** $\Omega$ is the set of all elementary outcomes of a trial.
-- **Events** are subsets ($A$, $B$, $C$, ...) of $\Omega$ and can contain more than one elementary outcome. In statistical mechanics elementary outcomes are **microstates** and events are **macrostates**.
-- **Probability function** $P(A)$ assigns to each event a number between 0 and 1 that quantifies how certain the event is.
-- **Venn diagrams** visualize $P(A)$ as a "volume fraction" of the sample space.
-- **Probability axioms** are the logical rules for building composite events from simple ones.
-- **Bayesian approach:** in physical sciences and modeling one often deals with situations where counting is impossible. Probability is then interpreted as a degree of belief, updated by data.
-- **Combinatorics** counts the microstates of a macrostate, and the **Stirling approximation** makes the factorials manageable.
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
+```
+
+:::{note} **What you need to know**
+
+- A system of $10^{23}$ molecules cannot be followed one molecule at a time. Statistical mechanics asks instead **how likely** each arrangement is, and the tools for that are probability and counting.
+- The **sample space** $\Omega$ is the set of all elementary outcomes of a trial. In statistical mechanics an elementary outcome is a **microstate**, and an event that collects many microstates is a **macrostate**.
+- When all microstates are equally likely, a probability is a fraction: $P(A) = n(A)/n(\Omega)$. Four rules (positivity, normalization, addition, product) build every other probability from simple ones.
+- **Bayes' theorem**, $P(A|B)\,P(B) = P(B|A)\,P(A)$, turns one conditional probability into the other. It is how data update a belief, and it explains why a positive result from a good test can still mean the disease is unlikely.
+- **Binomial and multinomial coefficients** count the microstates of a macrostate. For large $N$ the most even macrostate has overwhelmingly more microstates than any other: this is why a gas fills its box.
+- **Stirling's approximation**, $\ln N! \approx N\ln N - N$, turns the factorials of large systems into smooth functions that can be differentiated and maximized.
 
 :::
 
-## Probabilistic world of complex many particle systems
+### A box of gas
 
-:::{figure} ./figs/2d_gas_simulation.gif
+:::{figure} ./figs/gas_box.gif
 :align: center
+:width: 360px
 
-Characterizing complex many particle systems is best done via a probabilistic approach.
+Fig. 120 gas atoms released from the left half of a box, teal while in the left half and orange in the right. Each frame is one arrangement of all the atoms; the movie restarts from the release.
 :::
 
-- Do you ever see most particles clumped in one corner?
-- Why does the gas spread out but never spontaneously un-spread?
-- What is the probability to find all of the gas on the left side?
-- How does the probability of "all particles in the left half" scale with the particle number $N$?
-- If you reversed the animation, would the motion look natural?
-- What is the probability distribution of the velocities of the gas particles?
-- If you take a snapshot, is "uniform density" guaranteed?
-- What does it mean for the system to be "in equilibrium" in this animation?
+Watch the animation for a while and the same few questions come up:
 
-:::{figure} ./figs/1d_random_walk.gif
-:align: center
-:width: 300px
+- **The atoms never gather in one corner.** Nothing in the laws of motion forbids it. Why does it not happen?
+- **The gas spreads out but never un-spreads.** Played backwards, each collision would still obey Newton's laws. What picks the direction?
+- **A snapshot is never exactly uniform.** How large are the deviations, and how do they depend on the number of atoms?
 
-Simulation of a random walk in 1D.
-:::
+Following every atom cannot answer these questions, and does not need to. Each one is about **how many arrangements** look a certain way compared with all the others. This lecture builds the language for that count; the rest of the course turns it into thermodynamics.
 
-- What is the probability of a gas particle taking $n$ out of $N$ steps to the right?
-- How do we obtain the probability distribution after $N$ steps given the probability of a single step?
-- Why is there a tendency for probability distributions to evolve towards a Gaussian?
+### Sample space, microstates and macrostates
 
-## Sample space
+A **trial** is anything with an uncertain result: an experiment, a simulation, a snapshot of the gas. The **sample space** $\Omega$ is the set of all its elementary outcomes, the ones that cannot be broken into simpler outcomes. An **event** is any subset of $\Omega$.
 
-- The **sample space**, often denoted by $\Omega$, is the set of **all possible elementary events**.
-- Elementary means the events cannot be broken down into simpler events. For instance, rolling a die can result in any one of six elementary events.
-- States of $\Omega$ are sampled during a trial of the system, which could be an experiment or a simulation.
+| trial | sample space $\Omega$ | size $n(\Omega)$ | an event |
+| :-- | :-- | :-- | :-- |
+| roll a die | $\{1, 2, 3, 4, 5, 6\}$ | 6 | even: $\{2, 4, 6\}$ |
+| toss a coin | $\{H, T\}$ | 2 | heads: $\{H\}$ |
+| toss three coins | $\{HHH, HHT, \dots, TTT\}$ | $2^3 = 8$ | two heads: $\{HHT, HTH, THH\}$ |
+| place $N$ atoms in two halves of a box | every left/right assignment | $2^N$ | $n$ atoms on the left |
+| place one atom in a box of length $L$ | all positions $0 \le x \le L$ | infinite | right half: $L/2 < x \le L$ |
 
-Examples, with the size of the sample space $n(\Omega)$:
+Statistical mechanics renames these objects:
 
-- A single roll of a six-sided die, $n(\Omega) = 6$
+- **A microstate is one elementary outcome.** For the gas it is the full list of which atom is where.
+- **A macrostate is an event**, defined by what is measured: "$n$ atoms in the left half", "total energy $E$". It usually contains a great many microstates.
+- **The same macrostate can be reached in different numbers of ways.** For three coins, "three heads" has one microstate and "two heads" has three. That difference in counts is the whole subject of this lecture.
 
-$$\Omega =\{1, 2, 3, 4, 5, 6 \}$$
+### Probability by counting
 
-- A fair coin tossed once, $n(\Omega) = 2$
+If every elementary outcome is equally likely, the probability of an event is the fraction of the sample space it occupies.
 
-$$\Omega = \{H, T \}$$
-
-- A fair coin tossed three times in a row, $n(\Omega) = 2^3$
-
-$$\Omega = \{H,T\}^{3}= \{HTT, THT, TTH, THH, HTH, HHT, HHH, TTT\}$$
-
-- The position of an atom along $x$ in a container of size $L_x$. Here $n(\Omega)$ is a huge number, and we will need some special tools to quantify it.
-
-$$
-\Omega = \{0, \dots, L_x\}
-$$
-
-## Events, micro and macro states
-
-- An event in probability theory is an outcome of an experiment. An event can contain one or more elementary events from $\Omega$.
-- An event can be getting a 5 on a die, or getting any number less than 5.
-- In the context of statistical mechanics, we call the elementary events in $\Omega$ **microstates** and events containing multiple microstates **macrostates**.
-
-    - If we roll a single die there are six microstates. We can define a macrostate as the event $A$ of getting any number less than 4
-
-    $$A= \{1, 2, 3 \}$$
-
-    - Or we can create a macrostate $B$ containing only even numbers
-
-    $$B = \{2, 4, 6 \}$$
-
-    - If we toss two coins the microstates are HT, TH, HH, TT. We can define a macrostate $D$ of having 50% H and 50% T
-
-    $$D = \{TH, HT\}$$
-
-    - A microstate of a gas atom in a 1D container could be its position $x$. A macrostate could be finding the atom anywhere in the second half of the container
-
-    $$C  = \{L_x/2, \dots, L_x \} $$
-
-## Compute probabilities through counting
-
-:::{important} **Probabilities of events as fractions of the sample space**
+:::{important} **Probability as a fraction of the sample space**
 
 $$
 P(A) = \frac{n(A)}{n(\Omega)}
 $$
 
-- $n(A)$ is the number of elementary outcomes in the event. For rolling an even number, $n(A) = 3$.
-- $n(\Omega)$ is the size of the sample space. For a single die roll, $n(\Omega) = 6$.
-- The formula assumes that all elementary outcomes are equally likely.
-
+- $n(A)$: the number of elementary outcomes in the event $A$. Rolling an even number: $n(A) = 3$.
+- $n(\Omega)$: the size of the sample space. One die: $n(\Omega) = 6$, so $P(\text{even}) = 1/2$.
+- Valid only when all elementary outcomes are **equally likely**. For a gas in equilibrium this is the assumption on which the course is built (Lecture 3.1).
 :::
 
-### Visualizing events as Venn diagrams
-
-Events are sets, and probabilities are found by counting their elements. The intersection $A \cap B$ is the event "both $A$ and $B$", the union $A \cup B$ is "either $A$ or $B$".
+Events are sets, so they combine like sets. The **intersection** $A \cap B$ is "both $A$ and $B$"; the **union** $A \cup B$ is "$A$ or $B$ or both". Counting the outcomes in each region gives their probabilities:
 
 ```{code-cell} python
 :tags: [hide-input]
-Omega = {1, 2, 3, 4, 5, 6}     # sample space of one die roll
-A = {1, 2, 3, 4, 5}            # event: anything but a six
-B = {4, 5, 6}                  # event: more than three
+Omega = {1, 2, 3, 4, 5, 6}      # one roll of a die
+A = {1, 2, 3, 4, 5}             # not a six
+B = {4, 5, 6}                   # more than three
 
-def P(event):
-    '''Probability of an event as its fraction of the sample space'''
-    return len(event) / len(Omega)
-
-print(f"P(A)       = {P(A):.3f}")
-print(f"P(B)       = {P(B):.3f}")
-print(f"P(A and B) = {P(A & B):.3f}")
-print(f"P(A or B)  = {P(A | B):.3f}")
+P = lambda event: len(event) / len(Omega)
+print(f"P(A) = {P(A):.3f}   P(B) = {P(B):.3f}   P(A and B) = {P(A & B):.3f}   P(A or B) = {P(A | B):.3f}")
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: prob_venn
-# matplotlib-venn comes with Colab; locally: pip install matplotlib-venn
-import matplotlib.pyplot as plt
-import matplotlib_venn as venn
+from matplotlib.patches import Circle, FancyBboxPatch
 
-fig, ax = plt.subplots(figsize=(4.5, 3.2))
-venn.venn2([A, B], set_labels=('A', 'B'), ax=ax)
-ax.set_title(r"One die roll: number of outcomes in each region")
+fig, ax = plt.subplots(figsize=(6.2, 3.4))
+ax.add_patch(FancyBboxPatch((0.05, 0.05), 5.9, 3.3, boxstyle="round,pad=0,rounding_size=0.15", fc="#f8f9fa", ec=GRAY, lw=1.4))
+ax.add_patch(Circle((2.35, 1.7), 1.35, fc=TEAL, ec=TEAL, alpha=0.18, lw=0))
+ax.add_patch(Circle((2.35, 1.7), 1.35, fc="none", ec=TEAL, lw=2.2))
+ax.add_patch(Circle((3.75, 1.7), 1.05, fc=ORANGE, ec=ORANGE, alpha=0.18, lw=0))
+ax.add_patch(Circle((3.75, 1.7), 1.05, fc="none", ec=ORANGE, lw=2.2))
+for (x, y), face in zip([(1.6, 2.25), (1.5, 1.35), (2.2, 0.75), (3.15, 2.1), (3.15, 1.3), (4.3, 1.7)], "123456"):
+    ax.text(x, y, face, ha="center", va="center", fontsize=17, weight="bold")
+ax.text(0.3, 0.35, r"$\Omega$", fontsize=16, color=GRAY, va="center")
+ax.text(0.35, 3.12, r"$A$: not a six", fontsize=13, color=TEAL, va="center")
+ax.text(3.45, 3.12, r"$B$: more than three", fontsize=13, color=ORANGE, va="center")
+ax.text(3.15, 0.35, r"$A \cap B$", fontsize=13, ha="center", va="center")
+ax.annotate("", xy=(3.15, 0.95), xytext=(3.15, 0.55), arrowprops=dict(arrowstyle="-|>", color="k", lw=1.2))
+ax.set_xlim(0, 6); ax.set_ylim(0, 3.4); ax.set_aspect("equal"); ax.axis("off")
 plt.show()
 ```
 
-The two events overlap, so their probabilities do not simply add: the overlap would be counted twice, and $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+Fig. One roll of a die. The six outcomes (black) fill the sample space $\Omega$; the event $A$ (teal) holds five of them, the event $B$ (orange) three, and two outcomes lie in both.
 
-## Probability Axioms
+- **Probabilities are areas counted in outcomes.** $P(A) = 5/6$, $P(B) = 3/6$, $P(A \cap B) = 2/6$.
+- **Overlapping events do not simply add.** The overlap would be counted twice: $P(A \cup B) = P(A) + P(B) - P(A \cap B) = 5/6 + 3/6 - 2/6 = 1$.
 
-:::{important} **Positivity and Normalization**
+### The rules of probability
 
-$$P(A) \ge 0$$
+Counting works for dice, but most probabilities in physics are not found by listing outcomes. They are built from simpler ones with four rules, the axioms of probability.
 
-$$P(\Omega)=1$$
+:::{important} **The rules of probability**
 
-> The probability of rolling each number is 1/6, and of rolling any number is 1.
+| rule | formula | for a die |
+| :-- | :-- | :-- |
+| positivity | $P(A) \ge 0$ | no event is less likely than impossible |
+| normalization | $P(\Omega) = 1$ | some face always comes up |
+| addition, for mutually exclusive events ($A_i \cap A_j = \emptyset$) | $P(A_1 \cup A_2 \cup \dots) = P(A_1) + P(A_2) + \dots$ | an even face: $\frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{1}{2}$ |
+| product, for independent events | $P(A_1 \cap A_2 \cap \dots) = P(A_1)\,P(A_2)\cdots$ | a 3 and then a 5: $\frac{1}{6}\cdot\frac{1}{6} = \frac{1}{36}$ |
+
+- **Mutually exclusive**: the events cannot happen together, so their probabilities add.
+- **Independent**: one event says nothing about the other, so their probabilities multiply.
+- **Complement** follows from the first three: $A$ and "not $A$" are exclusive and fill $\Omega$, so $P(\bar{A}) = 1 - P(A)$.
 :::
 
-:::{important} **Addition rule**
-
-For any sequence of **mutually exclusive** events, $A_i \cap A_j = \emptyset$, the probability of their union is the sum of their probabilities,
-
-$$P\left( A_1 \cup A_2 \cup \ldots \right) = P\left(A_1\right) + P\left(A_2\right) + \ldots$$
-
-> The probability of a die rolling an even number is $1/6+1/6+1/6$
-:::
-
-:::{important} **Product rule**
-
-For **independent** events, the probability of their intersection is the product of their probabilities
-
-$$P\left( A_1 \cap A_2 \cap \ldots \right) = P\left(A_1\right) \cdot P\left(A_2\right) \cdot \ldots$$
-
-> The probability of rolling a 3 and then a 5 in two rolls is $\frac{1}{6}\cdot \frac{1}{6}$
-:::
-
-:::{important} **Complement**
-
-Given that $A \cap \bar A=\emptyset$ and $A \cup \bar A=\Omega$,
-
-$$P(\bar A)=1-P(A)$$
-
-> The probability of not rolling a given number, say a six, is $1-\frac{1}{6}$
-:::
-
-:::{important} **Conditional probability and Bayes Theorem**
-
-Knowledge of past events may change the probability of future events
-
-$$P(A,B)=P(A|B)P(B)=P(B|A)P(A)$$
-
-> The probability of getting 4 given that we have rolled an even number: $p(4|even) = \frac{p(even|4)p(4)}{p(even)}=\frac{1\cdot 1/6}{1/2}=1/3$
-:::
-
-## Bayes Theorem
-
-:::{figure} ./figs/bayes.png
-:align: center
-:width: 500px
-
-**Joint probability $P(A,B)$** quantifies the probability of two or more events happening simultaneously. **Marginal probability $P(A)$** quantifies the probability of an event irrespective of the outcomes of other random variables; it is obtained by marginalization, summing over all possibilities of $B$. **Conditional probability $P(A|B)$** quantifies the probability of event $A$ given the information that event $B$ happened.
-:::
-
-::::{admonition} **Example of Using Bayes Formula to Test Hypothesis**
-
-- A test for cancer is known to be 90% accurate either in detecting cancer if present or in giving an all-clear if cancer is absent.
-- The prevalence of cancer in the population is 1%. How worried should you be if you test positive? Try answering this question using Bayes' theorem.
-
-:::{dropdown} **Solution**
-
-- Accuracy of the test (how often a positive shows up when cancer is certain, and a negative when it is absent)
-
-$$P(+|X) = 0.9, \qquad P(-|X^c)=0.9$$
-
-- Only 1% of the population has cancer; hence the probability of an individual having (not having) cancer is
-
-$$P(X)=0.01, \qquad P(X^c)=1-P(X)=0.99$$
-
-- Now we have all the terms to compute $P(X|+)$, the probability of disease given the positive test.
-
-$$P(X|+) = \frac{P(+|X)P(X)}{P(+)} = \frac{P(+|X)P(X)}{P(+|X)P(X)+P(+| X^c)P(X^c)} =  \frac{0.9\cdot 0.01}{0.9\cdot 0.01+0.1\cdot 0.99} = 0.083$$
-:::
-
-::::
-
-:::{admonition} **Prior, Posterior, and Likelihood**
-:class: tip dropdown
-
-Bayes' theorem provides a powerful framework for testing hypotheses or learning model parameters from data. While the mathematical formulation remains the same, the terminology used in Bayesian inference differs from the standard probability notation:
+The product rule already answers the first question about the gas. Each atom is in the left half with probability $1/2$, independently of the others, so
 
 $$
-P(\theta | D) = \frac{P(D | \theta) \cdot P(\theta)}{P(D)}
+P(\text{all } N \text{ atoms on the left}) = \left(\tfrac{1}{2}\right)^N
 $$
 
-where:
+For $N = 10$ that is $10^{-3}$: it happens about once in a thousand snapshots. For $N = 100$ it is $10^{-30}$, and for a mole of gas, $N = 6\times 10^{23}$, it is a number with $10^{23}$ zeros after the decimal point. The arrangement is allowed. It is only outnumbered.
 
-- **Prior**: $P(\theta)$ represents our initial belief about the hypothesis or parameter before observing the data. For example, if we are tossing a coin, a reasonable prior might be a Gaussian centered at $1/2$, or a uniform distribution in the absence of information.
+### Conditional probability and Bayes' theorem
 
-- **Evidence**: $P(D)$ is the probability of the observed data, also known as the **marginal likelihood**. It accounts for all possible parameter values and normalizes the posterior. For example, it is the probability of obtaining a specific sequence, such as $HTHH$, given all possible biases of the coin.
+Learning that $B$ happened changes the probability of $A$. The **conditional probability** $P(A|B)$ is the probability of $A$ counted only among the outcomes where $B$ happened. For a die, $P(4\,|\,\text{even}) = 1/3$: knowing the face is even leaves three outcomes, and one of them is a 4.
 
-- **Likelihood**: $P(D | \theta)$ describes how probable the observed data is for a given parameter $\theta$. For the sequence $HTHH$ it is $L(\theta)=\theta^3(1-\theta)$, the probability of landing three H and one T.
+Three related probabilities describe two events:
 
-- **Posterior**: $P(\theta | D)$ is the updated probability of the hypothesis after incorporating the observed data. This is the key quantity in Bayesian inference, as it represents our revised belief about $\theta$ given the data. We can take the value of $\theta$ at the maximum of the posterior as the most likely value of our parameter. For a uniform prior and the likelihood above the maximum is at $\theta = 3/4$, as we may expect.
+- **Joint** $P(A, B)$: both happen.
+- **Marginal** $P(A) = \sum_B P(A, B)$: $A$ happens, whatever $B$ does.
+- **Conditional** $P(A|B) = P(A, B)/P(B)$: $A$ happens, given that $B$ did.
 
+```{code-cell} python
+:tags: [hide-input]
+# fig: prob_mosaic
+from matplotlib.patches import Rectangle
+
+pX, sens, fpr = 0.2, 0.9, 0.15                       # P(X), P(+|X), P(+|not X), for display
+fig, ax = plt.subplots(figsize=(7.2, 3.6))
+cells = [(0, 0, pX, sens, CARDINAL, 1.0, r"$P(X,+)$"), (0, sens, pX, 1 - sens, CARDINAL, 0.25, ""),
+         (pX, 0, 1 - pX, fpr, ORANGE, 1.0, r"$P(\bar X,+)$"), (pX, fpr, 1 - pX, 1 - fpr, GRAY, 0.18, r"$P(\bar X,-)$")]
+for x, y, w, h, col, a, lab in cells:
+    ax.add_patch(Rectangle((x, y), w, h, fc=col, alpha=a, ec="white", lw=2.5))
+    if lab:
+        ax.text(x + w / 2, y + h / 2, lab, ha="center", va="center", fontsize=14, color="white" if a == 1 else "k")
+ax.text(pX / 2, -0.09, r"$P(X)$", ha="center", va="top", fontsize=14, color=CARDINAL)
+ax.text(pX + (1 - pX) / 2, -0.09, r"$P(\bar X) = 1 - P(X)$", ha="center", va="top", fontsize=14, color=GRAY)
+ax.annotate("", xy=(-0.015, 0), xytext=(-0.015, sens), arrowprops=dict(arrowstyle="<->", color=CARDINAL, lw=1.4))
+ax.text(-0.03, sens / 2, r"$P(+|X)$", ha="right", va="center", fontsize=14, color=CARDINAL)
+ax.annotate("", xy=(1.015, 0), xytext=(1.015, fpr), arrowprops=dict(arrowstyle="<->", color=ORANGE, lw=1.4))
+ax.text(1.03, fpr / 2, r"$P(+|\bar X)$", ha="left", va="center", fontsize=14, color=ORANGE)
+ax.set_xlim(-0.2, 1.2); ax.set_ylim(-0.2, 1.02); ax.axis("off")
+plt.show()
+```
+
+Fig. A unit square cut by two questions: is a person sick ($X$, red, columns) and does the test come out positive ($+$, rows)? Column widths are marginal probabilities, the heights inside a column are conditional probabilities, and each area is a joint probability. Here $P(X) = 0.2$ so the sick column is visible.
+
+- **Every area is a width times a height.** $P(X, +) = P(+|X)\,P(X)$: the joint probability is a marginal times a conditional.
+- **The same area can be cut the other way.** Slicing by test result first gives $P(X, +) = P(X|+)\,P(+)$. Setting the two equal is Bayes' theorem.
+
+:::{important} **Bayes' theorem**
+
+$$
+P(A, B) = P(A|B)\,P(B) = P(B|A)\,P(A) \qquad\Longrightarrow\qquad P(A|B) = \frac{P(B|A)\,P(A)}{P(B)}
+$$
+
+- $P(A|B)$ and $P(B|A)$ are different numbers. Bayes' theorem converts one into the other.
+- The denominator is a marginal, found by summing over the alternatives: $P(B) = P(B|A)\,P(A) + P(B|\bar{A})\,P(\bar{A})$.
+- Die: $P(4\,|\,\text{even}) = \dfrac{P(\text{even}\,|\,4)\,P(4)}{P(\text{even})} = \dfrac{1\cdot\frac{1}{6}}{\frac{1}{2}} = \dfrac{1}{3}$.
 :::
 
-## Computing number of microstates via combinatorics
+:::{note} **Example: a positive test**
 
-### Binomial coefficient: two-state systems
+A test for a cancer is 90% accurate: it is positive in 90% of patients who have the cancer, and negative in 90% of people who do not. One person in a hundred has the cancer. You test positive. How likely is it that you have the cancer?
 
-When molecules can be in **two states** (e.g., adsorbed vs. free, spin-up vs. spin-down), the number of ways to arrange $N$ molecules with $n$ in **state A** and $N-n$ in **state B** is
-
-:::{important} **Number of microstates of a two-state system**
+**Solution.** Write $X$ for having the cancer. The data are $P(+|X) = 0.9$, $P(+|\bar{X}) = 0.1$ and $P(X) = 0.01$. Bayes' theorem, with the denominator written out:
 
 $$
-W(N, n) = \binom{N}{n} = \frac{N!}{n!(N-n)!}
+P(X|+) = \frac{P(+|X)\,P(X)}{P(+|X)\,P(X) + P(+|\bar{X})\,P(\bar{X})} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.1 \times 0.99} = 0.083
 $$
 
+About 8%, not 90%. In a thousand people, 10 are sick and 9 of them test positive; 990 are healthy and 99 of them test positive too. The healthy are so many that their few errors outnumber the true positives.
 :::
 
-- For example, if $N$ gas molecules distribute between two parts of a box, or spins occupy two energy levels, this formula gives the number of microstates for a given occupation $n$.
+The widget repeats the count with your own numbers. Lower the prevalence and the posterior falls even for an excellent test; then test the positives a second time, using the first answer as the new prior.
 
-### Multinomial coefficient: multiple states
+```{anywidget} ../widgets/bayes_test.mjs
+{"prevalence": 0.01, "sensitivity": 0.9, "specificity": 0.9}
+```
 
-For systems with **more than two states**, such as molecules distributed among **$m$ energy levels**, the number of ways to assign $N$ molecules to the states with occupations $n_1, n_2, ..., n_m$, where $\sum n_i = N$, is
+- **The prior matters as much as the test.** At a prevalence of 50% the same test gives a posterior of 90%.
+- **A second positive test helps a lot.** The prior is now 8.3%, and the posterior climbs to 45% (Problem 4).
 
-$$
-W(n_1, n_2, ..., n_m) = \frac{N!}{n_1! n_2! \cdots n_m!}.
-$$
+:::{tip} **Going further: prior, likelihood and posterior**
+:class: dropdown
 
-::::{admonition} **Example: partitioning gas particles**
-
-Consider a container filled with 1000 atoms of Ar. Each atom is equally likely to be found anywhere in the container.
-
-:::{dropdown} What is the total number of all possible partitionings of the gas atoms between the two halves of the container?
+Bayes' theorem is also how a model parameter $\theta$ is learned from data $D$:
 
 $$
-n(S) = \sum^{N}_{n=0}\frac{N!}{n! \cdot (N-n)!} = 2^N
+\underbrace{P(\theta|D)}_{\text{posterior}} = \frac{\overbrace{P(D|\theta)}^{\text{likelihood}}\;\overbrace{P(\theta)}^{\text{prior}}}{\underbrace{P(D)}_{\text{evidence}}}
 $$
 
-Each of the $N$ atoms is either in the left or in the right half, which gives $2^N$ states.
+- **Prior** $P(\theta)$: what is believed about $\theta$ before the data. With no information, a uniform distribution.
+- **Likelihood** $P(D|\theta)$: how probable the data are for a given $\theta$. For a coin with bias $\theta$ and the data $HTHH$, it is $\theta^3(1 - \theta)$.
+- **Evidence** $P(D)$: the probability of the data averaged over all $\theta$. It only normalizes the posterior.
+- **Posterior** $P(\theta|D)$: the updated belief. With a uniform prior the posterior for $HTHH$ peaks at $\theta = 3/4$, the observed fraction of heads.
+
+Module 7 builds on this to fit models of molecular systems to data.
 :::
 
-:::{dropdown} What is the probability that the left half has 400 atoms?
+### Counting microstates
 
-The number of ways to choose which 400 atoms are on the left, divided by the total number of states:
+When all microstates are equally likely, the probability of a macrostate is the number of its microstates divided by the total. Counting microstates is therefore the central calculation of statistical mechanics. Two formulas cover most cases.
 
-$$n(A) = \frac{1000!}{400! \cdot 600 !}, \qquad P(A) = \frac{n(A)}{2^{1000}}$$
+#### Two states: the binomial coefficient
 
+$N$ molecules each sit in one of two states: the left or right half of a box, spin up or down, a ligand bound or free. A macrostate fixes how many, $n$, are in the first state.
+
+:::{important} **Microstates of a two-state system**
+
+$$
+W(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}
+$$
+
+- $W(N, n)$: the number of ways to choose **which** $n$ of the $N$ molecules are in the first state.
+- $N!$ counts all orderings of the molecules; dividing by $n!$ and $(N - n)!$ removes the reorderings inside each group, which give the same microstate.
+- Summed over all macrostates, $\sum_n W(N, n) = 2^N$: each molecule has two choices.
+- With equal odds for the two states, $P(n) = W(N, n)/2^N$.
 :::
 
-:::{dropdown} What is the probability that the left half has 500 atoms?
+:::{note} **Example: 1000 argon atoms**
 
-$$n(B) = \frac{1000!}{500! \cdot 500 !}, \qquad P(B) = \frac{n(B)}{2^{1000}}$$
+A container holds 1000 argon atoms, each equally likely to be in either half. What is the probability of finding exactly 500 atoms in the left half? Exactly 400?
 
+**Solution.**
+
+$$
+P(500) = \frac{1}{2^{1000}}\,\frac{1000!}{500!\,500!} = 0.025, \qquad P(400) = \frac{1}{2^{1000}}\,\frac{1000!}{400!\,600!} = 4.6\times 10^{-11}
+$$
+
+The even split is the most likely single macrostate, yet it happens only one time in 40: macrostates close to it are nearly as likely. A 40/60 split is already half a billion times rarer than the even one.
 :::
-
-:::{dropdown} What is the probability that the first 1/3 of the container has 100, the next 1/3 has 200 and the last 1/3 has 700 atoms?
-
-Now each atom has three equally likely places, so there are $3^{1000}$ states in total:
-
-$$n(C) = \frac{1000!}{100!\cdot 200! \cdot 700!}, \qquad P(C) = \frac{n(C)}{3^{1000}}$$
-
-:::
-
-::::
-
-The numbers are worth computing. The factorials can be evaluated exactly:
 
 ```{code-cell} python
 :tags: [hide-input]
 from scipy.special import comb
 
 N = 1000
-total = 2**N                              # every atom is either left or right
-
-for n in [400, 500, 1000]:
-    W = comb(N, n, exact=True)            # ways to choose which n atoms are on the left
-    print(f"n = {n:4d} atoms on the left:  P = W / 2^N = {W / total:.2e}")
+for n in [500, 450, 400, 1000]:
+    print(f"n = {n:4d} on the left:  P = W(N, n) / 2^N = {comb(N, n, exact=True) / 2**N:.2e}")
 ```
 
-An even split is the single most likely outcome, a 40/60 split is already about a billion times less likely, and finding all the atoms on one side essentially never happens. The larger $N$, the sharper the peak around the even split:
+The widget places atoms at random again and again and counts the left half each time. Each snapshot is one microstate; the histogram collects the macrostates.
+
+```{anywidget} ../widgets/gas_halves.mjs
+{"N": 10}
+```
+
+- **The snapshots follow the count.** After a few thousand snapshots the histogram sits on $W(N, n)/2^N$: equally likely microstates and counting are all it takes.
+- **"All on the left" is common for 4 atoms and never seen for 100.** It happens once in 16 snapshots for $N = 4$ and once in $10^{30}$ for $N = 100$.
+- **The peak narrows as $N$ grows.** On the axis $n/N$ the spread is $1/(2\sqrt{N})$: 16% of the box for 10 atoms, 1.6% for 1000.
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: prob_binomial_sharpening
-import numpy as np
 from scipy.special import gammaln
 
-fig, ax = plt.subplots(figsize=(6.5, 3.8))
-for N_atoms, color in zip([10, 100, 1000, 10000], ['tab:gray', 'tab:blue', 'tab:orange', 'tab:red']):
-    n = np.arange(N_atoms + 1)
-    logW = gammaln(N_atoms + 1) - gammaln(n + 1) - gammaln(N_atoms - n + 1)   # log of the binomial coefficient
-    ax.plot(n / N_atoms, np.exp(logW - logW.max()), color=color, label=f"N = {N_atoms}")
-ax.set_xlabel("fraction of atoms in the left half, $n/N$")
-ax.set_ylabel(r"$W(N, n)\, /\, W_{\max}$")
-ax.set_title("Number of microstates, relative to the even split")
-ax.legend(frameon=False)
-plt.tight_layout()
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.7), gridspec_kw={"width_ratios": [1.5, 1], "wspace": 0.3})
+for N, col in zip([10, 100, 1000, 10000], [GRAY, PURPLE, TEAL, CARDINAL]):
+    n = np.arange(N + 1)
+    lnW = gammaln(N + 1) - gammaln(n + 1) - gammaln(N - n + 1)
+    ax.plot(n / N, np.exp(lnW - lnW.max()), color=col, lw=2.2, marker="o" if N == 10 else None, ms=5, label=f"N = {N:,}")
+ax.legend(loc="upper right")
+ax.set_xlim(0, 1); ax.set_ylim(0, 1.06)
+ax.set_xlabel("fraction in the left half, $n/N$"); ax.set_ylabel(r"$W(N, n)\,/\,W_{\max}$")
+
+Ns = np.logspace(0.5, 4.2, 40)
+bx.loglog(Ns, 0.5 / np.sqrt(Ns), color=CARDINAL, lw=2.2)
+rng = np.random.default_rng(1)
+Nsim = np.array([4, 10, 30, 100, 300, 1000, 3000, 10000])
+bx.loglog(Nsim, [np.std(rng.binomial(N, 0.5, 20000) / N) for N in Nsim], "o", color=TEAL, ms=7)
+bx.text(60, 0.17, r"$\dfrac{1}{2\sqrt{N}}$", color=CARDINAL, fontsize=15)
+bx.text(500, 0.06, "simulated", color=TEAL, fontsize=12.5)
+bx.set_xlabel("number of atoms, $N$"); bx.set_ylabel(r"spread of $n/N$")
 plt.show()
 ```
 
-::::{admonition} **Example: spins**
+Fig. Left: the number of microstates of each macrostate, relative to the even split, for 10 to 10,000 atoms. Right: the spread (standard deviation) of the fraction on the left, from 20,000 simulated snapshots (teal) and from the binomial distribution (red).
 
-A solid metal has 100 atoms. Magnetic measurements show that there are 10 atoms with spin down. If ten atoms are chosen at random, what is the probability that they all have spin up?
+- **More atoms, the same peak squeezed.** Every curve is centered on $n/N = 1/2$, and the width shrinks as $1/\sqrt{N}$.
+- **For a mole the peak is a spike.** With $N = 6\times 10^{23}$ the spread is $6\times 10^{-13}$ of the box: the macrostate "uniform density" is all that is ever observed. This is the answer to why a gas fills its container.
 
-:::{dropdown} **Solution**
+#### Many states: the multinomial coefficient
 
-- The total number of ways to choose any 10 atoms out of 100, regardless of spin, is
+With $m$ states instead of two, a macrostate lists the occupation of each, $n_1, n_2, \dots, n_m$ with $\sum_i n_i = N$. The same argument, all orderings divided by the reorderings inside each group, gives
 
-$$n(S) = \frac{100!}{10!\,90!}$$
+:::{important} **Microstates of a many-state system**
 
-- The number of ways to choose 10 atoms out of the 90 with spin up is
+$$
+W(n_1, n_2, \dots, n_m) = \frac{N!}{n_1!\,n_2!\cdots n_m!}, \qquad \sum_{i=1}^{m} n_i = N
+$$
 
-$$n(up) = \frac{90!}{10!\,80!}$$
-
-- The probability of picking 10 up spins is
-
-$$p(up) =\frac{n(up)}{n(S)} \approx 0.33$$
-
+- $n_i$: the number of molecules in state $i$, for example in energy level $i$ or in region $i$ of a box.
+- For $m = 2$ it is the binomial coefficient, with $n_1 = n$ and $n_2 = N - n$.
 :::
 
-::::
+For 100 molecules in three equal regions of a box, the more even the partition, the more microstates it has:
 
-The multinomial coefficient for a gas partitioned among three regions. The more even the partition, the more microstates it has:
+| partition $(n_1, n_2, n_3)$ | microstates $W$ |
+| :-- | :-- |
+| 50, 50, 0 | $1.0\times 10^{29}$ |
+| 50, 25, 25 | $1.3\times 10^{43}$ |
+| 34, 33, 33 | $4.2\times 10^{45}$ |
 
-```{code-cell} python
-:tags: [hide-input]
-from scipy.special import factorial
+Emptying one region costs a factor of $10^{16}$ in microstates, for only 100 molecules.
 
-def gas_partition(k1=30, k2=30, k3=30):
-    '''Number of ways to partition N = k1 + k2 + k3 gas molecules into three regions'''
-    N = k1 + k2 + k3
-    return factorial(N) / (factorial(k1) * factorial(k2) * factorial(k3))
+### Stirling's approximation
 
-for ks in [(50, 50, 0), (50, 49, 1), (50, 25, 25), (34, 33, 33)]:
-    print(f"{ks}:  W = {gas_partition(*ks):.2e}")
-```
+The counts above contain factorials of the number of molecules. For $N \sim 10^{23}$ neither a calculator nor a computer can evaluate $N!$. Its logarithm, however, is a sum that an integral approximates very well:
 
-## Stirling approximation of factorial and binomials
+$$
+\ln N! = \sum_{k=1}^{N}\ln k \;\approx\; \int_1^N \ln x\,dx = N\ln N - N + 1
+$$
 
-:::{important} **Stirling approximation of $N!$**
+:::{important} **Stirling's approximation**
 
-- The crude version of the Stirling approximation, which works for $N\gg 1$:
+$$
+\ln N! \approx N\ln N - N \qquad\qquad N! \approx N^N e^{-N}\sqrt{2\pi N}
+$$
 
-$$\log N! = \sum_{k=1}^{N} \log k \approx \int_1^N \log x \, dx \approx N\log N-N$$
-
-$$N! \approx N^N e^{-N}$$
-
-- A more accurate version is:
-
-$$N! \approx N^N e^{-N} \sqrt{2\pi N}$$
-
+- The first form is the one used throughout the course. Its error, $\frac{1}{2}\ln(2\pi N)$, grows only as $\ln N$, while $\ln N!$ grows as $N\ln N$.
+- The second form, with $\sqrt{2\pi N}$, is accurate to $1/(12N)$ even for small $N$.
 :::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: prob_stirling
-N_values = np.arange(2, 100)
+N = np.arange(2, 201)
+exact = gammaln(N + 1)
+crude = N * np.log(N) - N
+better = crude + 0.5 * np.log(2 * np.pi * N)
 
-log_fact_exact = gammaln(N_values + 1)                                   # exact log N!
-log_fact_crude = N_values * np.log(N_values) - N_values                  # crude Stirling
-log_fact_accurate = log_fact_crude + 0.5 * np.log(2 * np.pi * N_values)  # accurate Stirling
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+ax.plot(N[:48], exact[:48], "o", color=GRAY, ms=4.5, label=r"exact $\ln N!$")
+ax.plot(N[:48], crude[:48], color=ORANGE, ls="--", label=r"$N\ln N - N$")
+ax.plot(N[:48], better[:48], color=TEAL, label=r"$N\ln N - N + \frac{1}{2}\ln 2\pi N$")
+ax.set_xlabel("$N$"); ax.set_ylabel(r"$\ln N!$"); ax.legend(loc="upper left")
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8))
-ax1.plot(N_values, log_fact_exact, label=r"exact $\log N!$", color="black", lw=2)
-ax1.plot(N_values, log_fact_crude, label=r"crude: $N\log N - N$", ls="--", color="red", lw=2)
-ax1.plot(N_values, log_fact_accurate, label=r"accurate: $+\,\frac{1}{2}\log 2\pi N$", ls=":", color="blue", lw=2)
-ax1.set_xlabel("$N$"); ax1.set_ylabel(r"$\log N!$")
-ax1.set_title(r"Stirling approximations of $\log N!$")
-ax1.legend(frameon=False); ax1.grid(alpha=0.3)
-
-ax2.plot(N_values, (log_fact_exact - log_fact_crude) / log_fact_exact, ls="--", color="red", lw=2, label="crude")
-ax2.plot(N_values, (log_fact_exact - log_fact_accurate) / log_fact_exact, ls=":", color="blue", lw=2, label="accurate")
-ax2.set_ylim(-0.05, 1.0)
-ax2.set_xlabel("$N$"); ax2.set_ylabel(r"relative error in $\log N!$")
-ax2.set_title("The error dies out as $N$ grows")
-ax2.legend(frameon=False); ax2.grid(alpha=0.3)
-plt.tight_layout()
+bx.loglog(N, (exact - crude) / exact, color=ORANGE, ls="--")
+bx.loglog(N, (exact - better) / exact, color=TEAL)
+bx.text(30, 0.11, r"$N\ln N - N$", color=ORANGE, fontsize=12.5)
+bx.text(2.2, 4e-6, r"with $\sqrt{2\pi N}$", color=TEAL, fontsize=12.5)
+bx.set_xlabel("$N$"); bx.set_ylabel(r"relative error in $\ln N!$")
 plt.show()
 ```
 
-## Takeaways
+Fig. Left: $\ln N!$ (gray points) and its two Stirling approximations. Right: their relative errors, which shrink as $N$ grows.
 
-- A probability is a fraction of the sample space: $P(A) = n(A)/n(\Omega)$ when all microstates are equally likely. A macrostate is an event that collects many microstates.
-- A handful of rules builds everything else: add probabilities of mutually exclusive events, multiply probabilities of independent events, and use $P(\bar A) = 1 - P(A)$.
-- Bayes' theorem, $P(A|B)P(B) = P(B|A)P(A)$, inverts a conditional probability and is how data update a prior belief.
-- Binomial and multinomial coefficients count the microstates of a macrostate. For large $N$ the count is overwhelmingly dominated by the most even partition.
-- The Stirling approximation, $\log N! \approx N \log N - N$, turns the factorials of large systems into smooth functions.
+- **The simple form is better than 1% from $N = 100$ on.** At $N = 10^{23}$ its relative error is about $5\times 10^{-24}$.
+- **What matters in this course is $\ln W$, not $W$.** Logarithms turn the products of factorials into sums, and Stirling turns the sums into smooth functions that can be differentiated. Entropy (Lecture 1.5) is exactly this logarithm.
 
-## Problems
+:::{note} **Example: how many microstates does the even split have?**
 
-### Problem 1: Counting Dies and coins
+Use Stirling's approximation to estimate $\ln W(N, N/2)$ for large $N$.
 
-You flip a coin 10 times and record the data in the form of heads/tails or 1s and 0s
-- What would be the probability of landing 4 H's?
-- What would be the probability of landing the HHHTTTHHHT sequence?
-- In how many ways can we have 2 heads and 8 tails in this experiment?
-- Okay, now you got tired of flipping coins and decide to play some dice. You throw a die 10 times; what is the probability of never landing the number 6?
-- You throw a die 3 times; what is the probability of obtaining a combined sum of 7?
+**Solution.** Apply $\ln N! \approx N\ln N - N$ to each factorial:
 
-### Problem 2: Counting gas molecules
+$$
+\ln W\!\left(N, \tfrac{N}{2}\right) = \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2
+$$
 
-$$C^{N}_{k}$$
+So $W(N, N/2) \approx 2^N$: the even split alone has nearly as many microstates as all macrostates together. For $N = 1000$ the exact value is $\ln W = 689.5$ against $N\ln 2 = 693.1$; the difference, $\frac{1}{2}\ln(\pi N/2)$, is what the $\sqrt{2\pi N}$ term recovers.
+:::
 
-A container of volume $V$ contains $N$ molecules of a gas. We assume that the gas is dilute so that the position of any one molecule is independent of all other molecules. Although the density will be uniform on the average, there are fluctuations in the density. Divide the volume $V$ into two parts $V_1$ and $V_2$, where $V = V_1 + V_2$.
-- What is the probability $p$ that a particular molecule is in each part?
-- What is the probability that $N_1$ molecules are in $V_1$ and $N_2$ molecules are in $V_2$?
-- What is the average number of molecules in each part?
-- What are the relative fluctuations of the number of particles in each part?
+### Summary
 
-### Project [Porosity of materials](https://en.wikipedia.org/wiki/Porosity)
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-A simple model of a porous rock can be imagined by placing a series of overlapping spheres at random into a container of fixed volume $V$. The spheres represent the rock and the space between the spheres represents the pores. If we write the volume of the sphere as $v$, it can be shown that the fraction of the space between the spheres, or the porosity $\phi$, is $\phi =e^{-Nv/V}$, where $N$ is the number of spheres.
+* - idea
+  - key equation
+  - what it says
+* - probability by counting
+  - $P(A) = \dfrac{n(A)}{n(\Omega)}$
+  - for equally likely microstates, a probability is a fraction of the sample space
+* - addition rule
+  - $P(A_1 \cup A_2) = P(A_1) + P(A_2)$
+  - exclusive events: probabilities add
+* - product rule
+  - $P(A_1 \cap A_2) = P(A_1)\,P(A_2)$
+  - independent events: probabilities multiply; all $N$ atoms on the left has $P = 2^{-N}$
+* - Bayes' theorem
+  - $P(A|B) = \dfrac{P(B|A)\,P(A)}{P(B)}$
+  - turns one conditional probability into the other; the prior matters
+* - two-state counting
+  - $W(N, n) = \dfrac{N!}{n!\,(N - n)!}$
+  - microstates of a macrostate; the even split dominates, with spread $1/(2\sqrt{N})$
+* - many-state counting
+  - $W = \dfrac{N!}{n_1!\,n_2!\cdots n_m!}$
+  - the more even the occupations, the more microstates
+* - Stirling
+  - $\ln N! \approx N\ln N - N$
+  - makes $\ln W$ a smooth function of the occupations
+:::
 
-For simplicity, consider a 2D system (e.g. $v=\frac{1}{4}\pi d^2$, see [wiki](https://en.wikipedia.org/wiki/Area_of_a_circle) if you forgot the formula).
-Place disks of $d=1$ at uniformly random positions in a square box. The disks can overlap. Divide the box into square cells, each of which has an edge length equal to the diameter of the disks. Find the probability of having 0, 1, 2, or 3 disks in a cell for $\phi$ = 0.03, 0.1, and 0.5.
+The next lecture turns outcomes into numbers, **random variables**, and asks for their averages and spreads.
 
-> Before simulating, predict the answer: for randomly placed disks the number per cell should follow a Poisson distribution. With what mean? Compare the prediction with the counts.
-> Random disk placement is also used to evaluate the porosity of materials, see [R Shkarin, et al Plos Comp Bio 2019](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0215137&type=printable)
+### Problems
+
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: Coins and dice
+
+(a) A coin is flipped 10 times. What is the probability of exactly 4 heads? (b) Of the particular sequence HHHTTTHHHT? (c) A die is thrown 10 times. What is the probability that a 6 never comes up? (d) A die is thrown 3 times. What is the probability that the faces add up to 7?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Each of the $2^{10} = 1024$ sequences is equally likely, and $W(10, 4) = 210$ of them have 4 heads: $P = 210/1024 = 0.205$.
+
+(b) One sequence out of 1024: $P = 2^{-10} = 9.8\times 10^{-4}$. Any particular sequence, even HTHTHTHTHT, is this unlikely. "4 heads" is a macrostate; a sequence is a microstate.
+
+(c) Each throw misses the 6 with probability $5/6$, independently: $P = (5/6)^{10} = 0.16$.
+
+(d) There are $6^3 = 216$ outcomes. The triples with sum 7 are the permutations of (1, 1, 5), (1, 2, 4), (1, 3, 3) and (2, 2, 3): $3 + 6 + 3 + 3 = 15$ outcomes, so $P = 15/216 = 0.069$.
+:::
+
+#### Problem 2: Picking spins
+
+A small magnetic cluster has 100 atoms, 10 of them with spin down. Ten atoms are chosen at random. What is the probability that all ten have spin up?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+All choices of 10 atoms out of 100 are equally likely: $n(\Omega) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
+
+$$
+P = \frac{\binom{90}{10}}{\binom{100}{10}} = \frac{90!\,90!}{80!\,100!} = 0.33
+$$
+
+The same number is the product of ten factors, $\frac{90}{100}\cdot\frac{89}{99}\cdots\frac{81}{91}$, one for each atom picked without putting it back.
+:::
+
+#### Problem 3: Ligands on a protein
+
+A protein has 6 identical binding sites. (a) In how many ways can 2 ligand molecules be bound? (b) A receptor with 10 sites binds 3 molecules of ligand A and 2 of ligand B, one molecule per site. How many microstates does this macrostate have? (c) If every arrangement of the 5 molecules on the 10 sites is equally likely, what is the probability that the A molecules occupy sites 1, 2 and 3?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Choose 2 of the 6 sites: $W = \binom{6}{2} = 15$.
+
+(b) Three groups: 3 sites with A, 2 with B, 5 empty. $W = \dfrac{10!}{3!\,2!\,5!} = 2520$.
+
+(c) With A on sites 1 to 3, the two B molecules go on 2 of the 7 remaining sites: $\binom{7}{2} = 21$ microstates. $P = 21/2520 = 1/120$, which is also $1/\binom{10}{3}$: the B molecules do not affect where the A molecules are.
+:::
+
+#### Problem 4: Testing twice
+
+A person who tested positive in the Example above takes a second, independent test of the same accuracy, and it is positive again. (a) What is the probability now that the person has the cancer? (b) How many positive tests in a row are needed before the probability exceeds 99%?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) After the first test the probability is $0.083$. It becomes the prior for the second test:
+
+$$
+P(X|{+}{+}) = \frac{0.9 \times 0.083}{0.9 \times 0.083 + 0.1 \times 0.917} = 0.45
+$$
+
+The same number follows from treating the two results as one piece of data with $P({+}{+}|X) = 0.81$ and $P({+}{+}|\bar{X}) = 0.01$, which shows that updating one test at a time is consistent.
+
+(b) Each positive test multiplies the odds $P(X)/P(\bar{X})$ by $0.9/0.1 = 9$. The odds start at $1/99$, and 99% means odds of 99, so $9^k \ge 99^2$, that is $k \ge 4.2$: five positive tests.
+:::
+
+#### Problem 5: Density fluctuations in a gas
+
+A volume $V$ holds $N$ molecules of a dilute gas, so that each molecule is placed independently of the others. Divide the volume into two parts, $V_1$ and $V_2 = V - V_1$. (a) What is the probability $p$ that a given molecule is in $V_1$? (b) What is the probability that $N_1$ molecules are in $V_1$ and $N_2 = N - N_1$ in $V_2$? (c) What is the average number of molecules in $V_1$? (d) Show that the relative fluctuation $\sigma_{N_1}/\langle N_1\rangle$ shrinks as $1/\sqrt{N}$, and evaluate it for $V_1 = 1\ \mu\text{m}^3$ of air at room conditions.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) The molecule is equally likely to be anywhere in $V$, so $p = V_1/V$.
+
+(b) Choose which $N_1$ molecules are in $V_1$, then multiply the probabilities of independent molecules:
+
+$$
+P(N_1) = \frac{N!}{N_1!\,N_2!}\,p^{N_1}(1 - p)^{N_2}
+$$
+
+For $p = 1/2$ this is $W(N, N_1)/2^N$, the result of the lecture.
+
+(c) Each molecule contributes $p$ on average, so $\langle N_1\rangle = Np$.
+
+(d) The variance of this binomial distribution is $\sigma_{N_1}^2 = Np(1 - p)$ (derived in Lecture 1.2), so
+
+$$
+\frac{\sigma_{N_1}}{\langle N_1\rangle} = \sqrt{\frac{1 - p}{Np}} \;\propto\; \frac{1}{\sqrt{N}}
+$$
+
+Air at 1 atm and 298 K has $P/k_BT = 2.5\times 10^{25}$ molecules per m$^3$, so $1\ \mu\text{m}^3 = 10^{-18}$ m$^3$ holds on average $2.5\times 10^{7}$ molecules. With $p \ll 1$ the relative fluctuation is $1/\sqrt{\langle N_1\rangle} = 2\times 10^{-4}$: even a volume the size of a bacterium has a density fixed to 0.02%.
+:::
+
+#### Problem 6: The entropy of mixing, previewed
+
+(a) Use $\ln N! \approx N\ln N - N$ to show that for large $N$
+
+$$
+\ln W(N, n) \approx -N\left[x\ln x + (1 - x)\ln(1 - x)\right], \qquad x = \frac{n}{N}
+$$
+
+(b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $W$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.5 as the entropy of a two-state system.
+
+#### Problem 7: Restriction sites in a genome
+
+The restriction enzyme EcoRI cuts DNA at the six-base sequence GAATTC. Treat a genome as a random sequence in which each of the four bases appears with probability $1/4$ at each position, independently. (a) What is the probability that the site begins at a given position? (b) How many sites do you expect in the 4.6 million base pairs of the *E. coli* genome, counting one strand? (c) What is the average length of the fragments the enzyme produces? (d) Name one reason why a real genome might not follow this estimate.
+
+#### Problem 8: Project: porosity of a material
+
+A simple model of a porous rock places overlapping disks at random in a box: the disks are the rock and the space between them the pores. For disks of area $v$ in a box of area $V$, the porosity (the fraction of the box not covered) is $\phi = e^{-Nv/V}$.
+
+Place $N$ disks of diameter $d = 1$ at uniformly random positions in a square box. Divide the box into square cells of side $d$. Find the probability of having 0, 1, 2 or 3 disk centers in a cell for $\phi = 0.03$, 0.1 and 0.5. Before simulating, predict the answer: for points placed at random the number in a cell follows a Poisson distribution (Lecture 1.2). With what mean? Compare the prediction with your counts. Random disk placement is used to model real porous materials; see [R. Shkarin *et al.*, PLoS ONE 2019](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0215137).
