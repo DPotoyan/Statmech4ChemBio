@@ -69,7 +69,7 @@ lectures instead of repeating them.
   those lectures. Problems 1 to 5 stay
   as worked examples and are never assigned.
 - **Top Hat quiz** for every lecture: 8 multiple-choice questions written alongside the page and deck, kept out of
-  this public repo in `~/Dropbox/Teaching/Chem5360_StatMech/Quiz/` (`mN-quiz-<slug>.txt`, built to a QTI zip with
+  this public repo in `~/Dropbox/Teaching/Chem5630_StatMech/Quiz/` (`mN-quiz-<slug>.txt`, built to a QTI zip with
   `make_qti.py`; format and rules in that folder's README). A lecture is finished when its page, deck and quiz
   exist. Quiz questions must not repeat the page's solved problems or the homework.
 
