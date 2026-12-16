@@ -31,8 +31,9 @@ Order of a page:
 5. Sections as `###`, subsections as `####`. Each section: short prose, then at most one `:::{important}` box.
 6. `### Summary`: a `list-table` (widths 22 38 40) with columns idea, key equation, what it says; one row per
    `important` box, copying its equation. Then one sentence that hands over to the next lecture.
-7. `### Problems`: 6 to 8, `#### Problem N: Title`, about half solved and half open. Mix derivations, numbers and a
-   chemistry or biology application; end with a project when there is one.
+7. `### Problems`: 8 of them, `#### Problem N: Title`, opened by one line saying which are solved. Problems 1 to 5
+   carry worked solutions (dropdown `solution` cards); problems 6 to 8 are open, for class and homework, with the
+   last one a project when there is one. Mix derivations, numbers and chemistry or biology applications.
 
 Boxes, one meaning each:
 

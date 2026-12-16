@@ -226,7 +226,7 @@ The widget repeats the count with your own numbers. Lower the prevalence and the
 ```
 
 - **The prior matters as much as the test.** At a prevalence of 50% the same test gives a posterior of 90%.
-- **A second positive test helps a lot.** The prior is now 8.3%, and the posterior climbs to 45% (Problem 3).
+- **A second positive test helps a lot.** The prior is now 8.3%, and the posterior climbs to 45% (Problem 4).
 
 :::{tip} **Going further: prior, likelihood and posterior**
 :class: dropdown
@@ -445,6 +445,8 @@ The next lecture turns outcomes into numbers, **random variables**, and asks for
 
 ### Problems
 
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
 #### Problem 1: Coins and dice
 
 (a) A coin is flipped 10 times. What is the probability of exactly 4 heads? (b) Of the particular sequence HHHTTTHHHT? (c) A die is thrown 10 times. What is the probability that a 6 never comes up? (d) A die is thrown 3 times. What is the probability that the faces add up to 7?
@@ -461,11 +463,37 @@ The next lecture turns outcomes into numbers, **random variables**, and asks for
 (d) There are $6^3 = 216$ outcomes. The triples with sum 7 are the permutations of (1, 1, 5), (1, 2, 4), (1, 3, 3) and (2, 2, 3): $3 + 6 + 3 + 3 = 15$ outcomes, so $P = 15/216 = 0.069$.
 :::
 
-#### Problem 2: Density fluctuations in a gas
+#### Problem 2: Picking spins
 
-A volume $V$ holds $N$ molecules of a dilute gas, so that each molecule is placed independently of the others. Divide the volume into two parts, $V_1$ and $V_2 = V - V_1$. (a) What is the probability $p$ that a given molecule is in $V_1$? (b) What is the probability that $N_1$ molecules are in $V_1$ and $N_2 = N - N_1$ in $V_2$? (c) What is the average number of molecules in $V_1$? (d) Show that the relative fluctuation $\sigma_{N_1}/\langle N_1\rangle$ shrinks as $1/\sqrt{N}$, and evaluate it for $V_1 = 1\ \mu\text{m}^3$ of air at room conditions.
+A small magnetic cluster has 100 atoms, 10 of them with spin down. Ten atoms are chosen at random. What is the probability that all ten have spin up?
 
-#### Problem 3: Testing twice
+:::{admonition} **Solution**
+:class: dropdown solution
+
+All choices of 10 atoms out of 100 are equally likely: $n(\Omega) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
+
+$$
+P = \frac{\binom{90}{10}}{\binom{100}{10}} = \frac{90!\,90!}{80!\,100!} = 0.33
+$$
+
+The same number is the product of ten factors, $\frac{90}{100}\cdot\frac{89}{99}\cdots\frac{81}{91}$, one for each atom picked without putting it back.
+:::
+
+#### Problem 3: Ligands on a protein
+
+A protein has 6 identical binding sites. (a) In how many ways can 2 ligand molecules be bound? (b) A receptor with 10 sites binds 3 molecules of ligand A and 2 of ligand B, one molecule per site. How many microstates does this macrostate have? (c) If every arrangement of the 5 molecules on the 10 sites is equally likely, what is the probability that the A molecules occupy sites 1, 2 and 3?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Choose 2 of the 6 sites: $W = \binom{6}{2} = 15$.
+
+(b) Three groups: 3 sites with A, 2 with B, 5 empty. $W = \dfrac{10!}{3!\,2!\,5!} = 2520$.
+
+(c) With A on sites 1 to 3, the two B molecules go on 2 of the 7 remaining sites: $\binom{7}{2} = 21$ microstates. $P = 21/2520 = 1/120$, which is also $1/\binom{10}{3}$: the B molecules do not affect where the A molecules are.
+:::
+
+#### Problem 4: Testing twice
 
 A person who tested positive in the Example above takes a second, independent test of the same accuracy, and it is positive again. (a) What is the probability now that the person has the cancer? (b) How many positive tests in a row are needed before the probability exceeds 99%?
 
@@ -483,21 +511,35 @@ The same number follows from treating the two results as one piece of data with 
 (b) Each positive test multiplies the odds $P(X)/P(\bar{X})$ by $0.9/0.1 = 9$. The odds start at $1/99$, and 99% means odds of 99, so $9^k \ge 99^2$, that is $k \ge 4.2$: five positive tests.
 :::
 
-#### Problem 4: Ligands on a protein
+#### Problem 5: Density fluctuations in a gas
 
-A protein has 6 identical binding sites. (a) In how many ways can 2 ligand molecules be bound? (b) A receptor with 10 sites binds 3 molecules of ligand A and 2 of ligand B, one molecule per site. How many microstates does this macrostate have? (c) If every arrangement of the 5 molecules on the 10 sites is equally likely, what is the probability that the A molecules occupy sites 1, 2 and 3?
+A volume $V$ holds $N$ molecules of a dilute gas, so that each molecule is placed independently of the others. Divide the volume into two parts, $V_1$ and $V_2 = V - V_1$. (a) What is the probability $p$ that a given molecule is in $V_1$? (b) What is the probability that $N_1$ molecules are in $V_1$ and $N_2 = N - N_1$ in $V_2$? (c) What is the average number of molecules in $V_1$? (d) Show that the relative fluctuation $\sigma_{N_1}/\langle N_1\rangle$ shrinks as $1/\sqrt{N}$, and evaluate it for $V_1 = 1\ \mu\text{m}^3$ of air at room conditions.
 
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) Choose 2 of the 6 sites: $W = \binom{6}{2} = 15$.
+(a) The molecule is equally likely to be anywhere in $V$, so $p = V_1/V$.
 
-(b) Three groups: 3 sites with A, 2 with B, 5 empty. $W = \dfrac{10!}{3!\,2!\,5!} = 2520$.
+(b) Choose which $N_1$ molecules are in $V_1$, then multiply the probabilities of independent molecules:
 
-(c) With A on sites 1 to 3, the two B molecules go on 2 of the 7 remaining sites: $\binom{7}{2} = 21$ microstates. $P = 21/2520 = 1/120$, which is also $1/\binom{10}{3}$: the B molecules do not affect where the A molecules are.
+$$
+P(N_1) = \frac{N!}{N_1!\,N_2!}\,p^{N_1}(1 - p)^{N_2}
+$$
+
+For $p = 1/2$ this is $W(N, N_1)/2^N$, the result of the lecture.
+
+(c) Each molecule contributes $p$ on average, so $\langle N_1\rangle = Np$.
+
+(d) The variance of this binomial distribution is $\sigma_{N_1}^2 = Np(1 - p)$ (derived in Lecture 1.2), so
+
+$$
+\frac{\sigma_{N_1}}{\langle N_1\rangle} = \sqrt{\frac{1 - p}{Np}} \;\propto\; \frac{1}{\sqrt{N}}
+$$
+
+Air at 1 atm and 298 K has $P/k_BT = 2.5\times 10^{25}$ molecules per m$^3$, so $1\ \mu\text{m}^3 = 10^{-18}$ m$^3$ holds on average $2.5\times 10^{7}$ molecules. With $p \ll 1$ the relative fluctuation is $1/\sqrt{\langle N_1\rangle} = 2\times 10^{-4}$: even a volume the size of a bacterium has a density fixed to 0.02%.
 :::
 
-#### Problem 5: The entropy of mixing, previewed
+#### Problem 6: The entropy of mixing, previewed
 
 (a) Use $\ln N! \approx N\ln N - N$ to show that for large $N$
 
@@ -506,22 +548,6 @@ $$
 $$
 
 (b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $W$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.5 as the entropy of a two-state system.
-
-#### Problem 6: Picking spins
-
-A small magnetic cluster has 100 atoms, 10 of them with spin down. Ten atoms are chosen at random. What is the probability that all ten have spin up?
-
-:::{admonition} **Solution**
-:class: dropdown solution
-
-All choices of 10 atoms out of 100 are equally likely: $n(\Omega) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
-
-$$
-P = \frac{\binom{90}{10}}{\binom{100}{10}} = \frac{90!\,90!}{80!\,100!} = 0.33
-$$
-
-The same number is the product of ten factors, $\frac{90}{100}\cdot\frac{89}{99}\cdots\frac{81}{91}$, one for each atom picked without putting it back.
-:::
 
 #### Problem 7: Restriction sites in a genome
 
