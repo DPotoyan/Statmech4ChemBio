@@ -65,7 +65,8 @@ lectures instead of repeating them.
 ## Course rhythm: quizzes and homework
 
 - Class meets Monday and Wednesday, 1:40 to 3:00 pm. Homework is due every Monday.
-- **Homework** for a week is drawn from the open problems (6 to 8) of that week's lectures. Problems 1 to 5 stay
+- **Homework** due Monday covers the material of the week before, drawn from the open problems (6 to 8) of
+  those lectures. Problems 1 to 5 stay
   as worked examples and are never assigned.
 - **Top Hat quiz** for every lecture: 8 multiple-choice questions written alongside the page and deck, kept out of
   this public repo in `~/Dropbox/Teaching/Chem5360_StatMech/Quiz/` (`mN-quiz-<slug>.txt`, built to a QTI zip with
