@@ -62,6 +62,16 @@ screen, model keys documented in the header, a status readout and a note).
 Writing: plain sentences, no em dashes, define a term in bold where it first appears, link back to earlier
 lectures instead of repeating them.
 
+## Course rhythm: quizzes and homework
+
+- Class meets Monday and Wednesday, 1:40 to 3:00 pm. Homework is due every Monday.
+- **Homework** for a week is drawn from the open problems (6 to 8) of that week's lectures. Problems 1 to 5 stay
+  as worked examples and are never assigned.
+- **Top Hat quiz** for every lecture: 8 multiple-choice questions written alongside the page and deck, kept out of
+  this public repo in `~/Dropbox/Teaching/Chem5360_StatMech/Quiz/` (`mN-quiz-<slug>.txt`, built to a QTI zip with
+  `make_qti.py`; format and rules in that folder's README). A lecture is finished when its page, deck and quiz
+  exist. Quiz questions must not repeat the page's solved problems or the homework.
+
 ## The slide deck
 
 A deck is a distillation of the page, in the page's order, not the page pasted onto slides.
