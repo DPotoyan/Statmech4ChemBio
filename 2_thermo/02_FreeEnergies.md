@@ -4,269 +4,378 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Thermodynamic Potentials
+# Maximum Entropy, Stability and Free Energies
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/2_thermo/02_FreeEnergies.html)
 
-:::{admonition} **What you will learn**
+```{code-cell} python
+:tags: [remove-cell]
+# synced: style
+import numpy as np
+import matplotlib.pyplot as plt
 
-- The **Reversible Work Theorem** states that the **minimum work required** to take a system from an initial to a final state is given by a **reversible process**.
-- **Thermodynamic potentials**, such as **internal energy**, **Helmholtz free energy**, **Gibbs free energy**, **enthalpy**, and **grand potential**, are obtained via **Legendre transformations** of the energy.
-- These potentials are crucial for analyzing thermodynamic systems under different constraints, such as:
-  - **Constant temperature and volume** → Helmholtz free energy $F$
-  - **Constant temperature and pressure** → Gibbs free energy $G$
-- The **Second Law of Thermodynamics**, when expressed in terms of free energy, states that **spontaneous processes decrease the free energy of the system**.
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
+```
 
-:::
+:::{note} **What you need to know**
 
-## Reversible Work Theorem
-
-- Consider two processes between the **same initial and final states**, in contact with a heat bath at temperature $T$.
-- One process is **irreversible**, the other is **reversible**. Since both have the same energy change,
-
-$$
-dE =  \delta W+ \delta Q = \delta W_{rev} + \delta Q_{rev}
-$$
-
-- Since $\delta Q_{rev} = TdS$, we can rewrite the work in terms of the reversible work:
-
-$$
-\delta W  = \delta W_{rev} +  TdS - \delta Q
-$$
-
-- Using the Clausius inequality $TdS-\delta Q\geq 0$ we arrive at the relationship between irreversible and reversible work
-
-$$
-\delta W \geq  \delta W_{\text{rev}}
-$$
-
-:::{figure} ./figs/polymer.png
-:width: 500px
-:align: center
-
-Reversible and irreversible pulling of a chain molecule with a linear force-extension equation of state. The minimum work is achieved by reversible pulling and is equal to the free energy difference.
-:::
-
-- Thus, the **minimum work required** for a transformation at constant $T$ is given by the **reversible work**.
-- For example, in a chain molecule with a linear force-extension equation of state, the work, equal to the area under the force-extension curve, is minimized when the force just suffices to induce the transition.
-- Writing the reversible work in terms of the change of energy and heat, $\delta W_{rev} = dE-TdS$, we see that at $T=const$ the work is bounded by a full differential
-
-$$
-\delta W \geq dE - TdS  = d(E-TS)
-$$
-
-- We call the quantity $F=E-TS$ the **Helmholtz free energy**. The free energy difference is the **minimum amount of work** that needs to be done on the system to go from equilibrium state A to B.
-
-$$
-W \geq \Delta F
-$$
-
-- If instead it is the system that is doing work on the environment, $W<0$, then the Helmholtz free energy can be seen as the **maximum amount of energy available to do work** in going from equilibrium state A to B.
-
-$$|\Delta F| \geq |W|$$
-
-:::{important} **Reversible Work Theorem**
-
-$$
-W \geq W_{rev} = \Delta F
-$$
+- When an internal constraint is released in an isolated system, the system settles where its entropy is **maximal** over the freed internal variable $\xi$. At the maximum, **temperature, pressure and chemical potential are equal** throughout.
+- Extensivity gives the **Euler relation** $E = TS - pV + \mu N$ and the **Gibbs–Duhem relation** $S\,dT - V\,dp + N\,d\mu = 0$: the intensive variables are not independent.
+- The entropy is a **concave** function of the extensive variables. Concavity makes equilibrium **stable** and forces $C_V > 0$: a part that gains energy gets hotter and gives it back (Le Chatelier).
+- At constant temperature the work done on a system is at least the change of its **Helmholtz free energy**, $W \geq \Delta F$ with $F = E - TS$: the **reversible work theorem**. The excess is dissipated as heat into the bath.
+- With no work possible, $F$ can only fall: at fixed $T$ and $V$ equilibrium is the **minimum of $F$**, and at fixed $T$ and $p$ the **minimum of $G = E - TS + pV$**. Minimizing a free energy is maximizing the entropy of system plus bath.
+- A **Legendre transform**, $\Phi = E - \sum_i f_iX_i$, trades an extensive variable for its conjugate intensive one without losing information. It turns $E(S, V, N)$ into $H$, $F$, $G$ and $\Omega$, and geometrically it stores a convex curve as the family of its tangents.
 
 :::
 
-## Free Energy Minimization Principle
+### Releasing a constraint
 
-- When no work is done, $W=0$, which happens when the volume and temperature are fixed:
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_partition
+E_tot = 80.0                                           # J, shared by A and B
+cA, cB = (3 * 9e-6) ** (1 / 3), (2 * 4e-6) ** (1 / 3)  # S = (N V E)^(1/3): (N V)^(1/3) for each system
+X = np.linspace(0.02, 0.98, 400)                       # fraction of the energy in A
+SA, SB = cA * (E_tot * X) ** (1 / 3), cB * (E_tot * (1 - X)) ** (1 / 3)
+invTA = cA / 3 * (E_tot * X) ** (-2 / 3)               # 1/T = dS/dE
+invTB = cB / 3 * (E_tot * (1 - X)) ** (-2 / 3)
+Xeq = 1 / (1 + (cB / cA) ** 1.5)                       # where the two slopes are equal
+
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"wspace": 0.32})
+ax.plot(X, SA, color=GRAY, lw=1.8); ax.plot(X, SB, color=ORANGE, lw=1.8); ax.plot(X, SA + SB, color=TEAL, lw=2.8)
+ax.axvline(Xeq, color=CARDINAL, lw=1.4, ls="--")
+ax.plot(Xeq, cA * (E_tot * Xeq) ** (1 / 3) + cB * (E_tot * (1 - Xeq)) ** (1 / 3), "o", color=CARDINAL, ms=8)
+ax.text(0.05, 0.205, "$S_A + S_B$", color=TEAL, fontsize=13)
+ax.text(0.72, 0.10, "$S_A$", color=GRAY, fontsize=13); ax.text(0.06, 0.055, "$S_B$", color=ORANGE, fontsize=13)
+ax.set_xlabel(r"fraction of the energy in A, $E_A/E$"); ax.set_ylabel("entropy")
+ax.set_ylim(0, 0.24)
+
+bx.plot(X, invTA, color=GRAY, lw=1.8); bx.plot(X, invTB, color=ORANGE, lw=1.8)
+bx.axvline(Xeq, color=CARDINAL, lw=1.4, ls="--")
+bx.text(0.08, 0.0042, "$1/T_A$", color=GRAY, fontsize=13); bx.text(0.80, 0.0042, "$1/T_B$", color=ORANGE, fontsize=13)
+bx.text(Xeq - 0.02, 0.0050, f"equal at {Xeq:.3f}", color=CARDINAL, fontsize=12.5, ha="right")
+bx.set_xlabel(r"fraction of the energy in A, $E_A/E$"); bx.set_ylabel(r"$1/T = \partial S/\partial E$")
+bx.set_ylim(0, 0.0055)
+plt.show()
+```
+
+Fig. Two systems with the fundamental equation $S = (NVE)^{1/3}$ share 80 J through a wall that has just started to conduct heat (the Example below). Left: the entropy of each (gray, orange) and of the pair (teal) against the share of the energy held by A. Right: the slopes $1/T_A$ and $1/T_B$.
+
+- **The pair settles at the top of the teal curve.** Any other split has less entropy, so once energy can flow, it flows there and stays.
+- **The top is where the slopes are equal.** At the maximum $\partial S_A/\partial E_A = \partial S_B/\partial E_B$, which is $T_A = T_B$. Left of it A is colder, and energy flowing into A raises the total entropy.
+
+Lecture 2.1 built the entropy and showed that, without heat, it can only grow. This lecture asks what that implies:
+
+- **Where does a system end up when a constraint is released?** At the maximum of its entropy, with equal temperatures, pressures and chemical potentials.
+- **Why does it stay there?** Because the entropy is concave, and concavity makes heat capacities positive.
+- **What do we do when the laboratory fixes $T$ and $p$ instead of $E$ and $V$?** Fold the bath into the system's own bookkeeping, and the entropy maximum becomes a free energy minimum.
+
+### Maximum entropy
+
+#### The entropy maximization principle
+
+Consider an isolated system with an **internal constraint**: an insulating wall between two halves, a wall that cannot move, a membrane that lets no molecules through, a reaction held back by the absence of a catalyst. Each constraint fixes an **internal variable** $\xi$: the energy of one half, its volume, its number of molecules, the extent of the reaction. Release the constraint and $\xi$ is free to change while $E$ and the work coordinates $\mathbf{X}$ of the whole stay fixed. By the second law the entropy can only grow, so the system ends at the largest entropy it can reach.
+
+:::{important} **Entropy maximization principle**
 
 $$
-dF_{V,T} \leq 0
+\xi^{eq} = \arg\max_{\xi}\; S(E, \mathbf{X}; \xi)
 $$
 
-- Thus, at fixed $T$ and $V$, equilibrium is achieved when the **free energy is at its minimum**.
-
-:::{important} **Free Energy Minimization Principle**
-
-- The state of equilibrium is found via **free energy minimization** over the unconstrained extensive variables $X_1, X_2, \dots$
-
-$$
-\min_X F(X_1, X_2, \dots)  \rightarrow X^{eq}_1, X^{eq}_2, \dots
-$$
-
+- $\xi$: an internal variable, free once its constraint is released, with the total $E$ and $\mathbf{X}$ fixed.
+- A real process can only raise $S$. A state is a stable equilibrium if every **virtual displacement** $\delta\xi$ lowers the entropy, $(\Delta S)_{E,\mathbf{X}} \leq 0$, so no spontaneous change is possible.
+- The maximum principle is the macroscopic shadow of MaxEnt (Lecture 1.5): the equilibrium state is the one with the most microstates.
 :::
 
-:::{tip} **Free Energy and the System-Centric Perspective**
+#### Equilibrium conditions
+
+Let two parts, I and II, exchange energy, volume and molecules, with $E = E_I + E_{II}$, $V = V_I + V_{II}$ and $N = N_I + N_{II}$ fixed. The entropies add, and the Gibbs relation in entropy form gives the change of the total for a small transfer to part I:
+
+$$
+\delta S = \left(\frac{1}{T_I} - \frac{1}{T_{II}}\right)\delta E_I + \left(\frac{p_I}{T_I} - \frac{p_{II}}{T_{II}}\right)\delta V_I - \left(\frac{\mu_I}{T_I} - \frac{\mu_{II}}{T_{II}}\right)\delta N_I
+$$
+
+At the maximum $\delta S = 0$ for every independent transfer, so each bracket vanishes.
+
+:::{important} **Conditions of equilibrium**
+
+$$
+T_I = T_{II}, \qquad p_I = p_{II}, \qquad \mu_I = \mu_{II}
+$$
+
+- A wall that conducts heat equalizes $T$; a movable wall equalizes $p$; a permeable membrane equalizes $\mu$ for each species that crosses it.
+- Away from equilibrium, $\delta S > 0$ fixes the direction of the flows: energy goes to the colder part, volume to the part at higher pressure, molecules to the part with lower $\mu/T$.
+- Chemical potential plays for molecules the role temperature plays for energy. A reaction is the same story with $\xi$ the extent of reaction (Lecture 2.3).
+:::
+
+:::{note} **Example: who gets the energy?**
+
+Two systems, A and B, each obey $S = (NVE)^{1/3}$ in SI units. A has $V_A = 9\times 10^{-6}$ m$^3$ and $N_A = 3$ mol, B has $V_B = 4\times 10^{-6}$ m$^3$ and $N_B = 2$ mol. Together they hold $E_A + E_B = 80$ J. The wall between them starts to conduct heat. How is the energy shared at equilibrium?
+
+**Solution.** Write $X = E_A/80$ J. The total entropy is
+
+$$
+S(X) = (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
+$$
+
+Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. This is the point where the curves of $1/T_A$ and $1/T_B$ cross in the figure.
+:::
+
+:::{tip} **Going further: the energy minimum principle**
 :class: dropdown
 
-- In thermodynamics, a system in contact with a thermal reservoir undergoes energy exchange, affecting both the system's entropy $S$ and the reservoir's entropy $S_{\text{res}}$. Directly tracking these changes can be cumbersome. The free energy circumvents this issue by encapsulating the reservoir's effects into a single function.
-
-- Consider the total entropy change in an isothermal process at temperature $T$:
-
-$$
-\Delta S_{\text{total}} = \Delta S + \Delta S_{\text{res}} \geq 0
-$$
-
-- Since the heat received by the system is $Q = \Delta E - W$, where $E$ is the internal energy and $W$ is the work done on the system, the reservoir's entropy change is:
-
-$$
-\Delta S_{\text{res}} = -\frac{Q}{T} = -\frac{\Delta E - W}{T}
-$$
-
-- Thus, the total entropy change can be rewritten as:
-
-$$
-T \Delta S_{\text{total}} = T\Delta S - \Delta E + W
-$$
-
-- With the Helmholtz free energy $F = E - TS$, we arrive at:
-
-$$
-T \Delta S_{\text{total}} =  W - \Delta F \geq 0
-$$
-
-- This is the reversible work theorem: the work we do on the system goes into the free energy change, and the rest is dissipated
-
-$$
-\Delta F \leq W
-$$
-
-- For spontaneous processes at constant $T$ and volume ($W = 0$), this simplifies to:
-
-$$
-\Delta F \leq 0
-$$
-
-- Minimizing $F$ therefore governs equilibrium and spontaneous evolution. The key advantage is that we focus only on the system's free energy $F$, avoiding explicit tracking of the entropy changes in the reservoir.
+The entropy maximum at fixed energy has a twin: the **energy minimum at fixed entropy**. Suppose $\xi$ is displaced from $\xi^{eq}$ to $\xi'$ at fixed $E$. The entropy drops, $S(E, \xi') < S(E, \xi^{eq})$. Since $S$ grows with $E$, the displaced state can be brought back to the original entropy only by raising its energy to some $E' > E$, with $S(E', \xi') = S(E, \xi^{eq})$. So among all states with this entropy, the equilibrium one has the lowest energy. This is the form used in mechanics, where entropy plays no role and a ball rolls to the bottom of the bowl, and it is the starting point of the free energies below.
 :::
 
-## Free Energies and Legendre Transforms
+### Euler and Gibbs–Duhem relations
 
-- The internal energy $E(S, V, N)$ is a natural function of **extensive** variables; equilibrium corresponds to **minimizing $E$**.
-- In practice, it is often more convenient to control **intensive variables** (e.g., $T$, $P$) rather than extensive ones.
-- **Legendre transforms** let us trade extensive variables for their conjugate intensive counterparts, yielding new thermodynamic potentials called **free energies**:
+Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone.
 
-$$
-E(S, V, N) \;\rightarrow\; F(T, V, N) \qquad \text{(Helmholtz Free Energy)}
-$$
+:::{important} **Euler and Gibbs–Duhem relations**
 
 $$
-E(S, V, N) \;\rightarrow\; G(T, P, N) \qquad \text{(Gibbs Free Energy)}
+E = TS - pV + \mu N \qquad\qquad S\,dT - V\,dp + N\,d\mu = 0
 $$
 
-$$
-E(S, V, N) \;\rightarrow\; \Omega(T, V, \mu) \qquad \text{(Grand Potential)}
-$$
-
-- Each free energy remains **convex in the extensive variables that were not transformed**, so equilibrium is still found by **minimization**.
-- The transform is **invertible**, so each free energy carries **the same information as $E$**, expressed in experimentally accessible variables.
-
-:::{important} **General Procedure of the Legendre Transform in Thermodynamics**
-
-Start from the first law written in terms of conjugate pairs $(X_i,\, f_i)$:
-
-$$
-dE = \sum_i f_i \, dX_i
-$$
-
-To replace a chosen set of extensive variables $\{X_i\}$ with their intensive conjugates $\{f_i\}$, define a **new thermodynamic potential**:
-
-$$
-\Phi \;=\; E - \sum_i f_i X_i
-$$
-
-Differentiating $\Phi$ and substituting $dE$:
-
-$$
-d\Phi = dE - \sum_i \bigl(f_i \, dX_i + X_i \, df_i\bigr) = -\sum_i X_i \, df_i
-$$
-
-The $f_i \, dX_i$ terms cancel exactly, so $\Phi$ depends on the transformed variables **only through the intensive** $\{f_i\}$. This makes it the natural potential for systems where those intensities are held fixed experimentally.
-
+- **Euler**: the energy is the sum of each extensive variable times its conjugate. It holds only for extensive systems.
+- **Gibbs–Duhem**: $T$, $p$ and $\mu$ cannot be changed independently. For one component, $d\mu = -s\,dT + v\,dp$, with $s = S/N$ and $v = V/N$.
+- Two intensive variables fix the third: this is why a one-component phase diagram can be drawn in the $(T, p)$ plane.
 :::
 
-### Helmholtz free energy
+:::{note} **Example: the chemical potential of an ideal gas**
+
+Use the Gibbs–Duhem relation to find how the chemical potential of an ideal gas depends on its pressure at constant temperature.
+
+**Solution.** At fixed $T$, $d\mu = v\,dp = (k_BT/p)\,dp$. Integrating from a reference pressure $p^\circ$:
 
 $$
-E(N, V, S) \rightarrow E - T\cdot S = F(N, V, T)
+\mu(T, p) = \mu^\circ(T) + k_BT\ln\frac{p}{p^\circ}
 $$
 
-- Energy and entropy are now expressed in terms of the temperature $T=\frac{\partial E}{\partial S}$
-
-$$dF = dE -d(TS) = dE - TdS - SdT$$
-
-$$dF = -SdT - pdV + \mu dN$$
-
-### Gibbs free energy
-
-$$E(N, V, S) \rightarrow E - T\cdot S + p\cdot V = G(N, p, T)$$
-
-- Energy, entropy and volume are now expressed in terms of the temperature $T=\frac{\partial E}{\partial S}$ and the pressure $p=-\frac{\partial E}{\partial V}$
-
-$$dG = dE -d(TS) + d(pV) = dE - TdS - SdT + pdV + Vdp$$
-
-$$dG = -SdT + Vdp + \mu dN$$
-
-### The potentials side by side
-
-| Potential | Definition | Natural variables | Differential |
-|:--|:--|:--|:--|
-| Internal energy | $E$ | $S, V, N$ | $dE = TdS - pdV + \mu dN$ |
-| Enthalpy | $H = E + pV$ | $S, p, N$ | $dH = TdS + Vdp + \mu dN$ |
-| Helmholtz free energy | $F = E - TS$ | $T, V, N$ | $dF = -SdT - pdV + \mu dN$ |
-| Gibbs free energy | $G = E - TS + pV$ | $T, p, N$ | $dG = -SdT + Vdp + \mu dN$ |
-| Grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $d\Omega = -SdT - pdV - Nd\mu$ |
-
-## Visualizing the Legendre Transform
-
-- Simply put, the **Legendre transform** replaces the variable $x$ in a function $f(x)$ with its derivative, the slope
-
-$$
-p = \frac{df}{dx}.
-$$
-
-- This results in a new function $g(p)$, expressed in terms of the slope.
-
-:::{figure} ./figs/Legendre.png
-:width: 300px
-:align: center
-
-A convex function and its Legendre transform.
+$\mu^\circ(T)$ is the **standard chemical potential**, its value at $p^\circ = 1$ bar. Every $\Delta G^\circ$ and every equilibrium constant in chemistry rests on this logarithm, and in solution the same form appears with concentrations (Lecture 2.3). Thermodynamics fixes the $p$ dependence; statistical mechanics computes $\mu^\circ(T)$ from molecular properties (Module 3).
 :::
 
-- **Geometric intuition**: a curve can be described either as a collection of points $(x, f(x))$ or as a collection of **tangent lines**, each given by its slope $p = df/dx$ and its intercept.
-  - For this correspondence to be **one-to-one**, the function must be **strictly convex**: the slope must keep increasing with $x$, so that each slope occurs at exactly one point.
-- **Legendre transform in general**:
-  - It maps one **convex function** $f(x)$ to another **convex function** $g(p)$.
-  - Moreover, the transformation is **involutive**, meaning that applying it **twice** returns the original function.
+### Stability
+
+Join two copies of the same substance, one in state $(E, V)$ and one in state $(E', V')$, and let them exchange energy and volume. By the maximum principle the joint entropy can only rise above $S(E, V) + S(E', V')$. Scaling by extensivity turns this into a statement about the shape of $S$: for any $0 \leq \alpha \leq 1$,
+
+$$
+S\big(\alpha E + (1 - \alpha)E',\ \alpha V + (1 - \alpha)V'\big) \;\geq\; \alpha\,S(E, V) + (1 - \alpha)\,S(E', V')
+$$
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_concave
+Sfun = lambda E: 1.5 * np.log(1 + 3 * E)                  # a concave S(E), for illustration
+E = np.linspace(0.05, 4.2, 300)
+E1, E2, a = 0.2, 3.8, 0.5
+Em, chord = a * E1 + (1 - a) * E2, a * Sfun(E1) + (1 - a) * Sfun(E2)
+fig, ax = plt.subplots(figsize=(6.2, 3.8))
+ax.plot(E, Sfun(E), color=TEAL, lw=2.8)
+ax.plot([E1, E2], [Sfun(E1), Sfun(E2)], color=ORANGE, lw=2)
+ax.plot([E1, E2], [Sfun(E1), Sfun(E2)], "o", color=ORANGE, ms=8)
+ax.plot(Em, Sfun(Em), "o", color=TEAL, ms=9)
+ax.plot(Em, chord, "o", ms=9, mfc="white", mec=ORANGE, mew=2)
+ax.annotate("", xy=(Em, Sfun(Em) - 0.08), xytext=(Em, chord + 0.08), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2))
+ax.text(Em - 0.1, Sfun(Em) + 0.25, "joined and\nequilibrated", color=CARDINAL, fontsize=12, ha="right")
+ax.text(Em + 0.12, chord - 0.55, "kept apart:\n$\\alpha S(E) + (1-\\alpha) S(E')$", color=ORANGE, fontsize=12)
+ax.text(3.3, Sfun(3.3) + 0.2, "$S(E)$", color=TEAL, fontsize=13)
+ax.set_xticks([E1, Em, E2]); ax.set_xticklabels(["$E$", "$\\alpha E + (1-\\alpha)E'$", "$E'$"])
+ax.set_yticks([]); ax.set_ylabel("entropy"); ax.set_xlim(0, 4.4); ax.set_ylim(0, 4.2)
+plt.show()
+```
+
+Fig. A **concave** function: every chord (orange) lies below the curve (teal). The chord is the entropy of two pieces kept apart at energies $E$ and $E'$; the curve above its midpoint is the entropy after they are joined and share the energy (red arrow).
+
+- **Joining can only help.** Sharing energy and volume between pieces of the same substance never lowers the total entropy, so $S$ bends downward in every direction.
+- **A dip in $S$ would split the system.** If $S$ were convex somewhere, a uniform state there would gain entropy by separating into two parts at different energies. Lecture 2.3 shows that this is how phase coexistence appears.
+
+:::{important} **Stability: concavity and positive heat capacity**
+
+$$
+\left(\frac{\partial^2 S}{\partial E^2}\right)_{V,N} = -\frac{1}{T^2C_V} \leq 0 \qquad\Longrightarrow\qquad C_V = \left(\frac{\partial E}{\partial T}\right)_{V,N} > 0
+$$
+
+- The second derivative follows from $\partial S/\partial E = 1/T$: $\partial^2 S/\partial E^2 = -T^{-2}(\partial T/\partial E)_V$.
+- **Le Chatelier**: if a fluctuation puts extra energy into one part, $C_V > 0$ makes that part hotter, and heat flows back out. The fluctuation undoes itself.
+- Concavity in $V$ gives the mechanical counterpart, a positive isothermal compressibility $\kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial p}\right)_T > 0$, derived from $F$ below.
+:::
+
+### Free energies
+
+Most of chemistry and all of biology happens in contact with a bath: a flask in a water bath, a cell at 37 °C, a protein in buffer. The entropy maximum applies to the system plus the bath, but tracking the bath is a nuisance. Free energies fold it into a function of the system alone.
+
+#### The reversible work theorem
+
+Take a system in contact with a bath at temperature $T$, from an equilibrium state A to an equilibrium state B, both at the bath temperature, doing work $W$ on it along the way. The system and bath together are isolated, the bath receives the heat $-Q$ reversibly, and the first law gives $Q = \Delta E - W$:
+
+$$
+0 \leq \Delta S + \Delta S_{bath} = \Delta S - \frac{Q}{T} = \frac{T\Delta S - \Delta E + W}{T}
+$$
+
+:::{important} **Reversible work theorem**
+
+$$
+W \;\geq\; \Delta F, \qquad F = E - TS
+$$
+
+- $F$: the **Helmholtz free energy**. Its change $\Delta F = \Delta E - T\Delta S$ is the **minimum work** needed to take the system from A to B at temperature $T$, reached only by a reversible process.
+- If the system does work on its surroundings, $W < 0$, then $-\Delta F$ is the **most work** it can deliver.
+- The difference $W - \Delta F = T\,\Delta S_{total} \geq 0$ is the **dissipated work**, released into the bath as heat.
+:::
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_pulling
+k, l1, l2 = 0.1, 5.0, 20.0                             # pN/nm and nm: a chain with a linear force-extension curve
+l = np.linspace(0, 23, 200)
+fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.6), sharey=True, gridspec_kw={"wspace": 0.12})
+for ax, fast in zip(axes, [False, True]):
+    ax.plot(l, k * l, color=CARDINAL, lw=1.6, ls="--")
+    ls = np.linspace(l1, l2, 100)
+    if fast:
+        ax.fill_between(ls, 0, k * l2, color=ORANGE, alpha=0.25, lw=0)
+        ax.plot([l1, l2], [k * l2, k * l2], color=ORANGE, lw=2.8)
+        ax.text(5, 2.45, f"constant force: $W$ = {k * l2 * (l2 - l1):.0f} pN nm", color=ORANGE, fontsize=12.5)
+    else:
+        ax.fill_between(ls, 0, k * ls, color=TEAL, alpha=0.25, lw=0)
+        ax.plot(ls, k * ls, color=TEAL, lw=2.8)
+        ax.text(5, 2.45, f"reversible: $W = \\Delta F$ = {0.5 * k * (l2**2 - l1**2):.2f} pN nm", color=TEAL, fontsize=12.5)
+    ax.text(21, k * 21 - 0.35, "$f_{eq}(l)$", color=CARDINAL, fontsize=12.5)
+    ax.set_xlim(0, 25); ax.set_ylim(0, 2.8)
+    ax.set_xticks([l1, l2]); ax.set_xticklabels([r"$l_1$", r"$l_2$"])
+    ax.set_xlabel("extension $l$")
+axes[0].set_ylabel("applied force (pN)")
+plt.show()
+```
+
+Fig. Stretching a chain molecule from $l_1$ to $l_2$ in a bath. Red dashed: the equilibrium force-extension curve $f_{eq}(l)$, linear here. The work is the area under the applied force. Left: the force is raised slowly so that it always matches $f_{eq}$ (teal). Right: the full final force is applied at once, and the chain is dragged to $l_2$ against it (orange).
+
+- **The slow pull does the least work.** Its area is $\Delta F$; any faster protocol pushes harder than the chain resists at some point and does more.
+- **The extra area is heat.** The orange area minus the teal area is the dissipated work, released into the bath (Problem 4 works the numbers).
+
+The widget drags a bead in an optical trap through water. Its free energy does not change, $\Delta F = 0$, yet every finite-speed drag costs work. Lower the speed and watch the average work approach $\Delta F$.
+
+```{anywidget} ../widgets/jarzynski_trap.mjs
+{"speed": 1.0, "kT": 1.0, "protocol": "drag"}
+```
+
+- **The mean work is always above $\Delta F$.** That is the reversible work theorem, here with $\Delta F = 0$.
+- **Single trajectories can come in below $\Delta F$.** The theorem is about averages over a macroscopic system; for one small bead the work fluctuates, and the exact statement is the Jarzynski equality of Lecture 6.4.
+
+#### Minimum free energy at fixed T and V
+
+If the volume is fixed and nothing else does work on the system, $W = 0$, and the theorem becomes $\Delta F \leq 0$. Releasing an internal constraint at fixed $T$ and $V$ can only lower $F$.
+
+:::{important} **Free energy minimization at fixed T and V**
+
+$$
+\Delta F \leq 0, \qquad \xi^{eq} = \arg\min_{\xi}\; F(T, V, N; \xi)
+$$
+
+- Spontaneous change at fixed $T$ and $V$ lowers the Helmholtz free energy; equilibrium is its minimum over the internal variables.
+- From the derivation, $-\Delta F/T$ is the entropy gained by system plus bath: minimizing $F$ **is** maximizing the total entropy, written for the system alone.
+- $F = E - TS$ shows the competition: low energy favors order, high entropy favors disorder, and $T$ sets the exchange rate between them.
+:::
+
+#### Minimum free energy at fixed T and p
+
+In the laboratory a flask is usually open to the atmosphere: the pressure is fixed, and the system does work $-p\,\Delta V$ on the atmosphere whenever its volume changes. Split the work into that and everything else, $W = -p\,\Delta V + W_{other}$, and the reversible work theorem gives $W_{other} \geq \Delta F + p\,\Delta V$.
+
+:::{important} **Gibbs free energy and useful work**
+
+$$
+W_{other} \;\geq\; \Delta G, \qquad G = E - TS + pV, \qquad \Delta G \leq 0 \ \text{ when } W_{other} = 0
+$$
+
+- $G$: the **Gibbs free energy**, the free energy for fixed $T$ and $p$. Equilibrium at fixed $T$ and $p$ is the minimum of $G(T, p, N; \xi)$.
+- $W_{other}$: all work except pushing back the atmosphere, such as electrical, mechanical or osmotic work. $-\Delta G$ is the most of it a process can deliver.
+- This is the free energy of chemistry and biochemistry: $\Delta G < 0$ is the criterion for a spontaneous reaction at constant $T$ and $p$.
+:::
+
+:::{note} **Example: how much work can one ATP do?**
+
+In a cell, hydrolysis of ATP has $\Delta G \approx -50$ kJ/mol. A kinesin motor takes one 8 nm step along a microtubule per ATP and stalls against a load of about 6 pN. What fraction of the available free energy does it turn into work at stall?
+
+**Solution.** Per molecule, $-\Delta G = 50\times 10^3/(6.02\times 10^{23})$ J $= 8.3\times 10^{-20}$ J $= 83$ pN nm. That is the most non-expansion work one hydrolysis can deliver. At stall the motor does $6\ \text{pN} \times 8\ \text{nm} = 48$ pN nm per step, about 60% of the bound. No law is broken, and the remaining 35 pN nm, about 8 $k_BT$, is dissipated as heat. A motor turns free energy into work directly, at one temperature, with no hot and cold reservoir involved.
+:::
+
+### Legendre transforms
+
+#### Trading variables
+
+The energy $E(S, V, N)$ has extensive natural variables, but the laboratory controls $T$ and $p$. The free energies above do exactly the trade we need: $F$ is naturally a function of $T$ and $V$, $G$ of $T$ and $p$. They are built by one general recipe.
+
+:::{important} **Legendre transform of the energy**
+
+$$
+\Phi = E - \sum_i f_iX_i \qquad\Longrightarrow\qquad d\Phi = -\sum_{i\ \text{swapped}} X_i\,df_i \;+ \sum_{j\ \text{kept}} f_j\,dX_j
+$$
+
+- Start from $dE = \sum_k f_k\,dX_k$, with the conjugate pairs $(f, X) = (T, S), (-p, V), (\mu, N)$, and pick the pairs to swap.
+- The terms $f_i\,dX_i$ cancel, so $\Phi$ depends on the swapped variables only through the intensive $f_i$.
+- Each potential is minimized at equilibrium when its own natural variables are held fixed.
+:::
+
+For the Helmholtz free energy, swap $S$ for $T$:
+
+$$
+F = E - TS, \qquad dF = dE - T\,dS - S\,dT = -S\,dT - p\,dV + \mu\,dN
+$$
+
+The same recipe gives the rest:
+
+| potential | definition | natural variables | differential | minimized at fixed |
+|:--|:--|:--|:--|:--|
+| internal energy | $E$ | $S, V, N$ | $dE = T\,dS - p\,dV + \mu\,dN$ | $S, V, N$ |
+| enthalpy | $H = E + pV$ | $S, p, N$ | $dH = T\,dS + V\,dp + \mu\,dN$ | $S, p, N$ |
+| Helmholtz free energy | $F = E - TS$ | $T, V, N$ | $dF = -S\,dT - p\,dV + \mu\,dN$ | $T, V, N$ |
+| Gibbs free energy | $G = E - TS + pV$ | $T, p, N$ | $dG = -S\,dT + V\,dp + \mu\,dN$ | $T, p, N$ |
+| grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $d\Omega = -S\,dT - p\,dV - N\,d\mu$ | $T, V, \mu$ |
+
+- **Every derivative is a physical quantity.** $S = -(\partial F/\partial T)_V$, $p = -(\partial F/\partial V)_T$, $V = (\partial G/\partial p)_T$, and with the Euler relation, $G = \mu N$ and $\Omega = -pV$.
+- **Stability, again.** $F$ is convex in $V$ and concave in $T$: $(\partial^2 F/\partial V^2)_T = 1/(V\kappa_T) \geq 0$ gives $\kappa_T > 0$, and $-(\partial^2 F/\partial T^2)_V = C_V/T \geq 0$ gives $C_V > 0$ again.
+
+#### The geometry of the transform
+
+The Legendre transform replaces the variable $x$ of a function $f(x)$ by its slope $p = f'(x)$. A convex curve can be described as the set of its points $(x, f)$ or, equally well, as the set of its tangent lines, each fixed by a slope $p$ and an intercept. Convexity makes the two descriptions one-to-one: the slope keeps increasing with $x$, so each slope belongs to exactly one point.
 
 :::{important} **Legendre transform**
 
 $$
-g(p) = \max_x \big[\, p\, x - f(x) \,\big] = p\,x(p) - f\big(x(p)\big), \qquad \text{where } x(p) \text{ solves } f'(x) = p
+g(p) = \max_x\big[\,p\,x - f(x)\,\big] = p\,x(p) - f\big(x(p)\big), \qquad f'\big(x(p)\big) = p
 $$
 
-Applying the transform again recovers the original function:
-
-$$
-f(x) = \max_{p} \big[\, p\, x - g(p) \,\big]
-$$
-
+- $g$ is convex too, and transforming it again returns $f$: $f(x) = \max_p[\,p\,x - g(p)\,]$. No information is lost.
+- The intercept of the tangent of slope $p$ is $f - p\,x = -g(p)$.
+- Thermodynamic potentials keep the intercept itself: $F(T) = \min_S[\,E(S) - TS\,] = -g(T)$, minus the mathematical transform.
 :::
 
-:::{admonition} **Example of the Legendre transform of a 1D function**
-:class: note dropdown
+:::{note} **Example: the transform of a parabola**
 
-$$f(x) = x^2$$
+Find the Legendre transform of $f(x) = x^2$ and check that transforming back returns $f$.
 
-$$p = f'(x) =2x \quad\rightarrow\quad x = p/2 $$
-
-$$g(p) = \max_x \Big[ p\, x - f(x) \Big ] = p^2/2 - p^2/4 = p^2/4$$
+**Solution.** $p = f'(x) = 2x$, so $x(p) = p/2$ and $g(p) = p\cdot p/2 - p^2/4 = p^2/4$. Back: $x = g'(p) = p/2$, so $p = 2x$ and $x\cdot 2x - (2x)^2/4 = x^2$.
 :::
 
 The definition can be used as it stands: for every slope $p$, take the largest value of $p\,x - f(x)$ over a grid of $x$. No derivative is needed.
 
 ```{code-cell} python
 :tags: [hide-input]
-import numpy as np
-
 x = np.linspace(-3, 3, 601)
 f = x**2                                                      # a convex function
 
@@ -282,90 +391,242 @@ print(f"largest |f_back(x) - f(x)|  = {np.abs(f_back - f)[inside].max():.1e}")
 ```{code-cell} python
 :tags: [hide-input]
 # fig: fe_legendre
-import matplotlib.pyplot as plt
-
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2))
-ax1.plot(x, f, color='black', lw=2.2, label='$f(x) = x^2$')
-ax2.plot(p, g, color='gray', lw=1.2, ls='--', label='$g(p) = p^2/4$')
-
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.0), gridspec_kw={"wspace": 0.28})
+ax1.plot(x, f, color="k", lw=2.4)
+ax2.plot(p, g, color=GRAY, lw=1.4, ls="--")
 x_tan = [-1.5, -0.75, 0.5, 1.25, 1.75]
-colors = plt.cm.viridis(np.linspace(0.05, 0.85, len(x_tan)))
-for xt, col in zip(x_tan, colors):
+for xt, col in zip(x_tan, [PURPLE, TEAL, ORANGE, CARDINAL, GRAY]):
     slope, intercept = 2 * xt, xt**2 - 2 * xt * xt          # tangent line: y = slope * x + intercept
-    ax1.plot(x, slope * x + intercept, color=col, lw=1.3)
-    ax1.plot(xt, xt**2, 'o', color=col, ms=7)
-    ax1.plot(0, intercept, 's', color=col, ms=6)             # the intercept is -g(p)
-    ax2.plot(slope, -intercept, 'o', color=col, ms=8)
-
-ax1.axvline(0, color='gray', lw=0.6); ax1.axhline(0, color='gray', lw=0.6)
-ax1.set(xlim=(-2.5, 2.5), ylim=(-4, 5), xlabel='$x$', ylabel='$f(x)$',
-        title='The curve as a family of tangents\n(squares: intercepts)')
-ax2.axvline(0, color='gray', lw=0.6); ax2.axhline(0, color='gray', lw=0.6)
-ax2.set(xlim=(-4, 4), ylim=(-0.5, 4), xlabel='slope $p$', ylabel='$g(p)$',
-        title='One point per tangent:\n$g(p) = -$ intercept')
-ax1.legend(frameon=False, loc='upper center'); ax2.legend(frameon=False, loc='upper center')
-plt.tight_layout()
+    ax1.plot(x, slope * x + intercept, color=col, lw=1.4)
+    ax1.plot(xt, xt**2, "o", color=col, ms=7)
+    ax1.plot(0, intercept, "s", color=col, ms=6)             # the intercept is -g(p)
+    ax2.plot(slope, -intercept, "o", color=col, ms=8)
+ax1.text(-2.4, 4.3, "$f(x) = x^2$", fontsize=13)
+ax2.text(-1.2, 3.4, "$g(p) = p^2/4$", color=GRAY, fontsize=13)
+ax1.axvline(0, color=GRAY, lw=0.6); ax1.axhline(0, color=GRAY, lw=0.6)
+ax1.set(xlim=(-2.5, 2.5), ylim=(-4, 5), xlabel="$x$", ylabel="$f(x)$")
+ax2.axvline(0, color=GRAY, lw=0.6); ax2.axhline(0, color=GRAY, lw=0.6)
+ax2.set(xlim=(-4, 4), ylim=(-0.5, 4), xlabel="slope $p$", ylabel="$g(p)$")
 plt.show()
 ```
 
-Each tangent line is fixed by two numbers, its slope $p$ and its intercept $f(x) - p\,x = -g(p)$. The list of all pairs $(p, g)$ is the same curve, written in terms of its slope.
+Fig. Left: the parabola $f(x) = x^2$ (black) and five of its tangents; squares mark where each tangent crosses the vertical axis. Right: one point per tangent, its slope against minus its intercept, with the same colors. The points fall on $g(p) = p^2/4$ (gray dashed).
 
-### Slide the tangent
+- **The tangents carry the whole curve.** Draw enough of them and their envelope is the parabola again: nothing is lost by switching to slopes.
+- **Minus the intercept is the transform.** In thermodynamics the slope of $E(S)$ is $T$ and the intercept of its tangent is $F$.
 
-Drag the red point along the curve, or press *sweep*. The right panel collects one point for each tangent you have drawn. Try $e^x$ and then $x\ln x - x$: each is the transform of the other. In the photon gas example the slope is the temperature and the intercept is the Helmholtz free energy.
+Drag the red point along the curve, or press *sweep*; the right panel collects one point per tangent. The widget opens on $x^2/2$, which is its own transform. Then try $e^x$ and $x\ln x - x$, which are each other's transforms, and the photon gas of the Example below, where the slope is the temperature and the intercept is the Helmholtz free energy.
 
 ```{anywidget} ../widgets/legendre_tangent.mjs
 {"fn": "quad"}
 ```
 
-### Mathematical Formulation of the Legendre Transform
+- **A steeper tangent touches further right.** Convexity keeps the map from slope to point one-to-one; on a curve with a dip, two points would share a slope.
+- **For the photon gas the intercept is negative and falls as $T^4$.** That is $F(T)$, and its slope gives the entropy, $S = -\partial F/\partial T$.
 
-- In mathematics the transform is written with a maximum, $g(p) = \max_x [\, p\,x - f(x)\,]$, as above.
-- In thermodynamics we look for minima of energies and free energies, and the potential is the **intercept of the tangent itself**, which is $-g$. Hence we write the Helmholtz free energy as:
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_min_gap
+Sg = np.linspace(0, 4, 300)
+Eg = 2 + 0.25 * Sg**2                                    # a convex E(S) at fixed V, N, for illustration
+Ts, Ss = 1.0, 2.0                                        # temperature T and the point where E'(S) = T
+fig, ax = plt.subplots(figsize=(6.0, 4.0))
+ax.plot(Sg, Eg, color="k", lw=2.6)
+ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2)
+ax.plot(Sg, (2 + 0.25 * Ss**2) + Ts * (Sg - Ss), color=TEAL, lw=1.8)
+for s0, col in [(Ss, TEAL), (3.4, GRAY)]:
+    ax.plot([s0, s0], [Ts * s0, 2 + 0.25 * s0**2], color=col, lw=3 if col == TEAL else 2, ls="-" if col == TEAL else ":")
+ax.annotate("smallest gap:\n$F = E - TS$", xy=(Ss + 0.03, 2.5), xytext=(2.45, 0.9), color=TEAL, fontsize=12.5,
+            arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=1.4))
+ax.text(3.45, 3.75, "a larger gap", color=GRAY, fontsize=12)
+ax.text(3.75, 3.15, "$E = TS$", color=CARDINAL, fontsize=13)
+ax.text(0.2, 2.35, "$E(S)$", fontsize=13)
+ax.plot(0, 2 + 0.25 * Ss**2 - Ts * Ss, "s", color=TEAL, ms=8, clip_on=False)
+ax.annotate("tangent of slope $T$:\nintercept $F$", xy=(0.05, 0.95), xytext=(0.45, 0.25), color=TEAL, fontsize=12,
+            arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=1.4))
+ax.set_xlim(0, 4.4); ax.set_ylim(0, 6.2)
+ax.set_xticks([Ss]); ax.set_xticklabels(["$S^*$"]); ax.set_yticks([])
+ax.set_xlabel("entropy $S$"); ax.set_ylabel("energy $E$")
+plt.show()
+```
 
-$$F(T) = \min_S\,[\, E(S) - T S\,]$$
+Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. The tangent there (thin teal) cuts the vertical axis at the same value.
 
-:::{figure} ./figs/Leg1.png
-:width: 300px
-:align: center
+- **Minimizing over $S$ is the bath's job.** At fixed $T$ the system exchanges energy with the bath until $E - TS$ is as small as it can be, which is the free energy minimum principle seen on one curve.
+- **Thermodynamics uses the minimum, mathematics the maximum.** $\max_S[TS - E] = -\min_S[E - TS]$: the same construction with the opposite sign.
 
-Draw a line (red line) through the origin with the same slope, $E=TS$. Then $F=E-TS$ is the $E$-coordinate of the yellow dot minus that of the red dot. This implies that $F$ is the minimum of the (signed) distance, measured along the $E$-axis, between the curve $E(S)$ and the line $E=TS$.
+:::{note} **Example: the photon gas**
+
+Black-body radiation in a cavity of volume $V$ has $E = aVT^4$ and $S = \tfrac{4}{3}aVT^3$, with $a$ a constant. Write $E(S, V)$, find $F(T, V)$ by Legendre transform, and use it to find the radiation pressure.
+
+**Solution.** Eliminate $T$: $T = (3S/4aV)^{1/3}$, so $E(S, V) = \left(\tfrac{3}{4}\right)^{4/3}a^{-1/3}V^{-1/3}S^{4/3}$, a convex function of $S$. Its slope $\partial E/\partial S = (3S/4aV)^{1/3}$ is indeed $T$. Then
+
+$$
+F(T, V) = E - TS = aVT^4 - \tfrac{4}{3}aVT^4 = -\tfrac{1}{3}aVT^4, \qquad p = -\left(\frac{\partial F}{\partial V}\right)_T = \tfrac{1}{3}aT^4 = \frac{E}{3V}
+$$
+
+Light pushes on the walls with one third of its energy density. Check: $-\partial F/\partial T = \tfrac{4}{3}aVT^3 = S$. Lecture 3.4 derives $E = aVT^4$ from the Planck distribution.
 :::
 
-## Thermo quiz
+:::{tip} **Going further: ten questions to test yourself**
+:class: dropdown
 
-:::{dropdown} **Ten questions to test yourself**
-
-1. Give an example of a process in which a system is not heated, but its temperature increases. Also give an example of a process in which a system is heated, but its temperature is unchanged.
-
-2. Which states are in an equilibrium state, a time-dependent non-equilibrium state, or a time-independent but still non-equilibrium state (e.g., steady state)? Explain your reasoning. Sometimes, the state is not a true steady or equilibrium state but close to one. Discuss how it can be treated as a steady or equilibrium state.
-    - a cup of hot tea, sitting on the table while cooling down
-    - the wine in a bottle that is stored in a wine cellar
-    - the sun
-    - the atmosphere of the earth
-    - electrons in the wiring of a flashlight switched off
-    - electrons in the wiring of a flashlight switched on
-3. What is meant by a constraint in thermodynamics, and why must its removal always lead to increased entropy?
-4. What is a quasi-static process in thermodynamics, and how is this idealization used for computing changes in thermodynamic variables?
-5. What is the difference between the fundamental equation in thermodynamics, $S(E,V,N)$, and a state equation $P(V,N,T)$, e.g. $PV=NRT$ for the ideal gas?
-6. Why does the entropy tend to its maximum value during a spontaneous transformation of a system?
-7. Why do we introduce free energies of various kinds? Explain why free energy minimization is equivalent to total entropy maximization.
-8. Can the entropy of a part of a total system decrease? Give some examples.
-9. Does the entropy change depend on the path between two equilibrium states?
-10. How is the adiabatic process different from the quasistatic and reversible process?
+1. Give an example of a process in which a system is not heated but its temperature rises, and one in which it is heated but its temperature does not change.
+2. Which of these are in equilibrium, which in a time-dependent non-equilibrium state, and which in a steady state: a cup of tea cooling on a table; wine stored in a cellar; the sun; the earth's atmosphere; the electrons in the wire of a flashlight that is switched off; the same, switched on? When can a nearly steady state be treated as equilibrium?
+3. What is a constraint in thermodynamics, and why can its removal never decrease the entropy?
+4. What is a quasistatic process, and how is the idealization used to compute changes of state functions?
+5. What is the difference between the fundamental equation $S(E, V, N)$ and a state equation such as $pV = nRT$?
+6. Why does the entropy tend to its maximum during a spontaneous change of an isolated system?
+7. Why do we introduce free energies? Explain why minimizing a free energy is equivalent to maximizing the total entropy.
+8. Can the entropy of part of a system decrease? Give examples.
+9. Does the entropy change between two equilibrium states depend on the path?
+10. How is an adiabatic process different from a quasistatic one and from a reversible one?
 :::
 
-## Takeaways
+### Summary
 
-- The work needed to change a system at constant temperature is at least the reversible work, and the reversible work is a change of a state function: $W \geq W_{rev} = \Delta F$, with $F = E - TS$.
-- At fixed $T$ and $V$ no work is done, so $dF \leq 0$: equilibrium is the **minimum of the free energy**. This is the entropy maximization of system plus reservoir, written for the system alone.
-- A **Legendre transform** trades an extensive variable for its conjugate intensive one, $\Phi = E - \sum_i f_i X_i$, which gives $H$, $F$, $G$ and $\Omega$ from $E$ without losing information.
-- Geometrically, the transform stores a convex curve as its family of tangents: the slope is the new variable, and the intercept is the new potential.
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-## Problems
+* - idea
+  - key equation
+  - what it says
+* - entropy maximization
+  - $\xi^{eq} = \arg\max_\xi S(E, \mathbf{X}; \xi)$
+  - a released constraint settles at the entropy maximum
+* - equilibrium conditions
+  - $T_I = T_{II}, \;\; p_I = p_{II}, \;\; \mu_I = \mu_{II}$
+  - each kind of exchange equalizes its intensive variable
+* - Euler and Gibbs–Duhem
+  - $E = TS - pV + \mu N, \;\; S\,dT - V\,dp + N\,d\mu = 0$
+  - the intensive variables are not independent; $\mu = \mu^\circ + k_BT\ln(p/p^\circ)$ for a gas
+* - stability
+  - $\partial^2 S/\partial E^2 \leq 0 \;\Rightarrow\; C_V > 0$
+  - concave entropy; fluctuations undo themselves (Le Chatelier)
+* - reversible work theorem
+  - $W \geq \Delta F, \;\; F = E - TS$
+  - least work at constant $T$; the excess is dissipated
+* - minimum of $F$
+  - $\Delta F \leq 0$ at fixed $T, V$
+  - free energy minimum = total entropy maximum
+* - minimum of $G$
+  - $W_{other} \geq \Delta G, \;\; G = E - TS + pV$
+  - fixed $T, p$: $\Delta G < 0$ is spontaneous; $-\Delta G$ is the most useful work
+* - Legendre transform of $E$
+  - $\Phi = E - \sum_i f_iX_i$
+  - trades $X_i$ for $f_i$: $H$, $F$, $G$, $\Omega$
+* - Legendre transform
+  - $g(p) = \max_x[\,p\,x - f(x)\,]$
+  - a convex curve as the family of its tangents; involutive
+:::
 
-### Problem 1: Legendre transforms and free energy calculations
+Lecture 2.3 puts the potentials to work: Maxwell relations and response functions, the chemical potential of mixtures and the equilibrium constant, and what happens when a free energy fails to be convex.
 
-- Use Legendre transform to go from $E(N, V, T)$ to $F(S,p,N)$ and to $G(T,p,N)$.
+### Problems
 
-- 1 mole of an ideal gas at 300 K is quasistatically and isothermally compressed from 5 to 25 atm. Find $\Delta F$ and $\Delta G$.
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: Sharing energy and volume
+
+Return to systems A and B of the Example "who gets the energy?", each with $S = (NVE)^{1/3}$, $N_A = 3$ mol, $N_B = 2$ mol, a total energy of 80 J and a total volume of $13\times 10^{-6}$ m$^3$. Now the wall both conducts heat and moves freely. Find the equilibrium energies and volumes.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+Equilibrium needs $T_A = T_B$ and $p_A = p_B$, so equal $1/T$ and equal $p/T$. With $S = (NVE)^{1/3}$,
+
+$$
+\frac{1}{T} = \frac{1}{3}\left(\frac{NV}{E^2}\right)^{1/3}, \qquad \frac{p}{T} = \frac{1}{3}\left(\frac{NE}{V^2}\right)^{1/3}
+$$
+
+Both depend only on $e = E/N$ and $v = V/N$: $1/T = \tfrac{1}{3}(v/e^2)^{1/3}$ and $p/T = \tfrac{1}{3}(e/v^2)^{1/3}$. Equal values of both force equal $e$ and $v$ in A and B. The energy and volume are therefore shared in proportion to the amounts: $E_A = 80 \times 3/5 = 48$ J, $E_B = 32$ J, $V_A = 7.8\times 10^{-6}$ m$^3$, $V_B = 5.2\times 10^{-6}$ m$^3$. Two parts of the same substance at equal $T$ and $p$ have the same energy and volume per mole, which is what extensivity means.
+:::
+
+#### Problem 2: Free energy of an isothermal compression
+
+One mole of an ideal gas at 300 K is compressed slowly and isothermally from 5 atm to 25 atm. (a) Find $\Delta G$ from the chemical potential of the Example. (b) Find $\Delta F$ from $dF = -p\,dV$ at constant $T$. (c) Explain why they are equal here, and find $W$ and $Q$.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $G = \mu N$, so $\Delta G = RT\ln(p_2/p_1) = 8.314 \times 300 \times \ln 5 = 4.01$ kJ.
+
+(b) $\Delta F = -\int p\,dV = -RT\ln(V_2/V_1) = RT\ln(p_2/p_1) = 4.01$ kJ, since $V \propto 1/p$ at fixed $T$.
+
+(c) $\Delta G - \Delta F = \Delta(pV) = \Delta(RT) = 0$ for an ideal gas at constant temperature. The slow compression is reversible, so $W = \Delta F = 4.01$ kJ of work is done on the gas; its energy does not change, so $Q = -4.01$ kJ flows out to the bath.
+:::
+
+#### Problem 3: A negative heat capacity
+
+Gravitating systems such as stars have $C < 0$: they get hotter when they lose energy. (a) Show that a negative heat capacity means $S(E)$ is convex. (b) Two identical bodies with $C < 0$ are put in thermal contact, A slightly hotter than B. Follow the heat flow and show that the temperature difference grows instead of shrinking. (c) What does this say about equilibrium between them?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $\partial^2S/\partial E^2 = -1/(T^2C)$, which is positive when $C < 0$: $S$ curves upward, so it is convex.
+
+(b) Heat $\delta Q > 0$ flows from the hotter A to B, which raises the total entropy by $\delta Q(1/T_B - 1/T_A) > 0$. Then $dT_A = -\delta Q/C > 0$ and $dT_B = +\delta Q/C < 0$: A, having lost energy, gets hotter, and B gets colder. The temperature difference grows, so the flow continues and accelerates.
+
+(c) Equal temperatures are an equilibrium (a stationary point of $S$), but an unstable one: it is a minimum of the total entropy along the energy exchange, not a maximum. This is why thermodynamic stability requires $C > 0$, and why a system of short-ranged, extensive matter, whose $S$ is concave, never has a negative heat capacity.
+:::
+
+#### Problem 4: Pulling a chain fast and slow
+
+A chain molecule held in an optical trap at 298 K has the equilibrium force-extension curve $f_{eq}(l) = kl$, with $k = 0.1$ pN/nm. It is stretched from $l_1 = 5$ nm to $l_2 = 20$ nm. (a) Find $\Delta F$. (b) Find the work done by a sudden pull at the constant final force $f_{eq}(l_2)$. (c) How much work is dissipated, in units of $k_BT$, and how much entropy is produced?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) At constant $T$, $dF = f\,dl$ along the reversible path, so $\Delta F = \int_{l_1}^{l_2}kl\,dl = \tfrac{1}{2}k(l_2^2 - l_1^2) = \tfrac{1}{2}(0.1)(400 - 25) = 18.75$ pN nm.
+
+(b) $W = f_{eq}(l_2)\,(l_2 - l_1) = 2\ \text{pN} \times 15\ \text{nm} = 30$ pN nm.
+
+(c) $W - \Delta F = 11.25$ pN nm. With $k_BT = 4.11$ pN nm at 298 K this is 2.7 $k_BT$. It goes into the bath as heat, and the entropy produced is $(W - \Delta F)/T = 11.25\times 10^{-21}\ \text{J}/298\ \text{K} = 3.8\times 10^{-23}$ J/K, or 2.7 $k_B$.
+:::
+
+#### Problem 5: The free energy of an ideal gas
+
+Start from the fundamental equation of Lecture 2.1, $S = Nk_B\left[\tfrac{3}{2}\ln(E/N) + \ln(V/N) + s_0\right]$. (a) Find $T$ and write $E$ in terms of $T$. (b) Find $F(T, V, N)$ by Legendre transform. (c) Derive $p$ and $\mu$ from $F$, and check the ideal gas law and the result of the chemical potential Example.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $1/T = \partial S/\partial E = 3Nk_B/(2E)$, so $E = \tfrac{3}{2}Nk_BT$.
+
+(b) Substitute $E/N = \tfrac{3}{2}k_BT$ into $S$ and form $F = E - TS$:
+
+$$
+F(T, V, N) = \tfrac{3}{2}Nk_BT - Nk_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0\right]
+$$
+
+(c) $p = -(\partial F/\partial V)_{T,N} = Nk_BT/V$: the ideal gas law. For $\mu = (\partial F/\partial N)_{T,V}$, differentiate the prefactor $N$ and the $-\ln N$ inside the bracket:
+
+$$
+\mu = \tfrac{3}{2}k_BT - k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0\right] + k_BT = -k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0 - \tfrac{5}{2}\right]
+$$
+
+At fixed $T$ the only variable term is $-k_BT\ln(V/N) = k_BT\ln(p/k_BT)$, so $\mu = \mu^\circ(T) + k_BT\ln(p/p^\circ)$, as the Gibbs–Duhem relation gave.
+:::
+
+#### Problem 6: The thermodynamics of a rubber band
+
+A rubber band of length $L$ is held at temperature $T$ by a force $f$, so that $dF = -S\,dT + f\,dL$. In an ideal rubber the energy depends on temperature only, $E = E(T)$, like an ideal gas. (a) Show that $f = -T(\partial S/\partial L)_T$: the tension is entirely entropic. (b) Explain in terms of the chain molecules why stretching lowers the entropy. (c) Use $dE = T\,dS + f\,dL$ to predict what happens to the temperature of a rubber band stretched quickly (adiabatically). Try it by touching a stretched band to your lip. (d) Why does a rubber band under a hanging weight contract when heated, unlike most materials?
+
+#### Problem 7: How many protons per ATP?
+
+ATP synthase in mitochondria makes ATP from ADP and phosphate, driven by protons flowing back into the matrix across the inner membrane. The membrane potential is about 150 mV (matrix negative) and the matrix pH is about 0.75 units higher than outside, at 37 °C. (a) Use $\Delta\mu_{H^+} = F\Delta\psi + RT\ln(c_{out}/c_{in})$, with $F$ the Faraday constant here, to estimate the free energy released per mole of protons flowing in. (b) Synthesizing ATP in the matrix requires about $+50$ kJ/mol. What is the minimum number of protons per ATP allowed by the Gibbs free energy principle? (c) The measured number is between 3 and 4. What happens to the difference?
+
+#### Problem 8: Project: the Legendre transform of a curve with a dip
+
+The numerical transform $g(p) = \max_x[px - f(x)]$ works for any $f$, convex or not.
+
+1. Take $f(x) = x^4 - 2x^2 + 0.3x$, which has two minima. Compute $g(p)$ on a grid, then transform $g$ back to $f^{**}(x) = \max_p[xp - g(p)]$. Plot $f$ and $f^{**}$ together.
+2. Show that $f^{**}$ is the **convex envelope** of $f$: it equals $f$ where $f$ is convex and replaces the dip by a straight segment. Find the two points where that segment touches $f$, and check that $f$ has the same slope at both.
+3. Now read $x$ as an energy and $f$ as minus an entropy, or $x$ as a volume and $f$ as a free energy. Explain why the straight segment describes two coexisting phases, and why the slope along it (a temperature or a pressure) stays constant while $x$ changes, as in the ice water of Lecture 2.1.
+4. Use `legendre_tangent.mjs` as inspiration: draw the tangent lines of $f$ and show which ones never touch $f^{**}$.
+
+:::{seealso}
+- Lecture 3.1 derives the Helmholtz free energy from the canonical partition function, $F = -k_BT\ln Z$, and recovers the photon gas in Lecture 3.4.
+- Lecture 6.4 sharpens the reversible work theorem into the Jarzynski equality, $\langle e^{-W/k_BT}\rangle = e^{-\Delta F/k_BT}$, and uses the same trap widget.
+:::

@@ -1,5 +1,5 @@
 ---
-title: "Thermodynamic Potentials"
+title: "Maximum Entropy, Stability and Free Energies"
 subtitle: "Chem 5630 · Lecture 2.2"
 author: "Davit Potoyan"
 format:
@@ -21,151 +21,180 @@ resources:
   - ../../2_thermo/figs
 ---
 
-## Why more potentials?
+## Predict: who gets the energy?
 
-- $E(S, V, N)$ lives on **extensive** variables, and equilibrium minimizes it
-- In the lab we hold **$T$** and **$p$**, not $S$ and $V$
-- Entropy maximization needs the system **and** its reservoir
+Two systems share 80 J. A wall between them starts to conduct heat. **Where does the energy settle, and why there?**
 
-Two questions for today
+:::: {.fragment}
 
-1. Which function of the **system alone** is extremal at fixed $T$?
-2. How do we swap $S \to T$ and $V \to p$ **without losing information**?
+![](../../2_thermo/figs/fe_partition.png){.nostretch width="70%" fig-align="center"}
 
-## Predict first
+- At the **entropy maximum**, where the slopes $1/T_A$ and $1/T_B$ are equal
 
-A chain molecule is pulled from length A to length B in a bath at temperature $T$, once **slowly** and once **fast**.
+::::
 
-- Same initial and final states. Is the work the same?
+## Entropy maximization
 
-::: {.fragment}
-- $\Delta E$ and $\Delta S$ of the chain: **the same**, they are state functions
-- The work: **not the same**. The fast pull costs more, and the excess goes to the bath as heat
-:::
-
-## Two routes between the same states
-
-Same $dE$ along both routes, in a bath at temperature $T$
-
-$$dE = \delta W + \delta Q = \delta W_{rev} + \delta Q_{rev}, \qquad \delta Q_{rev} = TdS$$
-
-$$\delta W = \delta W_{rev} + \underbrace{\left(TdS - \delta Q\right)}_{\geq\, 0 \ \text{(Clausius)}}$$
-
-At constant $T$ the reversible work is a full differential
-
-$$\delta W_{rev} = dE - TdS = d(E - TS)$$
-
-## The reversible work theorem
+Release an internal constraint $\xi$ in an isolated system: it moves until $S$ can grow no more
 
 ::: {.keyeq}
-$$W \;\geq\; W_{rev} = \Delta F, \qquad F = E - TS$$
+$$\xi^{eq} = \arg\max_{\xi}\; S(E, \mathbf{X}; \xi)$$
 :::
 
-- $\Delta F$: the **minimum work** needed to go from A to B at constant $T$
-- If the system does the work: $|\Delta F|$ is the **maximum work** it can deliver
-- The difference $W - \Delta F$ is **dissipated**
+- $\xi$: the energy, volume or molecules of one part; the extent of a reaction
+- Stable: $(\Delta S)_{E,\mathbf{X}} \leq 0$ for every **virtual** displacement $\delta\xi$
 
-## Pulling a chain molecule
+## Equilibrium: intensive variables equalize
 
-![](../../2_thermo/figs/polymer.png){.nostretch width="50%" fig-align="center"}
-
-- Work = area under the force-extension curve
-- Smallest when the force just suffices at every step: $W_{rev} = \Delta F$
-
-## Free energy minimization
-
-Fix $T$ and $V$: no work can be done, $W = 0$
+$$\delta S = \left(\frac{1}{T_I} - \frac{1}{T_{II}}\right)\delta E_I + \left(\frac{p_I}{T_I} - \frac{p_{II}}{T_{II}}\right)\delta V_I - \left(\frac{\mu_I}{T_I} - \frac{\mu_{II}}{T_{II}}\right)\delta N_I = 0$$
 
 ::: {.keyeq}
-$$dF_{T,V} \leq 0 \qquad\Longrightarrow\qquad \min_X F(X_1, X_2, \dots) \;\rightarrow\; X_1^{eq}, X_2^{eq}, \dots$$
+$$T_I = T_{II} \qquad\qquad p_I = p_{II} \qquad\qquad \mu_I = \mu_{II}$$
 :::
 
-- Spontaneous change **lowers** $F$. Equilibrium is its **minimum**
-- $X$: whatever is still free to adjust (a partition, a composition, an extension)
+- Out of equilibrium: energy flows to the colder side, molecules to lower $\mu/T$
 
-## Why F, and not the total entropy?
-
-Second law for system plus reservoir, at temperature $T$
-
-$$\Delta S_{total} = \Delta S + \Delta S_{res} \geq 0, \qquad \Delta S_{res} = -\frac{Q}{T} = -\frac{\Delta E - W}{T}$$
-
-$$T\,\Delta S_{total} = T\Delta S - \Delta E + W = W - \Delta F \;\geq\; 0$$
-
-- Minimizing $F$ **is** maximizing the total entropy
-- The reservoir has been folded into one function of the system
-
-## Trading variables: the Legendre transform
-
-First law in conjugate pairs $(X_i, f_i)$, then subtract the pairs to be swapped
-
-$$dE = \sum_i f_i\,dX_i \qquad\qquad \Phi = E - \sum_i f_i X_i$$
-
-::: {.keyeq}
-$$d\Phi = dE - \sum_i\left(f_i\,dX_i + X_i\,df_i\right) = -\sum_i X_i\,df_i$$
-:::
-
-- The $f_i\,dX_i$ terms cancel: $\Phi$ depends on the **intensive** $f_i$
-- Invertible, so nothing is lost
-
-## Helmholtz and Gibbs
-
-**Swap $S \to T$**
-
-$$F = E - TS \qquad\qquad dF = -S\,dT - p\,dV + \mu\,dN$$
-
-**Swap $S \to T$ and $V \to p$**
-
-$$G = E - TS + pV \qquad\qquad dG = -S\,dT + V\,dp + \mu\,dN$$
-
-- $T = \partial E/\partial S$ and $p = -\partial E/\partial V$ are the **slopes** of $E$
-
-## The potentials side by side
-
-| Potential | Definition | Natural variables | Differential |
-|:--|:--|:--|:--|
-| Internal energy | $E$ | $S, V, N$ | $TdS - pdV + \mu dN$ |
-| Enthalpy | $H = E + pV$ | $S, p, N$ | $TdS + Vdp + \mu dN$ |
-| Helmholtz | $F = E - TS$ | $T, V, N$ | $-SdT - pdV + \mu dN$ |
-| Gibbs | $G = E - TS + pV$ | $T, p, N$ | $-SdT + Vdp + \mu dN$ |
-| Grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $-SdT - pdV - Nd\mu$ |
-
-- Hold the natural variables fixed, and that potential is the one that is minimized
-
-## What the transform does to a function
-
-Replace the variable $x$ by the **slope** $p = df/dx$
-
-::: {.keyeq}
-$$g(p) = \max_x\left[\,p\,x - f(x)\,\right] = p\,x(p) - f\big(x(p)\big)$$
-:::
-
-- Needs a **strictly convex** $f$: each slope occurs at exactly one point
-- $g$ is convex too, and transforming **twice** returns $f$
-
-## Example: the transform of a parabola
+## Example: who gets the energy?
 
 ::: {.worked}
-Find the Legendre transform of $f(x) = x^2$.
+$S = (NVE)^{1/3}$ for both. A: 3 mol in 9 cm³; B: 2 mol in 4 cm³; 80 J in total. Find $E_A$ once heat can flow.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$p = f'(x) = 2x \quad\Longrightarrow\quad x = p/2$$
+$$S(X) = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}, \qquad X = E_A/80\ \text{J}$$
 
-$$g(p) = p\,x - f(x) = \frac{p^2}{2} - \frac{p^2}{4} = \frac{p^2}{4}$$
+$$\frac{dS}{dX} = 0 \;\Rightarrow\; X^{eq} = 0.648, \qquad E_A = 51.8\ \text{J}, \quad E_B = 28.2\ \text{J}$$
 :::
 
-- Check: transform $g$ again. $x = g'(p) = p/2$, and $x\,p - g = 2x^2 - x^2 = x^2$
+- The maximum is where $1/T_A = 1/T_B$
 
 ::::
 
+## Euler and Gibbs–Duhem
+
+**1. Extensivity**: $E(\lambda S, \lambda V, \lambda N) = \lambda E$; differentiate at $\lambda = 1$
+
+::: {.keyeq}
+$$E = TS - pV + \mu N \qquad\qquad S\,dT - V\,dp + N\,d\mu = 0$$
+:::
+
+**2. Ideal gas** at fixed $T$: $d\mu = v\,dp = k_BT\,dp/p$
+
+$$\mu(T, p) = \mu^\circ(T) + k_BT\ln\frac{p}{p^\circ}$$
+
+## Entropy is concave
+
+![](../../2_thermo/figs/fe_concave.png){.nostretch width="48%" fig-align="center"}
+
+- Sharing energy never lowers $S$: chords lie **below** the curve
+- A dip in $S$ would split a uniform state in two (Lecture 2.3)
+
+## Stability: the heat capacity is positive
+
+$$\left(\frac{\partial^2 S}{\partial E^2}\right)_V = -\frac{1}{T^2}\left(\frac{\partial T}{\partial E}\right)_V = -\frac{1}{T^2C_V} \leq 0$$
+
+::: {.keyeq}
+$$C_V > 0$$
+:::
+
+- **Le Chatelier**: extra energy in one part makes it hotter, so heat flows back out
+- Concavity in $V$: $\kappa_T > 0$
+
+## The reversible work theorem
+
+System in a bath at $T$, from A to B: $\;0 \leq \Delta S - Q/T$, $\;Q = \Delta E - W$
+
+::: {.keyeq}
+$$W \;\geq\; \Delta F, \qquad F = E - TS$$
+:::
+
+![](../../2_thermo/figs/fe_pulling.png){.nostretch width="66%" fig-align="center"}
+
+## Live: dragging a bead
+
+```{=html}
+<div id="jz-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/jarzynski_trap.mjs";
+  const opts = { fontSize: "17px", speed: 1.0, kT: 1.0, protocol: "drag", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("jz-live") });
+</script>
+```
+
+## Minimum of F
+
+Fixed $V$, nothing else pushing: $W = 0$
+
+::: {.keyeq}
+$$\Delta F \leq 0 \qquad\qquad \xi^{eq} = \arg\min_\xi F(T, V, N; \xi)$$
+:::
+
+- $-\Delta F/T$ is the entropy gained by system **plus bath**
+- $F = E - TS$: energy favors order, entropy disorder, $T$ sets the exchange rate
+
+## Minimum of G and useful work
+
+Open to the atmosphere: $W = -p\,\Delta V + W_{other}$
+
+::: {.keyeq}
+$$W_{other} \;\geq\; \Delta G, \qquad G = E - TS + pV$$
+:::
+
+- $\Delta G < 0$: spontaneous at fixed $T$ and $p$
+- $-\Delta G$: the most electrical, mechanical or osmotic work a process can give
+
+## Example: one ATP
+
+::: {.worked}
+ATP hydrolysis in a cell: $\Delta G \approx -50$ kJ/mol. Kinesin steps 8 nm per ATP and stalls at 6 pN. What fraction of the free energy becomes work?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$-\Delta G = \frac{50\times 10^3\ \text{J}}{6.02\times 10^{23}} = 83\ \text{pN nm per ATP}$$
+
+$$W = 6\ \text{pN} \times 8\ \text{nm} = 48\ \text{pN nm} \approx 60\%\ \text{of the bound}$$
+:::
+
+- An isothermal free energy converter, not a heat engine
+
+::::
+
+## Trading variables: Legendre
+
+$dE = \sum_k f_k\,dX_k$ with $(f, X) = (T, S), (-p, V), (\mu, N)$. Swap the chosen pairs:
+
+::: {.keyeq}
+$$\Phi = E - \sum_{i\ \text{swapped}} f_iX_i \qquad\Longrightarrow\qquad d\Phi = -\sum_{i} X_i\,df_i + \dots$$
+:::
+
+- $F = E - TS$: $\;dF = -S\,dT - p\,dV + \mu\,dN$
+- The $f_i\,dX_i$ terms cancel; "$\dots$" are the pairs kept. Invertible: nothing is lost
+
+## The potentials side by side
+
+| potential | definition | natural variables | differential |
+|:--|:--|:--|:--|
+| internal energy | $E$ | $S, V, N$ | $T\,dS - p\,dV + \mu\,dN$ |
+| enthalpy | $H = E + pV$ | $S, p, N$ | $T\,dS + V\,dp + \mu\,dN$ |
+| Helmholtz | $F = E - TS$ | $T, V, N$ | $-S\,dT - p\,dV + \mu\,dN$ |
+| Gibbs | $G = E - TS + pV$ | $T, p, N$ | $-S\,dT + V\,dp + \mu\,dN$ |
+| grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $-S\,dT - p\,dV - N\,d\mu$ |
+
+- Hold a potential's natural variables fixed, and it is the one that is minimized
+
 ## A curve is a family of tangents
 
-![](../../2_thermo/figs/fe_legendre.png){.nostretch width="62%" fig-align="center"}
+::: {.keyeq}
+$$g(p) = \max_x\left[\,p\,x - f(x)\,\right], \qquad f'\big(x(p)\big) = p$$
+:::
 
-- Each tangent: a **slope** $p$ and an **intercept** $f - p\,x = -g(p)$
-- One point of $g(p)$ per tangent: the same curve, written in its slope
+![](../../2_thermo/figs/fe_legendre.png){.nostretch width="50%" fig-align="center"}
+
+- Tangent of slope $p$ has intercept $-g(p)$; transforming twice returns $f$
 
 ## Live: slide the tangent
 
@@ -181,22 +210,29 @@ $$g(p) = p\,x - f(x) = \frac{p^2}{2} - \frac{p^2}{4} = \frac{p^2}{4}$$
 ## Maximum or minimum?
 
 :::: {.columns}
-::: {.column width="40%"}
-![](../../2_thermo/figs/Leg1.png){width="100%"}
+::: {.column width="48%"}
+![](../../2_thermo/figs/fe_min_gap.png){width="100%"}
 :::
-::: {.column width="60%"}
+::: {.column width="52%"}
 
-Mathematics: $\ g(p) = \max_x\left[\,p\,x - f(x)\,\right]$
+Thermodynamics keeps the **intercept**:
 
-Thermodynamics keeps the **intercept**, which is $-g$
+$$F(T) = \min_S\left[\,E(S) - TS\,\right] = -g(T)$$
 
-$$F(T) = \min_S\left[\,E(S) - TS\,\right]$$
-
-- $F$: the smallest gap between $E(S)$ and the line $TS$
-- Same construction, opposite sign
+- The smallest gap between $E(S)$ and the line $TS$
+- Photon gas: $F = -\tfrac{1}{3}aVT^4$, $\;p = E/3V$
 :::
 ::::
 
-# Takeaway {.center}
+## Summary
 
-> At constant temperature the work needed to change a system is at least the reversible work, and that work is the change of a state function, $F = E - TS$. With no work possible, $F$ can only fall, so its minimum is equilibrium: the total entropy maximum, written for the system alone. A Legendre transform, $\Phi = E - \sum_i f_i X_i$, swaps an extensive variable for its conjugate slope and gives $H$, $F$, $G$ and $\Omega$. Geometrically it stores a convex curve as its tangents: the slope is the new variable and the intercept is the new potential.
+| idea | key equation | what it says |
+|:------------------|:------------------------------|:------------------------------------------|
+| entropy maximum | $\max_\xi S(E, \mathbf{X}; \xi)$ | released constraints settle at the top |
+| equilibrium | $T$, $p$, $\mu$ equal | each exchange equalizes its intensive variable |
+| Gibbs–Duhem | $S\,dT - V\,dp + N\,d\mu = 0$ | $\mu = \mu^\circ + k_BT\ln(p/p^\circ)$ |
+| stability | $\partial^2 S/\partial E^2 \leq 0$ | $C_V > 0$; Le Chatelier |
+| reversible work | $W \geq \Delta F$ | least work at constant $T$ |
+| minimum of $F$ | $\Delta F \leq 0$ at fixed $T, V$ | = total entropy maximum |
+| minimum of $G$ | $W_{other} \geq \Delta G$ | $\Delta G < 0$ spontaneous at fixed $T, p$ |
+| Legendre | $\Phi = E - \sum f_iX_i$ | $H$, $F$, $G$, $\Omega$ without loss |
