@@ -1,0 +1,207 @@
+---
+title: "Using the Potentials: Response, Reactions and Coexistence"
+subtitle: "Chem 5630 · Lecture 2.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../2_thermo/figs
+---
+
+## Predict: a protein in the cold
+
+A protein melts at 67 °C. **Cool it to 0 °C: is it more stable, or less?**
+
+:::: {.fragment}
+
+![](../../2_thermo/figs/pot_stability.png){.nostretch width="56%" fig-align="center"}
+
+- With a heat capacity change on unfolding, stability peaks and then **falls** in the cold
+
+::::
+
+## Maxwell relations
+
+From $dF = -S\,dT - p\,dV$ and $dG = -S\,dT + V\,dp$: equal mixed derivatives
+
+::: {.keyeq}
+$$\left(\frac{\partial S}{\partial V}\right)_T = \left(\frac{\partial p}{\partial T}\right)_V \qquad\qquad \left(\frac{\partial S}{\partial p}\right)_T = -\left(\frac{\partial V}{\partial T}\right)_p$$
+:::
+
+- An entropy derivative, which no instrument reads, from the **equation of state**
+- Water: compress by 100 bar, $\Delta S = -V\alpha\,\Delta p = -0.046$ J/(mol K)
+
+## Response functions
+
+::: {.keyeq}
+$$C_p - C_V = \frac{TV\alpha^2}{\kappa_T}, \qquad \kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial p}\right)_T, \quad \alpha = \frac{1}{V}\left(\frac{\partial V}{\partial T}\right)_p$$
+:::
+
+- Heat capacities are **curvatures**: $C_V = -T\,\partial^2F/\partial T^2$, $\;C_p = -T\,\partial^2G/\partial T^2$
+- Chain rule, Maxwell relation, cyclic rule: every identity comes from these three
+- Module 3: each response is a **fluctuation**
+
+## Example: water and a gas
+
+::: {.worked}
+Water at 25 °C: $\alpha = 2.57\times 10^{-4}$ K$^{-1}$, $\kappa_T = 4.52\times 10^{-10}$ Pa$^{-1}$, $V = 18.07$ cm³/mol. Find $C_p - C_V$, and compare with an ideal gas.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\text{water: } C_p - C_V = \frac{(298)(18.07\times 10^{-6})(2.57\times 10^{-4})^2}{4.52\times 10^{-10}} = 0.79\ \text{J/(mol K)}$$
+
+$$\text{ideal gas: } \alpha = \frac{1}{T},\ \kappa_T = \frac{1}{p} \;\Rightarrow\; C_p - C_V = \frac{pV}{T} = R$$
+:::
+
+- 1% of $C_p$ for water, a third for a diatomic gas
+
+::::
+
+## Gibbs–Helmholtz
+
+::: {.keyeq}
+$$\left(\frac{\partial (G/T)}{\partial T}\right)_p = -\frac{H}{T^2} \qquad\qquad \left(\frac{\partial\Delta H}{\partial T}\right)_p = \Delta C_p$$
+:::
+
+Integrate from $T_m$, where $\Delta G = 0$:
+
+$$\Delta G(T) = \Delta H_m\left(1 - \frac{T}{T_m}\right) + \Delta C_p\left[T - T_m - T\ln\frac{T}{T_m}\right]$$
+
+- $\Delta C_p > 0$ for unfolding: hydrophobic groups meet water. The line bends into a dome
+
+## Chemical potential in solution
+
+::: {.keyeq}
+$$\mu_i = \left(\frac{\partial G}{\partial N_i}\right)_{T,p} = \mu_i^\circ + RT\ln\frac{c_i}{c^\circ}, \qquad G = \sum_i N_i\,\mu_i$$
+:::
+
+- $\mu_i^\circ$: the standard state, $c^\circ = 1$ M; it holds the solvent interactions
+- The logarithm: the entropy of dilution, as for a gas
+- Beyond dilute: $c_i \to a_i = \gamma_i c_i$
+
+## Reaction equilibrium
+
+$dN_i = \nu_i\,d\xi$, so at fixed $T$ and $p$: $\;dG = \left(\sum_i \nu_i\mu_i\right)d\xi$
+
+::: {.keyeq}
+$$\Delta G = \left(\frac{\partial G}{\partial\xi}\right)_{T,p} = \Delta G^\circ + RT\ln Q \qquad\qquad K = e^{-\Delta G^\circ/RT}$$
+:::
+
+- $\Delta G < 0$: forward. $\Delta G = 0$: equilibrium, $Q = K$
+- $\Delta G^\circ$ says **where** equilibrium is; $\Delta G$ is the push **here**
+
+## Live: G against the extent of reaction
+
+```{=html}
+<div id="rg-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/reaction_free_energy.mjs";
+  const opts = { fontSize: "17px", reaction: "iso", dG0: -5, xi: 0.15, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("rg-live") });
+</script>
+```
+
+## Example: ATP in a cell
+
+::: {.worked}
+ATP ⇌ ADP + P$_i$: $\Delta G^{\circ\prime} = -30.5$ kJ/mol. In the cell at 37 °C: 5 mM ATP, 0.5 mM ADP, 5 mM P$_i$. Find $\Delta G$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$Q = \frac{(0.5\times 10^{-3})(5\times 10^{-3})}{5\times 10^{-3}} = 5\times 10^{-4}$$
+
+$$\Delta G = -30.5 + (2.58)\ln(5\times 10^{-4}) = -50\ \text{kJ/mol}$$
+:::
+
+- $Q/K = 4\times 10^{-9}$: metabolism holds ATP far from equilibrium
+
+::::
+
+## Temperature dependence of K
+
+$\Delta G^\circ = -RT\ln K$ in Gibbs–Helmholtz:
+
+::: {.keyeq}
+$$\frac{d\ln K}{d(1/T)} = -\frac{\Delta H^\circ}{R}$$
+:::
+
+- Exothermic: $K$ falls on heating. Le Chatelier, quantified
+- Curved van 't Hoff plot: $\Delta C_p^\circ \neq 0$, as for folding
+
+## Coexistence and the phase rule
+
+Two phases exchange energy, volume, molecules: $T$, $p$, $\mu$ equal. Each $\mu$ depends on $T$ and $p$:
+
+::: {.keyeq}
+$$\mu_\alpha(T, p) = \mu_\beta(T, p) \qquad\qquad F = C - P + 2$$
+:::
+
+- One component: two phases on a **line**, three at a **point**
+- Water's triple point: 0.01 °C, 611 Pa
+
+## Clausius–Clapeyron
+
+Along the line, $d\mu_\alpha = d\mu_\beta$ with $d\mu = -s\,dT + v\,dp$:
+
+::: {.keyeq}
+$$\frac{dp_{coex}}{dT} = \frac{\Delta H}{T\,\Delta V}$$
+:::
+
+- Vapor: $\ln\dfrac{p_2}{p_1} = -\dfrac{\Delta H_{vap}}{R}\left(\dfrac{1}{T_2} - \dfrac{1}{T_1}\right)$. Water at 25 °C: 3.7 kPa (measured 3.2)
+- Ice floats, $\Delta V < 0$: pressure **lowers** the melting point
+
+## When F is not convex
+
+![](../../2_thermo/figs/pot_vdw.png){.nostretch width="78%" fig-align="center"}
+
+- Van der Waals at $0.9\,T_c$: a uniform fluid lies **above** the common tangent
+- Equal slopes = equal $p$; equal intercepts = equal $\mu$; on the isotherm, equal areas
+
+## The common tangent
+
+::: {.keyeq}
+$$f'(v_l) = f'(v_g) = -p_{coex}, \qquad f(v_l) + p_{coex}v_l = f(v_g) + p_{coex}v_g$$
+:::
+
+- Equilibrium $f$ is the **convex envelope**: two phases on the straight segment
+- **Lever rule**: gas fraction $(v - v_l)/(v_g - v_l)$
+- Same construction for condensates, with composition for volume (Lecture 4.6)
+
+## Toward statistical mechanics
+
+Thermodynamics gives the relations; it cannot give the potentials. Module 3 does:
+
+- $S = k_B\ln\Omega$: the entropy maximum is the most probable macrostate
+- $F = -k_BT\ln Z$; $\mu^\circ$ and $K$ from molecular partition functions
+- $C_V = \langle\delta E^2\rangle/k_BT^2$: stability is the positivity of a variance
+
+## Summary
+
+| idea | key equation | what it says |
+|:------------------|:------------------------------|:------------------------------------------|
+| Maxwell | $(\partial S/\partial p)_T = -(\partial V/\partial T)_p$ | entropy from the equation of state |
+| response | $C_p - C_V = TV\alpha^2/\kappa_T$ | curvatures of the potentials |
+| Gibbs–Helmholtz | $\partial(G/T)/\partial T = -H/T^2$ | cold denaturation from $\Delta C_p$ |
+| chemical potential | $\mu = \mu^\circ + RT\ln(c/c^\circ)$ | dilution adds a logarithm |
+| reaction | $\Delta G = \Delta G^\circ + RT\ln Q$ | stops at $Q = K = e^{-\Delta G^\circ/RT}$ |
+| van 't Hoff | $d\ln K/d(1/T) = -\Delta H^\circ/R$ | $K$ moves with the enthalpy |
+| coexistence | $\mu_\alpha = \mu_\beta$, $F = C - P + 2$ | lines and triple points |
+| Clausius–Clapeyron | $dp/dT = \Delta H/T\Delta V$ | slope of a coexistence line |
+| common tangent | equal $p$ and $\mu$ | convex envelope; lever rule |
