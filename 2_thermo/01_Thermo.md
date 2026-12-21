@@ -1,598 +1,651 @@
-# Review of thermodynamics principles
+---
+kernelspec:
+  name: python3
+  display_name: Python 3
+---
+
+# Equilibrium, the First Law and Entropy
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/2_thermo/01_Thermo.html)
 
-:::{admonition} **What you will learn**
+```{code-cell} python
+:tags: [remove-cell]
+# synced: style
+import numpy as np
+import matplotlib.pyplot as plt
 
-- **Thermodynamics** is an exact **phenomenological theory** that describes changes in material systems in **equilibrium**. "Phenomenological" means that macroscopic phenomena are defined in terms of a few observable and measurable variables, without reference to microscopic details.
-- **Extensive variables** are additive quantities, such as energy, volume, and the number of moles, that completely define the **thermodynamic space**.
-- **Intensive variables** are size-independent quantities such as temperature, pressure and magnetic field. They are derived from the extensive variables and offer a convenient description of a system under constant external conditions.
-- The central goal of thermodynamics is calculating transformations in thermodynamic space by constructing **quasi-static paths** which obey the **fundamental laws**.
-- The **first law** expresses the conservation of energy.
-- The **second law** determines the direction of spontaneous processes. It implies that thermodynamic space is foliated into adiabatic surfaces of constant entropy.
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
+```
 
-:::
+:::{note} **What you need to know**
 
-## Thermodynamic variables and equilibrium
-
-### Extensive vs Intensive variables
-
-- **Extensive variables depend on system size.** These are the fundamental variables that uniquely define the equilibrium states. Examples are $V, N, E, S$.
-- **Intensive variables are size independent.** These are derived from the extensive ones and come in conjugate pairs with them, e.g. $V$–$P$, $N$–$\mu$ and $S$–$T$.
-- **Intensive variables do not have the same fundamental status as extensive variables**, because they do not always uniquely describe the state of matter in equilibrium.
-    - For example, a glass of water with and without an ice cube can be at 1 atm and 0 °C, whereas its energy, entropy and volume will differ.
-
-::::{admonition} **Exercise: Extensivity of Energy**
-:class: note dropdown
-
-- For volume, it may be straightforward to explain why it is extensive. But why is energy an extensive quantity, $E= E_1 + E_2$, for a system with $N$ interacting particles?
-- Does extensivity of energy always hold? Think of two molecules, ten, thousands, Avogadro's number.
-
-:::{dropdown} **Solution**
-
-- The additivity of energy holds if we assume pairwise interactions between particles with an interaction potential decaying with distance faster than $r^{-3}$ in 3D, so that surface interactions become negligible. For instance, if we divide a glass of water into two parts, the total energy is, to a good approximation, the sum of the two halves. But notice that for microscopic quantities, like a handful of molecules, this is no longer true.
-:::
-
-::::
-
-### Equilibrium and thermodynamic space
-
-:::{figure} ./figs/adiabat.png
-:width: 300px
-:align: center
-
-A and B are equilibrium states. A quasistatic process connecting A and B lies in the thermodynamic space. A process from A to B need not be quasistatic, and most such processes are outside the thermodynamic space (broken curve).
-:::
-
-- **Equilibrium** refers to a state of matter which is unchanging. There are no macroscopic fluxes or flows of energy or matter.
-- The state of equilibrium is defined relative to the **observation time**! A glass of water on the table is in equilibrium on the time scale of minutes but out of equilibrium on the scale of days, because the water evaporates, changing the thermodynamic state of the glass.
-- Equilibrium is represented as a point in the **thermodynamic space** $E(X_1, X_2, ...)$, where the $X_i$ are extensive variables.
-    - These coordinates have **unique** and well-defined values for each equilibrium state, irrespective of how the state was created.
-    - Intensive variables (temperature, pressure, etc.) become ill-defined if the system is not in equilibrium.
-    - Functions like the energy $E$ are called **state functions**. Their changes are given by differences between the initial and final states only, $\Delta E =E_f -E_i$.
-    - Quantities such as work $W$ or heat $Q$, on the other hand, are **path dependent**. They characterize the way energy is transferred to the system, not the equilibrium states!
-
-### Fundamental equation of thermodynamics
-
-:::{important} **Fundamental Equation of Thermodynamics**
-
-$$E(X_1, X_2, ...)$$
-
-- The energy $E({\bf X})$ as a function of all of the **extensive variables** ${\bf X} = X_1, X_2, ...$ describing the system.
+- **Thermodynamics** describes matter in equilibrium with a handful of macroscopic variables and no reference to molecules. An equilibrium state is a point in **thermodynamic space**, whose coordinates are the energy $E$ and the **work coordinates** $\mathbf{X} = (V, N, \dots)$, all of them **extensive**.
+- The **first law**, $dE = \delta Q + \delta W$, says that energy is conserved. $E$ is a state function; the heat $Q$ and the work $W$ depend on the path.
+- **Planck's principle**: an adiabatic process that brings every work coordinate back to its starting value can never lower the energy. Stirring warms water; nothing stirs it cold.
+- From Planck's principle, the states that can be reached from a given state without heat lie on one side of a surface, the **quasistatic adiabat**. Adiabats never cross, and the number that labels them is the **entropy** $S(E, \mathbf{X})$. In every adiabatic process $\Delta S \geq 0$, with equality only when the process is reversible.
+- **Temperature** is defined by $1/T = (\partial S/\partial E)_{\mathbf{X}}$. A reversible heat exchange changes the entropy by $\delta Q/T$, and with a bath at $T_{bath}$ the **Clausius inequality** $dS \geq \delta Q/T_{bath}$ holds for every process.
+- The **Gibbs relation** $dE = T\,dS - p\,dV + \mu\,dN$ connects neighboring equilibrium states. Because it relates state functions only, it computes $\Delta S$ even for an irreversible process such as free expansion, where $\Delta S = Nk_B\ln(V_2/V_1)$.
 
 :::
 
-- **Transformations between equilibrium states** are the central task of thermodynamics. Knowing the fundamental equation, one can predict the equilibrium state B which results from the equilibrium state A through a spontaneous transformation upon removal of a **constraint**, e.g. computing $\Delta E = E_B - E_A$ for the expansion of a box.
-- **A quasi-static path is a dense succession of equilibrium states** that connects A with B in the space of extensive variables. It is constructed to compute changes in thermodynamic variables between A and B. The quasistatic process ensures that the system does not deviate from equilibrium during the transformation.
-- **Reversible transformations** can go forward or backward without any change in the environment. This necessitates the introduction of entropy, which differentiates reversible from irreversible changes.
-- **A quasistatic path may or may not be reversible.** Just because a process is infinitely slow and locally in equilibrium does not make it reversible. For instance, poking a small hole in a container and letting the molecules out one at a time, very slowly, does not make the process reversible.
+### Ice water at 0 °C
 
-## First Law
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_ice_water
+c_ice, c_water, L_melt = 2.09, 4.18, 334.0            # J/(g K), J/(g K), J/g at 1 atm
+Q_melt0 = 20 * c_ice                                   # heat to bring 1 g of ice from -20 to 0 C
+Q = np.array([0, Q_melt0, Q_melt0 + L_melt, Q_melt0 + L_melt + 40 * c_water])
+T = np.array([-20, 0, 0, 40])
 
-:::{important} **First Law of Thermodynamics**
+fig, ax = plt.subplots(figsize=(7.4, 3.6))
+ax.axvspan(Q[1], Q[2], color=TEAL, alpha=0.10, lw=0)
+ax.plot(Q, T, color=TEAL, lw=2.8)
+ax.axhline(0, color=GRAY, lw=0.8, ls=":")
+ax.text(Q[1] + 8, 16, "ice and water at 0 °C:\nheat added from 42 to 376 J/g", color=TEAL, fontsize=12.5)
+ax.text(46, -14, "ice", color=GRAY, fontsize=12.5)
+ax.text(Q[2] + 14, 30, "water", color=GRAY, fontsize=12.5)
+ax.set_xlabel("heat added to 1 g of ice from −20 °C, at 1 atm (J)")
+ax.set_ylabel("temperature (°C)")
+ax.set_xlim(0, 560); ax.set_ylim(-25, 45)
+plt.show()
+```
 
-$$dE = \delta Q +\delta W$$
+Fig. The temperature of 1 g of water, starting as ice at −20 °C, as heat is added at a constant pressure of 1 atm. The flat stretch (shaded) is melting: 334 J/g go in while the temperature stays at 0 °C.
 
-- $\delta Q$ and $\delta W$ are **inexact differentials**. This means that the work done to go from A to B depends on the path from A to B.
-- $dE$ is an **exact differential**. This means that the energy difference between states A and B is the same regardless of the path one takes.
+- **Temperature and pressure do not fix the state.** At 0 °C and 1 atm the glass can hold any proportion of ice and water. The heat added, and with it the energy, the volume and the entropy, can be anything along the shaded stretch.
+- **Extensive quantities do fix it.** Read the plot from the horizontal axis: each value of the heat added gives exactly one state. This is why thermodynamic space is built on extensive variables.
+
+The glass of ice water raises the questions this lecture answers:
+
+- **What fixes an equilibrium state?** Which variables are the coordinates, and which are derived from them?
+- **Why do some changes run only one way?** Heat flows from hot to cold, and stirring warms the water, but no amount of stirring has ever frozen it.
+- **What is temperature?** A thermometer reads it, but what quantity does it measure?
+
+Thermodynamics answers all three without molecules, from two laws and the idea of an equilibrium state. The rest of the course derives the same results by counting microstates, which is why it is worth seeing first how much follows without them.
+
+### Thermodynamic space
+
+#### Extensive and intensive variables
+
+- **Extensive variables are additive.** Put two copies of a system side by side and the energy $E$, the volume $V$, the number of molecules $N$ and, as we will see, the entropy $S$ all double.
+- **Intensive variables do not depend on size.** Temperature $T$, pressure $p$ and chemical potential $\mu$ are the same in each half of a uniform system. They come in **conjugate pairs** with the extensive ones, $T$ with $S$, $p$ with $V$ and $\mu$ with $N$, and are defined as derivatives of them later in this lecture.
+- **Only the extensive variables are coordinates.** The ice water shows why: an intensive variable can stay fixed while the state changes.
+
+:::{tip} **Going further: why is energy extensive?**
+:class: dropdown
+
+For $N$ interacting molecules the energy contains the interactions between them, so additivity, $E = E_1 + E_2$ for two halves, is not obvious. It holds when the interactions are **short ranged**: only molecules near the dividing surface interact across it, and their number grows like the area, $N^{2/3}$, while the energy grows like $N$. The interface energy becomes negligible for a macroscopic system. In three dimensions a pair potential must decay faster than $r^{-3}$ for this argument to work.
+
+Additivity fails for a handful of molecules, for gravitating matter and, to some degree, for a small protein whose surface atoms are a large fraction of the whole. Thermodynamics as presented here is the theory of large, short-ranged systems.
 :::
 
-**Note on signs**
+#### Equilibrium states
 
-- By convention the sign of work or heat is positive if energy is transferred to the system and negative if the system loses energy. Think about signs from the perspective of the system under study.
-- If an engine does work against an external pressure $p$ then $\delta W= -p\,dV$. The work is negative for an expanding volume, $dV>0$, and positive for a contracting one, $dV<0$.
-- If the system is absorbing heat from the environment (heating up), $\delta Q>0$. If the system is being refrigerated, $\delta Q<0$.
+A system is in **equilibrium** when nothing macroscopic changes and there are no flows of energy or matter. Equilibrium is relative to the **time of observation**: a glass of water on the table is in equilibrium over minutes, but over days it evaporates. Thermodynamics deals with states that are unchanging on the time scale we care about.
 
-**Adiabatic change, $\delta Q=0$**
+:::{important} **Thermodynamic space**
 
-$$dE = \delta W$$
+$$
+(E, \mathbf{X}), \qquad \mathbf{X} = (V, N_1, N_2, \dots)
+$$
 
-**No work, $\delta W=0$**
-
-$$dE = \delta Q$$
-
-## Second Law
-
-### Adiabatic Processes
-
-:::{figure} ./figs/plank.png
-:width: 400px
-:align: center
-
-With the work coordinates $X_1, X_2$ back at their initial values, an adiabatic process cannot take the system from a state B to a state A of lower energy.
+- $E$: the internal energy of the system.
+- $\mathbf{X}$: the **work coordinates**, extensive variables that can be changed by mechanical or chemical means: the volume, the amount of each species and, when needed, a length, an area or a magnetization.
+- Each equilibrium state is one point of this space, and every state function, such as $T$, $p$ or $S$, has a single value at each point, however the state was prepared.
 :::
 
-:::{important} **Planck's Formulation of the Second Law**
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_space
+fig, ax = plt.subplots(figsize=(5.6, 3.9))
+s = np.linspace(0, 1, 200)
+Vq, Eq = 1.0 + 2.2 * s, 2.9 - 1.9 * s + 0.55 * np.sin(2 * np.pi * s)          # a quasistatic path from A to B
+ax.plot(Vq, Eq, color=TEAL, lw=2.8)
+ax.plot(Vq[0] + (Vq[-1] - Vq[0]) * s, Eq[0] + (Eq[-1] - Eq[0]) * s + 2.6 * np.sin(np.pi * s) * (1 - 0.3 * s),
+        color=ORANGE, lw=2.4, ls=(0, (5, 4)))                                  # an irreversible process, drawn dashed
+ax.plot([Vq[0], Vq[-1]], [Eq[0], Eq[-1]], "o", color="k", ms=8)
+ax.text(Vq[0] - 0.12, Eq[0] - 0.05, "A", fontsize=15, ha="right", va="center")
+ax.text(Vq[-1] + 0.12, Eq[-1] - 0.05, "B", fontsize=15, va="center")
+ax.text(0.6, 0.75, "quasistatic:\nequilibrium states\nall the way", color=TEAL, fontsize=12)
+ax.text(2.1, 4.45, "irreversible: no state in between\nis an equilibrium state", color=ORANGE, fontsize=12, ha="center")
+ax.set_xlim(0.4, 3.9); ax.set_ylim(0.4, 4.9)
+ax.set_xticks([]); ax.set_yticks([])
+ax.set_xlabel(r"work coordinate, e.g. volume $V$"); ax.set_ylabel(r"energy $E$")
+plt.show()
+```
 
-For any **adiabatic** process in which all **work coordinates return to their initial values** (i.e. an adiabatic cyclic process), the energy of a thermally isolated system **cannot decrease**:
+Fig. Two processes between the same equilibrium states A and B. The teal curve is a **quasistatic process**: a continuous sequence of equilibrium states, so it is a curve in thermodynamic space. The orange process, a sudden expansion for example, passes through states with flows and gradients that are not points of the space at all; it is drawn dashed for that reason.
+
+- **State functions do not care about the path.** $\Delta E$, $\Delta S$ and $\Delta V$ are the same for both processes, because they depend on A and B only.
+- **Heat and work do care.** They describe how energy was transferred along the way, so they are different for the two processes.
+
+#### Quasistatic, reversible and slow
+
+Thermodynamics computes the change between A and B by inventing a convenient quasistatic path between them, along which every state is an equilibrium state. Two related words need to be kept apart.
+
+- **Quasistatic**: the system passes through a continuous sequence of its own equilibrium states.
+- **Reversible**: the process can be run backward so that the system *and everything it interacted with* return to their initial states. A process is reversible when it is quasistatic for every part that takes part in it.
+- **Slow is not enough.** Let a gas leak through a pinhole from one chamber into an empty one. If the hole is small enough, each chamber passes through equilibrium states, slowly. The two chambers together do not: they sit at different pressures throughout, and no slow process will push the gas back. The leak is slow and irreversible.
+
+### The first law
+
+Energy can enter a system in two ways: as **work**, when a work coordinate changes under a force we can control (a piston moves, molecules are added), and as **heat**, everything else, the energy that crosses the wall without any work coordinate changing.
+
+:::{important} **First law of thermodynamics**
+
+$$
+dE = \delta Q + \delta W
+$$
+
+- $dE$: an **exact differential**. The change of $E$ between two states is the same along every path.
+- $\delta Q$, $\delta W$: **inexact differentials**, the heat and the work received along a particular path. Neither is the change of any function of state.
+- Signs: positive when energy enters the system. Along a quasistatic path the work is $\delta W = -p\,dV + \mu\,dN + \dots$, one force times the change of its coordinate, so an expanding gas, $dV > 0$, has $\delta W < 0$.
+- **Adiabatic** means $\delta Q = 0$: a thermally insulating wall. Then $dE = \delta W$, and the energy of any state can be measured as the adiabatic work needed to reach it.
+:::
+
+:::{note} **Example: the same states, different work**
+
+One mole of an ideal gas at 298 K doubles its volume in two ways. (a) It expands into an evacuated chamber of equal size (**free expansion**), inside an insulating box. (b) It pushes a piston out slowly while in contact with a bath at 298 K. Find $\Delta E$, $W$ and $Q$ for each.
+
+**Solution.** The energy of an ideal gas depends on its temperature only, and the final temperature is 298 K both times, so $\Delta E = 0$ for both. In (a) the gas pushes against nothing, $W = 0$, and the box is insulating, $Q = 0$. In (b) the gas does work on the piston:
+
+$$
+W = -\int_{V}^{2V} p\,dV' = -RT\int_V^{2V}\frac{dV'}{V'} = -RT\ln 2 = -1.72\ \text{kJ}, \qquad Q = \Delta E - W = +1.72\ \text{kJ}
+$$
+
+Same initial state, same final state, same $\Delta E$, but different heat and work. We return to these two processes at the end of the lecture to compute their entropy changes.
+:::
+
+### The second law
+
+The first law forbids nothing that conserves energy. Yet a hot coffee never draws heat from the room to get hotter, and stirring water warms it while nothing stirs it cold. The second law is the statement of this one-way character. Following Oono, we start from the version closest to everyday experience.
+
+#### Planck's principle
+
+:::{important} **Planck's principle**
+
+For an adiabatic process in which every work coordinate returns to its initial value,
 
 $$
 \Delta E \geq 0
 $$
 
+- **Adiabatic**: no heat exchanged, $Q = 0$, so $\Delta E = W$.
+- **Work coordinates return**: the volume, the amounts and so on end where they started; only $E$ may differ.
+- Mechanical manipulation of a thermally isolated system can put energy in (stirring, rubbing, shaking) but can never take it out. Equality holds only for a reversible cycle.
 :::
 
-- Intuitively, this means that purely mechanical manipulation of an isolated system can only add energy to it, for example through friction or dissipation. It is impossible to extract energy from a closed system by mechanical means alone without producing a net change in the environment.
-- As a consequence, **not all paths in thermodynamic state space are accessible**. One cannot, in general, move freely between arbitrary states using adiabatic processes alone. This restriction suggests the existence of a deeper organizing principle, potentially a new state variable, governing adiabatic accessibility.
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_planck
+fig, ax = plt.subplots(figsize=(5.2, 3.9))
+xL = 0.7
+ax.plot([xL, xL], [0.15, 1.0], color="k", lw=2.2)
+for y, lab in [(0.78, "B"), (0.38, "A")]:
+    ax.plot(xL, y, "o", ms=10, mfc="white", mec="k", mew=1.8)
+    ax.text(xL + 0.04, y, lab, fontsize=15, va="center")
+ax.annotate("", xy=(xL - 0.01, 0.40), xytext=(xL - 0.01, 0.76),
+            arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=2.2, ls="--", connectionstyle="arc3,rad=0.9"))
+ax.plot([0.36, 0.48], [0.52, 0.64], color=CARDINAL, lw=4); ax.plot([0.36, 0.48], [0.64, 0.52], color=CARDINAL, lw=4)
+ax.text(0.33, 0.58, "adiabatically,\nnever", color=CARDINAL, fontsize=12.5, ha="right", va="center")
+ax.annotate("", xy=(xL + 0.17, 0.76), xytext=(xL + 0.17, 0.40), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.2))
+ax.text(xL + 0.21, 0.58, "stirring,\nfriction", color=TEAL, fontsize=12.5, va="center")
+ax.set_xlim(0, 1.15); ax.set_ylim(0.1, 1.05)
+ax.set_xticks([xL]); ax.set_xticklabels([r"$\mathbf{X}$"]); ax.set_yticks([])
+ax.set_xlabel("work coordinates"); ax.set_ylabel(r"energy $E$")
+plt.show()
+```
 
-:::{figure} ./figs/Adiabats.png
-:width: 300px
-:align: center
+Fig. Two states with the same work coordinates $\mathbf{X}$ (black line) and different energies. Adiabatic work can take the system from A up to B, for example by stirring, but no adiabatic process returns it from B down to A (orange, crossed out).
 
-Let $Q$ be a state on a vertical line $L$, along which motion is possible by **heat exchange alone**, that can be reached from a state $P$ by an **adiabatic and quasistatic** process. If another state $A$ on $L$ were also adiabatically reachable from $P$, one could construct an adiabatic cycle that decreases the system's energy, violating Planck's principle. Hence, only a single point $Q$ on $L$ is adiabatically accessible from $P$.
+- **Up is easy, down needs a cold body.** To get from B to A the energy has to leave as heat.
+- **This is all the second law says**, in its plainest form. Everything else in this section follows from it.
+
+:::{note} **Example: bend a sheet and let go**
+
+Bend a stiff elastic sheet slowly with your hands, then let go. It snaps back flat. Compare the flat sheet after the snap with the flat sheet before you bent it. What happened to the work you did?
+
+**Solution.** While you bend the sheet slowly you do work $W > 0$ on it, stored as elastic energy. When you let go, nothing pushes on the sheet, so $W = 0$ during the snap, and it happens too fast for heat to leave, $Q = 0$. The sheet ends flat, with its work coordinate back where it started, and with energy higher by the $W$ you put in. That is an adiabatic cycle with $\Delta E = W > 0$, exactly what Planck's principle allows. The stored elastic energy has become vibration of the material: the sheet is slightly warmer. The reverse, a flat sheet cooling down while it bends itself, would be an adiabatic cycle with $\Delta E < 0$, and it never happens.
 :::
 
-:::{figure} ./figs/NO1.png
-:width: 200px
-:align: center
+#### What can be reached without heat
 
-If two adiabatic curves were to cross or touch, one could trace a closed adiabatic cycle in either direction. This would again permit a decrease of energy in an isolated system, contradicting Planck's formulation of the Second Law.
-:::
+Planck's principle has a geometric consequence that organizes all of thermodynamics. Take an equilibrium state $P$, and draw the line $L$ of states that share some other set of work coordinates and differ only in energy. Moving along $L$ requires heat, or stirring.
 
-- These arguments imply that **adiabatic curves (or surfaces) cannot intersect**. If they did, one could design a cyclic mechanical process that lowers the system's energy, in direct violation of the Second Law.
-- Therefore, thermodynamic state space is **foliated by non-intersecting adiabats**. Each adiabat defines a class of states that are mutually accessible by **reversible adiabatic** processes.
-- This geometric structure motivates the introduction of an extensive state variable, the **entropy** $S$, which is:
-  - **constant along each adiabat**, and
-  - **monotonically increasing** when moving between different adiabats at fixed work coordinates.
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_reachable
+fig, ax = plt.subplots(figsize=(5.6, 4.0))
+xP, yP, xL = 0.22, 0.36, 0.78
+yQ, yB, yA = 0.56, 0.84, 0.30
+ax.add_patch(plt.Rectangle((xL - 0.018, 0.08), 0.036, yQ - 0.08 - 0.02, color=CARDINAL, alpha=0.22, lw=0))
+ax.plot([xL, xL], [0.08, 1.0], color="k", lw=2.2)
+s = np.linspace(0, 1, 100)
+ax.plot(xP + (xL - xP) * s, yP + (yQ - yP) * (1.6 * s - 0.6 * s**2), color=TEAL, lw=2.8)
+ax.annotate("", xy=(0.57, 0.575), xytext=(0.43, 0.505), arrowprops=dict(arrowstyle="<|-|>", color=TEAL, lw=1.6))
+ax.text(0.47, 0.615, "quasistatic\nadiabat", color=TEAL, fontsize=12, ha="center")
+ax.plot(xP + (xL - xP) * s, yP + (yB - yP) * np.sqrt(s), color=ORANGE, lw=2.2, ls=(0, (5, 4)))
+ax.text(0.38, 0.80, "irreversible,\nadiabatic", color=ORANGE, fontsize=12, ha="center")
+ax.plot(xP + (xL - xP) * s, yP + (yA - yP) * s, color=GRAY, lw=1.6, ls=":")
+ax.plot(xP, yP, "o", color="k", ms=9); ax.text(xP - 0.03, yP, "P", fontsize=15, ha="right", va="center")
+for y, lab in [(yB, "B"), (yQ, "Q"), (yA, "A")]:
+    ax.plot(xL, y, "o", ms=10, mfc="white", mec="k", mew=1.8)
+    ax.text(xL + 0.04, y, lab, fontsize=15, va="center")
+ax.text(xL + 0.05, 0.16, "adiabatically\ninaccessible\nfrom P", color=CARDINAL, fontsize=12, va="center")
+ax.text(xL - 0.03, 1.0, "L", fontsize=14, ha="right", va="top")
+ax.set_xlim(0, 1.15); ax.set_ylim(0.05, 1.05)
+ax.set_xticks([]); ax.set_yticks([])
+ax.set_xlabel("work coordinates"); ax.set_ylabel(r"energy $E$")
+plt.show()
+```
 
-:::{important} **Second Law for Adiabatic Processes**
+Fig. From the state $P$, a slow adiabatic change of the work coordinates (teal) arrives at one state $Q$ on the line $L$. States above $Q$, such as $B$, can also be reached without heat, irreversibly (orange). States below $Q$, such as $A$, cannot be reached from $P$ by any adiabatic process (red band).
 
-For any adiabatic process,
+Three facts follow, each by building an adiabatic cycle and asking Planck's principle about it:
+
+- **Only one state on $L$ is reached quasistatically.** Quasistatic adiabatic processes can be run backward. If two states $Q$ and $Q'$ on $L$ were both reachable this way, then $Q \to P \to Q'$ and $Q' \to P \to Q$ would both be adiabatic and both return the work coordinates. One of them lowers the energy, which Planck's principle forbids. So $Q' = Q$.
+- **Everything above $Q$ is reachable.** Go from $P$ to $Q$ slowly, then stir at fixed work coordinates.
+- **Nothing below $Q$ is reachable.** If some $A$ below $Q$ could be reached from $P$ adiabatically, then $Q \to P \to A$ would be an adiabatic process that returns the work coordinates and lowers the energy.
+
+So the quasistatic adiabat through $P$ divides thermodynamic space into the part that $P$ can reach without heat and the part it cannot.
+
+#### Entropy labels the adiabats
+
+Through every state passes one quasistatic adiabat, and two different adiabats can never cross: at a crossing point $R$, both would be the unique quasistatic adiabat through $R$. Thermodynamic space is therefore **foliated** into non-intersecting surfaces, stacked one above the other like the pages of a book. Give each one a number, increasing upward. That number is the **entropy**.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_adiabats
+V = np.linspace(0.45, 4.2, 300)
+fig, ax = plt.subplots(figsize=(6.6, 4.0))
+cs = [0.45, 0.8, 1.2, 1.7, 2.3]
+for i, c in enumerate(cs):
+    E = c * V**(-2 / 3)                                # monatomic ideal gas: E V^(2/3) is constant on an adiabat
+    hot = i == 2
+    ax.plot(V, E, color=TEAL if hot else GRAY, lw=2.8 if hot else 1.6)
+    ax.text(4.25, c * 4.2**(-2 / 3), f"$S_{i + 1}$", color=TEAL if hot else GRAY, fontsize=13, va="center")
+ax.annotate("", xy=(1.0, 2.25), xytext=(1.0, 0.5), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2))
+ax.text(1.08, 1.45, "heat in at fixed $V$:\nhigher adiabat, larger $S$", color=CARDINAL, fontsize=12)
+ax.annotate("", xy=(2.7, 1.2 * 2.7**(-2 / 3)), xytext=(1.6, 1.2 * 1.6**(-2 / 3)),
+            arrowprops=dict(arrowstyle="<|-|>", color=TEAL, lw=1.8))
+ax.text(2.3, 1.2 * 2.2**(-2 / 3) + 0.16, "slow, insulated: $S$ fixed", color=TEAL, fontsize=12)
+ax.set_xlim(0.4, 4.6); ax.set_ylim(0, 3.2)
+ax.set_xlabel(r"volume $V$"); ax.set_ylabel(r"energy $E$")
+plt.show()
+```
+
+Fig. Quasistatic adiabats of a monatomic ideal gas, $EV^{2/3} = \text{const}$ (derived in Problem 6), labeled $S_1 < S_2 < \dots < S_5$. Slow compression or expansion in an insulated cylinder moves the gas along one adiabat (teal); adding heat at fixed volume moves it up to the next (red).
+
+- **The adiabats never cross.** Each state sits on exactly one of them, so the label $S$ is a function of the state.
+- **Adiabatic processes go up or stay.** By the previous section, from any state the only adiabatically reachable states are on the same adiabat or above it.
+
+:::{important} **Second law: entropy never decreases without heat**
+
+For every adiabatic process,
 
 $$
 \Delta S \geq 0
 $$
 
-with equality holding only for **reversible adiabatic** transformations.
-
+- $S$: the **entropy**, a state function constant on each quasistatic adiabat and increasing with energy at fixed work coordinates, $(\partial S/\partial E)_{\mathbf{X}} > 0$.
+- Equality holds only for a reversible adiabatic process, which stays on its adiabat.
+- An isolated system is a special case: when a constraint inside it is released, its entropy can only grow.
 :::
 
-- The entropy formulation of the Second Law is **more general** than Planck's statement: it applies not only to adiabatic processes, but also to **non-adiabatic transformations** involving heat exchange.
+#### The fundamental equation
 
-### Reversible Heat Exchange
+The entropy as a function of the coordinates holds everything thermodynamics can say about a substance. Because $S$ increases with $E$ at fixed $\mathbf{X}$, the relation can be solved for the energy, and the two forms carry the same information.
 
-- Moving from one adiabat to another **cannot be achieved by mechanical work alone**; it requires the exchange of heat with the surroundings.
-- Along a **reversible** path, entropy changes are directly associated with heat flow. In contrast, entropy remains constant or increases during adiabatic processes.
-
-For a reversible heat exchange,
+:::{important} **Fundamental equation**
 
 $$
-dS = \left( \frac{\partial S}{\partial E} \right)_X dE = \frac{\delta Q_{rev}}{T}
+S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})
 $$
 
-where the partial derivative is taken at fixed work coordinates $X$.
-
-- The proportionality factor relating reversible heat input to entropy change defines the **temperature**:
-
-$$
-T \equiv \left( \frac{\partial S}{\partial E} \right)_{X}^{-1}
-$$
-
-- Since mechanical manipulation alone does not move the system to a lower adiabat, entropy can be reduced **only** by removing heat from the system:
-
-$$
-\delta Q < 0 \quad \Rightarrow \quad dS < 0
-$$
-
-### System + reservoir
-
-- For a **general non-adiabatic process** in which a system is in contact with an infinitely large thermal reservoir (heat bath), the Second Law applies to the **combined system + reservoir**:
-
-$$
-dS + dS_r \geq 0
-$$
-
-- For an ideal reservoir, the entropy change arises solely from heat exchange. Since $\delta Q_r = -\delta Q$,
-
-$$
-dS_r = \frac{\delta Q_r}{T} = -\frac{\delta Q}{T}
-$$
-
-:::{important} **Second Law of Thermodynamics**
-
-$$
-dS \geq \frac{\delta Q}{T}
-$$
-
+- $S(E, \mathbf{X})$: the **entropy representation**, natural after the construction above; for a simple fluid, $S(E, V, N)$.
+- $E(S, \mathbf{X})$: the **energy representation**, used when the free energies are built in Lecture 2.2.
+- A **state equation** such as $pV = Nk_BT$ is only one derivative of the fundamental equation and contains less information.
 :::
 
-### Understanding the Inequality
+:::{tip} **Going further: which label?**
+:class: dropdown
 
-- **Irreversibility and entropy production.** The strict inequality
-
-  $$
-  dS > \frac{\delta Q}{T}
-  $$
-
-  reflects **internal entropy production** due to irreversible processes such as friction and viscosity in fluids, turbulence, non-equilibrium chemical reactions, and unrestrained (free) expansion.
-
-- **Reversible heat transfer.** The equality
-
-  $$
-  dS = \frac{\delta Q}{T}
-  $$
-
-  holds only when the system remains in **thermal equilibrium** with its surroundings and heat is exchanged across an **infinitesimal temperature difference**.
-
-- **Equilibrium condition.** At equilibrium, entropy is **maximized**,
-
-  $$
-  dS = 0
-  $$
-
-  and no spontaneous macroscopic changes occur.
-
-:::{note} **Exercise: Bending an elastic sheet**
-
-- Consider an elastic sheet that you bend slowly by doing some work on it. To a good approximation the bending is reversible, hence $\Delta S=0$, and adiabatic, so $Q=0$.
-- When you release the sheet it rapidly snaps back. No heat was exchanged with the environment at that instant, so the process is adiabatic, $Q=0$, and no work was done, so $W=0$. Yet the process is irreversible, hence $\Delta S>0$. Explain what happened.
-
+The construction fixes which states share an entropy, but any increasing relabeling, $S \to f(S)$, would label the same adiabats. Two further requirements pin the label down. It must be **additive**, the entropy of two systems side by side being the sum of their entropies, and **extensive**, $S(\lambda E, \lambda\mathbf{X}) = \lambda S(E, \mathbf{X})$. Together they leave only $S \to aS + b$ with $a > 0$, and $a$ is a choice of units, fixed in the next section by requiring $1/T = \partial S/\partial E$ to agree with the gas thermometer. Lieb and Yngvason (*Physics Reports* **310**, 1, 1999) give a careful version of this argument; Oono's book follows the route of this lecture.
 :::
 
-## Gibbs Relation
+The widget lets you move a gas around its thermodynamic space. Try to return to the starting state using only adiabatic moves after one stir or one free expansion.
 
-- The **internal energy** of a thermodynamic system can be expressed as a function of its **extensive variables**: entropy $S$, volume $V$, and number of particles $N$:
+```{anywidget} ../widgets/adiabats.mjs
+{"V": 1.2, "E": 1.2}
+```
 
-$$
-E = E(S, V, N).
-$$
+- **Slow moves are reversible.** Compress and expand slowly in any order: the gas stays on the starting adiabat, and the entropy meter stays at zero.
+- **Every fast adiabatic move raises $S$.** Stirring, free expansion and a hard push all land above the current adiabat. After any of them the start is out of reach without heat.
+- **Only cooling goes down.** Removing heat is the one move that lowers the entropy of the gas.
 
-- Taking the **total differential** of $E$, we obtain:
+### Temperature and heat
 
-$$
-dE = \left(\frac{\partial E}{\partial S} \right)_{V,N} dS + \left(\frac{\partial E}{\partial V} \right)_{S,N} dV + \left(\frac{\partial E}{\partial N} \right)_{S,V} dN.
-$$
+#### Temperature
 
-- We identify the **intensive variables** conjugate to the extensive variables: the **temperature** $T$, the **pressure** $P$ and the **chemical potential** $\mu$
+Entropy increases with energy at fixed work coordinates. The rate of that increase defines the temperature.
 
-$$
-T = \left(\frac{\partial E}{\partial S} \right)_{V,N}, \qquad
-P = -\left(\frac{\partial E}{\partial V} \right)_{S,N}, \qquad
-\mu = \left(\frac{\partial E}{\partial N} \right)_{S,V}
-$$
-
-The **first law of thermodynamics** can then be written in its fundamental form, expressing how changes in entropy, volume, and particle number contribute to changes in energy.
-
-:::{important} **Gibbs Relation**
+:::{important} **Temperature and reversible heat**
 
 $$
-dE = TdS - PdV + \mu dN.
+\frac{1}{T} \equiv \left(\frac{\partial S}{\partial E}\right)_{\mathbf{X}}, \qquad\qquad dS = \frac{\delta Q_{rev}}{T}
 $$
 
+- $T$: the **temperature**, positive because $S$ grows with $E$. With $S$ in units of $k_B$ per molecule it agrees with the ideal gas thermometer (Problem 6).
+- At fixed work coordinates no work is done, so $dE = \delta Q$, and for a quasistatic exchange of heat $dS = dE/T = \delta Q_{rev}/T$.
+- Heat moves a system from one adiabat to another, and the entropy carried with it is the heat divided by the temperature at which it crosses.
 :::
 
-::::{note} **Example: Fundamental equation of ideal gas**
+The definition already explains which way heat flows. Let two bodies at $T_1 > T_2$ exchange a small amount of heat $\delta Q > 0$ from the first to the second, inside an insulating box. The pair is isolated, so its entropy cannot decrease:
 
-Consider an ideal gas in a container that is in a state of equilibrium and is therefore described by the fundamental equation $E(S, N, V)$ or $S(E, N, V)$.
+$$
+dS_{total} = -\frac{\delta Q}{T_1} + \frac{\delta Q}{T_2} = \delta Q\left(\frac{1}{T_2} - \frac{1}{T_1}\right) > 0
+$$
 
-- Using the ideal gas relation $PV=Nk_B T$ for a monoatomic gas, derive an expression for the entropy.
+Heat flowing from hot to cold raises the total entropy, and the reverse would lower it. Lecture 2.2 turns this into the full set of equilibrium conditions.
 
-:::{dropdown} **Solution**
+#### The Clausius inequality
 
-$$dS = \frac{1}{T}dE + \frac{P}{T}dV$$
+Most processes are neither adiabatic nor reversible: a reaction in a flask exchanges heat with a water bath while it runs. Enclose the system and a large **bath** at temperature $T_{bath}$ in an insulating box. The bath is so large that it stays in equilibrium whatever the system does, so for the bath every exchange is reversible, and it receives $-\delta Q$ when the system receives $\delta Q$:
 
-- $E = \frac{3}{2}Nk_B T$ and $PV = Nk_BT$ for a monoatomic gas
+$$
+dS_{bath} = -\frac{\delta Q}{T_{bath}}, \qquad dS + dS_{bath} \geq 0
+$$
 
-$$dS = \frac{3Nk_B}{2E}dE + \frac{Nk_B}{V}dV$$
+:::{important} **Clausius inequality**
 
-$$S(E,V,N) = \frac{3}{2}Nk_B \log \frac{E}{N} +Nk_B \log \frac{V}{N} + const$$
+$$
+dS \geq \frac{\delta Q}{T_{bath}}
+$$
+
+- $T_{bath}$: the temperature of the bath that supplies the heat. The system's own temperature need not even be defined during an irreversible step.
+- Equality: reversible heat exchange, the system at $T_{bath}$ throughout.
+- The excess, $dS_{prod} = dS - \delta Q/T_{bath} \geq 0$, is the **entropy produced** inside the system by friction, viscous flow, diffusion, chemical reactions or free expansion.
+- An adiabatic process, $\delta Q = 0$, gives back $dS \geq 0$.
 :::
 
-::::
+Entropy production shrinks when the heat crosses a smaller temperature difference. Heat 1 kg of water from 0 °C to 50 °C by putting it in contact with $n$ baths in turn, at equally spaced temperatures. Each step produces entropy because the water is colder than the bath it touches.
 
-:::{admonition} **Exercise: doubling of Volume**
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_baths
+C, Ti, Tf = 4200.0, 273.15, 323.15                     # J/K for 1 kg of water, K
 
-Consider the sudden doubling of the volume of one mole of an ideal gas in a container.
+def entropy_produced(n):
+    """Water from Ti to Tf through n baths: Delta S_water minus the heat over the bath temperatures."""
+    Tb = np.linspace(Ti, Tf, n + 1)
+    return C * np.log(Tf / Ti) - np.sum(C * np.diff(Tb) / Tb[1:])
 
-- Using the information-theoretical view of entropy, compute how much the entropy of the system changes as a result of the sudden doubling.
-- Using the expression for entropy, derive how much the entropy of the system changes as a result of the sudden doubling.
-- Is the adiabatic expansion of the gas due to volume doubling reversible or irreversible?
-- Think about a quasistatic path for this process.
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.32})
+Tw = np.linspace(Ti, Tf, 400)
+Qw = C * (Tw - Ti) / 1000                               # heat received so far, kJ
+ax.plot(Qw, 1000 / Tw, color=TEAL, lw=2.6)
+for n, col in [(1, ORANGE), (4, PURPLE)]:
+    Tb = np.linspace(Ti, Tf, n + 1)[1:]
+    Tbath = Tb[np.minimum(np.searchsorted(Tb, Tw), n - 1)]
+    ax.plot(Qw, 1000 / Tbath, color=col, lw=2)
+    if n == 1:
+        ax.fill_between(Qw, 1000 / Tw, 1000 / Tbath, color=col, alpha=0.15, lw=0)
+ax.text(110, 3.55, "water, $1/T$", color=TEAL, fontsize=12.5)
+ax.text(5, 3.055, "one bath at 50 °C", color=ORANGE, fontsize=12.5)
+ax.text(5, 3.27, "four baths", color=PURPLE, fontsize=12.5)
+ax.set_ylim(3.03, 3.7)
+ax.set_xlabel("heat received by the water (kJ)"); ax.set_ylabel(r"$1/T$ (10$^{-3}$ K$^{-1}$)")
 
+ns = np.array([1, 2, 3, 5, 10, 20, 50, 100])
+bx.loglog(ns, [entropy_produced(n) for n in ns], "o", color=TEAL, ms=7)
+nn = np.logspace(0, 2, 50)
+bx.loglog(nn, C * (Tf - Ti) * (1 / Ti - 1 / Tf) / (2 * nn), color=CARDINAL, lw=2)
+bx.text(6, 14, r"$\approx \dfrac{C\,\Delta T}{2n}\left(\dfrac{1}{T_i} - \dfrac{1}{T_f}\right)$", color=CARDINAL, fontsize=13)
+bx.set_xlabel("number of baths, $n$"); bx.set_ylabel("entropy produced (J/K)")
+plt.show()
+```
+
+Fig. Left: $1/T$ of the water (teal) and of the bath it touches, for one bath (orange) and four (purple), against the heat received. The water's entropy change is the area under the teal curve, the baths' loss is the area under their curve, and the shaded gap between them is the entropy produced with one bath. Right: the entropy produced for $n$ baths (teal points) and its large-$n$ estimate (red).
+
+- **The water's entropy change is the same every time,** $C\ln(T_f/T_i) = 706$ J/K, because it depends only on the initial and final states. What changes is how much entropy the baths lose.
+- **More baths, less waste.** One bath produces 56 J/K, two produce 29 J/K, and the total falls as $1/n$. A **reversible** heating is the limit $n \to \infty$: heat always crossing an infinitesimal temperature difference.
+
+:::{tip} **Going further: the efficiency of heat engines**
+:class: dropdown
+
+An engine runs in a cycle, taking heat $Q_h > 0$ from a hot bath at $T_h$, giving heat $Q_c < 0$ to a cold bath at $T_c$, and receiving work $W < 0$ (it delivers $-W$). Signs follow the convention of the first law: everything counts as received by the engine.
+
+Over one cycle the engine returns to its initial state, so $\Delta E = Q_h + Q_c + W = 0$ and $\Delta S = 0$. Apply the Clausius inequality to each exchange and add:
+
+$$
+0 = \Delta S \geq \frac{Q_h}{T_h} + \frac{Q_c}{T_c} \qquad\Longrightarrow\qquad \frac{-Q_c}{Q_h} \geq \frac{T_c}{T_h}
+$$
+
+The efficiency, the delivered work per unit of heat taken in, is then bounded:
+
+$$
+\eta = \frac{-W}{Q_h} = 1 + \frac{Q_c}{Q_h} \leq 1 - \frac{T_c}{T_h}
+$$
+
+This is the **Carnot efficiency**, reached only by a reversible engine. Any irreversibility produces entropy that must be dumped into the cold bath as extra heat, leaving less work. Problem 7 asks whether a muscle could be a heat engine.
 :::
 
-### Gibbs Duhem relation
+### The Gibbs relation
 
-- The extensivity property implies linear scaling with respect to the extensive variables. In other words, extensive variables are additive quantities.
+The entropy representation $S(E, V, N)$ of a simple fluid has three partial derivatives. The first defines the temperature. The other two are fixed by mechanics. In a slow, insulated compression at fixed $N$ the entropy does not change and the energy changes by the mechanical work, $dE = -p\,dV$, so $0 = dE/T + (\partial S/\partial V)_{E,N}\,dV$ gives $(\partial S/\partial V)_{E,N} = p/T$. In the same way the derivative with respect to $N$ defines the **chemical potential** $\mu$, the work of adding a molecule. Solving the differential for $dE$ gives the energy representation.
 
-$$
-E(\lambda S,\lambda V,\lambda N) = \lambda E(S,V,N)
-$$
-
-- Differentiating with respect to $\lambda$ with the chain rule, and then setting $\lambda = 1$, we get a linear relationship between the extensive variables that does not involve any differentials:
+:::{important} **Gibbs relation**
 
 $$
-E(S, V, N) = \frac{\partial E(\lambda S, \lambda V, \lambda N)}{\partial \lambda} =  \Big(\frac{\partial E}{\partial (\lambda S)} \Big)_{V,N}S+ \Big(\frac{\partial E}{\partial  (\lambda V)} \Big)_{S,N}V+\Big(\frac{\partial E}{\partial  (\lambda N)} \Big)_{S,V}N
+dE = T\,dS - p\,dV + \mu\,dN \qquad\Longleftrightarrow\qquad dS = \frac{1}{T}\,dE + \frac{p}{T}\,dV - \frac{\mu}{T}\,dN
 $$
 
-:::{important} **Euler Relation**
-
-$$E = TS -PV +\mu N$$
-
+- $T = (\partial E/\partial S)_{V,N}$, $\;p = -(\partial E/\partial V)_{S,N}$, $\;\mu = (\partial E/\partial N)_{S,V}$: the intensive variables are slopes of the fundamental equation.
+- Along a quasistatic path $T\,dS = \delta Q_{rev}$ and $-p\,dV + \mu\,dN = \delta W$: the Gibbs relation is the first law with heat and work written as changes of state functions.
+- It relates neighboring equilibrium states, whatever process connects them. To find $\Delta S$ for an irreversible process, integrate it along any quasistatic path with the same end points.
 :::
 
-- When we take the differential of the Euler relation and compare it with the Gibbs relation, we end up with an equation in which the independent variables are the intensive ones:
+:::{note} **Example: the entropy of an ideal gas**
 
-:::{important} **Gibbs Duhem relation**
+A monatomic ideal gas has $E = \tfrac{3}{2}Nk_BT$ and $pV = Nk_BT$. Find its fundamental equation $S(E, V, N)$.
 
-$$SdT-VdP+Nd\mu =0$$
+**Solution.** At fixed $N$, substitute $1/T = 3Nk_B/(2E)$ and $p/T = Nk_B/V$ into the Gibbs relation and integrate:
 
+$$
+dS = \frac{3Nk_B}{2}\,\frac{dE}{E} + Nk_B\,\frac{dV}{V} \qquad\Longrightarrow\qquad S(E, V, N) = Nk_B\left[\frac{3}{2}\ln\frac{E}{N} + \ln\frac{V}{N} + s_0\right]
+$$
+
+The integration constant may depend on $N$. Extensivity, $S(\lambda E, \lambda V, \lambda N) = \lambda S$, fixes how: the logarithms must contain the energy and the volume per molecule, and the remaining constant $s_0$ is per molecule. Statistical mechanics computes $s_0$ (the Sackur–Tetrode equation, Module 3).
 :::
 
-## Entropy Maximization Principle
+:::{note} **Example: the entropy of free expansion**
 
-- When we release a constraint in an adiabatic system the extensive coordinates $X_i$ change. This spontaneous change must always lead to an increase in entropy, $\Delta S \geq 0$.
-- Entropy can increase until it reaches its maximum possible value, after which no further change is possible.
-- The change in the system entropy $\delta S$ due to any change or perturbation therefore tells us that
-    - if $\delta S>0$, the system **spontaneously evolves**;
-    - if $\delta S < 0$, the system is **thermodynamically stable** (any change away from the maximum leads to a decrease of entropy).
-- Therefore the second law gives us a variational principle in terms of entropy for finding the stable equilibrium states of an adiabatic system.
+Return to the two expansions of one mole of ideal gas at 298 K from the first law. Find $\Delta S$ of the gas and of everything else in each case.
 
-:::{important} **Entropy Maximization Principle**
-
-- The state of equilibrium is found via **entropy maximization** over the unconstrained variables ${\bf X}=X_1, X_2, ...$
+**Solution.** The end states are the same, so $\Delta S_{gas}$ is the same. Integrate the Gibbs relation at constant $E$ and $N$ from $V$ to $2V$:
 
 $$
-\max_{\bf X} S(E, {\bf X}) \rightarrow X^{eq}_1, X^{eq}_2,...
+\Delta S_{gas} = \int_V^{2V}\frac{p}{T}\,dV' = R\ln 2 = 5.76\ \text{J/K}
 $$
 
+In the free expansion nothing else changed, so the total entropy rose by 5.76 J/K with $Q = 0$: irreversible, as $\Delta S > Q/T_{bath} = 0$ says. In the slow expansion the bath gave up $Q = RT\ln 2$ and lost $Q/T = R\ln 2$: the total change is zero, and the process is reversible. Per molecule $\Delta S_{gas} = k_B\ln 2$, one bit: each molecule can now be in either half of the box (Lecture 1.5).
 :::
 
-### Thermodynamic Stability and Concavity of Entropy
+### Summary
 
-- Let us join two systems made of the same substance into a single system. The entropy maximization principle tells us that the entropy of the resulting compound system is given by
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-$$S(E, X) = \max\,[S(E_1, X_1) + S(E_2, X_2)]$$
-
-- where the maximum is taken over all the partitions of $E$ and $X$ (the collection of work coordinates) between the two systems, $E = E_1 + E_2$ and $X = X_1 + X_2$.
-- With the aid of the extensivity, $S(\alpha E, \alpha X) = \alpha S(E, X)$, this implies
-
-$$
-S(\alpha E + (1-\alpha) E', \alpha V + (1-\alpha) V') \geq \alpha S(E, V) + (1-\alpha) S(E', V')
-$$
-
-- for any $\alpha \in  [0, 1]$. That is, $S$ is a concave function (its graph is convex upward) of all the thermodynamic coordinates.
-
-:::{figure} ./figs/concave_convex.png
-:width: 500px
-:align: center
-
-Entropy is a concave function of all extensive variables.
+* - idea
+  - key equation
+  - what it says
+* - thermodynamic space
+  - $(E, \mathbf{X}), \;\; \mathbf{X} = (V, N, \dots)$
+  - an equilibrium state is a point; its coordinates are extensive
+* - first law
+  - $dE = \delta Q + \delta W$
+  - energy is conserved; heat and work depend on the path
+* - Planck's principle
+  - $\Delta E \geq 0$ for an adiabatic cycle of $\mathbf{X}$
+  - work alone can add energy to an isolated system but never remove it
+* - second law
+  - $\Delta S \geq 0$ for any adiabatic process
+  - entropy labels the non-crossing adiabats; without heat it can only grow
+* - fundamental equation
+  - $S = S(E, \mathbf{X}) \;\Leftrightarrow\; E = E(S, \mathbf{X})$
+  - all the thermodynamics of a substance in one function
+* - temperature
+  - $\dfrac{1}{T} = \left(\dfrac{\partial S}{\partial E}\right)_{\mathbf{X}}, \;\; dS = \dfrac{\delta Q_{rev}}{T}$
+  - heat carries entropy $\delta Q/T$; it flows from hot to cold
+* - Clausius inequality
+  - $dS \geq \dfrac{\delta Q}{T_{bath}}$
+  - the excess is entropy produced inside; zero only for reversible processes
+* - Gibbs relation
+  - $dE = T\,dS - p\,dV + \mu\,dN$
+  - connects neighboring equilibrium states; computes $\Delta S$ along any quasistatic path
 :::
 
-:::{admonition} **Energy Minimization Principle**
-:class: tip dropdown
+Lecture 2.2 releases the internal constraints of a system and lets its entropy climb: the maximum gives the conditions of equilibrium, its curvature gives stability, and a bath turns entropy maximization into free energy minimization.
 
-- The entropy maximization principle states that at the equilibrium values of the thermodynamic coordinates, $X^{eq}$ and $E^{eq}$, the entropy is maximized, so any deviation $X'$ in the coordinates leads to a smaller entropy:
+### Problems
 
-$$ S(E^{eq}, X^{eq}) - S(E^{eq}, X') >0 $$
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
 
-- Given that entropy is an increasing function of energy, we can raise the energy to $E'>E^{eq}$ in the second term to get an equality
+#### Problem 1: Is it a fundamental equation?
 
-$$ S(E^{eq}, X^{eq}) - S(E', X') =0$$
+Six candidate fundamental equations follow, with $A$, $R$, $v_0$ and $\theta$ positive constants. A fundamental equation must be **extensive**, $S(\lambda E, \lambda V, \lambda N) = \lambda S(E, V, N)$, and must give a **positive temperature**, $(\partial S/\partial E)_{V,N} > 0$. Which candidates fail, and why? For those that pass, find $E(T, V, N)$.
 
-- This implies that under the constant entropy condition, if the extra constraint fixing $X$ at $X'$ is removed, the system goes from the higher energy $E'$ to the lower energy $E^{eq}$.
-- Thus we have the **Energy Minimization Principle:** at constant entropy, the equilibrium state is the one that minimizes the internal energy.
+(a) $S = A\,(NVE)^{1/3}$ $\quad$ (b) $S = A\,(NE/V)^{2/3}$ $\quad$ (c) $S = A\,V^3/(NE)$
+
+(d) $S = NR\ln\dfrac{EV}{N^2R\theta v_0}$ $\quad$ (e) $S = A\,(NE)^{1/2}\exp\!\left(-\dfrac{V^2}{2N^2v_0^2}\right)$ $\quad$ (f) $S = A\,(NE)^{1/2}\exp\!\left(-\dfrac{EV}{NR\theta v_0}\right)$
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+Scale $E$, $V$ and $N$ by $\lambda$ and count the powers of $\lambda$.
+
+- (a) $(\lambda^3)^{1/3} = \lambda$: extensive. $\partial S/\partial E = \tfrac{A}{3}(NV)^{1/3}E^{-2/3} > 0$. **Passes.** Setting this equal to $1/T$ gives $E = (AT/3)^{3/2}(NV)^{1/2}$.
+- (b) $(\lambda^{1+1-1})^{2/3} = \lambda^{2/3}$: **fails**, not extensive.
+- (c) $\lambda^{3-2} = \lambda$: extensive, but $\partial S/\partial E = -AV^3/(NE^2) < 0$. **Fails**: negative temperature.
+- (d) The argument of the logarithm scales as $\lambda^{2-2} = 1$ and the prefactor as $\lambda$: extensive. $\partial S/\partial E = NR/E > 0$. **Passes**, with $E = NRT$.
+- (e) The prefactor scales as $\lambda$ and the exponent as $\lambda^0$: extensive, and $\partial S/\partial E > 0$. **Passes**, with $E = \tfrac{A^2T^2N}{4}\exp(-V^2/N^2v_0^2)$.
+- (f) The exponent $EV/N$ scales as $\lambda$, so $S$ is not proportional to $\lambda$. **Fails**, not extensive.
+
+Extensivity is the quick test: every ratio inside an exponential or a logarithm must be a ratio of extensive quantities with equal powers.
 :::
 
-### Thermodynamic stability and Heat Capacity
+#### Problem 2: Heat and work depend on the path
 
-- The **entropy function** $S(E, V, N)$ must be **concave** to ensure stability. For equilibrium to be stable, the **second derivative of entropy** must satisfy
+One mole of a monatomic ideal gas goes from state A ($p = 1.00$ bar, $V = 20.0$ L) to state B ($p = 2.00$ bar, $V = 40.0$ L). Path 1: expand at 1.00 bar to 40.0 L, then raise the pressure at constant volume. Path 2: raise the pressure at 20.0 L, then expand at 2.00 bar. Both paths are quasistatic. (a) Find $W$, $Q$ and $\Delta E$ for each path. (b) Find $\Delta S$ from the result of the ideal gas example, and check that it does not depend on the path.
 
-$$
-\left( \frac{\partial^2 S}{\partial E^2} \right)_{V, N} \leq 0
-$$
+:::{admonition} **Solution**
+:class: dropdown solution
 
-- This inequality says that the equilibrium state is stable against thermal fluctuations that deviate from equilibrium.
-- Taking the second derivative of the entropy and making use of $\frac{1}{T} = \frac{\partial S}{\partial E}$:
+(a) Only the constant-pressure legs do work, $W = -p\,\Delta V$. Path 1: $W_1 = -(1.00\times 10^5\ \text{Pa})(0.0200\ \text{m}^3) = -2.00$ kJ. Path 2: $W_2 = -(2.00\times 10^5)(0.0200) = -4.00$ kJ. The energy is $E = \tfrac{3}{2}pV$, so $\Delta E = \tfrac{3}{2}(8000 - 2000)\ \text{J} = 9.00$ kJ on both paths. Then $Q = \Delta E - W$: $Q_1 = 11.0$ kJ and $Q_2 = 13.0$ kJ.
 
-$$
-\left( \frac{\partial^2 S}{\partial E^2} \right)_{V} = -\frac{1}{T^2} \left( \frac{\partial T}{\partial E} \right)_{V}.
-$$
-
-- Since the **heat capacity at constant volume** is $C_V = \left( \frac{\partial E}{\partial T} \right)_{V}$, we obtain the stability condition:
+(b) $T = pV/R$ goes from 240.6 K to 962.3 K, a factor of 4, and the volume doubles. With $E \propto T$ at fixed $N$,
 
 $$
-C_V = -\frac{1}{T^2\left( \frac{\partial^2 S}{\partial E^2} \right)_V} > 0
+\Delta S = R\left[\tfrac{3}{2}\ln\frac{T_B}{T_A} + \ln\frac{V_B}{V_A}\right] = R\left[\tfrac{3}{2}\ln 4 + \ln 2\right] = 23.1\ \text{J/K}
 $$
 
-- **Implication:** a positive heat capacity, $C_V > 0$, ensures **local thermodynamic stability**.
-
-### Spontaneous Change and Partitioning of Extensive Variables
-
-:::{figure} ./figs/part1.png
-:width: 300px
-:align: center
-
-In what way will the system partition energy, volume and particles when the constraint blocking the flow of these variables is removed?
+It is computed from the end states alone, so it is the same for both paths; $W$ and $Q$ differ by 2 kJ between them.
 :::
 
-- A **spontaneous process** occurs when a system undergoes a transformation that **maximizes entropy**. In thermodynamic equilibrium, extensive variables (such as energy, volume, and particle number) partition between subsystems in a way that maximizes the **total entropy**.
-- Consider two subsystems, $I$ and $II$, exchanging **energy**. Since the total energy is conserved we can write the total energy and entropy as:
+#### Problem 3: Heating water with one bath or two
+
+(a) 1 kg of water (heat capacity 4.2 kJ/K) at 0 °C is put in contact with a bath at 50 °C until it reaches 50 °C. Find the entropy change of the water, of the bath, and of the two together. (b) Instead, the water first reaches equilibrium with a bath at 25 °C and is then moved to the bath at 50 °C. Find the same three quantities. (c) Show that for any intermediate bath temperature between 0 °C and 50 °C the two-step process produces less entropy than the one-step process.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) The water's entropy change follows from $dS = C\,dT/T$ along any quasistatic path between its end states: $\Delta S_{water} = C\ln(323.15/273.15) = 706.0$ J/K. The bath gives heat $Q = C\,\Delta T = 210$ kJ at 323.15 K: $\Delta S_{bath} = -649.9$ J/K. Total: $+56.1$ J/K.
+
+(b) $\Delta S_{water}$ is unchanged, 706.0 J/K: same end states. The baths: $-105\ \text{kJ}/298.15\ \text{K} - 105\ \text{kJ}/323.15\ \text{K} = -677.1$ J/K. Total: $+28.9$ J/K, about half.
+
+(c) With an intermediate bath at $T$, the water's change is the same and the baths lose $C(T - T_i)/T + C(T_f - T)/T_f$. Subtract the one-bath loss, $C(T_f - T_i)/T_f$:
 
 $$
-E = E_I + E_{II}, \qquad S_{\text{tot}}(E) = S_I(E_I) + S_{II}(E - E_I)
+\Delta S_{total}^{(2)} - \Delta S_{total}^{(1)} = C\,(T - T_i)\left(\frac{1}{T_f} - \frac{1}{T}\right) < 0 \qquad \text{for } T_i < T < T_f
 $$
 
-- At equilibrium, the entropy is maximized by varying the only free extensive coordinate in this case, $E_I$, which determines the energy partitioning:
-
-$$
-\delta S_{\text{tot}}(E) = \frac{\partial S_I}{\partial E_I} \delta E_I - \frac{\partial S_{II}}{\partial E_{II}} \delta E_I = 0
-\quad\Longrightarrow\quad
-\frac{\partial S_I}{\partial E_I} =  \frac{\partial S_{II}}{\partial E_{II}}
-$$
-
-- We once again come to appreciate that the derivative of entropy with respect to energy is related to temperature, $\frac{1}{T} = \frac{\partial S}{\partial E}$. The equilibrium condition shows that a temperature imbalance drives the redistribution of energy until the temperatures are equal throughout the system:
-
-$$
-T_I = T_{II}
-$$
-
-- In general the system **spontaneously** evolves toward equilibrium by redistributing **energy, volume, and particles**:
-
-:::{important} **In equilibrium intensive variables are equal throughout the system**
-
-- **Temperature drives energy partitioning**
-
-$$
-T_I = T_{II}
-$$
-
-- **Pressure drives volume partitioning**
-
-$$
-P_I = P_{II}
-$$
-
-- **Chemical potential drives particle partitioning**
-
-$$
-\mu_I = \mu_{II}
-$$
-
+Each extra bath lets part of the heat cross a smaller temperature difference. The figure of the lecture continues this to $n$ baths.
 :::
 
-::::{admonition} **Example: find final energy partitioning**
-:class: note dropdown
+#### Problem 4: Free expansion of a real gas
 
-The fundamental equation for two systems $A$ and $B$, separated by an adiabatic wall (no heat flow allowed), is
+(a) Use the Gibbs relation to show that $(\partial S/\partial V)_{E,N} = p/T$, and conclude that free expansion of any gas with positive pressure increases its entropy. (b) Attractions between molecules lower the energy of a gas. A simple model for one mole of argon is $E = \tfrac{3}{2}RT - a/V$, with $a = 0.1355$ Pa m$^6$ mol$^{-2}$. One mole at 300 K expands freely from 1.00 L into an evacuated vessel, to a total of 2.00 L. Find the final temperature. (c) Where did the energy go?
 
-$$S =  \left ( N V U \right )^{1/3}$$
+:::{admonition} **Solution**
+:class: dropdown solution
 
-- The total energy is $U_A + U_B = 80\ J$.
-- The volume and mole number of system $A$ are $9 \times 10^{-6}\ m^3$ and $3$ mol respectively.
-- The volume and mole number of system $B$ are $4 \times 10^{-6}\ m^3$ and $2$ mol respectively.
+(a) At fixed $E$ and $N$ the Gibbs relation reads $dS = (p/T)\,dV$. In free expansion $Q = 0$ and $W = 0$, so $E$ is constant and $V$ grows: $\Delta S = \int (p/T)\,dV > 0$ whenever $p > 0$.
 
-1. Plot the total entropy $S_A + S_B$ as a function of the energy distribution between the two systems, $X=U_A/(U_A + U_B)$.
-2. If we enable heat flow between systems A and B a new equilibrium state will be established. What will $U_A$ and $U_B$ be in this new equilibrium state?
+(b) $E$ is the same before and after:
 
-:::{dropdown} **Solution**
+$$
+\tfrac{3}{2}RT_2 - \frac{a}{V_2} = \tfrac{3}{2}RT_1 - \frac{a}{V_1} \qquad\Longrightarrow\qquad T_2 - T_1 = -\frac{2a}{3R}\left(\frac{1}{V_1} - \frac{1}{V_2}\right)
+$$
 
-$$X = \frac{U_A}{U_A + U_B}$$
+With $1/V_1 - 1/V_2 = 1000 - 500 = 500$ m$^{-3}$: $T_2 - T_1 = -2(0.1355)(500)/(3 \times 8.314) = -5.4$ K, so $T_2 = 294.6$ K.
 
-We know $U_A + U_B = 80$, therefore
-
-$$ U_A = 80X,\hspace{20pt} U_B = 80(1 - X) $$
-
-Plugging in $V_A$, $V_B$, $N_A$ and $N_B$ we get:
-
-$$S(X) = S_A + S_B = \left(3 \times 9 \times 10^{-6} \times 80X \right)^{1/3} + \left(2 \times 4 \times 10^{-6} \times 80(1-X)\right)^{1/3} = 0.129X^{1/3} + 0.086(1-X)^{1/3}$$
-
-- If we enable heat flow we have to seek the maximum of $S(X)$, which gives the value $X^{eq}$ of the energy partitioning between systems A and B. Setting $dS/dX = 0$ gives $\left(\frac{1-X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.65$, that is $U_A = 51.8\ J$ and $U_B = 28.2\ J$.
-
+(c) The total energy is unchanged. As the molecules move apart, their attractive potential energy rises toward zero, and the kinetic energy, which is what the temperature measures, falls by the same amount. For an ideal gas, $a = 0$, the temperature would not change (Joule's experiment).
 :::
 
-::::
+#### Problem 5: Entropy of mixing
 
-## Appendix
+$N_A$ molecules of gas A in volume $V_A$ and $N_B$ molecules of gas B in volume $V_B$ are at the same temperature and pressure, separated by a wall in an insulated box. The wall is removed and the gases mix. Treat both as ideal gases. (a) Show that $\Delta S = -Nk_B\,(x_A\ln x_A + x_B\ln x_B)$, with $N = N_A + N_B$ and $x_A = N_A/N$. (b) Evaluate it for one mole with $x_A = x_B = 1/2$. (c) What does the formula $S = Nk_B[\tfrac{3}{2}\ln(E/N) + \ln(V/N) + s_0]$ give if A and B are the same gas? What would it give without the $N$ inside the logarithms?
 
-:::{admonition} **Entropy and Efficiency of Heat Engines**
-:class: tip dropdown
+:::{admonition} **Solution**
+:class: dropdown solution
 
-- Consider a heat engine that **absorbs heat** $Q_H$ from a hot reservoir, **performs work** $W$, and **rejects heat** $Q_C$ to a cold reservoir.
-- Over one cycle the engine returns to its initial state, so its energy does not change. Using the **first law of thermodynamics**, we express this as:
-
-$$
-\Delta E = Q_H - Q_C - W = 0
-$$
-
-- Since the engine **does work on the surroundings**, it **loses energy**, meaning $W$ is **negative** from the system's perspective. To express the work as a positive quantity:
+(a) Ideal gases do not interact, so each gas expands into the full volume $V = V_A + V_B$ as if the other were absent, at constant energy and temperature. From the free expansion example, $\Delta S_A = N_Ak_B\ln(V/V_A)$ and $\Delta S_B = N_Bk_B\ln(V/V_B)$. At equal $T$ and $p$ the volumes are proportional to the numbers, $V_A/V = x_A$, so
 
 $$
-|W| = |Q_H| - |Q_C|
+\Delta S = -N_Ak_B\ln x_A - N_Bk_B\ln x_B = -Nk_B\,(x_A\ln x_A + x_B\ln x_B) > 0
 $$
 
-- The **efficiency** of the engine, defined as the fraction of the input heat converted into useful work, is:
+(b) $\Delta S = R\ln 2 = 5.76$ J/K. This is the bracket of Problem 6 in Lecture 1.1: the entropy of choosing which molecules are A.
 
-$$
-\eta = \frac{|W|}{|Q_H|} = 1 - \frac{|Q_C|}{|Q_H|}
-$$
-
-- The **second law of thermodynamics** states that the total entropy must **increase** or remain constant. The engine returns to its initial state, so only the reservoirs contribute:
-
-$$
-\Delta S_{\text{total}} = \Delta S_H + \Delta S_C \geq 0
-$$
-
-$$
-\Delta S_H = -\frac{|Q_H|}{T_H}, \quad \Delta S_C = \frac{|Q_C|}{T_C}
-\quad\Longrightarrow\quad
-\frac{|Q_C|}{T_C} \geq \frac{|Q_H|}{T_H}
-$$
-
-- This inequality shows that an **irreversible engine** dissipates more heat to the cold reservoir, leading to a **lower work output**.
-- Substituting this result into the efficiency expression yields the fundamental upper bound on efficiency:
-
-$$
-\eta \leq 1 - \frac{T_C}{T_H}
-$$
-
-- This is the **Carnot efficiency**, the **maximum possible efficiency** of any heat engine operating between two reservoirs at temperatures $T_H$ and $T_C$.
-
+(c) For identical gases, the formula gives before mixing $N_Ak_B\ln(V_A/N_A) + N_Bk_B\ln(V_B/N_B)$ plus energy terms, and after $Nk_B\ln(V/N)$ plus the same energy terms. At equal $T$ and $p$, $V_A/N_A = V_B/N_B = V/N$, so $\Delta S = 0$: removing a wall between two samples of the same gas changes nothing, as it should. Without the $N$ in the logarithms the formula would predict $R\ln 2$ again, a contradiction known as the **Gibbs paradox**. The $1/N$ comes from extensivity here; in statistical mechanics it comes from the indistinguishability of identical molecules (Module 3).
 :::
 
-## Takeaways
+#### Problem 6: Adiabats of an ideal gas
 
-A practical summary of thermodynamic principles:
+(a) For a quasistatic adiabatic process the first law reads $dE = -p\,dV$. Use $E = \tfrac{3}{2}pV$ for a monatomic ideal gas to show that $EV^{2/3}$, and therefore $pV^{5/3}$, is constant along an adiabat. (b) Show that the entropy of the ideal gas example is constant along these curves and increases with $E$ at fixed $V$. (c) Show that $1/T = (\partial S/\partial E)_V$ applied to that entropy gives back $E = \tfrac{3}{2}Nk_BT$, so the thermodynamic temperature is the ideal gas temperature. (d) For air, a diatomic gas, $E = \tfrac{5}{2}pV$. A bicycle pump compresses air quickly from 1 bar to 4 bar, starting at 20 °C. Estimate the final temperature, assuming the compression is adiabatic and quasistatic. Is the real pump hotter or colder than your estimate?
 
-1. Thermodynamic variables are either **extensive or intensive.** The total amount of an extensive quantity of a compound system is the sum of the extensive quantities of the subsystems (additivity).
-2. There is a state called an **equilibrium state**, which is described in terms of extensive thermodynamic coordinates $(E, X_1, X_2, ...)$, where $E$ is the internal energy and the $X_i$ are coordinates in thermodynamic space.
-3. The conservation of energy: $dE = \delta Q + \delta W = \delta Q +\sum_i x_i\, d X_i$, where the variables appear in intensive–extensive "conjugate pairs" $(x, X)$ like $(−P,V)$ and $(\mu, N)$.
-4. The thermodynamic space is foliated into $S = const$ (hyper)surfaces. For an adiabatic process with work only, $\Delta S < 0$ never happens; to reduce entropy we definitely need cooling.
-5. A reversible heat transfer changes the entropy of the system by $dS=\frac{\delta Q}{T}$.
-6. Thermodynamic calculations proceed by defining **a quasistatic process** for which the Gibbs relation holds: $dE = TdS -PdV+\mu dN+...$ Often it is convenient to write it as $dS= \frac{1}{T}dE + \frac{P}{T}dV -\frac{\mu}{T} dN$.
+#### Problem 7: The entropy budget of a resting human
 
-## Problems
+A resting adult gives off about 100 W of heat to a room at 20 °C, while the body stays at 37 °C. (a) At what rate does the room's entropy increase? How much is that per day? (b) The body is in a steady state, so its own entropy does not change. Use the Clausius inequality to explain how the body can produce entropy inside and still keep its entropy constant. What carries the entropy out besides heat? (c) Muscles convert the chemical energy of food into work with an efficiency of about 25%. Use the Carnot efficiency (the dropdown on heat engines) to show that a muscle cannot be a heat engine running between body and room temperature. How does it get around the bound?
 
-### Problem 1 Fundamental equations
+#### Problem 8: Project: adiabats of a real gas
 
-The following ten equations are purported to be fundamental equations for various thermodynamic systems. Five, however, are inconsistent with the basic postulates of a fundamental equation and are thus unphysical. For each, plot the relationship between $S$ and $U$ and identify the unacceptable five. $v_0$, $\theta$, and $R$ are all positive constants and, in the case of fractional exponents, the real positive root is to be implied.
+A monatomic van der Waals gas has the equation of state $p = nRT/(V - nb) - an^2/V^2$ and the energy $E = \tfrac{3}{2}nRT - an^2/V$. Take argon, $a = 0.1355$ Pa m$^6$ mol$^{-2}$ and $b = 3.20\times 10^{-5}$ m$^3$ mol$^{-1}$, and $n = 1$ mol.
 
-1. $\ S = \left ( \frac{R^2}{v_0\theta} \right )^{1/3}\left ( NVU \right)^{1/3}$
+1. Integrate $dE = -p\,dV$ numerically (for example with `scipy.integrate.solve_ivp`) to draw a family of quasistatic adiabats in the $(V, T)$ plane and in the $(V, E)$ plane, between 0.1 L and 10 L. Check that they never cross.
+2. Show analytically that $T(V - nb)^{2/3}$ is constant along an adiabat, and compare with your numerical curves.
+3. Find the entropy $S(T, V)$ up to a constant from the Gibbs relation, and check that it labels your adiabats.
+4. One mole at 300 K and 0.5 L expands to 5 L, once reversibly and adiabatically, once freely into vacuum. Compare the final temperatures and the entropy changes, and explain the difference with the reachable-states figure of the lecture.
 
-2. $S = \left ( \frac{R}{\theta^2} \right )^{1/3}\left ( \frac{NU}{V} \right)^{2/3}$
+The notebook `2_thermo/vdw_autograd.ipynb` in the course repository solves the van der Waals equation for the volume in three ways; you may borrow from it.
 
-3. $S = \left ( \frac{R}{\theta} \right )^{1/2}\left ( NU + \frac{R\theta V^2}{v_0^2} \right)^{1/2}$
-
-4. $S = \left ( \frac{R^2\theta}{v_0^3} \right ) \frac{V^3}{NU}$
-
-5. $S = \left ( \frac{R^3}{v_0\theta^2} \right )^{1/5}\left ( N^2U^2V \right)$
-
-6. $S = NR \ln \left ( \frac{UV}{N^2 R \theta v_0}  \right )$
-
-7. $S = \left ( \frac{NRU}{\theta} \right )^{1/2}\exp \left (-\frac{V^2}{2N^2v_0^2} \right )$
-
-8. $S = \left ( \frac{NRU}{\theta} \right )^{1/2}\exp \left (-\frac{UV}{NR\theta v_0} \right )$
-
-9. $U = \left ( \frac{NR\theta V}{v_0} \right ) \left ( 1+\frac{S}{NR} \right ) \exp \left (-S/NR \right)$
-
-10. $U = \left ( \frac{v_0\theta}{R} \right ) \frac{S^2}{V} \exp\left ( S/NR \right)$
-
-### Problem 2: Expansion of gas into the vacuum
-
-1. As a general case of a gas expanding into the vacuum, use the Gibbs relation for $E$ to show that $\Big(\frac{\partial S}{\partial V}\Big)_E>0$. This would show that free adiabatic expansion is accompanied by an entropy increase and is hence an irreversible process.
-
-2. Now consider a gas in a container with the energy described by the following equation: $E = 3/2NkT −N^2 V/a$
-
-    - Plot $E$ as a function of $V$ for a few temperatures.
-
-    - Suppose that the gas expands adiabatically into a vacuum. How will the energy and entropy of the system change, and what is the work done by the gas?
-
-    - Initially, the gas occupies a volume $V_1$ at a temperature $T_1$. The gas then expands adiabatically into a vacuum to occupy a total volume $V_2$. What is the final temperature $T_2$ of the gas?
-
-### Problem 3 Entropy of mixing two gases
-
-Using the expression for an ideal gas, $S=Nk_B \log \frac{V}{N}$, calculate the entropy change resulting from removing a divider separating $N_A$ molecules of gas A occupying volume $V_A$ from $N_B$ molecules of gas B occupying volume $V_B$.
-
-*Hints*
-
-- The system overall is thermally insulated and the pressure and temperature are constant; hence, numbers and volumes are proportional, $N_A \sim V_A$, so you can express the entropy change entirely in terms of molar numbers or their fractions $x_A = N_A/(N_A+N_B)$.
-- You need to first calculate the entropy change due to gas A expanding from volume $V_A$ to volume $V=V_A+V_B$, and the same for gas B. The total entropy change will be the sum of these two changes.
-
-### Problem 4: Entropy of heating
-
-1. 1 kg of water (specific heat = 4.2 kJ/(kg·K)) at $0\ ^\circ C$ is in contact with a $50\ ^\circ C$ heat bath, and eventually reaches $50\ ^\circ C$. What is the entropy change of the water? What is the increase of the entropy of this water plus the heat bath?
-
-2. Imagine now that the water at $0\ ^\circ C$ is in contact with a $25\ ^\circ C$ heat bath. Then, after reaching thermal equilibrium, the water is subsequently put in contact with a $50\ ^\circ C$ heat bath until it reaches the final temperature $50\ ^\circ C$. What is the increase of the entropy of the water after it has been put in contact with the two heat baths? Compare the answer to the case of (1).
-
-3. Show that in the two-step heating process, whatever the first heat bath temperature $T$ is between $0\ ^\circ C$ and $50\ ^\circ C$, the total change of entropy of the water plus heat baths is less than in the case of (1).
+:::{seealso}
+- Lecture 1.5 introduces entropy as missing information; the free expansion example shows the two pictures agree, $k_B\ln 2$ per molecule.
+- Lecture 3.1 derives the same entropy by counting microstates, $S = k_B\ln\Omega$, and recovers $1/T = \partial S/\partial E$ as the condition for energy sharing.
+:::

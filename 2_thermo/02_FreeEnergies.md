@@ -19,6 +19,204 @@ kernelspec:
 
 :::
 
+## Maximum entropy and stability
+
+:::{note}
+These sections were moved here from Lecture 2.1 when that lecture was rebuilt. They open Lecture 2.2 and will be rewritten with it.
+:::
+
+### Entropy maximization principle
+
+- When we release an internal constraint $\xi$ in an adiabatic system (a wall that starts to conduct heat, move or let molecules through), the system rearranges. This spontaneous change must always lead to an increase in entropy, $\Delta S \geq 0$.
+- Entropy can increase until it reaches its maximum possible value, after which no further change is possible.
+- A real process can only raise the entropy. To test whether a state is stable, imagine **virtual displacements** $\delta\xi$ of the internal variables at fixed $E$ and $\mathbf{X}$: the state is a stable equilibrium if $(\Delta S)_{E,\mathbf{X}} \leq 0$ for every one of them, so that no spontaneous change is possible.
+- Therefore the second law gives us a variational principle in terms of entropy for finding the stable equilibrium states of an adiabatic system.
+
+:::{important} **Entropy Maximization Principle**
+
+- The state of equilibrium is found via **entropy maximization** over the unconstrained internal variables $\xi$, at fixed $E$ and work coordinates $\mathbf{X}$
+
+$$
+\max_{\xi}\, S(E, \mathbf{X}; \xi) \rightarrow \xi^{eq}
+$$
+
+:::
+
+#### Thermodynamic Stability and Concavity of Entropy
+
+- Let us join two systems made of the same substance into a single system. The entropy maximization principle tells us that the entropy of the resulting compound system is given by
+
+$$S(E, X) = \max\,[S(E_1, X_1) + S(E_2, X_2)]$$
+
+- where the maximum is taken over all the partitions of $E$ and $X$ (the collection of work coordinates) between the two systems, $E = E_1 + E_2$ and $X = X_1 + X_2$.
+- With the aid of the extensivity, $S(\alpha E, \alpha X) = \alpha S(E, X)$, this implies
+
+$$
+S(\alpha E + (1-\alpha) E', \alpha V + (1-\alpha) V') \geq \alpha S(E, V) + (1-\alpha) S(E', V')
+$$
+
+- for any $\alpha \in  [0, 1]$. That is, $S$ is a **concave** function of all the thermodynamic coordinates: every chord lies below its graph.
+
+:::{figure} ./figs/concave_convex.png
+:width: 500px
+:align: center
+
+Entropy is a concave function of all extensive variables.
+:::
+
+:::{admonition} **Energy Minimization Principle**
+:class: tip dropdown
+
+- The entropy maximization principle states that at the equilibrium values of the thermodynamic coordinates, $X^{eq}$ and $E^{eq}$, the entropy is maximized, so any deviation $X'$ in the coordinates leads to a smaller entropy:
+
+$$ S(E^{eq}, X^{eq}) - S(E^{eq}, X') >0 $$
+
+- Given that entropy is an increasing function of energy, we can raise the energy to $E'>E^{eq}$ in the second term to get an equality
+
+$$ S(E^{eq}, X^{eq}) - S(E', X') =0$$
+
+- This implies that under the constant entropy condition, if the extra constraint fixing $X$ at $X'$ is removed, the system goes from the higher energy $E'$ to the lower energy $E^{eq}$.
+- Thus we have the **Energy Minimization Principle:** at constant entropy, the equilibrium state is the one that minimizes the internal energy.
+:::
+
+#### Thermodynamic stability and Heat Capacity
+
+- The **entropy function** $S(E, V, N)$ must be **concave** to ensure stability. For equilibrium to be stable, the **second derivative of entropy** must satisfy
+
+$$
+\left( \frac{\partial^2 S}{\partial E^2} \right)_{V, N} \leq 0
+$$
+
+- This inequality says that the equilibrium state is stable against thermal fluctuations that deviate from equilibrium.
+- Taking the second derivative of the entropy and making use of $\frac{1}{T} = \frac{\partial S}{\partial E}$:
+
+$$
+\left( \frac{\partial^2 S}{\partial E^2} \right)_{V} = -\frac{1}{T^2} \left( \frac{\partial T}{\partial E} \right)_{V}.
+$$
+
+- Since the **heat capacity at constant volume** is $C_V = \left( \frac{\partial E}{\partial T} \right)_{V}$, we obtain the stability condition:
+
+$$
+C_V = -\frac{1}{T^2\left( \frac{\partial^2 S}{\partial E^2} \right)_V} > 0
+$$
+
+- **Implication:** a positive heat capacity, $C_V > 0$, ensures **local thermodynamic stability**.
+
+#### Spontaneous Change and Partitioning of Extensive Variables
+
+:::{figure} ./figs/part1.png
+:width: 300px
+:align: center
+
+In what way will the system partition energy, volume and particles when the constraint blocking the flow of these variables is removed?
+:::
+
+- A **spontaneous process** occurs when a system undergoes a transformation that **maximizes entropy**. In thermodynamic equilibrium, extensive variables (such as energy, volume, and particle number) partition between subsystems in a way that maximizes the **total entropy**.
+- Consider two subsystems, $I$ and $II$, exchanging **energy**. Since the total energy is conserved we can write the total energy and entropy as:
+
+$$
+E = E_I + E_{II}, \qquad S_{\text{tot}}(E) = S_I(E_I) + S_{II}(E - E_I)
+$$
+
+- At equilibrium, the entropy is maximized by varying the only free extensive coordinate in this case, $E_I$, which determines the energy partitioning:
+
+$$
+\delta S_{\text{tot}}(E) = \frac{\partial S_I}{\partial E_I} \delta E_I - \frac{\partial S_{II}}{\partial E_{II}} \delta E_I = 0
+\quad\Longrightarrow\quad
+\frac{\partial S_I}{\partial E_I} =  \frac{\partial S_{II}}{\partial E_{II}}
+$$
+
+- We once again come to appreciate that the derivative of entropy with respect to energy is related to temperature, $\frac{1}{T} = \frac{\partial S}{\partial E}$. The equilibrium condition shows that a temperature imbalance drives the redistribution of energy until the temperatures are equal throughout the system:
+
+$$
+T_I = T_{II}
+$$
+
+- In general the system **spontaneously** evolves toward equilibrium by redistributing **energy, volume, and particles**:
+
+:::{important} **In equilibrium intensive variables are equal throughout the system**
+
+- **Temperature drives energy partitioning**
+
+$$
+T_I = T_{II}
+$$
+
+- **Pressure drives volume partitioning**
+
+$$
+p_I = p_{II}
+$$
+
+- **Chemical potential drives particle partitioning**
+
+$$
+\mu_I = \mu_{II}
+$$
+
+:::
+
+::::{admonition} **Example: find final energy partitioning**
+:class: note dropdown
+
+The fundamental equation for two systems $A$ and $B$, separated by an adiabatic wall (no heat flow allowed), is
+
+$$S =  \left ( N V E \right )^{1/3}$$
+
+- The total energy is $E_A + E_B = 80\ J$.
+- The volume and mole number of system $A$ are $9 \times 10^{-6}\ m^3$ and $3$ mol respectively.
+- The volume and mole number of system $B$ are $4 \times 10^{-6}\ m^3$ and $2$ mol respectively.
+
+1. Plot the total entropy $S_A + S_B$ as a function of the energy distribution between the two systems, $X=E_A/(E_A + E_B)$.
+2. If we enable heat flow between systems A and B a new equilibrium state will be established. What will $E_A$ and $E_B$ be in this new equilibrium state?
+
+:::{dropdown} **Solution**
+
+$$X = \frac{E_A}{E_A + E_B}$$
+
+We know $E_A + E_B = 80$, therefore
+
+$$ E_A = 80X,\hspace{20pt} E_B = 80(1 - X) $$
+
+Plugging in $V_A$, $V_B$, $N_A$ and $N_B$ we get:
+
+$$S(X) = S_A + S_B = \left(3 \times 9 \times 10^{-6} \times 80X \right)^{1/3} + \left(2 \times 4 \times 10^{-6} \times 80(1-X)\right)^{1/3} = 0.129X^{1/3} + 0.086(1-X)^{1/3}$$
+
+- If we enable heat flow we have to seek the maximum of $S(X)$, which gives the value $X^{eq}$ of the energy partitioning between systems A and B. Setting $dS/dX = 0$ gives $\left(\frac{1-X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.65$, that is $E_A = 51.8\ J$ and $E_B = 28.2\ J$.
+
+:::
+
+::::
+
+
+### Euler and Gibbs–Duhem relations
+
+- The extensivity property implies linear scaling with respect to the extensive variables. In other words, extensive variables are additive quantities.
+
+$$
+E(\lambda S,\lambda V,\lambda N) = \lambda E(S,V,N)
+$$
+
+- Differentiating with respect to $\lambda$ with the chain rule, and then setting $\lambda = 1$, we get a linear relationship between the extensive variables that does not involve any differentials:
+
+$$
+E(S, V, N) = \frac{\partial E(\lambda S, \lambda V, \lambda N)}{\partial \lambda} =  \Big(\frac{\partial E}{\partial (\lambda S)} \Big)_{V,N}S+ \Big(\frac{\partial E}{\partial  (\lambda V)} \Big)_{S,N}V+\Big(\frac{\partial E}{\partial  (\lambda N)} \Big)_{S,V}N
+$$
+
+:::{important} **Euler Relation**
+
+$$E = TS -pV +\mu N$$
+
+:::
+
+- When we take the differential of the Euler relation and compare it with the Gibbs relation, we end up with an equation in which the independent variables are the intensive ones:
+
+:::{important} **Gibbs Duhem relation**
+
+$$SdT-Vdp+Nd\mu =0$$
+
+:::
+
 ## Reversible Work Theorem
 
 - Consider two processes between the **same initial and final states**, in contact with a heat bath at temperature $T$.
@@ -345,7 +543,7 @@ Draw a line (red line) through the origin with the same slope, $E=TS$. Then $F=E
     - the atmosphere of the earth
     - electrons in the wiring of a flashlight switched off
     - electrons in the wiring of a flashlight switched on
-3. What is meant by a constraint in thermodynamics, and why must its removal always lead to increased entropy?
+3. What is meant by a constraint in thermodynamics, and why can its removal never decrease the entropy?
 4. What is a quasi-static process in thermodynamics, and how is this idealization used for computing changes in thermodynamic variables?
 5. What is the difference between the fundamental equation in thermodynamics, $S(E,V,N)$, and a state equation $P(V,N,T)$, e.g. $PV=NRT$ for the ideal gas?
 6. Why does the entropy tend to its maximum value during a spontaneous transformation of a system?
@@ -366,6 +564,6 @@ Draw a line (red line) through the origin with the same slope, $E=TS$. Then $F=E
 
 ### Problem 1: Legendre transforms and free energy calculations
 
-- Use Legendre transform to go from $E(N, V, T)$ to $F(S,p,N)$ and to $G(T,p,N)$.
+- Use Legendre transforms to go from $E(S, V, N)$ to $F(T, V, N)$ and to $G(T, p, N)$.
 
 - 1 mole of an ideal gas at 300 K is quasistatically and isothermally compressed from 5 to 25 atm. Find $\Delta F$ and $\Delta G$.
