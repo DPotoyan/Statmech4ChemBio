@@ -56,16 +56,16 @@ fig, ax = plt.subplots(figsize=(7.4, 3.6))
 ax.axvspan(Q[1], Q[2], color=TEAL, alpha=0.10, lw=0)
 ax.plot(Q, T, color=TEAL, lw=2.8)
 ax.axhline(0, color=GRAY, lw=0.8, ls=":")
-ax.text(Q[1] + 8, 16, "ice and water at 0 °C:\nheat added from 42 to 376 J/g", color=TEAL, fontsize=12.5)
-ax.text(46, -14, "ice", color=GRAY, fontsize=12.5)
-ax.text(Q[2] + 14, 30, "water", color=GRAY, fontsize=12.5)
-ax.set_xlabel("heat added to 1 g of ice from −20 °C, at 1 atm (J)")
+for x, lab, col in [(Q[1] / 2, "ice", GRAY), ((Q[1] + Q[2]) / 2, "ice + water", TEAL), ((Q[2] + 560) / 2, "water", GRAY)]:
+    ax.text(x, 47, lab, color=col, fontsize=13, ha="center", va="bottom")
+ax.text(552, -22, "1 g of water at 1 atm", color=GRAY, fontsize=11.5, ha="right")
+ax.set_xlabel("heat added (J)")
 ax.set_ylabel("temperature (°C)")
 ax.set_xlim(0, 560); ax.set_ylim(-25, 45)
 plt.show()
 ```
 
-Fig. The temperature of 1 g of water, starting as ice at −20 °C, as heat is added at a constant pressure of 1 atm. The flat stretch (shaded) is melting: 334 J/g go in while the temperature stays at 0 °C.
+Fig. The temperature of 1 g of water, starting as ice at −20 °C, as heat is added at a constant pressure of 1 atm. The flat stretch (shaded) is melting: 334 J go in, from 42 J to 376 J, while the temperature stays at 0 °C.
 
 - **Temperature and pressure do not fix the state.** At 0 °C and 1 atm the glass can hold any proportion of ice and water. The heat added, and with it the energy, the volume and the entropy, can be anything along the shaded stretch.
 - **Extensive quantities do fix it.** Read the plot from the horizontal axis: each value of the heat added gives exactly one state. This is why thermodynamic space is built on extensive variables.
@@ -142,6 +142,56 @@ Thermodynamics computes the change between A and B by inventing a convenient qua
 - **Reversible**: the process can be run backward so that the system *and everything it interacted with* return to their initial states. A process is reversible when it is quasistatic for every part that takes part in it.
 - **Slow is not enough.** Let a gas leak through a pinhole from one chamber into an empty one. If the hole is small enough, each chamber passes through equilibrium states, slowly. The two chambers together do not: they sit at different pressures throughout, and no slow process will push the gas back. The leak is slow and irreversible.
 
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_processes
+rng = np.random.default_rng(3)
+
+def gas(ax, x0, x1, y0, y1, n, color=TEAL):
+    """n molecules scattered uniformly in a box."""
+    ax.plot(rng.uniform(x0 + 0.05, x1 - 0.05, n), rng.uniform(y0 + 0.05, y1 - 0.05, n), "o", color=color, ms=3.6, mew=0)
+
+fig, axes = plt.subplots(1, 3, figsize=(10.4, 3.3), gridspec_kw={"wspace": 0.22})
+wall = dict(color="#495057", lw=2.4, solid_capstyle="butt")
+for ax in axes:
+    ax.set_xlim(-0.25, 2.25); ax.set_ylim(-0.62, 1.62); ax.set_aspect("equal"); ax.axis("off")
+
+ax = axes[0]                                           # a piston unloaded one grain at a time
+ax.plot([0.45, 0.45, 1.55, 1.55], [1.3, 0, 0, 1.3], **wall)
+gas(ax, 0.45, 1.55, 0, 0.74, 34)
+ax.add_patch(plt.Rectangle((0.47, 0.76), 1.06, 0.1, color=GRAY, lw=0))
+gx = np.arange(0.56, 1.46, 0.085)
+ax.plot(gx, np.full(gx.size, 0.9), "o", color=ORANGE, ms=4.6, mew=0)
+ax.plot(gx[:-2] + 0.043, np.full(gx.size - 2, 0.972), "o", color=ORANGE, ms=4.6, mew=0)
+ax.plot(1.9, 1.2, "o", color=ORANGE, ms=4.6, mew=0)
+ax.annotate("", xy=(1.84, 1.19), xytext=(1.42, 1.0), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.4, connectionstyle="arc3,rad=-0.3"))
+ax.text(1.0, 1.5, "quasistatic, reversible", color=TEAL, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, -0.14, "one grain off at a time:\nequilibrium at every step", color=TEAL, fontsize=12, ha="center", va="top")
+
+ax = axes[1]                                           # a leak through a pinhole
+ax.plot([0, 2, 2, 0, 0], [0.1, 0.1, 1.2, 1.2, 0.1], **wall)
+ax.plot([1, 1], [0.1, 0.6], **wall); ax.plot([1, 1], [0.7, 1.2], **wall)
+gas(ax, 0, 1, 0.1, 1.2, 44); gas(ax, 1, 2, 0.1, 1.2, 5)
+ax.annotate("", xy=(1.3, 0.65), xytext=(0.82, 0.65), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.8))
+ax.text(1.0, 1.5, "slow, irreversible", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, -0.14, "pinhole leak: the two sides\nnever at the same pressure", color=ORANGE, fontsize=12, ha="center", va="top")
+
+ax = axes[2]                                           # free expansion
+ax.plot([0, 2, 2, 0, 0], [0.1, 0.1, 1.2, 1.2, 0.1], **wall)
+ax.plot([1, 1], [0.1, 1.2], color=GRAY, lw=1.6, ls=(0, (3, 3)))
+gas(ax, 0, 1, 0.1, 1.2, 46); gas(ax, 1, 1.4, 0.1, 1.2, 8)
+for y in (0.38, 0.65, 0.92):
+    ax.annotate("", xy=(1.85, y), xytext=(1.3, y), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.8))
+ax.text(1.0, 1.5, "fast, irreversible", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, -0.14, "divider removed: a rush,\nno equilibrium on the way", color=ORANGE, fontsize=12, ha="center", va="top")
+plt.show()
+```
+
+Fig. Three ways for a gas to expand. Left: a piston loaded with sand is unloaded one grain at a time, so the gas is in equilibrium at every step and putting the grains back undoes everything. Middle: a slow leak through a pinhole. Right: free expansion after a divider is removed.
+
+- **Teal is reversible, orange is not.** Only the grain-by-grain expansion can be run backward with the gas and its surroundings both restored.
+- **The middle panel is the trap.** It is as slow as you like, yet the gas never goes back through the hole by itself.
+
 ### The first law
 
 Energy can enter a system in two ways: as **work**, when a work coordinate changes under a force we can control (a piston moves, molecules are added), and as **heat**, everything else, the energy that crosses the wall without any work coordinate changing.
@@ -158,6 +208,32 @@ $$
 - **Adiabatic** means $\delta Q = 0$: a thermally insulating wall. Then $dE = \delta W$, and the energy of any state can be measured as the adiabatic work needed to reach it.
 :::
 
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_signs
+fig, ax = plt.subplots(figsize=(6.4, 3.5))
+ax.set_xlim(0, 10); ax.set_ylim(0, 5.5); ax.axis("off")
+ax.add_patch(plt.Rectangle((3.6, 1.2), 2.8, 3.0, fc="#f1f3f5", ec="#495057", lw=2))
+ax.text(5.0, 2.95, "system", fontsize=14, ha="center"); ax.text(5.0, 2.25, "$E$", fontsize=17, ha="center")
+for y, sym, what in [(3.55, "Q", "heat"), (1.85, "W", "work")]:
+    ax.annotate("", xy=(3.5, y), xytext=(1.5, y), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=3, mutation_scale=22))
+    ax.text(2.45, y + 0.2, f"${sym} > 0$", color=CARDINAL, fontsize=14, ha="center", va="bottom")
+    ax.text(2.45, y - 0.2, f"{what} in", color=CARDINAL, fontsize=12, ha="center", va="top")
+    ax.annotate("", xy=(8.5, y), xytext=(6.5, y), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=3, mutation_scale=22))
+    ax.text(7.55, y + 0.2, f"${sym} < 0$", color=TEAL, fontsize=14, ha="center", va="bottom")
+    ax.text(7.55, y - 0.2, f"{what} out", color=TEAL, fontsize=12, ha="center", va="top")
+ax.text(2.45, 5.0, "energy enters: $E$ rises", color=CARDINAL, fontsize=12.5, ha="center")
+ax.text(7.55, 5.0, "energy leaves: $E$ falls", color=TEAL, fontsize=12.5, ha="center")
+ax.text(2.45, 0.35, "bath warmer, or\ngas compressed", color=GRAY, fontsize=11.5, ha="center", va="center")
+ax.text(7.55, 0.35, "bath colder, or\ngas expands", color=GRAY, fontsize=11.5, ha="center", va="center")
+plt.show()
+```
+
+Fig. The sign convention of the first law. Heat and work are counted from the point of view of the system: positive when they bring energy in (red), negative when they take it out (teal).
+
+- **One rule for both.** $Q > 0$ and $W > 0$ raise $E$; $Q < 0$ and $W < 0$ lower it.
+- **Read the sign of the work from the volume.** A compressed gas receives work, $W > 0$. An expanding gas does work on its surroundings, $W < 0$.
+
 :::{note} **Example: the same states, different work**
 
 One mole of an ideal gas at 298 K doubles its volume in two ways. (a) It expands into an evacuated chamber of equal size (**free expansion**), inside an insulating box. (b) It pushes a piston out slowly while in contact with a bath at 298 K. Find $\Delta E$, $W$ and $Q$ for each.
@@ -170,6 +246,16 @@ $$
 
 Same initial state, same final state, same $\Delta E$, but different heat and work. We return to these two processes at the end of the lecture to compute their entropy changes.
 :::
+
+The widget puts this mole of gas in a cylinder with a piston. Double its volume in three ways, slowly in a bath, slowly with insulated walls, and freely behind a divider, and read the heat and the work of each.
+
+```{anywidget} ../widgets/piston.mjs
+{"entropy": false}
+```
+
+- **The same doubling, three different ledgers.** In the bath, $W = -1.72$ kJ and $Q = +1.72$ kJ. With insulated walls, $Q = 0$ and $W = \Delta E = -1.38$ kJ, and the gas cools to 188 K. In free expansion $Q = W = 0$.
+- **$\Delta E = Q + W$ in every column.** Heat and work change with the path; their sum depends on the end states only.
+- **The sign follows the energy.** A red entry is energy entering the gas, a teal entry is energy leaving it.
 
 ### The second law
 
@@ -236,25 +322,24 @@ yQ, yB, yA = 0.56, 0.84, 0.30
 ax.add_patch(plt.Rectangle((xL - 0.018, 0.08), 0.036, yQ - 0.08 - 0.02, color=CARDINAL, alpha=0.22, lw=0))
 ax.plot([xL, xL], [0.08, 1.0], color="k", lw=2.2)
 s = np.linspace(0, 1, 100)
-ax.plot(xP + (xL - xP) * s, yP + (yQ - yP) * (1.6 * s - 0.6 * s**2), color=TEAL, lw=2.8)
-ax.annotate("", xy=(0.57, 0.575), xytext=(0.43, 0.505), arrowprops=dict(arrowstyle="<|-|>", color=TEAL, lw=1.6))
-ax.text(0.47, 0.615, "quasistatic\nadiabat", color=TEAL, fontsize=12, ha="center")
-ax.plot(xP + (xL - xP) * s, yP + (yB - yP) * np.sqrt(s), color=ORANGE, lw=2.2, ls=(0, (5, 4)))
-ax.text(0.38, 0.80, "irreversible,\nadiabatic", color=ORANGE, fontsize=12, ha="center")
-ax.plot(xP + (xL - xP) * s, yP + (yA - yP) * s, color=GRAY, lw=1.6, ls=":")
+ax.plot(xP + (xL - xP) * s, yP + (yQ - yP) * (1.6 * s - 0.6 * s**2), color=TEAL, lw=2.8, label="quasistatic adiabat")
+ax.plot(xP + (xL - xP) * s, yP + (yB - yP) * np.sqrt(s), color=ORANGE, lw=2.2, ls=(0, (5, 4)), label="irreversible, adiabatic")
+ax.plot(xP + (xL - xP) * s, yP + (yA - yP) * s, color=GRAY, lw=1.6, ls=":", label="impossible without heat")
 ax.plot(xP, yP, "o", color="k", ms=9); ax.text(xP - 0.03, yP, "P", fontsize=15, ha="right", va="center")
 for y, lab in [(yB, "B"), (yQ, "Q"), (yA, "A")]:
     ax.plot(xL, y, "o", ms=10, mfc="white", mec="k", mew=1.8)
     ax.text(xL + 0.04, y, lab, fontsize=15, va="center")
-ax.text(xL + 0.05, 0.16, "adiabatically\ninaccessible\nfrom P", color=CARDINAL, fontsize=12, va="center")
 ax.text(xL - 0.03, 1.0, "L", fontsize=14, ha="right", va="top")
+handles, labels = ax.get_legend_handles_labels()
+handles.append(plt.Rectangle((0, 0), 1, 1, color=CARDINAL, alpha=0.22, lw=0)); labels.append("out of reach from P")
+ax.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=11.5, columnspacing=1.4)
 ax.set_xlim(0, 1.15); ax.set_ylim(0.05, 1.05)
 ax.set_xticks([]); ax.set_yticks([])
 ax.set_xlabel("work coordinates"); ax.set_ylabel(r"energy $E$")
 plt.show()
 ```
 
-Fig. From the state $P$, a slow adiabatic change of the work coordinates (teal) arrives at one state $Q$ on the line $L$. States above $Q$, such as $B$, can also be reached without heat, irreversibly (orange). States below $Q$, such as $A$, cannot be reached from $P$ by any adiabatic process (red band).
+Fig. From the state $P$, a slow adiabatic change of the work coordinates (teal) arrives at one state $Q$ on the line $L$. States above $Q$, such as $B$, can also be reached without heat, irreversibly (orange, dashed). States below $Q$, such as $A$, cannot be reached from $P$ by any adiabatic process (gray dots, red band).
 
 Three facts follow, each by building an adiabatic cycle and asking Planck's principle about it:
 
@@ -271,20 +356,19 @@ Through every state passes one quasistatic adiabat, and two different adiabats c
 ```{code-cell} python
 :tags: [hide-input]
 # fig: thermo_adiabats
-V = np.linspace(0.45, 4.2, 300)
-fig, ax = plt.subplots(figsize=(6.6, 4.0))
-cs = [0.45, 0.8, 1.2, 1.7, 2.3]
+V = np.linspace(0.45, 3.2, 300)
+fig, ax = plt.subplots(figsize=(6.6, 4.2))
+cs = [0.45, 0.85, 1.35, 1.95, 2.65]
 for i, c in enumerate(cs):
     E = c * V**(-2 / 3)                                # monatomic ideal gas: E V^(2/3) is constant on an adiabat
     hot = i == 2
-    ax.plot(V, E, color=TEAL if hot else GRAY, lw=2.8 if hot else 1.6)
-    ax.text(4.25, c * 4.2**(-2 / 3), f"$S_{i + 1}$", color=TEAL if hot else GRAY, fontsize=13, va="center")
-ax.annotate("", xy=(1.0, 2.25), xytext=(1.0, 0.5), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2))
-ax.text(1.08, 1.45, "heat in at fixed $V$:\nhigher adiabat, larger $S$", color=CARDINAL, fontsize=12)
-ax.annotate("", xy=(2.7, 1.2 * 2.7**(-2 / 3)), xytext=(1.6, 1.2 * 1.6**(-2 / 3)),
-            arrowprops=dict(arrowstyle="<|-|>", color=TEAL, lw=1.8))
-ax.text(2.3, 1.2 * 2.2**(-2 / 3) + 0.16, "slow, insulated: $S$ fixed", color=TEAL, fontsize=12)
-ax.set_xlim(0.4, 4.6); ax.set_ylim(0, 3.2)
+    ax.plot(V, E, color=TEAL if hot else GRAY, lw=2.8 if hot else 1.6,
+            label="slow, insulated: $S$ stays fixed" if hot else None)
+    ax.text(3.26, c * 3.2**(-2 / 3), f"$S_{i + 1}$", color=TEAL if hot else GRAY, fontsize=13, va="center")
+ax.annotate("", xy=(1.0, 2.6), xytext=(1.0, 0.47), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.2, mutation_scale=18))
+ax.plot([], [], color=CARDINAL, lw=2.2, label="heat in at fixed $V$: $S$ goes up")
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=11.5, columnspacing=1.4)
+ax.set_xlim(0.4, 3.5); ax.set_ylim(0, 3.2)
 ax.set_xlabel(r"volume $V$"); ax.set_ylabel(r"energy $E$")
 plt.show()
 ```
@@ -328,7 +412,7 @@ $$
 The construction fixes which states share an entropy, but any increasing relabeling, $S \to f(S)$, would label the same adiabats. Two further requirements pin the label down. It must be **additive**, the entropy of two systems side by side being the sum of their entropies, and **extensive**, $S(\lambda E, \lambda\mathbf{X}) = \lambda S(E, \mathbf{X})$. Together they leave only $S \to aS + b$ with $a > 0$, and $a$ is a choice of units, fixed in the next section by requiring $1/T = \partial S/\partial E$ to agree with the gas thermometer. Lieb and Yngvason (*Physics Reports* **310**, 1, 1999) give a careful version of this argument; Oono's book follows the route of this lecture.
 :::
 
-The widget lets you move a gas around its thermodynamic space. Try to return to the starting state using only adiabatic moves after one stir or one free expansion.
+The widget lets you move a gas around its thermodynamic space. Follow the three steps of the task at its top: leave the starting adiabat with one stir, then try to return using only adiabatic moves.
 
 ```{anywidget} ../widgets/adiabats.mjs
 {"V": 1.2, "E": 1.2}
@@ -355,13 +439,36 @@ $$
 - Heat moves a system from one adiabat to another, and the entropy carried with it is the heat divided by the temperature at which it crosses.
 :::
 
-The definition already explains which way heat flows. Let two bodies at $T_1 > T_2$ exchange a small amount of heat $\delta Q > 0$ from the first to the second, inside an insulating box. The pair is isolated, so its entropy cannot decrease:
+The definition already explains which way heat flows. Put a hot body at $T_{hot}$ and a cold one at $T_{cold}$ in contact inside an insulating box, and let a small amount of heat $\delta Q > 0$ pass from the hot body to the cold one. Neither volume changes, so no work is done and each body's entropy changes by the heat it receives over its own temperature.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_heatflow
+fig, ax = plt.subplots(figsize=(6.6, 3.3))
+ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
+ax.add_patch(plt.Rectangle((0.5, 1.45), 9.0, 3.2, fc="none", ec=GRAY, lw=5, alpha=0.45))        # the insulating box
+ax.text(5.0, 4.82, "insulated: nothing else changes", color=GRAY, fontsize=11.5, ha="center", va="bottom")
+for x, col, name in [(1.2, CARDINAL, "hot"), (6.0, TEAL, "cold")]:
+    ax.add_patch(plt.Rectangle((x, 1.95), 2.8, 2.2, fc=col, ec=col, alpha=0.16, lw=0))
+    ax.add_patch(plt.Rectangle((x, 1.95), 2.8, 2.2, fc="none", ec=col, lw=2))
+    ax.text(x + 1.4, 3.05, f"$T_{{{name}}}$", color=col, fontsize=18, ha="center", va="center")
+ax.annotate("", xy=(5.95, 3.05), xytext=(4.05, 3.05), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=3.2, mutation_scale=24))
+ax.text(5.0, 3.3, r"$\delta Q$", color=ORANGE, fontsize=16, ha="center", va="bottom")
+ax.text(2.6, 0.62, r"$dS_{hot} = -\dfrac{\delta Q}{T_{hot}}$", color=CARDINAL, fontsize=14, ha="center", va="center")
+ax.text(7.4, 0.62, r"$dS_{cold} = +\dfrac{\delta Q}{T_{cold}}$", color=TEAL, fontsize=14, ha="center", va="center")
+plt.show()
+```
+
+Fig. Two bodies in an insulating box exchange a small amount of heat $\delta Q$ (orange arrow). The hot body (red) loses entropy $\delta Q/T_{hot}$; the cold body (teal) gains $\delta Q/T_{cold}$.
+
+- **The same heat, divided by different temperatures.** The cold body gains more entropy than the hot body loses, because $T_{cold} < T_{hot}$.
+- **The pair is isolated,** so the second law applies to the sum of the two changes:
 
 $$
-dS_{total} = -\frac{\delta Q}{T_1} + \frac{\delta Q}{T_2} = \delta Q\left(\frac{1}{T_2} - \frac{1}{T_1}\right) > 0
+dS_{total} = dS_{hot} + dS_{cold} = -\frac{\delta Q}{T_{hot}} + \frac{\delta Q}{T_{cold}} = \delta Q\left(\frac{1}{T_{cold}} - \frac{1}{T_{hot}}\right) > 0
 $$
 
-Heat flowing from hot to cold raises the total entropy, and the reverse would lower it. Lecture 2.2 turns this into the full set of equilibrium conditions.
+Heat flowing from hot to cold raises the total entropy, and the reverse would lower it. The flow stops when the two temperatures are equal and $dS_{total} = 0$. Lecture 2.2 turns this into the full set of equilibrium conditions.
 
 #### The Clausius inequality
 
@@ -387,7 +494,7 @@ Entropy production shrinks when the heat crosses a smaller temperature differenc
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: thermo_baths
+# fig: thermo_baths_steps
 C, Ti, Tf = 4200.0, 273.15, 323.15                     # J/K for 1 kg of water, K
 
 def entropy_produced(n):
@@ -395,6 +502,47 @@ def entropy_produced(n):
     Tb = np.linspace(Ti, Tf, n + 1)
     return C * np.log(Tf / Ti) - np.sum(C * np.diff(Tb) / Tb[1:])
 
+warm = plt.matplotlib.colors.LinearSegmentedColormap.from_list("warm", ["#fdf3e3", ORANGE])
+COLD = "#d9eef4"                                       # the water before it is heated
+fig, ax = plt.subplots(figsize=(7.6, 3.9))
+ax.set_xlim(0, 10); ax.set_ylim(0.1, 5.75); ax.axis("off")
+x0, x1, h = 2.3, 7.6, 0.9                              # where the row of baths starts and ends, and its height
+ax.text(1.05, 5.5, "water", color=TEAL, fontsize=12, ha="center", fontweight="bold")
+ax.text((x0 + x1) / 2, 5.5, "baths it is put into, one after another", color=ORANGE, fontsize=12, ha="center", fontweight="bold")
+ax.text(8.9, 5.5, "entropy\nproduced", color=CARDINAL, fontsize=12, ha="center", va="center", fontweight="bold")
+for y, n in [(4.0, 1), (2.4, 4)]:
+    ax.add_patch(plt.Rectangle((0.45, y), 1.2, h, fc=COLD, ec=TEAL, lw=1.8))
+    ax.text(1.05, y + h / 2, "0 °C", fontsize=12, ha="center", va="center")
+    w = (x1 - x0) / 4                                  # every bath as wide as one of the four
+    for k, T in enumerate(np.linspace(0, 50, n + 1)[1:]):
+        xb = x0 + k * w
+        ax.add_patch(plt.Rectangle((xb + 0.08, y), w - 0.16, h, fc=warm(T / 50), ec=ORANGE, lw=1.8))
+        ax.text(xb + w / 2, y + h / 2, f"{T:g} °C", fontsize=12, ha="center", va="center")
+    ax.annotate("", xy=(x0 + 0.04, y + h / 2), xytext=(1.7, y + h / 2), arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=1.6))
+    ax.text(x0 + 0.08, y - 0.14, f"temperature jump at each bath: {50 / n:g} K", color=GRAY, fontsize=11, va="top")
+    ax.text(8.9, y + h / 2, f"{entropy_produced(n):.0f} J/K", color=CARDINAL, fontsize=14, ha="center", va="center")
+y = 0.8                                                # the limit of very many baths
+ax.add_patch(plt.Rectangle((0.45, y), 1.2, h, fc=COLD, ec=TEAL, lw=1.8))
+ax.text(1.05, y + h / 2, "0 °C", fontsize=12, ha="center", va="center")
+ax.imshow(np.linspace(0, 1, 200)[None, :], extent=(x0 + 0.08, x1 - 0.08, y, y + h), cmap=warm, aspect="auto", zorder=0)
+ax.add_patch(plt.Rectangle((x0 + 0.08, y), x1 - x0 - 0.16, h, fc="none", ec=ORANGE, lw=1.8))
+ax.text((x0 + x1) / 2, y + h / 2, "very many baths, 0 °C to 50 °C", fontsize=12, ha="center", va="center")
+ax.annotate("", xy=(x0 + 0.04, y + h / 2), xytext=(1.7, y + h / 2), arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=1.6))
+ax.text(x0 + 0.08, y - 0.14, "temperature jump: almost none (reversible)", color=GRAY, fontsize=11, va="top")
+ax.text(8.9, y + h / 2, "→ 0", color=CARDINAL, fontsize=14, ha="center", va="center")
+plt.show()
+```
+
+Fig. Three ways to heat 1 kg of water from 0 °C to 50 °C. Top: one bath at 50 °C. Middle: four baths, 12.5 K apart. Bottom: very many baths, each barely warmer than the water. The number on the right is the entropy produced, the gain of the water minus the loss of the baths.
+
+- **Heat that crosses a temperature jump produces entropy.** The bath gives up $\delta Q/T_{bath}$ and the colder water gains $\delta Q/T_{water}$, which is larger, exactly as for the two bodies above.
+- **Smaller jumps, less entropy produced.** Four baths cut the jump from 50 K to 12.5 K and the entropy produced from 56 to 15 J/K.
+
+The next figure shows the same three processes quantitatively.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_baths
 fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.32})
 Tw = np.linspace(Ti, Tf, 400)
 Qw = C * (Tw - Ti) / 1000                               # heat received so far, kJ
@@ -485,6 +633,16 @@ $$
 
 In the free expansion nothing else changed, so the total entropy rose by 5.76 J/K with $Q = 0$: irreversible, as $\Delta S > Q/T_{bath} = 0$ says. In the slow expansion the bath gave up $Q = RT\ln 2$ and lost $Q/T = R\ln 2$: the total change is zero, and the process is reversible. Per molecule $\Delta S_{gas} = k_B\ln 2$, one bit: each molecule can now be in either half of the box (Lecture 1.5).
 :::
+
+Here is the piston again, now with the entropy of the gas and of the bath in the ledger. After each expansion, try to put everything back.
+
+```{anywidget} ../widgets/piston.mjs
+{}
+```
+
+- **Slow steps keep the total entropy fixed.** Insulated, the entropy of the gas does not change at all. In the bath, the gas gains exactly what the bath loses.
+- **Sudden steps raise it.** Free expansion adds 5.76 J/K to the gas with nothing else changed, and contact with the bath across a temperature gap adds more to one side than it takes from the other.
+- **Reversible means everything can be put back.** After a slow expansion, the slow compression restores the gas and the bath. After a free expansion the gas can still be compressed back to its start, but 1.72 kJ of work has turned into heat in the bath, which keeps 5.76 J/K of extra entropy.
 
 ### Summary
 

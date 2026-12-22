@@ -15,8 +15,8 @@
 // Right: an entropy meter, S - S_start.
 //
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
-// Model keys, optional: fontSize (CSS size), V and E (the starting state, defaults 1.2 and 1.2), status and note
-// (false hides the readout or the description).
+// Model keys, optional: fontSize (CSS size), V and E (the starting state, defaults 1.2 and 1.2), task, status and
+// note (false hides the three-step task at the top, the readout or the description).
 
 const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00", PURPLE = "#6a3d9a";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -65,6 +65,9 @@ const CSS = `
 .ad-root.ad-dark { --ad-fg: #e9ecef; --ad-muted: #adb5bd; --ad-border: #495057; --ad-btn: #2b3035; --ad-card: #1e2125;
   --ad-teal: #45a9c6; --ad-orange: #f59f3a; --ad-red: #f05d6f; --ad-purple: #b18be0; --ad-on: #1f3a44;
   --ad-grid: #495057; --ad-up: rgba(69, 169, 198, 0.12); --ad-down: rgba(240, 93, 111, 0.13); }
+.ad-task { background: var(--ad-on); border-left: 4px solid var(--ad-teal); border-radius: 4px; padding: 0.2em 0.7em;
+  margin: 0 0 0.5em; }
+.ad-task b { color: var(--ad-teal); }
 .ad-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.2em; margin: 0 0 0.4em; }
 .ad-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }
 .ad-btn { font: inherit; color: var(--ad-fg); background: var(--ad-btn); border: 1px solid var(--ad-border);
@@ -121,6 +124,12 @@ function render({ model, el }) {
   const clampV = (v) => Math.min(VMAX, Math.max(VMIN, v)), clampE = (e) => Math.min(EMAX - 0.4, Math.max(EMIN + 0.3, e));
   const V0 = clampV(+get("V", 1.2) || 1.2), E0 = clampE(+get("E", 1.2) || 1.2), S0 = entropy(V0, E0);
   let V = V0, E = E0, trail = [], last = null, busy = false;
+
+  const task = html("div", "ad-task", root);
+  if (get("task", true) === false) task.style.display = "none";
+  task.innerHTML = "<b>Task.</b> &nbsp;1. Press <i>stir</i> once: the red dot leaves the dashed starting adiabat. &nbsp;" +
+    "2. Try to bring it back to <i>start</i> with the teal and orange buttons only (all adiabatic). &nbsp;" +
+    "3. Then find the one button that can take it back down.";
 
   // controls
   const controls = html("div", "ad-controls", root);
@@ -193,7 +202,7 @@ function render({ model, el }) {
   if (get("note", true) === false) note.style.display = "none";
   note.innerHTML = "Each point is an equilibrium state of a monatomic ideal gas. Gray curves: quasistatic adiabats, " +
     "E V<sup>2/3</sup> = const, one for each value of the entropy. Slow adiabatic moves slide along the teal adiabat; " +
-    "stirring, free expansion and a hard push are adiabatic too, but land higher. Try to return to the start without heat.";
+    "stirring, free expansion and a hard push are adiabatic too, but land higher.";
 
   function stepText(m) {
     if (!m) return "Pick a move. Every button but heat and cool is adiabatic: Q = 0.";

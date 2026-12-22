@@ -54,19 +54,30 @@ $$(E, \mathbf{X}), \qquad \mathbf{X} = (V, N, \dots)$$
 
 ## Quasistatic, reversible, slow
 
+![](../../2_thermo/figs/thermo_processes.png){.nostretch width="90%" fig-align="center"}
+
 - **Quasistatic**: the system passes through its own equilibrium states
-- **Reversible**: system *and* surroundings can be returned; quasistatic for every part that takes part
-- **Slow is not enough**: a gas leaking through a pinhole is slow, but the two chambers are never in equilibrium with each other
+- **Reversible**: system *and* surroundings can be returned
+- **Slow is not enough**: across the pinhole the two chambers are never in equilibrium
 
 ## First law
+
+:::: {.columns}
+::: {.column width="45%"}
+![](../../2_thermo/figs/thermo_signs.png){width="100%"}
+:::
+::: {.column width="55%"}
 
 ::: {.keyeq}
 $$dE = \delta Q + \delta W$$
 :::
 
 - $dE$ is **exact**: the same along every path. $\delta Q$ and $\delta W$ are not
-- Signs: positive when energy **enters**. Quasistatic work: $\delta W = -p\,dV + \mu\,dN$
+- **Signs**: positive when energy **enters** the system
+- **Quasistatic work**: $\delta W = -p\,dV + \mu\,dN$
 - **Adiabatic**: $\delta Q = 0$, so $dE = \delta W$
+:::
+::::
 
 ## Example: same states, different work
 
@@ -85,6 +96,17 @@ $$\text{slow:}\quad \Delta E = 0,\quad W = -RT\ln 2 = -1.72\ \text{kJ},\quad Q =
 - Same end states, same $\Delta E$; heat and work belong to the **path**
 
 ::::
+
+## Live: heat and work in a piston
+
+```{=html}
+<div id="pg-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/piston.mjs";
+  const opts = { fontSize: "15px", note: false, entropy: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("pg-live") });
+</script>
+```
 
 ## Planck's principle
 
@@ -167,10 +189,10 @@ $$S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})$$
 ## Live: adiabatic accessibility
 
 ```{=html}
-<div id="ad-live" style="width: 1100px; margin: 0 auto;"></div>
+<div id="ad-live" style="width: 1040px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/adiabats.mjs";
-  const opts = { fontSize: "16px", V: 1.2, E: 1.2, note: false };
+  const opts = { fontSize: "15px", V: 1.2, E: 1.2, note: false };
   widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("ad-live") });
 </script>
 ```
@@ -181,8 +203,22 @@ $$S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})$$
 $$\frac{1}{T} \equiv \left(\frac{\partial S}{\partial E}\right)_{\mathbf{X}} \qquad\qquad dS = \frac{\delta Q_{rev}}{T}$$
 :::
 
-- At fixed $\mathbf{X}$ no work is done: $dE = \delta Q$
-- Heat flows hot to cold: $\;dS_{total} = \delta Q\left(\dfrac{1}{T_{cold}} - \dfrac{1}{T_{hot}}\right) > 0$
+:::: {.columns}
+::: {.column width="38%"}
+![](../../2_thermo/figs/thermo_heatflow.png){width="100%"}
+:::
+::: {.column width="62%"}
+
+- Each body: $dS$ = heat received over its **own** $T$
+- The pair is isolated, so $dS_{total} \geq 0$
+
+::: {style="font-size: 0.88em"}
+$$dS_{total} = dS_{hot} + dS_{cold} = \delta Q\left(\frac{1}{T_{cold}} - \frac{1}{T_{hot}}\right) > 0$$
+:::
+
+- So heat flows **hot to cold**
+:::
+::::
 
 ## System plus bath: Clausius
 
@@ -197,10 +233,18 @@ $$dS \geq \frac{\delta Q}{T_{bath}}$$
 
 ## Heating water through n baths
 
-![](../../2_thermo/figs/thermo_baths.png){.nostretch width="76%" fig-align="center"}
+:::: {.columns}
+::: {.column width="58%"}
+![](../../2_thermo/figs/thermo_baths_steps.png){width="100%"}
+:::
+::: {.column width="42%"}
 
-- $\Delta S_{water} = 706$ J/K every time. Produced: 56 J/K with one bath, 29 with two, $\propto 1/n$
+- Each bath is **hotter** than the water it meets: heat crosses a temperature jump
+- $\Delta S_{water} = 706$ J/K every time: same end states
+- Produced $\propto 1/n$: halve the jump, halve the waste
 - **Reversible** = the limit of infinitely many baths
+:::
+::::
 
 ## Gibbs relation
 
@@ -229,6 +273,17 @@ $$\Delta S_{gas} = \int_V^{2V}\frac{p}{T}\,dV' = R\ln 2 = 5.76\ \text{J/K}\quad\
 - Free: nothing else changes, total $+5.76$ J/K, irreversible. Slow: the bath loses $R\ln 2$, total 0
 
 ::::
+
+## Live: entropy in the piston
+
+```{=html}
+<div id="pg-live-s" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/piston.mjs";
+  const opts = { fontSize: "15px", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("pg-live-s") });
+</script>
+```
 
 ## Summary
 

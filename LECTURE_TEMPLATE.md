@@ -51,13 +51,19 @@ Figures:
   teach (a count, a numpy line) may stay as separate hidden cells that print their result.
 - No in-figure titles. Below the cell, a caption paragraph starting `Fig.` that says what is drawn and what the
   colors mean, then two or three bullets that **read** the figure, each led by a bold claim.
-- Label curves directly, or use a frameless legend; panels side by side instead of crowded single axes.
+- Label curves directly where the label has free space. When it would sit on another curve, use a frameless
+  legend above the axes instead (`loc="lower center", bbox_to_anchor=(0.5, 1.0)`).
+- Axis labels are short: the quantity and its unit. Conditions such as the pressure or the amount go in a small
+  gray note inside the axes or in the caption. Panels side by side instead of crowded single axes.
+- A sign convention, a setup or a sequence of steps gets a simple schematic drawn with matplotlib patches, in
+  the palette, rather than a sentence.
 - Prefer a widget to a slider in Python, and a GIF from `make_animations.py` to an animation built at page load.
 
 Widgets: every lecture should have one or two, embedded where the idea they show is introduced, introduced by one
 sentence on what to try and followed by bold-led bullets on what to notice. Follow the shape of
 `widgets/gas_halves.mjs` (anywidget `render({ model, el })`, CSS variables with a dark variant, pause when off
-screen, model keys documented in the header, a status readout and a note).
+screen, model keys documented in the header, a status readout and a note). A widget with several buttons opens
+with a numbered `Task.` line that says what to do and what to find out (`widgets/piston.mjs`).
 
 Writing: plain sentences, no em dashes, define a term in bold where it first appears, link back to earlier
 lectures instead of repeating them.
