@@ -173,7 +173,7 @@ function render({ model, el }) {
   const tint = svg("rect", { x: CX0, y: CY0, height: CY1 - CY0, "fill-opacity": 0.1 }, plot);
   const gDots = svg("g", { "clip-path": `url(#${clipId})` }, plot);
   svg("path", { d: `M${CX1},${CY0}H${CX0}V${CY1}H${CX1}`, fill: "none", stroke: "var(--pg-wall)", "stroke-width": 2.6 }, plot);
-  const vac = svg("text", { y: (CY0 + CY1) / 2 + 6, "font-size": 18, "text-anchor": "middle", style: "fill: var(--pg-muted)" }, plot);
+  const vac = svg("text", { y: (CY0 + CY1) / 2 + 6, "font-size": 18, "text-anchor": "middle", style: "fill: var(--pg-fg)" }, plot);
   vac.textContent = "vacuum";
   const div = svg("line", { x1: XP(V0), x2: XP(V0), y1: CY0, y2: CY1, stroke: "var(--pg-red)", "stroke-width": 3, "stroke-dasharray": "7 5" }, plot);
   const divLab = svg("text", { x: XP(V0) + 8, y: CY1 + JK + 22, "font-size": 17, "text-anchor": "middle", style: "fill: var(--pg-red)" }, plot);
@@ -202,7 +202,7 @@ function render({ model, el }) {
   // ledger
   const rows = [["Q", "Q"], ["W", "W"], ["ΔE", "dE"]];
   if (showS) rows.push(["ΔS gas", "dSg"], ["ΔS bath", "dSb"], ["ΔS total", "dSt"]);
-  const head = (x, text) => { svg("text", { x, y: 62, "font-size": 17, "text-anchor": "end", style: "fill: var(--pg-muted)" }, plot).textContent = text; };
+  const head = (x, text) => { svg("text", { x, y: 62, "font-size": 17, "text-anchor": "end", style: "fill: var(--pg-fg)" }, plot).textContent = text; };
   head(C1, "this step"); head(C2, "since start");
   svg("line", { x1: LX, x2: C2, y1: 74, y2: 74, stroke: "var(--pg-rule)", "stroke-width": 1.5 }, plot);
   const cells = {};
@@ -244,7 +244,7 @@ function render({ model, el }) {
     }
   }
 
-  const tone = (x, eps) => (signOf(x, eps) > 0 ? "var(--pg-red)" : signOf(x, eps) < 0 ? "var(--pg-teal)" : "var(--pg-muted)");
+  const tone = (x, eps) => (signOf(x, eps) > 0 ? "var(--pg-red)" : signOf(x, eps) < 0 ? "var(--pg-teal)" : "var(--pg-fg)");
 
   function stepText(m) {
     if (!m) return "Pick a process and watch the signs: + means energy enters the gas, − means it leaves.";
@@ -296,7 +296,7 @@ function render({ model, el }) {
     tint.setAttribute("fill", col); gDots.setAttribute("fill", col);
     jacket.setAttribute("fill", walls === "bath" ? "var(--pg-bath)" : `url(#${hatchId})`);
     wallLab.textContent = walls === "bath" ? `walls in a bath at ${TB} K` : "insulated walls: Q = 0";
-    wallLab.setAttribute("style", `fill: var(${walls === "bath" ? "--pg-orange" : "--pg-muted"})`);
+    wallLab.setAttribute("style", `fill: var(${walls === "bath" ? "--pg-orange" : "--pg-fg"})`);
     gauge.textContent = `V = ${Vc.toFixed(1)} L  ·  T = ${Math.round(Tc)} K  ·  p = ${pressureBar(Vc, Tc).toFixed(2)} bar`;
     const showDiv = divider ? "" : "none";
     div.style.display = showDiv; divLab.style.display = showDiv; vac.style.display = showDiv;
@@ -314,7 +314,7 @@ function render({ model, el }) {
     } else if (m) {
       gW.style.display = ""; aW.line.setAttribute("stroke", "none"); aW.head.setAttribute("fill", "none");
       wLab.setAttribute("x", xp + 24); wLab.setAttribute("y", yRod - 50);
-      wLab.setAttribute("style", "fill: var(--pg-muted)"); wLab.textContent = "W = 0";
+      wLab.setAttribute("style", "fill: var(--pg-fg)"); wLab.textContent = "W = 0";
     } else gW.style.display = "none";
     if (m && signOf(m.Q, 1)) {
       const into = m.Q > 0, x = 250, y1 = CY1 + JK + 46, y2 = CY1 - 26, color = into ? "var(--pg-red)" : "var(--pg-teal)";

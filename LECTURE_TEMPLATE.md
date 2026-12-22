@@ -17,7 +17,8 @@ rewritten, and update this file when a convention changes.
 
 Palette, everywhere (figures, widgets, decks): TEAL `#107895` main data and simulation, CARDINAL `#C8102E` theory or
 the prediction being tested, ORANGE `#e07b00` a second quantity or contrasting case, PURPLE `#6a3d9a` a third, GRAY
-`#6c757d` references drawn underneath.
+`#6c757d` references drawn underneath: lines only. Text in a figure or a widget picture is never gray; it is black or
+the color of the curve it labels.
 
 ## The notes page
 

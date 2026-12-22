@@ -59,7 +59,7 @@ for dCp, col in [(0, GRAY), (6e3, TEAL), (12e3, CARDINAL)]:
     ax.plot(T - 273.15, dG_unfold(T, dCp) / 1e3, color=col, lw=2.6 if dCp else 1.8, ls="--" if dCp == 0 else "-")
 ax.axhline(0, color="k", lw=0.8)
 ax.axhspan(-40, 0, color=ORANGE, alpha=0.07, lw=0)
-ax.text(41, 33, r"$\Delta C_p = 0$", color=GRAY, fontsize=12.5)
+ax.text(41, 33, r"$\Delta C_p = 0$", color="black", fontsize=12.5)
 ax.text(-25, 9, r"$\Delta C_p = 6$ kJ/(mol K)", color=TEAL, fontsize=12.5)
 ax.text(30, -14, "12 kJ/(mol K)", color=CARDINAL, fontsize=12.5)
 ax.text(70, 33, "folded is stable", fontsize=12.5); ax.text(8, -33, "unfolded is stable", color=ORANGE, fontsize=12.5)

@@ -56,9 +56,9 @@ fig, ax = plt.subplots(figsize=(7.4, 3.6))
 ax.axvspan(Q[1], Q[2], color=TEAL, alpha=0.10, lw=0)
 ax.plot(Q, T, color=TEAL, lw=2.8)
 ax.axhline(0, color=GRAY, lw=0.8, ls=":")
-for x, lab, col in [(Q[1] / 2, "ice", GRAY), ((Q[1] + Q[2]) / 2, "ice + water", TEAL), ((Q[2] + 560) / 2, "water", GRAY)]:
+for x, lab, col in [(Q[1] / 2, "ice", "black"), ((Q[1] + Q[2]) / 2, "ice + water", TEAL), ((Q[2] + 560) / 2, "water", "black")]:
     ax.text(x, 47, lab, color=col, fontsize=13, ha="center", va="bottom")
-ax.text(552, -22, "1 g of water at 1 atm", color=GRAY, fontsize=11.5, ha="right")
+ax.text(552, -22, "1 g of water at 1 atm", color="black", fontsize=11.5, ha="right")
 ax.set_xlabel("heat added (J)")
 ax.set_ylabel("temperature (°C)")
 ax.set_xlim(0, 560); ax.set_ylim(-25, 45)
@@ -224,8 +224,8 @@ for y, sym, what in [(3.55, "Q", "heat"), (1.85, "W", "work")]:
     ax.text(7.55, y - 0.2, f"{what} out", color=TEAL, fontsize=12, ha="center", va="top")
 ax.text(2.45, 5.0, "energy enters: $E$ rises", color=CARDINAL, fontsize=12.5, ha="center")
 ax.text(7.55, 5.0, "energy leaves: $E$ falls", color=TEAL, fontsize=12.5, ha="center")
-ax.text(2.45, 0.35, "bath warmer, or\ngas compressed", color=GRAY, fontsize=11.5, ha="center", va="center")
-ax.text(7.55, 0.35, "bath colder, or\ngas expands", color=GRAY, fontsize=11.5, ha="center", va="center")
+ax.text(2.45, 0.35, "bath warmer, or\ngas compressed", color="black", fontsize=11.5, ha="center", va="center")
+ax.text(7.55, 0.35, "bath colder, or\ngas expands", color="black", fontsize=11.5, ha="center", va="center")
 plt.show()
 ```
 
@@ -364,7 +364,7 @@ for i, c in enumerate(cs):
     hot = i == 2
     ax.plot(V, E, color=TEAL if hot else GRAY, lw=2.8 if hot else 1.6,
             label="slow, insulated: $S$ stays fixed" if hot else None)
-    ax.text(3.26, c * 3.2**(-2 / 3), f"$S_{i + 1}$", color=TEAL if hot else GRAY, fontsize=13, va="center")
+    ax.text(3.26, c * 3.2**(-2 / 3), f"$S_{i + 1}$", color=TEAL if hot else "black", fontsize=13, va="center")
 ax.annotate("", xy=(1.0, 2.6), xytext=(1.0, 0.47), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.2, mutation_scale=18))
 ax.plot([], [], color=CARDINAL, lw=2.2, label="heat in at fixed $V$: $S$ goes up")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=11.5, columnspacing=1.4)
@@ -447,7 +447,7 @@ The definition already explains which way heat flows. Put a hot body at $T_{hot}
 fig, ax = plt.subplots(figsize=(6.6, 3.3))
 ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
 ax.add_patch(plt.Rectangle((0.5, 1.45), 9.0, 3.2, fc="none", ec=GRAY, lw=5, alpha=0.45))        # the insulating box
-ax.text(5.0, 4.82, "insulated: nothing else changes", color=GRAY, fontsize=11.5, ha="center", va="bottom")
+ax.text(5.0, 4.82, "insulated: nothing else changes", color="black", fontsize=11.5, ha="center", va="bottom")
 for x, col, name in [(1.2, CARDINAL, "hot"), (6.0, TEAL, "cold")]:
     ax.add_patch(plt.Rectangle((x, 1.95), 2.8, 2.2, fc=col, ec=col, alpha=0.16, lw=0))
     ax.add_patch(plt.Rectangle((x, 1.95), 2.8, 2.2, fc="none", ec=col, lw=2))
@@ -490,11 +490,17 @@ $$
 - An adiabatic process, $\delta Q = 0$, gives back $dS \geq 0$.
 :::
 
-Entropy production shrinks when the heat crosses a smaller temperature difference. Heat 1 kg of water from 0 °C to 50 °C by putting it in contact with $n$ baths in turn, at equally spaced temperatures. Each step produces entropy because the water is colder than the bath it touches.
+Entropy production shrinks when the heat crosses a smaller temperature difference. Heat 1 kg of water from 0 °C to 50 °C by putting it in contact with $n$ baths in turn, at equally spaced temperatures. Each bit of heat $\delta Q$ leaves a bath at $T_{bath}$ and enters water that is colder, so, exactly as for the two bodies above, it produces the entropy $\delta Q\,(1/T_{water} - 1/T_{bath})$. Adding up all the heat,
+
+$$
+\Delta S_{prod} = \int\left(\frac{1}{T_{water}} - \frac{1}{T_{bath}}\right)\delta Q \;\approx\; \frac{C\,\Delta T}{2n}\left(\frac{1}{T_i} - \frac{1}{T_f}\right) \;\xrightarrow{\;n \to \infty\;}\; 0
+$$
+
+where $C$ is the heat capacity of the water and $\Delta T = T_f - T_i$. With $n$ baths the water is never more than $\Delta T/n$ colder than the bath it touches, so the bracket under the integral, and with it the entropy produced, shrinks in proportion to $1/n$ (Problem 3 works out one and two baths).
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: thermo_baths_steps
+# fig: thermo_baths
 C, Ti, Tf = 4200.0, 273.15, 323.15                     # J/K for 1 kg of water, K
 
 def entropy_produced(n):
@@ -502,47 +508,6 @@ def entropy_produced(n):
     Tb = np.linspace(Ti, Tf, n + 1)
     return C * np.log(Tf / Ti) - np.sum(C * np.diff(Tb) / Tb[1:])
 
-warm = plt.matplotlib.colors.LinearSegmentedColormap.from_list("warm", ["#fdf3e3", ORANGE])
-COLD = "#d9eef4"                                       # the water before it is heated
-fig, ax = plt.subplots(figsize=(7.6, 3.9))
-ax.set_xlim(0, 10); ax.set_ylim(0.1, 5.75); ax.axis("off")
-x0, x1, h = 2.3, 7.6, 0.9                              # where the row of baths starts and ends, and its height
-ax.text(1.05, 5.5, "water", color=TEAL, fontsize=12, ha="center", fontweight="bold")
-ax.text((x0 + x1) / 2, 5.5, "baths it is put into, one after another", color=ORANGE, fontsize=12, ha="center", fontweight="bold")
-ax.text(8.9, 5.5, "entropy\nproduced", color=CARDINAL, fontsize=12, ha="center", va="center", fontweight="bold")
-for y, n in [(4.0, 1), (2.4, 4)]:
-    ax.add_patch(plt.Rectangle((0.45, y), 1.2, h, fc=COLD, ec=TEAL, lw=1.8))
-    ax.text(1.05, y + h / 2, "0 °C", fontsize=12, ha="center", va="center")
-    w = (x1 - x0) / 4                                  # every bath as wide as one of the four
-    for k, T in enumerate(np.linspace(0, 50, n + 1)[1:]):
-        xb = x0 + k * w
-        ax.add_patch(plt.Rectangle((xb + 0.08, y), w - 0.16, h, fc=warm(T / 50), ec=ORANGE, lw=1.8))
-        ax.text(xb + w / 2, y + h / 2, f"{T:g} °C", fontsize=12, ha="center", va="center")
-    ax.annotate("", xy=(x0 + 0.04, y + h / 2), xytext=(1.7, y + h / 2), arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=1.6))
-    ax.text(x0 + 0.08, y - 0.14, f"temperature jump at each bath: {50 / n:g} K", color=GRAY, fontsize=11, va="top")
-    ax.text(8.9, y + h / 2, f"{entropy_produced(n):.0f} J/K", color=CARDINAL, fontsize=14, ha="center", va="center")
-y = 0.8                                                # the limit of very many baths
-ax.add_patch(plt.Rectangle((0.45, y), 1.2, h, fc=COLD, ec=TEAL, lw=1.8))
-ax.text(1.05, y + h / 2, "0 °C", fontsize=12, ha="center", va="center")
-ax.imshow(np.linspace(0, 1, 200)[None, :], extent=(x0 + 0.08, x1 - 0.08, y, y + h), cmap=warm, aspect="auto", zorder=0)
-ax.add_patch(plt.Rectangle((x0 + 0.08, y), x1 - x0 - 0.16, h, fc="none", ec=ORANGE, lw=1.8))
-ax.text((x0 + x1) / 2, y + h / 2, "very many baths, 0 °C to 50 °C", fontsize=12, ha="center", va="center")
-ax.annotate("", xy=(x0 + 0.04, y + h / 2), xytext=(1.7, y + h / 2), arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=1.6))
-ax.text(x0 + 0.08, y - 0.14, "temperature jump: almost none (reversible)", color=GRAY, fontsize=11, va="top")
-ax.text(8.9, y + h / 2, "→ 0", color=CARDINAL, fontsize=14, ha="center", va="center")
-plt.show()
-```
-
-Fig. Three ways to heat 1 kg of water from 0 °C to 50 °C. Top: one bath at 50 °C. Middle: four baths, 12.5 K apart. Bottom: very many baths, each barely warmer than the water. The number on the right is the entropy produced, the gain of the water minus the loss of the baths.
-
-- **Heat that crosses a temperature jump produces entropy.** The bath gives up $\delta Q/T_{bath}$ and the colder water gains $\delta Q/T_{water}$, which is larger, exactly as for the two bodies above.
-- **Smaller jumps, less entropy produced.** Four baths cut the jump from 50 K to 12.5 K and the entropy produced from 56 to 15 J/K.
-
-The next figure shows the same three processes quantitatively.
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: thermo_baths
 fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.32})
 Tw = np.linspace(Ti, Tf, 400)
 Qw = C * (Tw - Ti) / 1000                               # heat received so far, kJ
@@ -553,9 +518,12 @@ for n, col in [(1, ORANGE), (4, PURPLE)]:
     ax.plot(Qw, 1000 / Tbath, color=col, lw=2)
     if n == 1:
         ax.fill_between(Qw, 1000 / Tw, 1000 / Tbath, color=col, alpha=0.15, lw=0)
-ax.text(110, 3.55, "water, $1/T$", color=TEAL, fontsize=12.5)
-ax.text(5, 3.055, "one bath at 50 °C", color=ORANGE, fontsize=12.5)
+ax.text(128, 3.39, "water, $1/T_{water}$", color=TEAL, fontsize=12.5)
+ax.text(5, 3.05, "one bath at 50 °C, $1/T_{bath}$", color=ORANGE, fontsize=12.5)
 ax.text(5, 3.27, "four baths", color=PURPLE, fontsize=12.5)
+ax.annotate("shaded gap: entropy\nproduced with one bath", xy=(72, 3.17), xytext=(105, 3.59), color="black", fontsize=11.5,
+            arrowprops=dict(arrowstyle="-", color="black", lw=1, shrinkA=2, shrinkB=0))
+ax.plot(72, 3.17, "o", color="black", ms=4)
 ax.set_ylim(3.03, 3.7)
 ax.set_xlabel("heat received by the water (kJ)"); ax.set_ylabel(r"$1/T$ (10$^{-3}$ K$^{-1}$)")
 
@@ -563,15 +531,16 @@ ns = np.array([1, 2, 3, 5, 10, 20, 50, 100])
 bx.loglog(ns, [entropy_produced(n) for n in ns], "o", color=TEAL, ms=7)
 nn = np.logspace(0, 2, 50)
 bx.loglog(nn, C * (Tf - Ti) * (1 / Ti - 1 / Tf) / (2 * nn), color=CARDINAL, lw=2)
-bx.text(6, 14, r"$\approx \dfrac{C\,\Delta T}{2n}\left(\dfrac{1}{T_i} - \dfrac{1}{T_f}\right)$", color=CARDINAL, fontsize=13)
+bx.text(7, 13, r"$\propto 1/n$", color=CARDINAL, fontsize=14)
 bx.set_xlabel("number of baths, $n$"); bx.set_ylabel("entropy produced (J/K)")
 plt.show()
 ```
 
-Fig. Left: $1/T$ of the water (teal) and of the bath it touches, for one bath (orange) and four (purple), against the heat received. The water's entropy change is the area under the teal curve, the baths' loss is the area under their curve, and the shaded gap between them is the entropy produced with one bath. Right: the entropy produced for $n$ baths (teal points) and its large-$n$ estimate (red).
+Fig. Left: $1/T$ of the water (teal) and of the bath it touches, for one bath (orange) and four (purple), against the heat received. The water's entropy change is the area under the teal curve, the baths' loss is the area under their curve, and the shaded gap between them is the entropy produced with one bath, the integral above. Right: the entropy produced for $n$ baths (teal points) and the estimate above (red).
 
 - **The water's entropy change is the same every time,** $C\ln(T_f/T_i) = 706$ J/K, because it depends only on the initial and final states. What changes is how much entropy the baths lose.
-- **More baths, less waste.** One bath produces 56 J/K, two produce 29 J/K, and the total falls as $1/n$. A **reversible** heating is the limit $n \to \infty$: heat always crossing an infinitesimal temperature difference.
+- **More baths close the gap.** With four baths the purple staircase hugs the teal curve and the area between them is a quarter of the shaded one. One bath produces 56 J/K, two produce 29 J/K, four produce 15 J/K, and the total falls as $1/n$.
+- **Reversible heating is the limit $n \to \infty$:** the bath is at the water's temperature all the way, the gap closes, and no entropy is produced.
 
 :::{tip} **Going further: the efficiency of heat engines**
 :class: dropdown

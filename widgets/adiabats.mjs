@@ -170,7 +170,7 @@ function render({ model, el }) {
   const downLab = svg("text", { "font-size": 18, "font-weight": 600, style: "fill: var(--ad-red)" }, clipped);
   downLab.textContent = "adiabatically inaccessible";
   svg("circle", { cx: X(V0), cy: Y(E0), r: 7, fill: "var(--ad-card)", stroke: "var(--ad-fg)", "stroke-width": 2 }, plot);
-  svg("text", { x: X(V0) - 12, y: Y(E0) + 24, "font-size": 17, "text-anchor": "end", style: "fill: var(--ad-muted)" }, plot).textContent = "start";
+  svg("text", { x: X(V0) - 12, y: Y(E0) + 24, "font-size": 17, "text-anchor": "end", style: "fill: var(--ad-fg)" }, plot).textContent = "start";
   const dot = svg("circle", { r: 9, fill: "var(--ad-red)", stroke: "var(--ad-card)", "stroke-width": 2 }, plot);
 
   // axes
@@ -178,22 +178,22 @@ function render({ model, el }) {
   svg("line", { x1: PL, x2: PL, y1: PT, y2: PB, stroke: "var(--ad-muted)" }, plot);
   [1, 2, 3, 4].forEach((v) => {
     svg("line", { x1: X(v), x2: X(v), y1: PB, y2: PB + 6, stroke: "var(--ad-muted)" }, plot);
-    svg("text", { x: X(v), y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-muted)" }, plot).textContent = v;
+    svg("text", { x: X(v), y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-fg)" }, plot).textContent = v;
   });
   [0, 1, 2, 3, 4].forEach((e) => {
     svg("line", { x1: PL - 6, x2: PL, y1: Y(e), y2: Y(e), stroke: "var(--ad-muted)" }, plot);
-    svg("text", { x: PL - 10, y: Y(e) + 6, "font-size": 18, "text-anchor": "end", style: "fill: var(--ad-muted)" }, plot).textContent = e;
+    svg("text", { x: PL - 10, y: Y(e) + 6, "font-size": 18, "text-anchor": "end", style: "fill: var(--ad-fg)" }, plot).textContent = e;
   });
-  svg("text", { x: PR, y: H - 8, "font-size": 18, "text-anchor": "end", style: "fill: var(--ad-muted)" }, plot).textContent = "volume V →";
-  svg("text", { x: 18, y: (PT + PB) / 2, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-muted)",
+  svg("text", { x: PR, y: H - 8, "font-size": 18, "text-anchor": "end", style: "fill: var(--ad-fg)" }, plot).textContent = "volume V →";
+  svg("text", { x: 18, y: (PT + PB) / 2, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-fg)",
     transform: `rotate(-90 18 ${(PT + PB) / 2})` }, plot).textContent = "energy E →";
 
   // entropy meter
   svg("line", { x1: ML, x2: MR, y1: MY(0), y2: MY(0), stroke: "var(--ad-muted)", "stroke-width": 1.5, "stroke-dasharray": "3 4" }, plot);
   svg("rect", { x: ML, y: PT, width: MR - ML, height: PB - PT, fill: "none", stroke: "var(--ad-border)" }, plot);
   const bar = svg("rect", { x: ML + 6, width: MR - ML - 12, fill: "var(--ad-teal)", "fill-opacity": 0.75 }, plot);
-  svg("text", { x: (ML + MR) / 2, y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-muted)" }, plot).textContent = "S − S_start";
-  svg("text", { x: MR + 8, y: MY(0) + 6, "font-size": 16, style: "fill: var(--ad-muted)" }, plot).textContent = "0";
+  svg("text", { x: (ML + MR) / 2, y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-fg)" }, plot).textContent = "S − S_start";
+  svg("text", { x: MR + 8, y: MY(0) + 6, "font-size": 16, style: "fill: var(--ad-fg)" }, plot).textContent = "0";
   const barLab = svg("text", { x: (ML + MR) / 2, "font-size": 17, "text-anchor": "middle", "font-weight": 600 }, plot);
 
   const status = html("div", "ad-status", root);
