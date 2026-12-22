@@ -140,7 +140,7 @@ Thermodynamics computes the change between A and B by inventing a convenient qua
 
 - **Quasistatic**: the system passes through a continuous sequence of its own equilibrium states.
 - **Reversible**: the process can be run backward so that the system *and everything it interacted with* return to their initial states. A process is reversible when it is quasistatic for every part that takes part in it.
-- **Slow is not enough.** Let a gas leak through a pinhole from one chamber into an empty one. If the hole is small enough, each chamber passes through equilibrium states, slowly. The two chambers together do not: they sit at different pressures throughout, and no slow process will push the gas back. The leak is slow and irreversible.
+- **Slow is not enough.** Let a gas leak through a pinhole from one chamber into an empty one. If the hole is small enough, each chamber passes through equilibrium states, slowly. The two chambers together do not: they sit at different pressures throughout, and no slow process will push the gas back. The leak is quasistatic for each chamber and still irreversible. Every reversible process is quasistatic, but not the other way around.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -165,7 +165,7 @@ ax.plot(gx, np.full(gx.size, 0.9), "o", color=ORANGE, ms=4.6, mew=0)
 ax.plot(gx[:-2] + 0.043, np.full(gx.size - 2, 0.972), "o", color=ORANGE, ms=4.6, mew=0)
 ax.plot(1.9, 1.2, "o", color=ORANGE, ms=4.6, mew=0)
 ax.annotate("", xy=(1.84, 1.19), xytext=(1.42, 1.0), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.4, connectionstyle="arc3,rad=-0.3"))
-ax.text(1.0, 1.5, "quasistatic, reversible", color=TEAL, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, 1.5, "reversible", color=TEAL, fontsize=13, ha="center", fontweight="bold")
 ax.text(1.0, -0.14, "one grain off at a time:\nequilibrium at every step", color=TEAL, fontsize=12, ha="center", va="top")
 
 ax = axes[1]                                           # a leak through a pinhole
@@ -173,8 +173,8 @@ ax.plot([0, 2, 2, 0, 0], [0.1, 0.1, 1.2, 1.2, 0.1], **wall)
 ax.plot([1, 1], [0.1, 0.6], **wall); ax.plot([1, 1], [0.7, 1.2], **wall)
 gas(ax, 0, 1, 0.1, 1.2, 44); gas(ax, 1, 2, 0.1, 1.2, 5)
 ax.annotate("", xy=(1.3, 0.65), xytext=(0.82, 0.65), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.8))
-ax.text(1.0, 1.5, "slow, irreversible", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
-ax.text(1.0, -0.14, "pinhole leak: the two sides\nnever at the same pressure", color=ORANGE, fontsize=12, ha="center", va="top")
+ax.text(1.0, 1.5, "quasistatic, irreversible", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, -0.14, "pinhole leak: each side in\nequilibrium, not with the other", color=ORANGE, fontsize=12, ha="center", va="top")
 
 ax = axes[2]                                           # free expansion
 ax.plot([0, 2, 2, 0, 0], [0.1, 0.1, 1.2, 1.2, 0.1], **wall)
@@ -182,15 +182,15 @@ ax.plot([1, 1], [0.1, 1.2], color=GRAY, lw=1.6, ls=(0, (3, 3)))
 gas(ax, 0, 1, 0.1, 1.2, 46); gas(ax, 1, 1.4, 0.1, 1.2, 8)
 for y in (0.38, 0.65, 0.92):
     ax.annotate("", xy=(1.85, y), xytext=(1.3, y), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.8))
-ax.text(1.0, 1.5, "fast, irreversible", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
+ax.text(1.0, 1.5, "not quasistatic", color=ORANGE, fontsize=13, ha="center", fontweight="bold")
 ax.text(1.0, -0.14, "divider removed: a rush,\nno equilibrium on the way", color=ORANGE, fontsize=12, ha="center", va="top")
 plt.show()
 ```
 
-Fig. Three ways for a gas to expand. Left: a piston loaded with sand is unloaded one grain at a time, so the gas is in equilibrium at every step and putting the grains back undoes everything. Middle: a slow leak through a pinhole. Right: free expansion after a divider is removed.
+Fig. Three ways for a gas to expand. Left: a piston loaded with sand is unloaded one grain at a time, so the gas is in equilibrium at every step and putting the grains back undoes everything. Middle: a slow leak through a pinhole, quasistatic for each chamber. Right: free expansion after a divider is removed, which is not quasistatic at all.
 
 - **Teal is reversible, orange is not.** Only the grain-by-grain expansion can be run backward with the gas and its surroundings both restored.
-- **The middle panel is the trap.** It is as slow as you like, yet the gas never goes back through the hole by itself.
+- **The middle panel is the trap.** Each chamber passes through equilibrium states, as slowly as you like, yet the two are never in equilibrium with each other and the gas never goes back through the hole by itself.
 
 ### The first law
 
