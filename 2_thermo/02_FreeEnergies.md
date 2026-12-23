@@ -289,11 +289,19 @@ Most of chemistry and all of biology happens in contact with a bath: a flask in 
 
 #### The reversible work theorem
 
-Take a system in contact with a bath at temperature $T$, from an equilibrium state A to an equilibrium state B, both at the bath temperature, doing work $W$ on it along the way. The system and bath together are isolated, the bath receives the heat $-Q$ reversibly, and the first law gives $Q = \Delta E - W$:
+Take a system in contact with a bath at temperature $T$ from one equilibrium state to another, both at the bath temperature, doing work $W$ on it along the way. How little work can it take? Three statements we already have answer the question.
+
+1. **Second law.** The system and the bath together are isolated, so their total entropy cannot fall: $\Delta S + \Delta S_{bath} \geq 0$.
+2. **The bath.** The system takes in the heat $Q$, so the bath gives up $Q$. The bath is large enough to stay at $T$ and in equilibrium throughout, so its entropy changes by $\Delta S_{bath} = -Q/T$ however fast the system is driven.
+3. **First law.** For the system $\Delta E = Q + W$, so $Q = \Delta E - W$.
+
+Putting 2 and 3 into 1 removes the bath and the heat, and leaves only quantities of the system:
 
 $$
-0 \leq \Delta S + \Delta S_{bath} = \Delta S - \frac{Q}{T} = \frac{T\Delta S - \Delta E + W}{T}
+\Delta S - \frac{\Delta E - W}{T} \geq 0 \quad\Longrightarrow\quad W \geq \Delta E - T\Delta S
 $$
+
+The temperature is the same at both ends, so the right side is the change of a state function, $\Delta E - T\Delta S = \Delta(E - TS)$.
 
 :::{important} **Reversible work theorem**
 
@@ -301,14 +309,13 @@ $$
 W \;\geq\; \Delta F, \qquad F = E - TS
 $$
 
-- $F$: the **Helmholtz free energy**. Its change $\Delta F = \Delta E - T\Delta S$ is the **minimum work** needed to take the system from A to B at temperature $T$, reached only by a reversible process.
+- $F$: the **Helmholtz free energy**. Its change $\Delta F = \Delta E - T\Delta S$ is the **minimum work** needed to take the system from one state to the other at temperature $T$, reached only by a reversible process.
 - If the system does work on its surroundings, $W < 0$, then $-\Delta F$ is the **most work** it can deliver.
 - The difference $W - \Delta F = T\,\Delta S_{total} \geq 0$ is the **dissipated work**, released into the bath as heat.
 :::
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: fe_pulling
 k, l1, l2 = 0.1, 5.0, 20.0                             # pN/nm and nm: a chain with a linear force-extension curve
 l = np.linspace(0, 23, 200)
 fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.6), sharey=True, gridspec_kw={"wspace": 0.12})
