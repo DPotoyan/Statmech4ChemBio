@@ -44,39 +44,83 @@ except Exception:
 
 ### Releasing a constraint
 
+Two systems, A and B, sit side by side inside an insulating box and hold 80 J between them. The wall that separates them starts to conduct heat. Where does the energy settle, and why there?
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_setup
+fig, ax = plt.subplots(figsize=(5.6, 3.5))
+ax.set_xlim(0, 10); ax.set_ylim(0, 6.2); ax.axis("off")
+ax.add_patch(plt.Rectangle((0.5, 0.9), 9.0, 4.2, fc="none", ec=GRAY, lw=5, alpha=0.45))        # the insulating box
+ax.text(5.0, 5.3, r"isolated:  $E_A + E_B = 80$ J", color="black", fontsize=13, ha="center", va="bottom")
+for x, w, col, name, size in [(1.0, 4.75, PURPLE, "A", "3 mol, 9 cm$^3$"), (5.75, 3.25, ORANGE, "B", "2 mol, 4 cm$^3$")]:
+    ax.add_patch(plt.Rectangle((x, 1.35), w, 3.3, fc=col, ec="none", alpha=0.14))
+    ax.add_patch(plt.Rectangle((x, 1.35), w, 3.3, fc="none", ec=col, lw=2))
+    ax.text(x + w / 2, 4.05, name, color=col, fontsize=20, fontweight="bold", ha="center", va="center")
+    ax.text(x + w / 2, 3.25, f"$E_{name}$", color=col, fontsize=18, ha="center", va="center")
+    ax.text(x + w / 2, 2.5, size, color="black", fontsize=11.5, ha="center", va="center")
+ax.plot([5.75, 5.75], [1.35, 4.65], color=CARDINAL, lw=4, solid_capstyle="butt")                # the wall
+ax.annotate("", xy=(6.6, 1.8), xytext=(4.9, 1.8), arrowprops=dict(arrowstyle="<|-|>", color=CARDINAL, lw=2.4, mutation_scale=18))
+ax.text(5.75, 0.4, "the wall lets heat through", color=CARDINAL, fontsize=12.5, ha="center", va="center")
+plt.show()
+```
+
+Fig. Two systems in an insulating box (gray frame). A (purple) is larger than B (orange). The wall between them (red) conducts heat, so the energies $E_A$ and $E_B$ can change while their sum stays at 80 J.
+
 ```{code-cell} python
 :tags: [hide-input]
 # fig: fe_partition
 E_tot = 80.0                                           # J, shared by A and B
 cA, cB = (3 * 9e-6) ** (1 / 3), (2 * 4e-6) ** (1 / 3)  # S = (N V E)^(1/3): (N V)^(1/3) for each system
-X = np.linspace(0.02, 0.98, 400)                       # fraction of the energy in A
-SA, SB = cA * (E_tot * X) ** (1 / 3), cB * (E_tot * (1 - X)) ** (1 / 3)
-invTA = cA / 3 * (E_tot * X) ** (-2 / 3)               # 1/T = dS/dE
-invTB = cB / 3 * (E_tot * (1 - X)) ** (-2 / 3)
-Xeq = 1 / (1 + (cB / cA) ** 1.5)                       # where the two slopes are equal
+EA = np.linspace(1.5, 78.5, 400)                       # energy held by A, J
+SA, SB = cA * EA ** (1 / 3), cB * (E_tot - EA) ** (1 / 3)
+EAeq = E_tot / (1 + (cB / cA) ** 1.5)                  # where the two slopes are equal
+Smax = cA * EAeq ** (1 / 3) + cB * (E_tot - EAeq) ** (1 / 3)
 
-fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"wspace": 0.32})
-ax.plot(X, SA, color=GRAY, lw=1.8); ax.plot(X, SB, color=ORANGE, lw=1.8); ax.plot(X, SA + SB, color=TEAL, lw=2.8)
-ax.axvline(Xeq, color=CARDINAL, lw=1.4, ls="--")
-ax.plot(Xeq, cA * (E_tot * Xeq) ** (1 / 3) + cB * (E_tot * (1 - Xeq)) ** (1 / 3), "o", color=CARDINAL, ms=8)
-ax.text(0.05, 0.205, "$S_A + S_B$", color=TEAL, fontsize=13)
-ax.text(0.72, 0.10, "$S_A$", color="black", fontsize=13); ax.text(0.06, 0.055, "$S_B$", color=ORANGE, fontsize=13)
-ax.set_xlabel(r"fraction of the energy in A, $E_A/E$"); ax.set_ylabel("entropy")
-ax.set_ylim(0, 0.24)
-
-bx.plot(X, invTA, color=GRAY, lw=1.8); bx.plot(X, invTB, color=ORANGE, lw=1.8)
-bx.axvline(Xeq, color=CARDINAL, lw=1.4, ls="--")
-bx.text(0.08, 0.0042, "$1/T_A$", color="black", fontsize=13); bx.text(0.80, 0.0042, "$1/T_B$", color=ORANGE, fontsize=13)
-bx.text(Xeq - 0.02, 0.0050, f"equal at {Xeq:.3f}", color=CARDINAL, fontsize=12.5, ha="right")
-bx.set_xlabel(r"fraction of the energy in A, $E_A/E$"); bx.set_ylabel(r"$1/T = \partial S/\partial E$")
-bx.set_ylim(0, 0.0055)
+fig, ax = plt.subplots(figsize=(5.8, 4.0))
+ax.plot(EA, SA, color=PURPLE, lw=1.8, label="$S_A$"); ax.plot(EA, SB, color=ORANGE, lw=1.8, label="$S_B$")
+ax.plot(EA, SA + SB, color=TEAL, lw=2.8, label="$S_A + S_B$")
+ax.plot([EAeq, EAeq], [0, Smax], color=CARDINAL, lw=1.4, ls="--")
+ax.plot(EAeq, Smax, "o", color=CARDINAL, ms=9)
+for x0, x1 in [(16, 34), (77, 67)]:                    # the energy moves toward the maximum from either side
+    ax.annotate("", xy=(x1, 0.196), xytext=(x0, 0.196), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16))
+ax.text(EAeq, 0.208, "most entropy", color=CARDINAL, fontsize=12.5, ha="center")
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=12, columnspacing=1.6)
+ax.set_xlim(0, 80); ax.set_ylim(0, 0.225)
+ax.set_xticks([0, 20, 40, EAeq, 80]); ax.set_xticklabels(["0", "20", "40", f"{EAeq:.1f}", "80"]); ax.set_yticks([])
+ax.set_xlabel(r"energy in A, $E_A$ (J)"); ax.set_ylabel("entropy")
 plt.show()
 ```
 
-Fig. Two systems with the fundamental equation $S = (NVE)^{1/3}$ share 80 J through a wall that has just started to conduct heat (the Example below). Left: the entropy of each (gray, orange) and of the pair (teal) against the share of the energy held by A. Right: the slopes $1/T_A$ and $1/T_B$.
+Fig. The entropy of A (purple), of B (orange) and of the pair (teal) for every way of splitting the 80 J, with $S = (NVE)^{1/3}$ for each system (the Example below). Giving energy to A raises $S_A$ and lowers $S_B$. Their sum is largest at $E_A = 51.8$ J (red dot).
 
-- **The pair settles at the top of the teal curve.** Any other split has less entropy, so once energy can flow, it flows there and stays.
-- **The top is where the slopes are equal.** At the maximum $\partial S_A/\partial E_A = \partial S_B/\partial E_B$, which is $T_A = T_B$. Left of it A is colder, and energy flowing into A raises the total entropy.
+- **The pair settles at the top of the teal curve.** Any other split has less entropy, so once energy can flow, it flows there (red arrows) and stays.
+- **The larger system gets more, but not everything.** The last joule taken from B costs B more entropy than A gains from it.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_slopes
+invTA = cA / 3 * EA ** (-2 / 3)                        # 1/T = dS/dE
+invTB = cB / 3 * (E_tot - EA) ** (-2 / 3)
+fig, ax = plt.subplots(figsize=(5.8, 4.0))
+ax.plot(EA, invTA, color=PURPLE, lw=2.2, label="$1/T_A$"); ax.plot(EA, invTB, color=ORANGE, lw=2.2, label="$1/T_B$")
+ax.plot([EAeq, EAeq], [0, cA / 3 * EAeq ** (-2 / 3)], color=CARDINAL, lw=1.4, ls="--")
+ax.plot(EAeq, cA / 3 * EAeq ** (-2 / 3), "o", color=CARDINAL, ms=9)
+ax.text(EAeq, 0.0019, "$T_A = T_B$", color=CARDINAL, fontsize=13, ha="center")
+for x0, x1, lab, ha in [(20, 36, "A is colder", "left"), (75, 64, "B is colder", "right")]:
+    ax.annotate("", xy=(x1, 0.0034), xytext=(x0, 0.0034), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16))
+    ax.text(x0, 0.0038, lab, color="black", fontsize=12.5, ha=ha)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=12, columnspacing=1.6)
+ax.set_xlim(0, 80); ax.set_ylim(0, 0.0052)
+ax.set_xticks([0, 20, 40, EAeq, 80]); ax.set_xticklabels(["0", "20", "40", f"{EAeq:.1f}", "80"]); ax.set_yticks([])
+ax.set_xlabel(r"energy in A, $E_A$ (J)"); ax.set_ylabel(r"$1/T = \partial S/\partial E$")
+plt.show()
+```
+
+Fig. The slopes of the two entropy curves, $1/T_A$ (purple) and $1/T_B$ (orange), against the energy held by A. They cross at the split that maximizes the total entropy.
+
+- **The top is where the slopes are equal.** At the maximum $\partial S_A/\partial E_A = \partial S_B/\partial E_B$, which is $T_A = T_B$.
+- **Away from it, energy flows to the colder side.** Left of the crossing $1/T_A > 1/T_B$: A is colder, and energy flowing into A raises the total entropy. Right of it the roles are swapped.
 
 Lecture 2.1 built the entropy and showed that, without heat, it can only grow. This lecture asks what that implies:
 
@@ -132,7 +176,7 @@ $$
 S(X) = (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
 $$
 
-Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. This is the point where the curves of $1/T_A$ and $1/T_B$ cross in the figure.
+Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. This is the point where the curves of $1/T_A$ and $1/T_B$ cross in the figure at the top of the lecture.
 :::
 
 :::{tip} **Going further: the energy minimum principle**
@@ -268,14 +312,15 @@ Fig. Stretching a chain molecule from $l_1$ to $l_2$ in a bath. Red dashed: the 
 - **The slow pull does the least work.** Its area is $\Delta F$; any faster protocol pushes harder than the chain resists at some point and does more.
 - **The extra area is heat.** The orange area minus the teal area is the dissipated work, released into the bath (Problem 4 works the numbers).
 
-The widget drags a bead in an optical trap through water. Its free energy does not change, $\Delta F = 0$, yet every finite-speed drag costs work. Lower the speed and watch the average work approach $\Delta F$.
+The widget stretches the same chain live. Pull it slowly, faster and suddenly, and compare the work with the free energy stored in the chain.
 
-```{anywidget} ../widgets/jarzynski_trap.mjs
-{"speed": 1.0, "kT": 1.0, "protocol": "drag"}
+```{anywidget} ../widgets/pulling.mjs
+{}
 ```
 
-- **The mean work is always above $\Delta F$.** That is the reversible work theorem, here with $\Delta F = 0$.
-- **Single trajectories can come in below $\Delta F$.** The theorem is about averages over a macroscopic system; for one small bead the work fluctuates, and the exact statement is the Jarzynski equality of Lecture 6.4.
+- **The teal area is the same every time.** It is $\Delta F = 18.75$ pN nm, the work the chain stores and can give back.
+- **The orange area is the price of haste.** When the force runs ahead of the chain, the extra work, $W - \Delta F$, is dissipated as heat: 0.7 pN nm for the slow pull, 5.1 for the faster one and 11.25 for the sudden one.
+- **For one small molecule the work also fluctuates.** A single pull of a real chain can even come in below $\Delta F$; the theorem is a statement about the average, and its exact form is the Jarzynski equality of Lecture 6.4.
 
 #### Minimum free energy at fixed T and V
 
