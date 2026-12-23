@@ -44,7 +44,7 @@ except Exception:
 
 ### Releasing a constraint
 
-Two systems, A and B, sit side by side inside an insulating box and hold 80 J between them. The wall that separates them starts to conduct heat. Where does the energy settle, and why there?
+Two systems, A and B, sit side by side inside an insulating box and share a fixed energy $E$. The wall that separates them starts to conduct heat. Where does the energy settle, and why there?
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -52,74 +52,111 @@ Two systems, A and B, sit side by side inside an insulating box and hold 80 J be
 fig, ax = plt.subplots(figsize=(5.6, 3.5))
 ax.set_xlim(0, 10); ax.set_ylim(0, 6.2); ax.axis("off")
 ax.add_patch(plt.Rectangle((0.5, 0.9), 9.0, 4.2, fc="none", ec=GRAY, lw=5, alpha=0.45))        # the insulating box
-ax.text(5.0, 5.3, r"isolated:  $E_A + E_B = 80$ J", color="black", fontsize=13, ha="center", va="bottom")
-for x, w, col, name, size in [(1.0, 4.75, PURPLE, "A", "3 mol, 9 cm$^3$"), (5.75, 3.25, ORANGE, "B", "2 mol, 4 cm$^3$")]:
+ax.text(5.0, 5.3, r"isolated:  $E_A + E_B = E$", color="black", fontsize=14, ha="center", va="bottom")
+for x, w, col, name in [(1.0, 4.75, PURPLE, "A"), (5.75, 3.25, ORANGE, "B")]:
     ax.add_patch(plt.Rectangle((x, 1.35), w, 3.3, fc=col, ec="none", alpha=0.14))
     ax.add_patch(plt.Rectangle((x, 1.35), w, 3.3, fc="none", ec=col, lw=2))
     ax.text(x + w / 2, 4.05, name, color=col, fontsize=20, fontweight="bold", ha="center", va="center")
-    ax.text(x + w / 2, 3.25, f"$E_{name}$", color=col, fontsize=18, ha="center", va="center")
-    ax.text(x + w / 2, 2.5, size, color="black", fontsize=11.5, ha="center", va="center")
+    ax.text(x + w / 2, 3.2, f"$E_{name}$", color=col, fontsize=19, ha="center", va="center")
+    ax.text(x + w / 2, 2.4, f"$S_{name}(E_{name})$", color="black", fontsize=14, ha="center", va="center")
 ax.plot([5.75, 5.75], [1.35, 4.65], color=CARDINAL, lw=4, solid_capstyle="butt")                # the wall
 ax.annotate("", xy=(6.6, 1.8), xytext=(4.9, 1.8), arrowprops=dict(arrowstyle="<|-|>", color=CARDINAL, lw=2.4, mutation_scale=18))
 ax.text(5.75, 0.4, "the wall lets heat through", color=CARDINAL, fontsize=12.5, ha="center", va="center")
 plt.show()
 ```
 
-Fig. Two systems in an insulating box (gray frame). A (purple) is larger than B (orange). The wall between them (red) conducts heat, so the energies $E_A$ and $E_B$ can change while their sum stays at 80 J.
+Fig. Two systems in an insulating box (gray frame). The wall between them (red) conducts heat, so the energies $E_A$ and $E_B$ can change while their sum stays fixed.
+
+The box is isolated, so its entropy can only grow (Lecture 2.1). Entropy is additive, and the only thing free to change is how the energy is split. The total entropy is therefore a function of $E_A$ alone:
+
+$$
+S(E_A) = S_A(E_A) + S_B(E - E_A)
+$$
+
+Move a little energy into A. Every joule that A gains, B loses, $dE_B = -dE_A$, and the slope of each entropy is an inverse temperature, $\partial S/\partial E = 1/T$:
+
+$$
+\frac{dS}{dE_A} = \frac{\partial S_A}{\partial E_A} - \frac{\partial S_B}{\partial E_B} = \frac{1}{T_A} - \frac{1}{T_B}
+$$
+
+:::{important} **Thermal equilibrium**
+
+$$
+\frac{dS}{dE_A} = 0 \quad\Longrightarrow\quad T_A = T_B
+$$
+
+- **The energy stops moving at the maximum of $S$.** There the slope vanishes, which says that the two temperatures are equal.
+- **Before that, energy flows to the colder side.** If $T_A < T_B$ then $dS/dE_A > 0$: the entropy grows when A gains energy, so that is the way the energy goes.
+- **Nothing was assumed about A and B.** Only the additivity of entropy and the conservation of energy were used. What A and B are made of decides how much energy each one holds at the common temperature, as the example shows.
+:::
+
+:::{note} **Example: who gets the energy?**
+
+Two systems, A and B, each obey $S = (NVE)^{1/3}$ in SI units. A has $V_A = 9\times 10^{-6}$ m$^3$ and $N_A = 3$ mol, B has $V_B = 4\times 10^{-6}$ m$^3$ and $N_B = 2$ mol. Together they hold $E_A + E_B = 80$ J. The wall between them starts to conduct heat. How is the energy shared at equilibrium?
+
+**Solution.** Let $X = E_A/80$ J be the fraction of the energy held by A, so that $E_A = 80X$ and $E_B = 80(1 - X)$. The total entropy is
+
+$$
+S(X) = (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
+$$
+
+Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. As a check, $1/T = \partial S/\partial E = S/3E$ for this entropy, and $T = 3E/S$ comes out as 1390 K for both A and B.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: fe_partition
 E_tot = 80.0                                           # J, shared by A and B
 cA, cB = (3 * 9e-6) ** (1 / 3), (2 * 4e-6) ** (1 / 3)  # S = (N V E)^(1/3): (N V)^(1/3) for each system
-EA = np.linspace(1.5, 78.5, 400)                       # energy held by A, J
-SA, SB = cA * EA ** (1 / 3), cB * (E_tot - EA) ** (1 / 3)
-EAeq = E_tot / (1 + (cB / cA) ** 1.5)                  # where the two slopes are equal
-Smax = cA * EAeq ** (1 / 3) + cB * (E_tot - EAeq) ** (1 / 3)
+X = np.linspace(0.02, 0.98, 400)                       # fraction of the energy held by A
+SA, SB = cA * (E_tot * X) ** (1 / 3), cB * (E_tot * (1 - X)) ** (1 / 3)
+Xeq = 1 / (1 + (cB / cA) ** 1.5)                       # where dS/dX = 0
+Smax = cA * (E_tot * Xeq) ** (1 / 3) + cB * (E_tot * (1 - Xeq)) ** (1 / 3)
+TA, TB = 3 * E_tot * Xeq / (cA * (E_tot * Xeq) ** (1 / 3)), 3 * E_tot * (1 - Xeq) / (cB * (E_tot * (1 - Xeq)) ** (1 / 3))
+print(f"X_eq = {Xeq:.3f}, E_A = {E_tot * Xeq:.1f} J, E_B = {E_tot * (1 - Xeq):.1f} J, T_A = {TA:.0f} K, T_B = {TB:.0f} K")
 
 fig, ax = plt.subplots(figsize=(5.8, 4.0))
-ax.plot(EA, SA, color=PURPLE, lw=1.8, label="$S_A$"); ax.plot(EA, SB, color=ORANGE, lw=1.8, label="$S_B$")
-ax.plot(EA, SA + SB, color=TEAL, lw=2.8, label="$S_A + S_B$")
-ax.plot([EAeq, EAeq], [0, Smax], color=CARDINAL, lw=1.4, ls="--")
-ax.plot(EAeq, Smax, "o", color=CARDINAL, ms=9)
-for x0, x1 in [(16, 34), (77, 67)]:                    # the energy moves toward the maximum from either side
+ax.plot(X, SA, color=PURPLE, lw=1.8, label="$S_A$"); ax.plot(X, SB, color=ORANGE, lw=1.8, label="$S_B$")
+ax.plot(X, SA + SB, color=TEAL, lw=2.8, label="$S = S_A + S_B$")
+ax.plot([Xeq, Xeq], [0, Smax], color=CARDINAL, lw=1.4, ls="--")
+ax.plot(Xeq, Smax, "o", color=CARDINAL, ms=9)
+for x0, x1 in [(0.2, 0.43), (0.97, 0.84)]:             # the energy moves toward the maximum from either side
     ax.annotate("", xy=(x1, 0.196), xytext=(x0, 0.196), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16))
-ax.text(EAeq, 0.208, "most entropy", color=CARDINAL, fontsize=12.5, ha="center")
+ax.text(Xeq, 0.208, "$dS/dX = 0$", color=CARDINAL, fontsize=13, ha="center")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=12, columnspacing=1.6)
-ax.set_xlim(0, 80); ax.set_ylim(0, 0.225)
-ax.set_xticks([0, 20, 40, EAeq, 80]); ax.set_xticklabels(["0", "20", "40", f"{EAeq:.1f}", "80"]); ax.set_yticks([])
-ax.set_xlabel(r"energy in A, $E_A$ (J)"); ax.set_ylabel("entropy")
+ax.set_xlim(0, 1); ax.set_ylim(0, 0.225)
+ax.set_xticks([0, 0.25, Xeq, 1]); ax.set_xticklabels(["0", "0.25", f"{Xeq:.3f}", "1"]); ax.set_yticks([])
+ax.set_xlabel(r"fraction of the energy in A, $X = E_A/E$"); ax.set_ylabel("entropy")
 plt.show()
 ```
 
-Fig. The entropy of A (purple), of B (orange) and of the pair (teal) for every way of splitting the 80 J, with $S = (NVE)^{1/3}$ for each system (the Example below). Giving energy to A raises $S_A$ and lowers $S_B$. Their sum is largest at $E_A = 51.8$ J (red dot).
+Fig. The entropy of A (purple), of B (orange) and of the pair (teal) against the fraction $X$ of the 80 J held by A. Giving energy to A raises $S_A$ and lowers $S_B$. Their sum is largest at $X = 0.648$ (red dot).
 
 - **The pair settles at the top of the teal curve.** Any other split has less entropy, so once energy can flow, it flows there (red arrows) and stays.
 - **The larger system gets more, but not everything.** The last joule taken from B costs B more entropy than A gains from it.
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: fe_slopes
-invTA = cA / 3 * EA ** (-2 / 3)                        # 1/T = dS/dE
-invTB = cB / 3 * (E_tot - EA) ** (-2 / 3)
+invTA = cA / 3 * (E_tot * X) ** (-2 / 3)               # 1/T = dS/dE
+invTB = cB / 3 * (E_tot * (1 - X)) ** (-2 / 3)
 fig, ax = plt.subplots(figsize=(5.8, 4.0))
-ax.plot(EA, invTA, color=PURPLE, lw=2.2, label="$1/T_A$"); ax.plot(EA, invTB, color=ORANGE, lw=2.2, label="$1/T_B$")
-ax.plot([EAeq, EAeq], [0, cA / 3 * EAeq ** (-2 / 3)], color=CARDINAL, lw=1.4, ls="--")
-ax.plot(EAeq, cA / 3 * EAeq ** (-2 / 3), "o", color=CARDINAL, ms=9)
-ax.text(EAeq, 0.0019, "$T_A = T_B$", color=CARDINAL, fontsize=13, ha="center")
-for x0, x1, lab, ha in [(20, 36, "A is colder", "left"), (75, 64, "B is colder", "right")]:
+ax.plot(X, invTA, color=PURPLE, lw=2.2, label="$1/T_A$"); ax.plot(X, invTB, color=ORANGE, lw=2.2, label="$1/T_B$")
+ax.plot([Xeq, Xeq], [0, 1 / TA], color=CARDINAL, lw=1.4, ls="--")
+ax.plot(Xeq, 1 / TA, "o", color=CARDINAL, ms=9)
+ax.text(Xeq, 0.0019, "$T_A = T_B$", color=CARDINAL, fontsize=13, ha="center")
+for x0, x1, lab, ha in [(0.25, 0.45, "A is colder", "left"), (0.94, 0.8, "B is colder", "right")]:
     ax.annotate("", xy=(x1, 0.0034), xytext=(x0, 0.0034), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16))
     ax.text(x0, 0.0038, lab, color="black", fontsize=12.5, ha=ha)
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=12, columnspacing=1.6)
-ax.set_xlim(0, 80); ax.set_ylim(0, 0.0052)
-ax.set_xticks([0, 20, 40, EAeq, 80]); ax.set_xticklabels(["0", "20", "40", f"{EAeq:.1f}", "80"]); ax.set_yticks([])
-ax.set_xlabel(r"energy in A, $E_A$ (J)"); ax.set_ylabel(r"$1/T = \partial S/\partial E$")
+ax.set_xlim(0, 1); ax.set_ylim(0, 0.0052)
+ax.set_xticks([0, 0.25, Xeq, 1]); ax.set_xticklabels(["0", "0.25", f"{Xeq:.3f}", "1"]); ax.set_yticks([])
+ax.set_xlabel(r"fraction of the energy in A, $X = E_A/E$"); ax.set_ylabel(r"$1/T = \partial S/\partial E$")
 plt.show()
 ```
 
-Fig. The slopes of the two entropy curves, $1/T_A$ (purple) and $1/T_B$ (orange), against the energy held by A. They cross at the split that maximizes the total entropy.
+Fig. The slopes of the two entropy curves, $1/T_A$ (purple) and $1/T_B$ (orange), for the same example. They cross at the split that maximizes the total entropy.
 
-- **The top is where the slopes are equal.** At the maximum $\partial S_A/\partial E_A = \partial S_B/\partial E_B$, which is $T_A = T_B$.
+- **The top is where the slopes are equal.** The two curves cross at $X = 0.648$, where $T_A = T_B$.
 - **Away from it, energy flows to the colder side.** Left of the crossing $1/T_A > 1/T_B$: A is colder, and energy flowing into A raises the total entropy. Right of it the roles are swapped.
 
 Lecture 2.1 built the entropy and showed that, without heat, it can only grow. This lecture asks what that implies:
@@ -132,7 +169,7 @@ Lecture 2.1 built the entropy and showed that, without heat, it can only grow. T
 
 #### The entropy maximization principle
 
-Consider an isolated system with an **internal constraint**: an insulating wall between two halves, a wall that cannot move, a membrane that lets no molecules through, a reaction held back by the absence of a catalyst. Each constraint fixes an **internal variable** $\xi$: the energy of one half, its volume, its number of molecules, the extent of the reaction. Release the constraint and $\xi$ is free to change while $E$ and the work coordinates $\mathbf{X}$ of the whole stay fixed. By the second law the entropy can only grow, so the system ends at the largest entropy it can reach.
+The split of energy between A and B is one case of something general. Consider an isolated system with an **internal constraint**: an insulating wall between two halves, a wall that cannot move, a membrane that lets no molecules through, a reaction held back by the absence of a catalyst. Each constraint fixes an **internal variable** $\xi$: the energy of one half, its volume, its number of molecules, the extent of the reaction. Release the constraint and $\xi$ is free to change while $E$ and the work coordinates $\mathbf{X}$ of the whole stay fixed. By the second law the entropy can only grow, so the system ends at the largest entropy it can reach.
 
 :::{important} **Entropy maximization principle**
 
@@ -147,10 +184,10 @@ $$
 
 #### Equilibrium conditions
 
-Let two parts, I and II, exchange energy, volume and molecules, with $E = E_I + E_{II}$, $V = V_I + V_{II}$ and $N = N_I + N_{II}$ fixed. The entropies add, and the Gibbs relation in entropy form gives the change of the total for a small transfer to part I:
+Now let A and B exchange volume and molecules as well as energy, with $E = E_A + E_B$, $V = V_A + V_B$ and $N = N_A + N_B$ fixed. The argument of the opening section repeats for each quantity. The entropies add, and the Gibbs relation in entropy form gives the change of the total for a small transfer to A:
 
 $$
-\delta S = \left(\frac{1}{T_I} - \frac{1}{T_{II}}\right)\delta E_I + \left(\frac{p_I}{T_I} - \frac{p_{II}}{T_{II}}\right)\delta V_I - \left(\frac{\mu_I}{T_I} - \frac{\mu_{II}}{T_{II}}\right)\delta N_I
+\delta S = \left(\frac{1}{T_A} - \frac{1}{T_B}\right)\delta E_A + \left(\frac{p_A}{T_A} - \frac{p_B}{T_B}\right)\delta V_A - \left(\frac{\mu_A}{T_A} - \frac{\mu_B}{T_B}\right)\delta N_A
 $$
 
 At the maximum $\delta S = 0$ for every independent transfer, so each bracket vanishes.
@@ -158,25 +195,12 @@ At the maximum $\delta S = 0$ for every independent transfer, so each bracket va
 :::{important} **Conditions of equilibrium**
 
 $$
-T_I = T_{II}, \qquad p_I = p_{II}, \qquad \mu_I = \mu_{II}
+T_A = T_B, \qquad p_A = p_B, \qquad \mu_A = \mu_B
 $$
 
 - A wall that conducts heat equalizes $T$; a movable wall equalizes $p$; a permeable membrane equalizes $\mu$ for each species that crosses it.
 - Away from equilibrium, $\delta S > 0$ fixes the direction of the flows: energy goes to the colder part, volume to the part at higher pressure, molecules to the part with lower $\mu/T$.
 - Chemical potential plays for molecules the role temperature plays for energy. A reaction is the same story with $\xi$ the extent of reaction (Lecture 2.3).
-:::
-
-:::{note} **Example: who gets the energy?**
-
-Two systems, A and B, each obey $S = (NVE)^{1/3}$ in SI units. A has $V_A = 9\times 10^{-6}$ m$^3$ and $N_A = 3$ mol, B has $V_B = 4\times 10^{-6}$ m$^3$ and $N_B = 2$ mol. Together they hold $E_A + E_B = 80$ J. The wall between them starts to conduct heat. How is the energy shared at equilibrium?
-
-**Solution.** Write $X = E_A/80$ J. The total entropy is
-
-$$
-S(X) = (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
-$$
-
-Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. This is the point where the curves of $1/T_A$ and $1/T_B$ cross in the figure at the top of the lecture.
 :::
 
 :::{tip} **Going further: the energy minimum principle**
@@ -541,7 +565,7 @@ Light pushes on the walls with one third of its energy density. Check: $-\partia
   - $\xi^{eq} = \arg\max_\xi S(E, \mathbf{X}; \xi)$
   - a released constraint settles at the entropy maximum
 * - equilibrium conditions
-  - $T_I = T_{II}, \;\; p_I = p_{II}, \;\; \mu_I = \mu_{II}$
+  - $T_A = T_B, \;\; p_A = p_B, \;\; \mu_A = \mu_B$
   - each kind of exchange equalizes its intensive variable
 * - Euler and Gibbs–Duhem
   - $E = TS - pV + \mu N, \;\; S\,dT - V\,dp + N\,d\mu = 0$
