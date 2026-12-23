@@ -47,7 +47,7 @@ $$(E, \mathbf{X}), \qquad \mathbf{X} = (V, N, \dots)$$
 :::
 
 - An equilibrium state is a **point**; its coordinates are extensive
-- **State functions** ($E$, $S$, $T$): one value per point
+- **State functions** ($E$, later $S$ and $T$): one value per point
 - **Heat and work**: depend on the path
 :::
 ::::
@@ -110,6 +110,8 @@ $$\text{slow:}\quad \Delta E = 0,\quad W = -RT\ln 2 = -1.72\ \text{kJ},\quad Q =
 
 ## Planck's principle
 
+Energy is conserved either way. **Which way do things actually go?**
+
 :::: {.columns}
 ::: {.column width="45%"}
 ![](../../2_thermo/figs/thermo_planck.png){width="100%"}
@@ -153,7 +155,7 @@ $$\text{bend: } \Delta E = W > 0 \qquad \text{snap: } \Delta E = 0 \qquad \text{
 
 - **One** state $Q$ on $L$ is reached quasistatically
 - Everything **above** $Q$: reachable (go to $Q$, then stir)
-- Everything **below** $Q$: never. $Q \to P \to A$ would lower $E$
+- Everything **below** $Q$: never. Run the slow step backward: $Q \to P \to A$ would lower $E$
 :::
 ::::
 
@@ -176,16 +178,6 @@ $$\Delta S \geq 0$$
 :::
 ::::
 
-## The fundamental equation
-
-::: {.keyeq}
-$$S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})$$
-:::
-
-- Everything thermodynamics can say about a substance, in one function
-- $S$ grows with $E$ at fixed $\mathbf{X}$, so it can be solved for $E$
-- A state equation, $pV = Nk_BT$, is only one derivative of it
-
 ## Live: adiabatic accessibility
 
 ```{=html}
@@ -197,30 +189,58 @@ $$S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})$$
 </script>
 ```
 
-## Temperature
+## The fundamental equation
 
 ::: {.keyeq}
-$$\frac{1}{T} \equiv \left(\frac{\partial S}{\partial E}\right)_{\mathbf{X}} \qquad\qquad dS = \frac{\delta Q_{rev}}{T}$$
+$$S = S(E, \mathbf{X}) \qquad\Longleftrightarrow\qquad E = E(S, \mathbf{X})$$
 :::
+
+- Everything thermodynamics can say about a substance, in one function
+- $S$ grows with $E$ at fixed $\mathbf{X}$, so it can be solved for $E$
+- $S$ is **additive**: two systems together have $S_1 + S_2$. That fixes the numbering up to units
+
+## Temperature: the step between adiabats
 
 :::: {.columns}
-::: {.column width="38%"}
+::: {.column width="52%"}
+![](../../2_thermo/figs/thermo_step.png){width="100%"}
+:::
+::: {.column width="48%"}
+
+::: {.keyeq}
+$$\frac{1}{T} \equiv \left(\frac{\partial S}{\partial E}\right)_{\mathbf{X}}$$
+:::
+
+- Heat at fixed $\mathbf{X}$: no work, $dE = \delta Q$, **up one adiabat**
+
+$$dS = S(E + \delta Q) - S(E) = \frac{\delta Q}{T}$$
+
+- **Hot** = adiabats far apart: the same $dS$ costs more heat
+:::
+::::
+
+## Heat flows from hot to cold
+
+:::: {.columns}
+::: {.column width="46%"}
 ![](../../2_thermo/figs/thermo_heatflow.png){width="100%"}
 :::
-::: {.column width="62%"}
+::: {.column width="54%"}
 
-- Each body: $dS$ = heat received over its **own** $T$
-- The pair is isolated, so $dS_{total} \geq 0$
+- Each body: $dS = \delta Q/T$ at its **own** $T$
+- Entropy adds, and the pair is isolated: $dS_{total} \geq 0$
 
-::: {style="font-size: 0.88em"}
-$$dS_{total} = dS_{hot} + dS_{cold} = \delta Q\left(\frac{1}{T_{cold}} - \frac{1}{T_{hot}}\right) > 0$$
+::: {.keyeq}
+$$dS_{total} = \delta Q\left(\frac{1}{T_{cold}} - \frac{1}{T_{hot}}\right) > 0$$
 :::
 
-- So heat flows **hot to cold**
+- The cold body climbs more adiabats than the hot one descends
 :::
 ::::
 
 ## System plus bath: Clausius
+
+Slow work stays on an adiabat, so only heat changes $S$: $\;dS = \delta Q_{rev}/T$
 
 Isolated pair: $\;dS + dS_{bath} \geq 0$, $\quad dS_{bath} = -\delta Q/T_{bath}$
 
@@ -253,6 +273,7 @@ $$dE = T\,dS - p\,dV + \mu\,dN$$
 :::
 
 - Relates neighboring **equilibrium states**: integrate along any quasistatic path
+- A state equation is one slope of $S$: $p/T = Nk_B/V$ is $pV = Nk_BT$
 
 ## Example: entropy of free expansion
 

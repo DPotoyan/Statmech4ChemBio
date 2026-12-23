@@ -291,7 +291,7 @@ ax.plot([0.36, 0.48], [0.52, 0.64], color=CARDINAL, lw=4); ax.plot([0.36, 0.48],
 ax.text(0.33, 0.58, "adiabatically,\nnever", color=CARDINAL, fontsize=12.5, ha="right", va="center")
 ax.annotate("", xy=(xL + 0.17, 0.76), xytext=(xL + 0.17, 0.40), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.2))
 ax.text(xL + 0.21, 0.58, "stirring,\nfriction", color=TEAL, fontsize=12.5, va="center")
-ax.set_xlim(0, 1.15); ax.set_ylim(0.1, 1.05)
+ax.set_xlim(-0.12, 1.15); ax.set_ylim(0.1, 1.05)
 ax.set_xticks([xL]); ax.set_xticklabels([r"$\mathbf{X}$"]); ax.set_yticks([])
 ax.set_xlabel("work coordinates"); ax.set_ylabel(r"energy $E$")
 plt.show()
@@ -345,7 +345,7 @@ Three facts follow, each by building an adiabatic cycle and asking Planck's prin
 
 - **Only one state on $L$ is reached quasistatically.** Quasistatic adiabatic processes can be run backward. If two states $Q$ and $Q'$ on $L$ were both reachable this way, then $Q \to P \to Q'$ and $Q' \to P \to Q$ would both be adiabatic and both return the work coordinates. One of them lowers the energy, which Planck's principle forbids. So $Q' = Q$.
 - **Everything above $Q$ is reachable.** Go from $P$ to $Q$ slowly, then stir at fixed work coordinates.
-- **Nothing below $Q$ is reachable.** If some $A$ below $Q$ could be reached from $P$ adiabatically, then $Q \to P \to A$ would be an adiabatic process that returns the work coordinates and lowers the energy.
+- **Nothing below $Q$ is reachable.** If some $A$ below $Q$ could be reached from $P$ adiabatically, then $Q \to P$, the slow step run backward, followed by $P \to A$ would be an adiabatic process that returns the work coordinates and lowers the energy.
 
 So the quasistatic adiabat through $P$ divides thermodynamic space into the part that $P$ can reach without heat and the part it cannot.
 
@@ -391,6 +391,16 @@ $$
 - An isolated system is a special case: when a constraint inside it is released, its entropy can only grow.
 :::
 
+The widget lets you move a gas around its thermodynamic space. Follow the three steps of the task at its top: leave the starting adiabat with one stir, then try to return using only adiabatic moves.
+
+```{anywidget} ../widgets/adiabats.mjs
+{"V": 1.2, "E": 1.2}
+```
+
+- **Slow moves are reversible.** Compress and expand slowly in any order: the gas stays on the starting adiabat, and the entropy meter stays at zero.
+- **Every fast adiabatic move raises $S$.** Stirring, free expansion and a hard push all land above the current adiabat. After any of them the start is out of reach without heat.
+- **Only cooling goes down.** Removing heat is the one move that lowers the entropy of the gas.
+
 #### The fundamental equation
 
 The entropy as a function of the coordinates holds everything thermodynamics can say about a substance. Because $S$ increases with $E$ at fixed $\mathbf{X}$, the relation can be solved for the energy, and the two forms carry the same information.
@@ -403,7 +413,7 @@ $$
 
 - $S(E, \mathbf{X})$: the **entropy representation**, natural after the construction above; for a simple fluid, $S(E, V, N)$.
 - $E(S, \mathbf{X})$: the **energy representation**, used when the free energies are built in Lecture 2.2.
-- A **state equation** such as $pV = Nk_BT$ is only one derivative of the fundamental equation and contains less information.
+- $S$ is **additive and extensive**: two systems side by side have $S = S_1 + S_2$, and $S(\lambda E, \lambda\mathbf{X}) = \lambda S(E, \mathbf{X})$. This turns the numbering of the adiabats into a quantity with a scale, fixed up to a choice of units (see the note below).
 :::
 
 :::{tip} **Going further: which label?**
@@ -412,21 +422,11 @@ $$
 The construction fixes which states share an entropy, but any increasing relabeling, $S \to f(S)$, would label the same adiabats. Two further requirements pin the label down. It must be **additive**, the entropy of two systems side by side being the sum of their entropies, and **extensive**, $S(\lambda E, \lambda\mathbf{X}) = \lambda S(E, \mathbf{X})$. Together they leave only $S \to aS + b$ with $a > 0$, and $a$ is a choice of units, fixed in the next section by requiring $1/T = \partial S/\partial E$ to agree with the gas thermometer. Lieb and Yngvason (*Physics Reports* **310**, 1, 1999) give a careful version of this argument; Oono's book follows the route of this lecture.
 :::
 
-The widget lets you move a gas around its thermodynamic space. Follow the three steps of the task at its top: leave the starting adiabat with one stir, then try to return using only adiabatic moves.
-
-```{anywidget} ../widgets/adiabats.mjs
-{"V": 1.2, "E": 1.2}
-```
-
-- **Slow moves are reversible.** Compress and expand slowly in any order: the gas stays on the starting adiabat, and the entropy meter stays at zero.
-- **Every fast adiabatic move raises $S$.** Stirring, free expansion and a hard push all land above the current adiabat. After any of them the start is out of reach without heat.
-- **Only cooling goes down.** Removing heat is the one move that lowers the entropy of the gas.
-
 ### Temperature and heat
 
 #### Temperature
 
-Entropy increases with energy at fixed work coordinates. The rate of that increase defines the temperature.
+Heat is what moves a system from one adiabat to the next. Add a small amount of heat $\delta Q$ slowly at fixed work coordinates. No work is done, so the energy rises by $dE = \delta Q$, and the state jumps from the adiabat labeled $S$ to the one labeled $S + dS$. The temperature compares the two steps: it is the energy it costs to climb one unit of entropy.
 
 :::{important} **Temperature and reversible heat**
 
@@ -435,11 +435,38 @@ $$
 $$
 
 - $T$: the **temperature**, positive because $S$ grows with $E$. With $S$ in units of $k_B$ per molecule it agrees with the ideal gas thermometer (Problem 6).
-- At fixed work coordinates no work is done, so $dE = \delta Q$, and for a quasistatic exchange of heat $dS = dE/T = \delta Q_{rev}/T$.
-- Heat moves a system from one adiabat to another, and the entropy carried with it is the heat divided by the temperature at which it crosses.
+- **The jump between adiabats.** At fixed work coordinates $dE = \delta Q$, so $dS = S(E + \delta Q, \mathbf{X}) - S(E, \mathbf{X}) = \delta Q/T$.
+- **Slow work does not change this.** Quasistatic adiabatic work moves the state along an adiabat, at constant $S$. So in any reversible process only the heat changes the entropy, and $dS = \delta Q_{rev}/T$ whether or not work is done at the same time.
 :::
 
-The definition already explains which way heat flows. Put a hot body at $T_{hot}$ and a cold one at $T_{cold}$ in contact inside an insulating box, and let a small amount of heat $\delta Q > 0$ pass from the hot body to the cold one. Neither volume changes, so no work is done and each body's entropy changes by the heat it receives over its own temperature.
+```{code-cell} python
+:tags: [hide-input]
+# fig: thermo_step
+V = np.linspace(0.45, 3.2, 300)
+fig, ax = plt.subplots(figsize=(6.4, 4.2))
+c1, c2 = 1.02, 1.64                                    # E V^(2/3) on two neighboring adiabats, S and S + dS
+for c, lab in [(c1, "$S$"), (c2, "$S + dS$")]:
+    ax.plot(V, c * V**(-2 / 3), color=TEAL, lw=2.8, label="neighboring adiabats" if c == c1 else None)
+    ax.text(3.26, c * 3.2**(-2 / 3), lab, color=TEAL, fontsize=13, va="center")
+for Vh in [1.0, 2.8]:                                  # the same entropy step at a small and at a large volume
+    lo, hi = c1 * Vh**(-2 / 3), c2 * Vh**(-2 / 3)
+    ax.plot([Vh, Vh], [0, lo], color=GRAY, lw=1, ls=":")
+    ax.annotate("", xy=(Vh, hi), xytext=(Vh, lo), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.6, mutation_scale=18, shrinkA=0, shrinkB=0))
+ax.plot([], [], color=CARDINAL, lw=2.6, label=r"heat at fixed $V$:  $\delta Q = T\,dS$")
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=11.5, columnspacing=1.4)
+ax.set_xlim(0.4, 3.8); ax.set_ylim(0, 2.9)
+ax.set_xticks([1.0, 2.8]); ax.set_xticklabels(["compressed: hot", "expanded: cold"]); ax.set_yticks([])
+ax.set_xlabel(r"volume $V$"); ax.set_ylabel(r"energy $E$")
+plt.show()
+```
+
+Fig. Two neighboring adiabats of a monatomic ideal gas, labeled $S$ and $S + dS$ (teal). Heat added at fixed volume (red arrows) lifts the gas from one to the other. The entropy step is the same for both arrows; the heat it takes is larger where the gas is compressed and hot than where it is expanded and cold.
+
+- **$\delta Q = T\,dS$ is the height of the step.** At fixed volume, the energy gap between two neighboring adiabats is the temperature times their difference in entropy.
+- **Hot means the adiabats are far apart in energy.** Compress the gas slowly and it stays on its adiabat while the next one moves away: the same gain in entropy now costs more heat.
+- **Cold means a little heat goes a long way.** Where the adiabats crowd together, a small $\delta Q$ crosses many of them.
+
+This picture already explains which way heat flows. Put a hot body at $T_{hot}$ and a cold one at $T_{cold}$ in contact inside an insulating box, and let a small amount of heat $\delta Q > 0$ pass from the hot body to the cold one. Neither volume changes, so no work is done and each body's entropy changes by the heat it receives over its own temperature. Entropy is additive, so the entropy of the pair is the sum of the two.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -573,6 +600,7 @@ dE = T\,dS - p\,dV + \mu\,dN \qquad\Longleftrightarrow\qquad dS = \frac{1}{T}\,d
 $$
 
 - $T = (\partial E/\partial S)_{V,N}$, $\;p = -(\partial E/\partial V)_{S,N}$, $\;\mu = (\partial E/\partial N)_{S,V}$: the intensive variables are slopes of the fundamental equation.
+- A **state equation** such as $pV = Nk_BT$ is one of these slopes written out for a particular substance, here $p/T = (\partial S/\partial V)_{E,N} = Nk_B/V$. It contains less information than the fundamental equation.
 - Along a quasistatic path $T\,dS = \delta Q_{rev}$ and $-p\,dV + \mu\,dN = \delta W$: the Gibbs relation is the first law with heat and work written as changes of state functions.
 - It relates neighboring equilibrium states, whatever process connects them. To find $\Delta S$ for an irreversible process, integrate it along any quasistatic path with the same end points.
 :::
