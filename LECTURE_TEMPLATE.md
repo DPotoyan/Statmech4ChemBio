@@ -63,8 +63,10 @@ Figures:
 Widgets: every lecture should have one or two, embedded where the idea they show is introduced, introduced by one
 sentence on what to try and followed by bold-led bullets on what to notice. Follow the shape of
 `widgets/gas_halves.mjs` (anywidget `render({ model, el })`, CSS variables with a dark variant, pause when off
-screen, model keys documented in the header, a status readout and a note). A widget with several buttons opens
-with a numbered `Task.` line that says what to do and what to find out (`widgets/piston.mjs`).
+screen, model keys documented in the header). Keep the words in a widget few and in one place: one row of short
+buttons, a picture with no sentences in it, and a single caption of one sentence that sits next to the numbers and
+changes with the last button pressed (`widgets/piston.mjs`). No task box, no readout line, no note; what to try
+and what to notice belong to the page around the widget, and the caption's opening sentence says what to do first.
 
 Writing: plain sentences, no em dashes, define a term in bold where it first appears, link back to earlier
 lectures instead of repeating them.

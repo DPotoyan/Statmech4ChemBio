@@ -247,16 +247,6 @@ $$
 Same initial state, same final state, same $\Delta E$, but different heat and work. We return to these two processes at the end of the lecture to compute their entropy changes.
 :::
 
-The widget puts this mole of gas in a cylinder with a piston. Double its volume in three ways, slowly in a bath, slowly with insulated walls, and freely behind a divider, and read the heat and the work of each.
-
-```{anywidget} ../widgets/piston.mjs
-{"entropy": false}
-```
-
-- **The same doubling, three different ledgers.** In the bath, $W = -1.72$ kJ and $Q = +1.72$ kJ. With insulated walls, $Q = 0$ and $W = \Delta E = -1.38$ kJ, and the gas cools to 188 K. In free expansion $Q = W = 0$.
-- **$\Delta E = Q + W$ in every column.** Heat and work change with the path; their sum depends on the end states only.
-- **The sign follows the energy.** A red entry is energy entering the gas, a teal entry is energy leaving it.
-
 ### The second law
 
 The first law forbids nothing that conserves energy. Yet a hot coffee never draws heat from the room to get hotter, and stirring water warms it while nothing stirs it cold. The second law is the statement of this one-way character. Following Oono, we start from the version closest to everyday experience.
@@ -391,14 +381,14 @@ $$
 - An isolated system is a special case: when a constraint inside it is released, its entropy can only grow.
 :::
 
-The widget lets you move a gas around its thermodynamic space. Follow the three steps of the task at its top: leave the starting adiabat with one stir, then try to return using only adiabatic moves.
+The widget lets you move a gas around its thermodynamic space. Press *stir* once, so that the red dot leaves the dashed starting adiabat. Then try to bring it back to the start with the teal and orange buttons only, which are all adiabatic, and find the one button that can take it back down.
 
 ```{anywidget} ../widgets/adiabats.mjs
 {"V": 1.2, "E": 1.2}
 ```
 
 - **Slow moves are reversible.** Compress and expand slowly in any order: the gas stays on the starting adiabat, and the entropy meter stays at zero.
-- **Every fast adiabatic move raises $S$.** Stirring, free expansion and a hard push all land above the current adiabat. After any of them the start is out of reach without heat.
+- **Every fast adiabatic move raises $S$.** Stirring and free expansion both land above the current adiabat. After either of them the start is out of reach without heat.
 - **Only cooling goes down.** Removing heat is the one move that lowers the entropy of the gas.
 
 #### The fundamental equation
@@ -631,15 +621,15 @@ $$
 In the free expansion nothing else changed, so the total entropy rose by 5.76 J/K with $Q = 0$: irreversible, as $\Delta S > Q/T_{bath} = 0$ says. In the slow expansion the bath gave up $Q = RT\ln 2$ and lost $Q/T = R\ln 2$: the total change is zero, and the process is reversible. Per molecule $\Delta S_{gas} = k_B\ln 2$, one bit: each molecule can now be in either half of the box (Lecture 1.5).
 :::
 
-Here is the piston again, now with the entropy of the gas and of the bath in the ledger. After each expansion, try to put everything back.
+The widget puts this mole of gas in a cylinder with a piston. Double its volume in three ways, slowly with insulated walls, slowly in a bath, and freely behind a divider, and compare the numbers on the right.
 
 ```{anywidget} ../widgets/piston.mjs
 {}
 ```
 
-- **Slow steps keep the total entropy fixed.** Insulated, the entropy of the gas does not change at all. In the bath, the gas gains exactly what the bath loses.
-- **Sudden steps raise it.** Free expansion adds 5.76 J/K to the gas with nothing else changed, and contact with the bath across a temperature gap adds more to one side than it takes from the other.
-- **Reversible means everything can be put back.** After a slow expansion, the slow compression restores the gas and the bath. After a free expansion the gas can still be compressed back to its start, but 1.72 kJ of work has turned into heat in the bath, which keeps 5.76 J/K of extra entropy.
+- **The same doubling, three different ledgers.** In the bath, $W = -1.72$ kJ and $Q = +1.72$ kJ. With insulated walls, $Q = 0$ and $W = \Delta E = -1.38$ kJ, and the gas cools to 188 K. In free expansion $Q = W = 0$. In every case $\Delta E = Q + W$: red numbers are energy entering the gas, teal numbers energy leaving it.
+- **Slow expansions keep the total entropy fixed.** Insulated, the entropy of the gas does not change at all. In the bath, the gas gains exactly what the bath loses.
+- **Free expansion raises it.** The gas gains 5.76 J/K and nothing else changes. To push the gas back into its first half takes 1.72 kJ of work, which ends up as heat in a bath: the gas can be restored, the surroundings cannot.
 
 ### Summary
 

@@ -6,17 +6,18 @@
 // drawn in teal: everything above it can be reached adiabatically, everything below it cannot (red shading). This is
 // Planck's principle turned into a picture: adiabatic processes never lower S.
 // Moves:
-//   adiabatic, slow : compress or expand quasistatically, along the adiabat (Q = 0, W = -integral p dV, dS = 0)
-//   adiabatic, fast : stir at fixed V (paddle work, E up), free expansion into vacuum (V up at fixed E), or a hard
-//                     push (compression against a constant external pressure 1.3 times the final adiabatic pressure);
-//                     all have Q = 0 and land on a higher adiabat, dS > 0
+//   slow, insulated : compress or expand quasistatically, along the adiabat (Q = 0, W = -integral p dV, dS = 0)
+//   fast, insulated : stir at fixed V (paddle work, E up) or free expansion into vacuum (V up at fixed E);
+//                     both have Q = 0 and land on a higher adiabat, dS > 0
 //   with heat       : heat or cool at fixed V (Q = dE), the only way to move to a lower adiabat
 // The trail keeps the path: teal for quasistatic adiabatic steps, orange dashed for irreversible ones, purple for heat.
 // Right: an entropy meter, S - S_start.
 //
+// Layout: one row of buttons whose outline color says the kind of move (teal slow, orange fast, purple heat), the
+// plot, and under it the one place to read: a single sentence about the last move.
+//
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
-// Model keys, optional: fontSize (CSS size), V and E (the starting state, defaults 1.2 and 1.2), task, status and
-// note (false hides the three-step task at the top, the readout or the description).
+// Model keys, optional: fontSize (CSS size), V and E (the starting state, defaults 1.2 and 1.2).
 
 const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00", PURPLE = "#6a3d9a";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -29,7 +30,7 @@ const temperature = (E) => (2 * E) / 3;
 
 const VMIN = 0.5, VMAX = 4.0, EMIN = 0.15, EMAX = 4.4;                  // where states may go
 const XV = [0.35, 4.25], YE = [0, 4.6];                                  // what the plot shows
-const DV_SLOW = 0.3, DE_STIR = 0.35, DV_FREE = 0.6, DV_PUSH = 0.3, DQ = 0.35, PUSH = 1.3;
+const DV_SLOW = 0.3, DE_STIR = 0.35, DV_FREE = 0.6, DQ = 0.35;
 
 // the state after a move, with its bookkeeping; null if it leaves the allowed box
 function move(kind, V, E) {
@@ -41,10 +42,6 @@ function move(kind, V, E) {
     E2 = E + DE_STIR; W = DE_STIR;
   } else if (kind === "free") {
     V2 = V + DV_FREE;
-  } else if (kind === "push") {
-    V2 = V - DV_PUSH;
-    const pext = PUSH * pressure(V2, adiabatE(S, V2));                   // enough to reach V2, and more
-    W = pext * DV_PUSH; E2 = E + W;
   } else if (kind === "heat" || kind === "cool") {
     Q = kind === "heat" ? DQ : -DQ; E2 = E + Q; type = "heat";
   }
@@ -65,13 +62,10 @@ const CSS = `
 .ad-root.ad-dark { --ad-fg: #e9ecef; --ad-muted: #adb5bd; --ad-border: #495057; --ad-btn: #2b3035; --ad-card: #1e2125;
   --ad-teal: #45a9c6; --ad-orange: #f59f3a; --ad-red: #f05d6f; --ad-purple: #b18be0; --ad-on: #1f3a44;
   --ad-grid: #495057; --ad-up: rgba(69, 169, 198, 0.12); --ad-down: rgba(240, 93, 111, 0.13); }
-.ad-task { background: var(--ad-on); border-left: 4px solid var(--ad-teal); border-radius: 4px; padding: 0.2em 0.7em;
-  margin: 0 0 0.5em; }
-.ad-task b { color: var(--ad-teal); }
-.ad-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.2em; margin: 0 0 0.4em; }
-.ad-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }
-.ad-btn { font: inherit; color: var(--ad-fg); background: var(--ad-btn); border: 1px solid var(--ad-border);
-  border-radius: 999px; padding: 0.12em 0.75em; cursor: pointer; line-height: 1.5; margin: 0; }
+.ad-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45em; margin: 0 0 0.5em; }
+.ad-gap { width: 0.7em; }
+.ad-btn { font: inherit; color: var(--ad-fg); background: var(--ad-btn); border: 1.5px solid var(--ad-border);
+  border-radius: 999px; padding: 0.15em 0.9em; cursor: pointer; line-height: 1.5; margin: 0; }
 .ad-btn:hover:not(:disabled) { border-color: ${TEAL}; }
 .ad-btn:disabled { opacity: 0.4; cursor: default; }
 .ad-btn.ad-qs { border-color: var(--ad-teal); }
@@ -79,8 +73,7 @@ const CSS = `
 .ad-btn.ad-heat { border-color: var(--ad-purple); }
 .ad-plot { display: block; width: 100%; height: auto; }
 .ad-plot text { font-family: inherit; fill: var(--ad-fg); }
-.ad-status { font-weight: 600; margin: 0.2em 0 0; min-height: 4.2em; font-variant-numeric: tabular-nums; }
-.ad-note { color: var(--ad-muted); }
+.ad-caption { font-weight: 600; margin: 0.3em 0 0; min-height: 1.5em; }
 `;
 
 function svg(tag, attrs, parent) {
@@ -125,29 +118,18 @@ function render({ model, el }) {
   const V0 = clampV(+get("V", 1.2) || 1.2), E0 = clampE(+get("E", 1.2) || 1.2), S0 = entropy(V0, E0);
   let V = V0, E = E0, trail = [], last = null, busy = false;
 
-  const task = html("div", "ad-task", root);
-  if (get("task", true) === false) task.style.display = "none";
-  task.innerHTML = "<b>Task.</b> &nbsp;1. Press <i>stir</i> once: the red dot leaves the dashed starting adiabat. &nbsp;" +
-    "2. Try to bring it back to <i>start</i> with the teal and orange buttons only (all adiabatic). &nbsp;" +
-    "3. Then find the one button that can take it back down.";
-
-  // controls
-  const controls = html("div", "ad-controls", root);
-  const buttons = {};
-  const group = (label) => { const g = html("div", "ad-btns", controls); html("span", null, g, label); return g; };
-  const button = (parent, text, kind, cls) => {
-    const b = html("button", "ad-btn " + (cls || ""), parent, text); b.type = "button";
+  // buttons: one row, the outline color says the kind of move
+  const btns = html("div", "ad-btns", root), buttons = {};
+  const button = (text, kind, cls) => {
+    const b = html("button", "ad-btn " + (cls || ""), btns, text); b.type = "button";
     b.addEventListener("click", () => { b.blur(); kind === "reset" ? reset() : step(kind); });
     if (kind !== "reset") buttons[kind] = b;
-    return b;
   };
-  const gSlow = group("adiabatic, slow:");
-  button(gSlow, "compress", "compress", "ad-qs"); button(gSlow, "expand", "expand", "ad-qs");
-  const gFast = group("adiabatic, fast:");
-  button(gFast, "stir", "stir", "ad-irr"); button(gFast, "free expansion", "free", "ad-irr"); button(gFast, "push hard", "push", "ad-irr");
-  const gHeat = group("with heat:");
-  button(gHeat, "heat", "heat", "ad-heat"); button(gHeat, "cool", "cool", "ad-heat");
-  button(html("div", "ad-btns", controls), "reset", "reset");
+  const gap = () => html("span", "ad-gap", btns);
+  button("compress", "compress", "ad-qs"); button("expand", "expand", "ad-qs"); gap();
+  button("stir", "stir", "ad-irr"); button("free expansion", "free", "ad-irr"); gap();
+  button("heat", "heat", "ad-heat"); button("cool", "cool", "ad-heat"); gap();
+  button("reset", "reset");
 
   // plot
   const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "ad-plot", role: "img",
@@ -168,7 +150,7 @@ function render({ model, el }) {
   const upLab = svg("text", { "font-size": 18, "font-weight": 600, style: "fill: var(--ad-teal)" }, clipped);
   upLab.textContent = "reachable without heat";
   const downLab = svg("text", { "font-size": 18, "font-weight": 600, style: "fill: var(--ad-red)" }, clipped);
-  downLab.textContent = "adiabatically inaccessible";
+  downLab.textContent = "out of reach without heat";
   svg("circle", { cx: X(V0), cy: Y(E0), r: 7, fill: "var(--ad-card)", stroke: "var(--ad-fg)", "stroke-width": 2 }, plot);
   svg("text", { x: X(V0) - 12, y: Y(E0) + 24, "font-size": 17, "text-anchor": "end", style: "fill: var(--ad-fg)" }, plot).textContent = "start";
   const dot = svg("circle", { r: 9, fill: "var(--ad-red)", stroke: "var(--ad-card)", "stroke-width": 2 }, plot);
@@ -192,35 +174,20 @@ function render({ model, el }) {
   svg("line", { x1: ML, x2: MR, y1: MY(0), y2: MY(0), stroke: "var(--ad-muted)", "stroke-width": 1.5, "stroke-dasharray": "3 4" }, plot);
   svg("rect", { x: ML, y: PT, width: MR - ML, height: PB - PT, fill: "none", stroke: "var(--ad-border)" }, plot);
   const bar = svg("rect", { x: ML + 6, width: MR - ML - 12, fill: "var(--ad-teal)", "fill-opacity": 0.75 }, plot);
-  svg("text", { x: (ML + MR) / 2, y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-fg)" }, plot).textContent = "S − S_start";
+  svg("text", { x: (ML + MR) / 2, y: PB + 26, "font-size": 18, "text-anchor": "middle", style: "fill: var(--ad-fg)" }, plot).textContent = "ΔS";
   svg("text", { x: MR + 8, y: MY(0) + 6, "font-size": 16, style: "fill: var(--ad-fg)" }, plot).textContent = "0";
   const barLab = svg("text", { x: (ML + MR) / 2, "font-size": 17, "text-anchor": "middle", "font-weight": 600 }, plot);
 
-  const status = html("div", "ad-status", root);
-  if (get("status", true) === false) status.style.display = "none";
-  const note = html("div", "ad-note", root);
-  if (get("note", true) === false) note.style.display = "none";
-  note.innerHTML = "Each point is an equilibrium state of a monatomic ideal gas. Gray curves: quasistatic adiabats, " +
-    "E V<sup>2/3</sup> = const, one for each value of the entropy. Slow adiabatic moves slide along the teal adiabat; " +
-    "stirring, free expansion and a hard push are adiabatic too, but land higher.";
-
-  function stepText(m) {
-    if (!m) return "Pick a move. Every button but heat and cool is adiabatic: Q = 0.";
-    const dS = `ΔS = ${fmt(m.dS)}`;
-    switch (m.kind) {
-      case "compress": return `Slow compression: Q = 0, W = ΔE = ${fmt(m.W)} done on the gas, ${dS}. Reversible: expand slowly to undo it.`;
-      case "expand": return `Slow expansion: Q = 0, W = ΔE = ${fmt(m.W)} (the gas does work), ${dS}. Reversible: compress slowly to undo it.`;
-      case "stir": return `Stirring at fixed V: Q = 0, W = ${fmt(m.W)} of paddle work, ${dS} > 0. Work coordinates unchanged and E went up: Planck's principle.`;
-      case "free": return `Free expansion into vacuum: Q = 0, W = 0, ΔE = 0, ${dS} = ln(V₂/V₁) > 0. Irreversible.`;
-      case "push": {
-        const Wqs = adiabatE(entropy(m.V, m.E), m.V2) - m.E;
-        return `Hard push: Q = 0, W = ${fmt(m.W)}, more than the ${fmt(Wqs)} a slow push needs, so the gas ends hotter: ${dS} > 0.`;
-      }
-      case "heat": return `Heating at fixed V: W = 0, Q = ${fmt(m.Q)}, ${dS} > 0. Heat moves the gas to a higher adiabat.`;
-      case "cool": return `Cooling at fixed V: W = 0, Q = ${fmt(m.Q)}, ${dS} < 0. Removing heat is the only way to a lower adiabat.`;
-    }
-    return "";
-  }
+  // the one place to read: a single sentence about the last move
+  const caption = html("div", "ad-caption", root);
+  const CAPTION = {
+    compress: "Slow and insulated: the gas slides along its adiabat. ΔS = 0.",
+    expand: "Slow and insulated: the gas slides along its adiabat. ΔS = 0.",
+    stir: "Stirring adds energy at fixed volume: up to a higher adiabat, with no way back without heat.",
+    free: "Free expansion: same energy, more volume, a higher adiabat. No way back without heat.",
+    heat: "Heat in at fixed volume: up to a higher adiabat.",
+    cool: "Heat out at fixed volume: the only way down to a lower adiabat.",
+  };
 
   function draw(Vd = V, Ed = E) {
     const S = entropy(V, E), pts = adiabatPts(S);
@@ -241,12 +208,7 @@ function render({ model, el }) {
 
     for (const k in buttons) buttons[k].disabled = !busy && !move(k, V, E);
 
-    let where;
-    if (Math.abs(s) < 1e-9) where = "On the starting adiabat: the start can be reached again by slow adiabatic moves alone.";
-    else if (s > 0) where = "Above the starting adiabat: no adiabatic process leads back to the start. Only cooling can.";
-    else where = "Below the starting adiabat: this state can be reached from the start only by removing heat.";
-    status.innerHTML = `V = ${V.toFixed(2)}, E = ${E.toFixed(2)}, T = ${temperature(E).toFixed(2)}, p = ${pressure(V, E).toFixed(2)} ` +
-      `&nbsp; (units with N k<sub>B</sub> = 1) &nbsp; S − S<sub>start</sub> = ${fmt(s)}<br>${stepText(last)}<br>${where}`;
+    caption.textContent = last ? CAPTION[last.kind] : "Press stir once, then try to get back to start without heat.";
   }
 
   function addTrail(m) {
