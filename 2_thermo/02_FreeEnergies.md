@@ -203,12 +203,6 @@ $$
 - Chemical potential plays for molecules the role temperature plays for energy. A reaction is the same story with $\xi$ the extent of reaction (Lecture 2.3).
 :::
 
-:::{tip} **Going further: the energy minimum principle**
-:class: dropdown
-
-The entropy maximum at fixed energy has a twin: the **energy minimum at fixed entropy**. Suppose $\xi$ is displaced from $\xi^{eq}$ to $\xi'$ at fixed $E$. The entropy drops, $S(E, \xi') < S(E, \xi^{eq})$. Since $S$ grows with $E$, the displaced state can be brought back to the original entropy only by raising its energy to some $E' > E$, with $S(E', \xi') = S(E, \xi^{eq})$. So among all states with this entropy, the equilibrium one has the lowest energy. This is the form used in mechanics, where entropy plays no role and a ball rolls to the bottom of the bowl, and it is the starting point of the free energies below.
-:::
-
 ### Euler and Gibbs–Duhem relations
 
 Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone.
@@ -271,6 +265,63 @@ Fig. A **concave** function: every chord (orange) lies below the curve (teal). T
 
 - **Joining can only help.** Sharing energy and volume between pieces of the same substance never lowers the total entropy, so $S$ bends downward in every direction.
 - **A dip in $S$ would split the system.** If $S$ were convex somewhere, a uniform state there would gain entropy by separating into two parts at different energies. Lecture 2.3 shows that this is how phase coexistence appears.
+
+#### The energy minimum principle
+
+The same curve can be read sideways. $S$ rises with $E$, so $S(E)$ can be inverted to $E(S)$, and a curve that bends downward becomes one that bends upward: the energy is a **convex** function of the entropy. The maximum principle turns into a minimum principle on the way.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_emin
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+Einv = lambda S: (np.exp(S / 1.5) - 1) / 3               # the same curve, read as E(S)
+E0 = 1.6; S0 = Sfun(E0)                                 # one equilibrium state, shown in both panels
+Sg2 = np.linspace(0.05, Sfun(4.2), 300)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.9), gridspec_kw={"wspace": 0.22})
+ax1.fill_between(E, 0, Sfun(E), color=GRAY, alpha=0.16, lw=0)
+ax1.plot(E, Sfun(E), color=TEAL, lw=2.8)
+ax1.axvline(E0, color=CARDINAL, lw=1.4, ls="--")
+ax1.plot(E0, S0 - 1.3, "o", ms=9, mfc="white", mec="k", mew=2, zorder=5)
+ax1.annotate("", xy=(E0, S0 - 0.14), xytext=(E0, S0 - 1.16), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.2, mutation_scale=16))
+ax1.plot(E0, S0, "o", color=CARDINAL, ms=10, zorder=6)
+ax1.set(xlim=(0, 4.3), ylim=(0, 4.4), xlabel="energy $E$", ylabel="entropy $S$")
+ax1.set_title("fixed $E$: the entropy is largest", fontsize=13)
+ax1.set_xticks([E0]); ax1.set_xticklabels(["$E$ fixed"]); ax1.set_yticks([])
+ax2.fill_between(Sg2, Einv(Sg2), 4.6, color=GRAY, alpha=0.16, lw=0)
+ax2.plot(Sg2, Einv(Sg2), color=TEAL, lw=2.8)
+ax2.axvline(S0, color=CARDINAL, lw=1.4, ls="--")
+ax2.plot(S0, E0 + 1.5, "o", ms=9, mfc="white", mec="k", mew=2, zorder=5)
+ax2.annotate("", xy=(S0, E0 + 0.14), xytext=(S0, E0 + 1.36), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.2, mutation_scale=16))
+ax2.plot(S0, E0, "o", color=CARDINAL, ms=10, zorder=6)
+ax2.set(xlim=(0, 4.2), ylim=(0, 4.4), xlabel="entropy $S$", ylabel="energy $E$")
+ax2.set_title("fixed $S$: the energy is smallest", fontsize=13)
+ax2.set_xticks([S0]); ax2.set_xticklabels(["$S$ fixed"]); ax2.set_yticks([])
+fig.legend(handles=[Line2D([], [], color=TEAL, lw=2.8, label="equilibrium states"),
+                    Patch(color=GRAY, alpha=0.3, label="states held by a constraint"),
+                    Line2D([], [], color="k", marker="o", mfc="white", mew=2, ms=8, ls="", label="before release"),
+                    Line2D([], [], color=CARDINAL, marker="o", ms=9, ls="", label="after")],
+           loc="lower center", bbox_to_anchor=(0.5, 0.97), ncol=4, fontsize=11.5, columnspacing=1.5, handletextpad=0.5)
+plt.show()
+```
+
+Fig. One curve, drawn twice. Left: $S(E)$, concave. A state held away from equilibrium by a constraint (open circle) has less entropy than the equilibrium state of the same energy, so every such state lies in the shaded region under the curve; released at fixed $E$, it rises to the curve (red). Right: the same curve as $E(S)$, convex. The shaded region is now above the curve: at fixed $S$ the equilibrium state is the one of lowest energy.
+
+- **A state off the curve has energy to spare.** In the right panel the open circle can give up energy as work at fixed entropy until it reaches the curve. Below the curve there is nothing: that would be a state with more entropy than equilibrium allows at its energy.
+- **Mechanics is the case with no entropy to trade.** A ball rolls to the bottom of the bowl because its energy can only fall; the heat it sheds is someone else's entropy.
+
+:::{important} **Energy minimum principle**
+
+$$
+\xi^{eq} = \arg\min_{\xi}\; E(S, \mathbf{X}; \xi)
+$$
+
+- At fixed entropy and work coordinates, the equilibrium value of an internal variable is the one of **least energy**. It picks the same state as the entropy maximum at fixed energy.
+- The energy is convex: $E\big(\alpha S + (1 - \alpha)S'\big) \leq \alpha\,E(S) + (1 - \alpha)\,E(S')$, the mirror image of the concavity of $S$.
+- **It becomes the free energy minimum in a bath.** System and bath together minimize $E + E_{bath}$ at fixed total entropy. Entropy passed to the system costs the bath the energy $T\,dS$, so $dE_{bath} = -T\,dS$, and the quantity the system minimizes is $E - TS$. The free energies of the next section start here.
+:::
+
+Concavity has a second consequence, for the response of a system to heat.
 
 :::{important} **Stability: concavity and positive heat capacity**
 
@@ -647,6 +698,9 @@ Light pushes on the walls with one third of its energy density. Check: $-\partia
 * - Euler and Gibbs–Duhem
   - $E = TS - pV + \mu N, \;\; S\,dT - V\,dp + N\,d\mu = 0$
   - the intensive variables are not independent; $\mu = \mu^\circ + k_BT\ln(p/p^\circ)$ for a gas
+* - energy minimum
+  - $\xi^{eq} = \arg\min_\xi E(S, \mathbf{X}; \xi)$
+  - the same equilibrium read at fixed $S$; in a bath it becomes the minimum of $F$
 * - stability
   - $\partial^2 S/\partial E^2 \leq 0 \;\Rightarrow\; C_V > 0$
   - concave entropy; fluctuations undo themselves (Le Chatelier)
