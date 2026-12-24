@@ -394,7 +394,18 @@ In a cell, hydrolysis of ATP has $\Delta G \approx -50$ kJ/mol. A kinesin motor 
 
 #### Trading variables
 
-The energy $E(S, V, N)$ has extensive natural variables, but the laboratory controls $T$ and $p$. The free energies above do exactly the trade we need: $F$ is naturally a function of $T$ and $V$, $G$ of $T$ and $p$. They are built by one general recipe.
+The energy $E(S, V, N)$ has extensive natural variables, but the laboratory controls $T$ and $p$. The free energies above do exactly the trade we need: $F$ is naturally a function of $T$ and $V$, $G$ of $T$ and $p$. Take the Helmholtz free energy first and trade $S$ for $T$ in four steps.
+
+1. **Start** from the energy and its Gibbs relation, $dE = T\,dS - p\,dV + \mu\,dN$. The differentials on the right show that $E$ is a function of $S$, $V$ and $N$.
+2. **Subtract** the product of the pair to be traded: $F = E - TS$.
+3. **Differentiate**, with the product rule on $TS$: $dF = dE - T\,dS - S\,dT$.
+4. **Cancel.** The $T\,dS$ in $dE$ cancels against the $-T\,dS$ from the product:
+
+$$
+dF = -S\,dT - p\,dV + \mu\,dN
+$$
+
+The differentials on the right are now $dT$, $dV$ and $dN$, so $F$ is a function of $T$, $V$ and $N$. The entropy has not disappeared: it is the slope $S = -(\partial F/\partial T)_{V,N}$. The same four steps work for any conjugate pair.
 
 :::{important} **Legendre transform of the energy**
 
@@ -407,13 +418,7 @@ $$
 - Each potential is minimized at equilibrium when its own natural variables are held fixed.
 :::
 
-For the Helmholtz free energy, swap $S$ for $T$:
-
-$$
-F = E - TS, \qquad dF = dE - T\,dS - S\,dT = -S\,dT - p\,dV + \mu\,dN
-$$
-
-The same recipe gives the rest:
+Swapping one, two or three pairs gives the potentials in use:
 
 | potential | definition | natural variables | differential | minimized at fixed |
 |:--|:--|:--|:--|:--|
