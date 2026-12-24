@@ -400,18 +400,23 @@ In a cell, hydrolysis of ATP has $\Delta G \approx -50$ kJ/mol. A kinesin motor 
 
 #### Trading variables
 
-The energy $E(S, V, N)$ has extensive natural variables, but the laboratory controls $T$ and $p$. The free energies above do exactly the trade we need: $F$ is naturally a function of $T$ and $V$, $G$ of $T$ and $p$. Take the Helmholtz free energy first and trade $S$ for $T$ in four steps.
+The energy $E(S, V, N)$ has extensive natural variables, but the laboratory controls $T$ and $p$. The free energies above do exactly the trade we need: $F$ is naturally a function of $T$ and $V$, $G$ of $T$ and $p$. The combination $E - TS$ does not have to be guessed. It appears as soon as the temperature is held constant.
 
-1. **Start** from the energy and its Gibbs relation, $dE = T\,dS - p\,dV + \mu\,dN$. The differentials on the right show that $E$ is a function of $S$, $V$ and $N$.
-2. **Subtract** the product of the pair to be traded: $F = E - TS$.
-3. **Differentiate**, with the product rule on $TS$: $dF = dE - T\,dS - S\,dT$.
-4. **Cancel.** The $T\,dS$ in $dE$ cancels against the $-T\,dS$ from the product:
+1. **Start** from the Gibbs relation, $dE = T\,dS - p\,dV + \mu\,dN$. The differentials on the right show that $E$ is a function of $S$, $V$ and $N$.
+2. **Hold $T$ constant.** Then $T\,dS = d(TS)$, a total differential, and it can be moved to the left:
 
 $$
-dF = -S\,dT - p\,dV + \mu\,dN
+d(E - TS) = -p\,dV + \mu\,dN \qquad (T\ \text{constant})
 $$
 
-The differentials on the right are now $dT$, $dV$ and $dN$, so $F$ is a function of $T$, $V$ and $N$. The entropy has not disappeared: it is the slope $S = -(\partial F/\partial T)_{V,N}$. The same four steps work for any conjugate pair.
+3. **Name it.** At constant temperature the natural quantity is $F = E - TS$: its change is the reversible work, as in the reversible work theorem.
+4. **Let $T$ vary too.** In general $d(TS) = T\,dS + S\,dT$, so one more term survives:
+
+$$
+dF = dE - T\,dS - S\,dT = -S\,dT - p\,dV + \mu\,dN
+$$
+
+The differentials on the right are now $dT$, $dV$ and $dN$, so $F$ is a function of $T$, $V$ and $N$. The entropy has not disappeared: it is the slope $S = -(\partial F/\partial T)_{V,N}$. The same steps work for any conjugate pair held constant: constant $p$ gives $E + pV$, constant $T$ and $p$ give $E - TS + pV$.
 
 :::{important} **Legendre transform of the energy**
 
@@ -447,27 +452,22 @@ In the four steps above the temperature entered as a slope, $T = (\partial E/\pa
 Sg = np.linspace(0, 4, 300)
 Eg = 2 + 0.25 * Sg**2                                    # a convex E(S) at fixed V, N, for illustration
 Ts, Ss = 1.0, 2.0                                        # temperature T and the point where E'(S) = T
-fig, ax = plt.subplots(figsize=(6.0, 4.0))
-ax.plot(Sg, Eg, color="k", lw=2.6)
-ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2)
-ax.plot(Sg, (2 + 0.25 * Ss**2) + Ts * (Sg - Ss), color=TEAL, lw=1.8)
-for s0, col in [(Ss, TEAL), (3.4, GRAY)]:
-    ax.plot([s0, s0], [Ts * s0, 2 + 0.25 * s0**2], color=col, lw=3 if col == TEAL else 2, ls="-" if col == TEAL else ":")
-ax.annotate("smallest gap:\n$F = E - TS$", xy=(Ss + 0.03, 2.5), xytext=(2.45, 0.9), color=TEAL, fontsize=12.5,
-            arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=1.4))
-ax.text(3.45, 3.75, "a larger gap", color="black", fontsize=12)
-ax.text(3.75, 3.15, "$E = TS$", color=CARDINAL, fontsize=13)
-ax.text(0.2, 2.35, "$E(S)$", fontsize=13)
-ax.plot(0, 2 + 0.25 * Ss**2 - Ts * Ss, "s", color=TEAL, ms=8, clip_on=False)
-ax.annotate("tangent of slope $T$:\nintercept $F$", xy=(0.05, 0.95), xytext=(0.45, 0.25), color=TEAL, fontsize=12,
-            arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=1.4))
+Fs = 2 + 0.25 * Ss**2 - Ts * Ss                          # the smallest gap, F = E - T S
+fig, ax = plt.subplots(figsize=(6.0, 4.4))
+ax.plot(Sg, Eg, color="k", lw=2.6, label="$E(S)$")
+ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2, label="line $E = TS$")
+ax.plot(Sg, Fs + Ts * Sg, color=TEAL, lw=1.6, label="tangent of slope $T$")
+ax.plot([Ss, Ss], [Ts * Ss, Ts * Ss + Fs], color=TEAL, lw=4, solid_capstyle="butt", label="smallest gap: $F$")
+ax.plot([3.4, 3.4], [Ts * 3.4, 2 + 0.25 * 3.4**2], color=GRAY, lw=2.2, ls=":", label="a larger gap")
+ax.plot(0, Fs, "s", color=TEAL, ms=9, clip_on=False, zorder=5)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=11.5, columnspacing=1.4, handlelength=1.6)
 ax.set_xlim(0, 4.4); ax.set_ylim(0, 6.2)
-ax.set_xticks([Ss]); ax.set_xticklabels(["$S^*$"]); ax.set_yticks([])
+ax.set_xticks([Ss]); ax.set_xticklabels(["$S^*$"]); ax.set_yticks([Fs]); ax.set_yticklabels(["$F$"])
 ax.set_xlabel("entropy $S$"); ax.set_ylabel("energy $E$")
 plt.show()
 ```
 
-Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. The tangent there (thin teal) cuts the vertical axis at the same value.
+Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (thick teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. Any other gap is larger (gray dotted). The tangent at $S^*$ (thin teal) cuts the vertical axis at the same value $F$ (square).
 
 - **The free energy is the smallest gap.** $F(T) = \min_S[E(S) - TS]$, and the formula $F = E - TS$ is this gap evaluated at the point that wins.
 - **Minimizing over $S$ is the bath's job.** At fixed $T$ the system exchanges energy with the bath until $E - TS$ is as small as it can be, which is the free energy minimum principle seen on one curve.
