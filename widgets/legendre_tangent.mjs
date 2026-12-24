@@ -143,8 +143,8 @@ function render({ model, el }) {
   const gAll = svg("path", { fill: "none", stroke: "var(--lt-muted)", "stroke-width": 1.4, "stroke-dasharray": "5 5" }, gr);
   const gSeen = svg("path", { fill: "none", stroke: "var(--lt-teal)", "stroke-width": 3, "stroke-linejoin": "round" }, gr);
   const gdot = svg("circle", { r: 7, fill: "var(--lt-red)" }, gr);
-  const titleL = lab(plot, PL + 8, PT + 19, "", { "font-weight": 600 });
-  const titleR = lab(plot, QL + 8, PT + 19, "", { "font-weight": 600 });
+  const titleL = lab(plot, PL, PT - 8, "", { "font-weight": 600 });      // titles sit above the frames, clear of the axes
+  const titleR = lab(plot, QL, PT - 8, "", { "font-weight": 600 });
   const xLab = lab(plot, PR, PB + 38, "", { "text-anchor": "end", style: muted });
   const prLab = lab(plot, QR, PB + 38, "", { "text-anchor": "end", style: muted });
 
