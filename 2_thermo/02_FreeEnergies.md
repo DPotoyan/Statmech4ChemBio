@@ -289,19 +289,25 @@ Most of chemistry and all of biology happens in contact with a bath: a flask in 
 
 #### The reversible work theorem
 
-Take a system in contact with a bath at temperature $T$ from one equilibrium state to another, both at the bath temperature, doing work $W$ on it along the way. How little work can it take? Three statements we already have answer the question.
+Take a system in contact with a bath at temperature $T$ from one equilibrium state to another, both at the bath temperature, doing work $W$ on it along the way. At fixed temperature heat passes freely between system and bath, so the work is the quantity we control and measure. How is it tied to the change of state?
 
-1. **Second law.** The system and the bath together are isolated, so their total entropy cannot fall: $\Delta S + \Delta S_{bath} \geq 0$.
-2. **The bath.** The system takes in the heat $Q$, so the bath gives up $Q$. The bath is large enough to stay at $T$ and in equilibrium throughout, so its entropy changes by $\Delta S_{bath} = -Q/T$ however fast the system is driven.
-3. **First law.** For the system $\Delta E = Q + W$, so $Q = \Delta E - W$.
-
-Putting 2 and 3 into 1 removes the bath and the heat, and leaves only quantities of the system:
+1. **First law.** $\Delta E = Q + W$, so $W = \Delta E - Q$: the work is the energy the system keeps minus the heat it takes in.
+2. **Slowly.** In a reversible process at temperature $T$ the heat is $Q = T\Delta S$ (Lecture 2.1). The temperature is the same at both ends, so $T\Delta S = \Delta(TS)$ and
 
 $$
-\Delta S - \frac{\Delta E - W}{T} \geq 0 \quad\Longrightarrow\quad W \geq \Delta E - T\Delta S
+W_{rev} = \Delta E - T\Delta S = \Delta(E - TS)
 $$
 
-The temperature is the same at both ends, so the right side is the change of a state function, $\Delta E - T\Delta S = \Delta(E - TS)$.
+The reversible work at fixed temperature is the change of a state function. That function is the **Helmholtz free energy**, $F = E - TS$.
+
+3. **Fast.** For any process in contact with a bath the Clausius inequality of Lecture 2.1 holds, $Q \leq T\Delta S$: the system takes in less heat than in the reversible process, or gives off more.
+4. **Together.** Putting 3 into 1,
+
+$$
+W = \Delta E - Q \;\geq\; \Delta E - T\Delta S = \Delta F
+$$
+
+Work done in a hurry is partly dissipated inside the system. To end at the bath temperature the system must hand that part to the bath as heat, so less than $W$ is stored. The shortfall is the entropy produced: $\Delta S_{total} = \Delta S - Q/T$, so $W - \Delta F = T\Delta S - Q = T\,\Delta S_{total}$.
 
 :::{important} **Reversible work theorem**
 
@@ -433,77 +439,7 @@ Swapping one, two or three pairs gives the potentials in use:
 
 #### The geometry of the transform
 
-The Legendre transform replaces the variable $x$ of a function $f(x)$ by its slope $p = f'(x)$. A convex curve can be described as the set of its points $(x, f)$ or, equally well, as the set of its tangent lines, each fixed by a slope $p$ and an intercept. Convexity makes the two descriptions one-to-one: the slope keeps increasing with $x$, so each slope belongs to exactly one point.
-
-:::{important} **Legendre transform**
-
-$$
-g(p) = \max_x\big[\,p\,x - f(x)\,\big] = p\,x(p) - f\big(x(p)\big), \qquad f'\big(x(p)\big) = p
-$$
-
-- $g$ is convex too, and transforming it again returns $f$: $f(x) = \max_p[\,p\,x - g(p)\,]$. No information is lost.
-- The intercept of the tangent of slope $p$ is $f - p\,x = -g(p)$.
-- Thermodynamic potentials keep the intercept itself: $F(T) = \min_S[\,E(S) - TS\,] = -g(T)$, minus the mathematical transform.
-:::
-
-:::{note} **Example: the transform of a parabola**
-
-Find the Legendre transform of $f(x) = x^2$ and check that transforming back returns $f$.
-
-**Solution.** $p = f'(x) = 2x$, so $x(p) = p/2$ and $g(p) = p\cdot p/2 - p^2/4 = p^2/4$. Back: $x = g'(p) = p/2$, so $p = 2x$ and $x\cdot 2x - (2x)^2/4 = x^2$.
-:::
-
-The definition can be used as it stands: for every slope $p$, take the largest value of $p\,x - f(x)$ over a grid of $x$. No derivative is needed.
-
-```{code-cell} python
-:tags: [hide-input]
-x = np.linspace(-3, 3, 601)
-f = x**2                                                      # a convex function
-
-p = np.linspace(-4, 4, 401)                                   # slopes
-g = np.max(p[:, None] * x[None, :] - f[None, :], axis=1)      # g(p) = max_x [p x - f(x)]
-f_back = np.max(x[:, None] * p[None, :] - g[None, :], axis=1) # transform once more
-
-inside = np.abs(x) <= 2                                       # where the slope 2x is on the p grid
-print(f"largest |g(p) - p^2/4|      = {np.abs(g - p**2 / 4).max():.1e}")
-print(f"largest |f_back(x) - f(x)|  = {np.abs(f_back - f)[inside].max():.1e}")
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: fe_legendre
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.0), gridspec_kw={"wspace": 0.28})
-ax1.plot(x, f, color="k", lw=2.4)
-ax2.plot(p, g, color=GRAY, lw=1.4, ls="--")
-x_tan = [-1.5, -0.75, 0.5, 1.25, 1.75]
-for xt, col in zip(x_tan, [PURPLE, TEAL, ORANGE, CARDINAL, GRAY]):
-    slope, intercept = 2 * xt, xt**2 - 2 * xt * xt          # tangent line: y = slope * x + intercept
-    ax1.plot(x, slope * x + intercept, color=col, lw=1.4)
-    ax1.plot(xt, xt**2, "o", color=col, ms=7)
-    ax1.plot(0, intercept, "s", color=col, ms=6)             # the intercept is -g(p)
-    ax2.plot(slope, -intercept, "o", color=col, ms=8)
-ax1.text(-2.4, 4.3, "$f(x) = x^2$", fontsize=13)
-ax2.text(-1.2, 3.4, "$g(p) = p^2/4$", color="black", fontsize=13)
-ax1.axvline(0, color=GRAY, lw=0.6); ax1.axhline(0, color=GRAY, lw=0.6)
-ax1.set(xlim=(-2.5, 2.5), ylim=(-4, 5), xlabel="$x$", ylabel="$f(x)$")
-ax2.axvline(0, color=GRAY, lw=0.6); ax2.axhline(0, color=GRAY, lw=0.6)
-ax2.set(xlim=(-4, 4), ylim=(-0.5, 4), xlabel="slope $p$", ylabel="$g(p)$")
-plt.show()
-```
-
-Fig. Left: the parabola $f(x) = x^2$ (black) and five of its tangents; squares mark where each tangent crosses the vertical axis. Right: one point per tangent, its slope against minus its intercept, with the same colors. The points fall on $g(p) = p^2/4$ (gray dashed).
-
-- **The tangents carry the whole curve.** Draw enough of them and their envelope is the parabola again: nothing is lost by switching to slopes.
-- **Minus the intercept is the transform.** In thermodynamics the slope of $E(S)$ is $T$ and the intercept of its tangent is $F$.
-
-Drag the red point along the curve, or press *sweep*; the right panel collects one point per tangent. The widget opens on $x^2/2$, which is its own transform. Then try $e^x$ and $x\ln x - x$, which are each other's transforms, and the photon gas of the Example below, where the slope is the temperature and the intercept is the Helmholtz free energy.
-
-```{anywidget} ../widgets/legendre_tangent.mjs
-{"fn": "quad"}
-```
-
-- **A steeper tangent touches further right.** Convexity keeps the map from slope to point one-to-one; on a curve with a dip, two points would share a slope.
-- **For the photon gas the intercept is negative and falls as $T^4$.** That is $F(T)$, and its slope gives the entropy, $S = -\partial F/\partial T$.
+In the four steps above the temperature entered as a slope, $T = (\partial E/\partial S)_{V,N}$. To find $F$ at a given $T$, look for the point on the curve $E(S)$ where the tangent has slope $T$. That is the point where the vertical gap between the curve and the straight line $E = TS$ is smallest.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -533,8 +469,84 @@ plt.show()
 
 Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. The tangent there (thin teal) cuts the vertical axis at the same value.
 
+- **The free energy is the smallest gap.** $F(T) = \min_S[E(S) - TS]$, and the formula $F = E - TS$ is this gap evaluated at the point that wins.
 - **Minimizing over $S$ is the bath's job.** At fixed $T$ the system exchanges energy with the bath until $E - TS$ is as small as it can be, which is the free energy minimum principle seen on one curve.
-- **Thermodynamics uses the minimum, mathematics the maximum.** $\max_S[TS - E] = -\min_S[E - TS]$: the same construction with the opposite sign.
+
+Each temperature picks out one tangent of $E(S)$, and $F(T)$ records where that tangent cuts the axis. The function $F(T)$ is therefore a list of the tangent lines of $E(S)$, one slope and one intercept each.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_legendre
+Tt = np.linspace(0, 2.1, 200)                            # the same E(S) = 2 + S^2/4: T = S/2, F = 2 - T^2
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.0), gridspec_kw={"wspace": 0.3})
+ax1.plot(Sg, Eg, color="k", lw=2.6)
+ax2.plot(Tt, 2 - Tt**2, color=GRAY, lw=1.6, ls="--")
+for St, col in zip([0.8, 2.0, 3.0, 3.8], [PURPLE, TEAL, ORANGE, CARDINAL]):
+    slope = St / 2                                       # T = dE/dS
+    intercept = 2 + 0.25 * St**2 - slope * St            # F = E - T S
+    ax1.plot(Sg, slope * Sg + intercept, color=col, lw=1.5)
+    ax1.plot(St, 2 + 0.25 * St**2, "o", color=col, ms=7)
+    ax1.plot(0, intercept, "s", color=col, ms=8, clip_on=False, zorder=5)
+    ax2.plot(slope, intercept, "s", color=col, ms=9)
+ax1.text(3.15, 5.9, "$E(S)$", fontsize=14)
+ax2.text(1.25, 1.2, "$F(T)$", fontsize=14)
+ax1.axhline(0, color=GRAY, lw=0.6); ax2.axhline(0, color=GRAY, lw=0.6)
+ax1.set(xlim=(0, 4.4), ylim=(-2.2, 6.6), xlabel="entropy $S$", ylabel="energy $E$")
+ax2.set(xlim=(0, 2.1), ylim=(-2.2, 2.4), xlabel="slope of the tangent, $T$", ylabel="its intercept, $F$")
+ax1.set_xticks([]); ax1.set_yticks([0]); ax2.set_xticks([]); ax2.set_yticks([0])
+plt.show()
+```
+
+Fig. Left: the same $E(S)$ as in the previous figure (black) and four of its tangents; squares mark where each tangent cuts the vertical axis. The teal one is the tangent of the previous figure. Right: one square per tangent, its intercept against its slope, in the same colors. The squares fall on $F(T)$ (gray dashed).
+
+- **The tangents carry the whole curve.** Draw enough of them and their envelope is $E(S)$ again: $E(S) = \max_T[\,F(T) + TS\,]$. Nothing is lost by switching from $S$ to $T$, so $F(T, V, N)$ is a fundamental equation as complete as $E(S, V, N)$.
+- **A convex $E$ gives a concave $F$.** $E(S)$ curves upward, so hotter tangents touch further right and cut the axis lower: $F$ falls with $T$ and curves downward. Its slope is $-S$ and its curvature is $-C_V/T$.
+
+The construction is not special to thermodynamics. For any convex function $f(x)$ the slope $p = f'(x)$ keeps increasing with $x$, so each slope belongs to exactly one point and the curve can be stored as its tangents.
+
+:::{important} **Legendre transform**
+
+$$
+g(p) = \max_x\big[\,p\,x - f(x)\,\big] = p\,x(p) - f\big(x(p)\big), \qquad f'\big(x(p)\big) = p
+$$
+
+- $g$ is convex too, and transforming it again returns $f$: $f(x) = \max_p[\,p\,x - g(p)\,]$. No information is lost.
+- The intercept of the tangent of slope $p$ is $f - p\,x = -g(p)$. At the touching point $f(x) + g(p) = p\,x$.
+- **Thermodynamics keeps the intercept itself.** With $f = E$, $x = S$ and $p = T$, the transform is $g = -F$: $-F(T) = \max_S[\,TS - E(S)\,]$, and $F = E - TS$ is the relation $f + g = p\,x$ at the touching point.
+:::
+
+:::{note} **Example: the transform of a parabola**
+
+Find the Legendre transform of $f(x) = x^2$ and check that transforming back returns $f$.
+
+**Solution.** $p = f'(x) = 2x$, so $x(p) = p/2$ and $g(p) = p\cdot p/2 - p^2/4 = p^2/4$. Back: $x = g'(p) = p/2$, so $p = 2x$ and $x\cdot 2x - (2x)^2/4 = x^2$.
+:::
+
+The definition can be used as it stands: for every slope $p$, take the largest value of $p\,x - f(x)$ over a grid of $x$. No derivative is needed.
+
+```{code-cell} python
+:tags: [hide-input]
+x = np.linspace(-3, 3, 601)
+f = x**2                                                      # a convex function
+
+p = np.linspace(-4, 4, 401)                                   # slopes
+g = np.max(p[:, None] * x[None, :] - f[None, :], axis=1)      # g(p) = max_x [p x - f(x)]
+f_back = np.max(x[:, None] * p[None, :] - g[None, :], axis=1) # transform once more
+
+inside = np.abs(x) <= 2                                       # where the slope 2x is on the p grid
+print(f"largest |g(p) - p^2/4|      = {np.abs(g - p**2 / 4).max():.1e}")
+print(f"largest |f_back(x) - f(x)|  = {np.abs(f_back - f)[inside].max():.1e}")
+```
+
+Drag the red point along the curve, or press *sweep*; the right panel collects one point per tangent. The widget opens on the photon gas, where the slope is the temperature and the intercept is the Helmholtz free energy. Then try $x^2/2$, which is its own transform, and $e^x$ and $x\ln x - x$, which are each other's transforms.
+
+```{anywidget} ../widgets/legendre_tangent.mjs
+{"fn": "photon"}
+```
+
+- **A steeper tangent touches further right.** Convexity keeps the map from slope to point one-to-one; on a curve with a dip, two points would share a slope.
+- **For the photon gas the intercept is negative and falls as $T^4$.** That is $F(T)$, and its slope gives the entropy, $S = -\partial F/\partial T$.
+- **Thermodynamics uses the minimum, mathematics the maximum.** $\max_S[TS - E] = -\min_S[E - TS]$: the same construction with the opposite sign, which is why the widget's right panel plots $g = -F$.
 
 :::{note} **Example: the photon gas**
 
