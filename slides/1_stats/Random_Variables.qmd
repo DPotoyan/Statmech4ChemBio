@@ -1,5 +1,5 @@
 ---
-title: "Random Variables"
+title: "Random Variables and Distributions"
 subtitle: "Chem 5630 · Lecture 1.2"
 author: "Davit Potoyan"
 format:
@@ -21,216 +21,264 @@ resources:
   - ../../1_stats/figs
 ---
 
-## What is a random variable?
+## One receptor, many numbers
 
-:::: {.columns}
-::: {.column width="48%"}
-![](../../1_stats/figs/RV.png){width="100%"}
-:::
-::: {.column width="52%"}
+![](../../1_stats/figs/rv_trace.png){.nostretch width="70%" fig-align="center"}
 
-- A function from outcomes to numbers: $X(\omega)$, $\ \omega\in\Omega$
-- Coin toss: $X(H) = +1$, $\ X(T) = -1$
-- **Discrete**: counts of photons, decays, steps to the right
-- **Continuous**: a position, a velocity, an energy
-- $X$ is the variable, $x$ is one value it takes
-:::
+- **Is the receptor bound right now?** Yes a quarter of the time
+- **How long does a ligand stay?** Some visits are too short to see, one lasts seconds
+- **How many of the 20 are bound?** The count wanders around 5. **How far?**
+
+## Predict: how long does a ligand stay?
+
+A bound ligand leaves at a rate of 1 per second, so it stays 1 s on average.
+
+**Which stay is the most likely: a very short one, about 1 s, or a long one?**
+
+:::: {.fragment}
+
+$$p(t) = k\,e^{-kt}$$
+
+- **The shortest.** The density is highest at $t = 0$
+- The mean of 1 s is held up by a few long stays: the spread is 1 s too
+
 ::::
 
-## From samples to a distribution
+## Random variables and their distributions
 
-![](../../1_stats/figs/rv_pdf_pmf.png){.nostretch width="78%" fig-align="center"}
+A **random variable**: a number attached to the outcome of a trial. Its **distribution**: how likely each value is
 
-- A **histogram** of samples estimates the density (PDF) or the mass function (PMF)
-- Too few bins hide the shape, too many show only noise
-
-## Expectation and variance
-
-::: {.keyeq}
-$$E[f(x)] = \int f(x)\,p(x)\,dx, \qquad E[x] = \mu$$
-
-$$V[x] = E\big[(x - \mu)^2\big] = E[x^2] - E[x]^2 = \sigma^2$$
-:::
-
-- $E[x]$ is exact, a property of $p(x)$. The **sample mean** only estimates it
-- $\sigma$ sets the size of the **fluctuations** about the mean
-
-## Three distributions to know
-
-| | $p$ | mean | variance | NumPy |
-|:--|:--|:--|:--|:--|
-| **Binomial** | $\dfrac{N!}{(N-n)!\,n!}\,p^n(1-p)^{N-n}$ | $Np$ | $Np(1-p)$ | `binomial(N, p)` |
-| **Gaussian** | $\dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-(x-\mu)^2/2\sigma^2}$ | $\mu$ | $\sigma^2$ | `normal(mu, sigma)` |
-| **Uniform** | $\dfrac{1}{b-a}$ on $[a, b]$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ | `uniform(a, b)` |
-
-- Standard versions: `randn()` is $N(0,1)$, `rand()` is $U(0,1)$
-
-## Shift and scale
-
-$$p(x)\,dx = p(y)\,dy \quad\Longrightarrow\quad p(y) = p(x)\left|\frac{dx}{dy}\right|$$
-
-- Adding a constant moves the mean: $E[X + a] = E[X] + a$
-- Multiplying stretches the spread: $V[aX] = a^2\,V[X]$
+| random variable | values | type |
+|:--|:--|:--|
+| state of one receptor | 0 (free), 1 (bound) | discrete |
+| number bound among $N$ | $0, 1, \dots, N$ | discrete |
+| time a ligand stays bound | $t \ge 0$ | continuous |
+| velocity of a molecule along $x$ | $-\infty < v_x < \infty$ | continuous |
 
 ::: {.keyeq}
-$$N(\mu, \sigma^2) = \mu + \sigma\,N(0,1), \qquad U(a, b) = a + (b - a)\,U(0,1)$$
+$$\sum_x P(x) = 1 \qquad \int p(x)\,dx = 1 \qquad P(a \le x \le b) = \int_a^b p(x)\,dx$$
 :::
 
-## Example: steps of ±1 from a uniform number
+## Heights and areas
+
+![](../../1_stats/figs/rv_pmf_pdf.png){.nostretch width="76%" fig-align="center"}
+
+- **Discrete: read the heights.** 5 of 20 receptors are bound 20% of the time
+- **Continuous: read the areas.** Only $p(t)\,dt$ is a probability
+- A density has units of $1/x$, and **it can be larger than 1**
+
+## Mean and variance
+
+::: {.keyeq}
+$$\langle f\rangle = \sum_x f(x)\,P(x) \;\;\text{or}\;\; \int f(x)\,p(x)\,dx \qquad \sigma^2 = \langle x^2\rangle - \langle x\rangle^2$$
+:::
+
+- $\langle x\rangle$: the **mean**, where the distribution is centered
+- $\sigma$: the **standard deviation**, the size of the fluctuations, in the units of $x$
+- Averaging is linear: $\;\langle a x + b\rangle = a\langle x\rangle + b$
+- Shifting leaves the spread alone, scaling scales it: the variance of $ax + b$ is $a^2\sigma^2$
+
+## Example: a two-state molecule
 
 ::: {.worked}
-You only have `u = np.random.rand()`. Build a random step $X = \pm 1$ with equal probabilities, and give its mean and variance.
+A receptor is bound, $x = 1$, with probability $p$ and free, $x = 0$, with probability $1 - p$. Find the mean and the variance of $x$.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$X = \begin{cases} +1, & u < \tfrac{1}{2}\\ -1, & u \geq \tfrac{1}{2}\end{cases} \qquad\text{in code: } \texttt{np.where(u < 0.5, 1, -1)}$$
-
-$$E[X] = \tfrac{1}{2}(+1) + \tfrac{1}{2}(-1) = 0, \qquad V[X] = E[X^2] - 0 = 1$$
+$$\langle x\rangle = 1\cdot p + 0\cdot(1 - p) = p, \qquad \langle x^2\rangle = p, \qquad \sigma^2 = p\,(1 - p)$$
 :::
 
-- Change the threshold $\tfrac{1}{2}$ to $f$ and the walk is biased
+- The mean of a 0-or-1 variable is the probability of the 1. Largest spread at $p = \tfrac{1}{2}$
 
 ::::
 
-## Adding two random variables
+## Two variables: covariance
 
-**Expectation** is linear, always
-
-$$E[X_1 + X_2] = E[X_1] + E[X_2]$$
-
-**Variance**: subtract the means, $Y_i = X_i - E[X_i]$, and square the sum
-
-$$V[X_1 + X_2] = E\big[(Y_1 + Y_2)^2\big] = E[Y_1^2] + E[Y_2^2] + 2\,E[Y_1Y_2]$$
+:::: {.columns}
+::: {.column width="50%"}
 
 ::: {.keyeq}
-$$V[X_1 + X_2] = V[X_1] + V[X_2] + 2\,\text{Cov}[X_1, X_2]$$
+$$\text{cov}(x, y) = \langle x y\rangle - \langle x\rangle\langle y\rangle$$
 :::
 
-## Covariance and correlation
+$$\sigma^2_{x+y} = \sigma_x^2 + \sigma_y^2 + 2\,\text{cov}(x, y)$$
 
-![](../../1_stats/figs/rv_correlation.png){.nostretch width="92%" fig-align="center"}
-
-$$\text{Cov}[X_1, X_2] = E\big[(X_1 - \mu_1)(X_2 - \mu_2)\big], \qquad \text{Corr} = \frac{\text{Cov}[X_1, X_2]}{\sigma_1\sigma_2}$$
-
-- **Independent** variables: covariance zero, so **variances add**
-
-## The sum of N independent variables
-
-$X_1, \dots, X_n$ independent, identically distributed, each with mean $\mu$ and variance $\sigma^2$
-
-$$S_n = \sum_{i=1}^n X_i, \qquad M_n = \frac{S_n}{n}$$
-
-- Means add. Cross terms vanish, $E[Y_iY_j] = 0$ for $i \neq j$, so variances add too
-
-::: {.keyeq}
-$$E[S_n] = n\mu, \qquad V[S_n] = n\sigma^2$$
+- **Means add, always**
+- **Variances add for independent variables**: $p(x, y) = p(x)\,p(y)$, zero covariance
 :::
+::: {.column width="50%"}
+![](../../1_stats/figs/rv_correlation.png){width="100%"}
 
-- The sum grows as $n$, its fluctuations only as $\sqrt{n}$
+$$\rho = \frac{\text{cov}(x, y)}{\sigma_x\sigma_y}$$
+:::
+::::
 
-## Predict: four times the data
+## Example: two sites on a dimer
 
-You average $n$ coin tosses, then repeat with $4n$ tosses.
-
-**The spread of the average becomes**
-
-- (a) a quarter as large
-- (b) half as large
-- (c) the same
+::: {.worked}
+Two sites, each occupied half of the time. Cooperative dimer: empty 40%, full 40%, one ligand 20%. Compare the variance of the number bound with that of independent sites.
+:::
 
 :::: {.fragment}
-**(b)**: $\ V[M_n] = \dfrac{1}{n^2}\,V[S_n] = \dfrac{\sigma^2}{n}$, so the standard deviation falls as $1/\sqrt{n}$. Four times the data buys a factor of two.
+
+::: {.soln}
+$$\begin{aligned}
+\text{independent:}\quad & \text{cov} = 0.25 - 0.25 = 0, && \sigma_n^2 = \tfrac{1}{4} + \tfrac{1}{4} = 0.5 \\
+\text{cooperative:}\quad & \text{cov} = 0.4 - 0.25 = 0.15, && \sigma_n^2 = 0.5 + 2(0.15) = 0.8
+\end{aligned}$$
+:::
+
+- Same average occupation. **Cooperativity shows up in the fluctuations**
+
 ::::
 
-## Law of large numbers
+## Binomial: how many of N
+
+:::: {.columns}
+::: {.column width="52%"}
+$N$ independent two-state units: means and variances add
 
 ::: {.keyeq}
-$$E[M_n] = \mu, \qquad V[M_n] = \frac{\sigma^2}{n} \;\to\; 0$$
+$$P(n) = \frac{N!}{n!\,(N - n)!}\,p^n(1 - p)^{N - n}$$
 :::
 
-- The sample mean is an **unbiased** estimate of $\mu$, and it sharpens as $1/\sqrt{n}$
-- Why macroscopic observables are stable: pressure and temperature are averages over $\sim 10^{23}$ terms
-- Why simulations work: an ensemble average is a sample mean
+$$\langle n\rangle = N p, \qquad \sigma_n^2 = N p\,(1 - p)$$
 
-## The law at work: coin tosses
+- Relative fluctuation $\propto 1/\sqrt{N}$
+- $p = \tfrac{1}{4}$: a cell with $10^4$ receptors, $2500 \pm 43$. A patch of 20, $5 \pm 1.9$
+:::
+::: {.column width="48%"}
+![](../../1_stats/figs/rv_binomial.png){width="100%"}
+:::
+::::
 
-![](../../1_stats/figs/rv_lln.png){.nostretch width="66%" fig-align="center"}
+## Poisson: counting rare events
 
-- Thirty runs, all funneled into the band $\mu \pm \sigma/\sqrt{n}$
-
-## Central limit theorem
-
-Not only the width of the sum is known. Its **shape** is too
+Many chances, each one rare: $N \to \infty$, $p \to 0$, with $\lambda = Np$ fixed
 
 ::: {.keyeq}
-$$X_1 + X_2 + \dots + X_n \;\longrightarrow\; N(n\mu,\; n\sigma^2)$$
-
-$$p(s) = \frac{1}{\sqrt{2\pi n\sigma^2}}\;e^{-(s - n\mu)^2/2n\sigma^2}$$
+$$P(n) = \frac{\lambda^n}{n!}\,e^{-\lambda}, \qquad \langle n\rangle = \lambda, \qquad \sigma_n^2 = \lambda$$
 :::
 
-- Whatever the distribution of the $X_i$, as long as $\mu$ and $\sigma^2$ are **finite**
-- Fails for heavy power-law tails (Cauchy, Lévy flights)
+- **The variance equals the mean**: the fingerprint of independent rare events
 
-## Means of uniform numbers
+![](../../1_stats/figs/rv_poisson.png){.nostretch width="52%" fig-align="center"}
 
-![](../../1_stats/figs/rv_clt_uniform.png){.nostretch width="100%" fig-align="center"}
+## Example: one nanomolar in a bacterium
 
-- Flat at $n = 1$, a triangle at $n = 2$, Gaussian to the eye by $n = 5$
-- Red: $N\!\left(\tfrac{1}{2}, \tfrac{1}{12n}\right)$, with no fitting
+::: {.worked}
+A transcription factor is at 1 nM in *E. coli*, volume 1 fL. How many molecules per cell? What fraction of the cells have none?
+:::
 
-## Live: sums of anything
+:::: {.fragment}
+
+::: {.soln}
+$$\lambda = cVN_A = 0.60 \qquad P(0) = e^{-0.6} = 0.55 \qquad P(1) = 0.6\,e^{-0.6} = 0.33$$
+:::
+
+- Less than one molecule per cell. "The concentration" describes the population, not a cell
+
+::::
+
+## Exponential: waiting for an event
+
+A ligand leaves with probability $k\,dt$ in every interval $dt$, whatever its history
+
+$$S(t + dt) = S(t)\,(1 - k\,dt) \quad\Longrightarrow\quad S(t) = e^{-kt}$$
+
+::: {.keyeq}
+$$p(t) = k\,e^{-kt}, \qquad \langle t\rangle = \frac{1}{k}, \qquad \sigma_t = \frac{1}{k}$$
+:::
+
+- $k$: the **rate**. $\;1/k$: the lifetime. Half-life $\;t_{1/2} = \ln 2/k$
+- **The spread equals the mean**
+- Counting in a window $T$ is Poisson, $\lambda = kT$. Waiting is exponential
+
+## A straight line on a log axis
+
+![](../../1_stats/figs/rv_exponential.png){.nostretch width="78%" fig-align="center"}
+
+- The most likely stay is the shortest one
+- Slope $-k$: how a rate constant is read from single-molecule data
+
+## Example: does a ligand age?
+
+::: {.worked}
+A ligand unbinds with $k = 0.5$ s$^{-1}$. It has already been bound for 6 s. What is the probability that it stays 6 s more?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$P(t > 12\,|\,t > 6) = \frac{S(12)}{S(6)} = \frac{e^{-6}}{e^{-3}} = e^{-3} = 0.05$$
+:::
+
+- The same as for a ligand that just arrived. **A constant rate has no memory**
+
+::::
+
+## Live: receptors binding a ligand
 
 ```{=html}
-<div id="cs-live" style="width: 1100px; margin: 0 auto;"></div>
+<div id="bt-live" style="width: 1100px; margin: 0 auto;"></div>
 <script type="module">
-  import widget from "../../widgets/clt_sums.mjs";
-  const opts = { fontSize: "19px", parent: "exponential", N: 1, note: false };
-  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("cs-live") });
+  import widget from "../../widgets/binding_trace.mjs";
+  const opts = { fontSize: "19px", p: 0.25, N: 20 };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bt-live") });
 </script>
 ```
 
-## Standardize: one curve for every sum
+## Gaussian: many small causes
+
+::: {.keyeq}
+$$p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\left[-\frac{(x - \mu)^2}{2\sigma^2}\right]$$
+:::
+
+![](../../1_stats/figs/rv_gaussian.png){.nostretch width="50%" fig-align="center"}
+
+- Sums of many small contributions (Lecture 1.3), and **quadratic energies**: $\;e^{-m v_x^2/2k_BT}$
+
+## Gaussian integrals
+
+::: {.keyeq}
+$$\int_{-\infty}^{\infty} e^{-a x^2}\,dx = \sqrt{\frac{\pi}{a}} \qquad \int_{-\infty}^{\infty} x^2 e^{-a x^2}\,dx = \frac{1}{2a}\sqrt{\frac{\pi}{a}} \qquad \langle x^2\rangle = \frac{1}{2a}$$
+:::
+
+- The first is the normalization. Differentiate it with respect to $a$ to get the second
+- Velocity: $a = m/2k_BT$, so $\;\langle v_x^2\rangle = k_BT/m$. N$_2$ at 298 K: $\sigma = 297$ m/s
+
+$$\left\langle \tfrac{1}{2} m v_x^2\right\rangle = \tfrac{1}{2} k_BT \qquad \text{whatever the mass}$$
+
+## Changing variables
 
 :::: {.columns}
-::: {.column width="50%"}
-![](../../1_stats/figs/rv_clt_standardized.png){width="100%"}
+::: {.column width="42%"}
+
+::: {.keyeq}
+$$p_Y(y) = p_X(x)\left|\frac{dx}{dy}\right|$$
 :::
-::: {.column width="50%"}
 
-$$Z = \frac{S_n - n\mu}{\sigma\sqrt{n}} \;\longrightarrow\; N(0, 1)$$
+- Same probability for the same interval: **equal areas**
+- $\varepsilon = \tfrac{1}{2} m v_x^2$:
 
-- Divide by $\sqrt{n}$: the Gaussian shape survives (**CLT**)
-- Divide by $n$: the width goes to zero (**LLN**)
-- Here: 10,000 sums of 1,000 coin tosses
+$$p(\varepsilon) = \frac{e^{-\varepsilon/k_BT}}{\sqrt{\pi k_BT\,\varepsilon}}$$
+:::
+::: {.column width="58%"}
+![](../../1_stats/figs/rv_change.png){width="100%"}
 :::
 ::::
 
-## Example: a biased random walk
+## Summary
 
-::: {.worked}
-A walker steps $+1$ with probability $f$ and $-1$ with probability $1 - f$. Where is it after $N$ steps, and how uncertain is that?
-:::
-
-:::: {.fragment}
-
-::: {.soln}
-$$E[X_1] = f - (1 - f) = 2f - 1, \qquad V[X_1] = 1 - (2f - 1)^2 = 4f(1 - f)$$
-
-$$E[x] = N(2f - 1), \qquad V[x] = 4Nf(1 - f)$$
-:::
-
-- Drift grows as $N$, spread as $\sqrt{N}$: for large $N$ the drift always wins
-
-::::
-
-## A random walk is a sum
-
-![](../../1_stats/figs/rv_rw_snapshots.png){.nostretch width="80%" fig-align="center"}
-
-- Position after $n$ steps $= X_1 + \dots + X_n$, so it spreads as $N(0, n)$: the seed of **diffusion**
-
-# Takeaway {.center}
-
-> A random variable is known through its samples: histograms estimate its distribution, sample means its expectation. Means always add; variances add when the variables are independent. So a sum of $n$ independent terms has mean $n\mu$ and standard deviation $\sigma\sqrt{n}$, and an average has standard deviation $\sigma/\sqrt{n}$: the law of large numbers. The central limit theorem adds the shape: the sum is Gaussian, whatever the terms were, provided their variance is finite. A random walk is exactly such a sum, which is why it spreads as $\sqrt{n}$.
+| idea | key equation | what it says |
+|:------------------|:------------------------------|:------------------------------------------|
+| mean and variance | $\sigma^2 = \langle x^2\rangle - \langle x\rangle^2$ | center and scatter of a distribution |
+| variance of a sum | $\sigma^2_{x+y} = \sigma_x^2 + \sigma_y^2 + 2\,\text{cov}(x, y)$ | variances add for independent variables |
+| binomial | $P(n) = \binom{N}{n}\,p^n(1 - p)^{N - n}$ | $n$ of $N$: mean $Np$, variance $Np(1 - p)$ |
+| Poisson | $P(n) = \lambda^n e^{-\lambda}/n!$ | rare events: variance equals mean |
+| exponential | $p(t) = k\,e^{-kt}$ | waiting: mean and spread $1/k$, no memory |
+| Gaussian | $p(x) \propto e^{-(x - \mu)^2/2\sigma^2}$ | many small causes; quadratic energy |
+| Gaussian integral | $\int e^{-ax^2}dx = \sqrt{\pi/a}$ | normalization; $\langle x^2\rangle = 1/2a$ |
+| change of variables | $p_Y(y) = p_X(x)\,\vert dx/dy\vert$ | equal probability for the same interval |
