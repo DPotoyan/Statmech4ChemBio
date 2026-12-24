@@ -476,7 +476,39 @@ $$
 
 #### Minimum free energy at fixed T and p
 
-In the laboratory a flask is usually open to the atmosphere: the pressure is fixed, and the system does work $-p\,\Delta V$ on the atmosphere whenever its volume changes. Split the work into that and everything else, $W = -p\,\Delta V + W_{other}$, and the reversible work theorem gives $W_{other} \geq \Delta F + p\,\Delta V$.
+In the laboratory a flask is usually open to the atmosphere. The atmosphere holds the pressure fixed, and it takes part in every change of volume, so not all of the work in the reversible work theorem is ours to use.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_gibbs_work
+fig, ax = plt.subplots(figsize=(4.6, 4.6))
+ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis("off")
+ax.add_patch(plt.Rectangle((0.6, 0.6), 6.8, 5.6, fc=ORANGE, ec="none", alpha=0.16))              # bath
+ax.text(4.0, 1.05, "bath at $T$", color="black", fontsize=12.5, ha="center")
+ax.add_patch(plt.Rectangle((2.0, 1.8), 4.0, 3.6, fc=TEAL, ec="none", alpha=0.2))                 # system
+ax.plot([2.0, 2.0, 6.0, 6.0], [7.4, 1.8, 1.8, 7.4], color="k", lw=2.4)                           # cylinder walls
+ax.add_patch(plt.Rectangle((2.05, 5.4), 3.9, 0.45, fc="k", ec="none"))                           # piston
+ax.text(4.0, 3.6, "system", color="black", fontsize=13.5, ha="center", va="center")
+for x in (2.8, 4.0, 5.2):                                                                        # the atmosphere pushes down
+    ax.annotate("", xy=(x, 5.95), xytext=(x, 7.5), arrowprops=dict(arrowstyle="-|>", color=PURPLE, lw=2.2, mutation_scale=16))
+ax.text(4.0, 8.35, "atmosphere, pressure $p$\nwork on the system:  $-p\\,\\Delta V$", color=PURPLE, fontsize=12.5, ha="center", va="center")
+ax.annotate("", xy=(6.1, 3.6), xytext=(8.6, 3.6), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2.6, mutation_scale=18))
+ax.text(8.55, 4.75, "$W_{other}$", color=CARDINAL, fontsize=15, ha="center")
+ax.text(8.55, 2.3, "electrical,\nmechanical,\nosmotic", color=CARDINAL, fontsize=11.5, ha="center", va="center")
+plt.show()
+```
+
+Fig. A system in a bath (orange) and open to the atmosphere. Work reaches it in two ways. The atmosphere (purple) presses on it with the constant pressure $p$ and does the work $-p\,\Delta V$ whenever the volume changes. Everything else (red), such as electrical work from a battery, mechanical work from a motor or osmotic work across a membrane, is $W_{other}$.
+
+1. **Two kinds of work.** The total work on the system is $W = -p\,\Delta V + W_{other}$. The first term is not optional: an expanding system must push the atmosphere back, and a contracting one is pushed in.
+2. **Reversible work theorem.** The total work obeys $W \geq \Delta F$, so $-p\,\Delta V + W_{other} \geq \Delta F$.
+3. **Move the atmosphere's share to the other side.** The pressure is constant, so $p\,\Delta V = \Delta(pV)$ and
+
+$$
+W_{other} \;\geq\; \Delta F + p\,\Delta V = \Delta(F + pV)
+$$
+
+The work that is ours to supply or collect is bounded by the change of a new state function, $G = F + pV = E - TS + pV$.
 
 :::{important} **Gibbs free energy and useful work**
 
