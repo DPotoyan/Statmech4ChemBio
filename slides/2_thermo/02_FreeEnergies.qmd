@@ -78,20 +78,33 @@ $$X^{eq} = 0.648 \;\Rightarrow\; E_A = 51.8\ \text{J}$$
 ## Entropy maximization
 
 :::: {.columns}
-::: {.column width="43%"}
-![](../../2_thermo/figs/fe_mixing.png){width="100%"}
-:::
-::: {.column width="57%"}
+::: {.column width="42%"}
 
-A **constraint** holds an internal variable $\xi$ fixed. Release it: $\xi$ moves until $S$ can grow no more
+```{=html}
+<div id="mx-live"></div>
+<script type="module">
+  import widget from "../../widgets/mixing.mjs";
+  const opts = { fontSize: "17px", compact: true };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("mx-live") });
+</script>
+```
+
+:::
+::: {.column style="width: 58%; font-size: 0.93em;"}
+
+Remove the **constraint**: each gas fills all of $V$
+
+$$\Delta S = N_Ak_B\ln\frac{V}{V_A} + N_Bk_B\ln\frac{V}{V_B}$$
+
+Same $T$ and $p$: $\;V_A/V = N_A/N = x_A$
+
+$$\Delta S = -Nk_B\,(x_A\ln x_A + x_B\ln x_B) \;>\; 0$$
 
 ::: {.keyeq}
 $$\xi^{eq} = \arg\max_{\xi}\; S(E, \mathbf{X}; \xi)$$
 :::
 
-- Two gases: the partition holds $\xi = 0$; opened, $\xi^{eq} = 1/2$ and $\Delta S = 2Nk_B\ln 2$
-- First slide: the insulating wall held $\xi = E_A$
-- Also: a volume, the extent of a reaction
+- Equal halves: $\xi^{eq} = \tfrac{1}{2}$, $\Delta S = Nk_B\ln 2$
 :::
 ::::
 
@@ -175,7 +188,7 @@ Stretch a chain in a bath, slowly or all at once. **Which costs more work?**
 ```
 
 :::::
-::::: {.column width="55%" style="font-size: 0.93em;"}
+::::: {.column style="width: 55%; font-size: 0.93em;"}
 
 ::: {.fragment}
 **1. Same two states**: $\;Q + W = Q_{rev} + W_{rev}$

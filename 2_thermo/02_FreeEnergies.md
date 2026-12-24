@@ -182,7 +182,7 @@ $$
 - The maximum principle is the macroscopic shadow of MaxEnt (Lecture 1.5): the equilibrium state is the one with the most microstates.
 :::
 
-The idea of a constraint is easiest to see when the thing held back is matter. A box has two equal halves separated by a partition, with $N$ molecules of gas A on the left and $N$ molecules of gas B on the right, at the same temperature and pressure. The partition is the constraint. The internal variable it holds fixed is the fraction $\xi$ of the A molecules that are on the right; by symmetry the same fraction of the B molecules is on the left.
+The idea of a constraint is easiest to see when the thing held back is matter. A box is divided by a partition, with gas A on the left and gas B on the right, at the same temperature and pressure. The partition is the constraint. The internal variable it holds fixed is the fraction $\xi$ of the molecules that have crossed to the other side.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -201,13 +201,13 @@ for j, (frac, title) in enumerate([(0.0, r"partition closed: $\xi = 0$"), (0.5, 
     ax.set_title(title, fontsize=12.5)
 ax = fig.add_subplot(gs[1, :])
 xi = np.linspace(1e-4, 1 - 1e-4, 400)
-Smix = -2 * (xi * np.log(xi) + (1 - xi) * np.log(1 - xi))             # (S - S_0) / N k_B
+Smix = -(xi * np.log(xi) + (1 - xi) * np.log(1 - xi))                 # (S - S_0) / N k_B
 ax.plot(xi, Smix, color=TEAL, lw=2.8)
 ax.plot(0, 0, "o", ms=10, mfc="white", mec="k", mew=2, clip_on=False, zorder=5)
-ax.plot(0.5, 2 * np.log(2), "o", color=CARDINAL, ms=10, zorder=5)
-ax.annotate("", xy=(0.4, 1.12), xytext=(0.07, 0.32), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16, connectionstyle="arc3,rad=-0.25"))
-ax.set_xlim(0, 1); ax.set_ylim(0, 1.75); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", "1/2", "1"]); ax.set_yticks([])
-ax.set_xlabel(r"fraction of A on the right, $\xi$"); ax.set_ylabel("entropy $S(\\xi)$")
+ax.plot(0.5, np.log(2), "o", color=CARDINAL, ms=10, zorder=5)
+ax.annotate("", xy=(0.4, 0.56), xytext=(0.07, 0.16), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16, connectionstyle="arc3,rad=-0.25"))
+ax.set_xlim(0, 1); ax.set_ylim(0, 0.875); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", "1/2", "1"]); ax.set_yticks([])
+ax.set_xlabel(r"fraction that has crossed, $\xi$"); ax.set_ylabel("entropy $S(\\xi)$")
 fig.legend(handles=[Line2D([], [], color=PURPLE, marker="o", ls="", ms=6, label="gas A"), Line2D([], [], color=ORANGE, marker="o", ls="", ms=6, label="gas B"),
                     Line2D([], [], color="k", marker="o", mfc="white", mew=2, ms=8, ls="", label="held by the partition"),
                     Line2D([], [], color=CARDINAL, marker="o", ms=9, ls="", label="equilibrium")],
@@ -219,16 +219,39 @@ Fig. A constraint and its release. Top: gas A (purple) and gas B (orange) kept a
 
 :::{note} **Example: two gases mix**
 
-A box of volume $V$ holds $N$ molecules of ideal gas A in its left half and $N$ molecules of ideal gas B in its right half, at the same temperature. The partition is opened. Find the equilibrium value of the fraction $\xi$ of A on the right, and the entropy gained.
+$N_A$ molecules of ideal gas A in a volume $V_A$ and $N_B$ molecules of ideal gas B in a volume $V_B$ are at the same temperature and pressure, on the two sides of a partition in an insulated box. The partition is opened. Find the entropy gained, and the equilibrium value of $\xi$ when the two sides are equal.
 
-**Solution.** At fixed temperature, $n$ molecules of an ideal gas in a volume $v$ have $S = nk_B\ln(v/n)$ plus terms that do not depend on $v$ (Lecture 2.1). Gas A has $N(1 - \xi)$ molecules on the left and $N\xi$ on the right, each group in a volume $V/2$, and gas B is its mirror image:
+**Solution.** The molecules of an ideal gas do not interact, so each gas expands into the whole volume $V = V_A + V_B$ as if the other were not there. No work is done and no heat flows, so the energy and the temperature stay the same. This is the free expansion of Lecture 2.1, where $\Delta S = Nk_B\ln(V_2/V_1)$, once for each gas:
 
 $$
-S(\xi) = S_0 - 2Nk_B\big[\,\xi\ln\xi + (1 - \xi)\ln(1 - \xi)\,\big]
+\Delta S = N_Ak_B\ln\frac{V}{V_A} + N_Bk_B\ln\frac{V}{V_B}
 $$
 
-Setting $dS/d\xi = 0$ gives $\ln\frac{1 - \xi}{\xi} = 0$, so $\xi^{eq} = 1/2$: each gas spreads evenly over the box, and $\Delta S = S(1/2) - S(0) = 2Nk_B\ln 2$. Each gas has doubled its volume, the free expansion of Lecture 2.1 done twice. No energy changed hands. The mixing is driven by entropy alone.
+At equal $T$ and $p$ the volumes are in the ratio of the amounts, $V_A/V = N_A/N = x_A$ with $N = N_A + N_B$, and the same for B:
+
+$$
+\Delta S = -Nk_B\,(x_A\ln x_A + x_B\ln x_B) > 0
+$$
+
+For equal sides $x_A = x_B = 1/2$ and $\Delta S = Nk_B\ln 2$. The same formula gives the entropy of every state on the way. When a fraction $\xi$ of the molecules has crossed, each half holds a mixture with mole fractions $\xi$ and $1 - \xi$, so
+
+$$
+S(\xi) = S(0) - Nk_B\big[\,\xi\ln\xi + (1 - \xi)\ln(1 - \xi)\,\big]
+$$
+
+This is the curve in the figure. Its maximum is at $\xi^{eq} = 1/2$, where each gas is spread evenly over the box. No energy changed hands. The mixing is driven by entropy alone.
 :::
+
+The box below runs the same experiment. Open the partition and watch the dot climb the entropy curve, then close it again while the gases are still mixing.
+
+```{anywidget} ../widgets/mixing.mjs
+{}
+```
+
+- **Closed, the partition holds $\xi$ fixed.** The molecules keep moving, but none can cross, so the box stays at one point of the curve.
+- **Open, $\xi$ climbs to $1/2$ and stays near it.** Nothing pushes the molecules across. There are simply far more ways to have them spread over the whole box, and $\Delta S$ rises to $Nk_B\ln 2$.
+- **With 80 molecules of each gas the dot still wanders about the maximum.** The fluctuations of $\xi$ shrink as $1/\sqrt{N}$ (Lecture 1.1), and for a mole of gas the maximum is the only value ever seen.
+- **Closing the partition again does not unmix the gases.** It only sets a new constraint, at the value $\xi$ has at that moment.
 
 #### Equilibrium conditions
 
