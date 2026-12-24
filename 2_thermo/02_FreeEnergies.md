@@ -373,6 +373,45 @@ The widget stretches the same chain live. Pull it slowly, faster and suddenly, a
 
 If the volume is fixed and nothing else does work on the system, $W = 0$, and the theorem becomes $\Delta F \leq 0$. Releasing an internal constraint at fixed $T$ and $V$ can only lower $F$.
 
+This is the entropy maximum in different clothes. With no work the heat is $Q = \Delta E$, the bath's entropy changes by $-\Delta E/T$, and
+
+$$
+\Delta S_{total} = \Delta S - \frac{\Delta E}{T} = -\frac{\Delta F}{T}
+$$
+
+A concrete case shows the two pictures side by side. Take $N$ molecules in a bath, each either in a low state or in a high state that costs an energy $\varepsilon = k_BT$, and let the internal variable $\xi$ be the fraction in the high state.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_smax_fmin
+xi = np.linspace(0.004, 0.996, 400)                    # fraction of molecules in the high state
+eps = 1.0                                              # its energy, in units of k_B T
+S_sys = -(xi * np.log(xi) + (1 - xi) * np.log(1 - xi)) # entropy of the system, per N k_B
+S_bath = -eps * xi                                     # the bath pays the energy: -E/T, per N k_B
+F_sys = eps * xi - S_sys                               # F = E - T S of the system, per N k_B T
+xi_eq = 1 / (1 + np.exp(eps))
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(5.6, 5.6), sharex=True, gridspec_kw={"hspace": 0.42})
+ax1.plot(xi, S_sys, color=PURPLE, lw=1.8, label="system, $S$")
+ax1.plot(xi, S_bath, color=ORANGE, lw=1.8, label="bath, $-E/T$")
+ax1.plot(xi, S_sys + S_bath, color=TEAL, lw=3, label="total")
+ax1.plot(xi_eq, np.log(1 + np.exp(-eps)), "o", color=CARDINAL, ms=9, zorder=5)
+ax2.plot(xi, F_sys, color="k", lw=3, label="system alone, $F = E - TS$")
+ax2.plot(xi_eq, -np.log(1 + np.exp(-eps)), "o", color=CARDINAL, ms=9, zorder=5)
+for ax in (ax1, ax2):
+    ax.axvline(xi_eq, color=CARDINAL, lw=1.4, ls="--"); ax.axhline(0, color=GRAY, lw=0.6)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=11.5, columnspacing=1.4, handlelength=1.6)
+    ax.set_yticks([])
+ax1.set_ylabel("entropy"); ax2.set_ylabel("free energy")
+ax2.set_xlim(0, 1); ax2.set_xticks([0, xi_eq, 1]); ax2.set_xticklabels(["0", r"$\xi^{eq}$", "1"])
+ax2.set_xlabel(r"internal variable $\xi$")
+plt.show()
+```
+
+Fig. One internal variable, two ways of finding its equilibrium value. Top: the entropy of the system (purple) rises as molecules are excited, the entropy of the bath (orange) falls because the bath pays the energy, and their sum (teal) has a maximum. Bottom: the free energy of the system alone (black). Its minimum sits at the same $\xi^{eq}$ (red dashed), because $F = -T S_{total}$ up to a constant.
+
+- **The system alone would choose $\xi = 1/2$, the bath $\xi = 0$.** The total entropy peaks at the compromise, as it did for the two systems that shared 80 J at the start of the lecture.
+- **$F$ keeps the bath's books for it.** The term $E$ in $F = E - TS$ is the bath's entropy, $-E/T$, multiplied by $-T$. Minimizing $F$ of the system is maximizing the entropy of system plus bath, and the bath no longer has to be drawn.
+
 :::{important} **Free energy minimization at fixed T and V**
 
 $$
