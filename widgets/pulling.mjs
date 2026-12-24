@@ -16,7 +16,8 @@
 // sentences in the picture; and on the right the one place to read: a one-sentence caption and a table of numbers.
 //
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
-// Model keys, optional: fontSize (CSS size).
+// Model keys, optional: fontSize (CSS size); compact (true puts the numbers in a short table under the picture and
+// leaves out the caption, for a slide where the widget shares the space with a derivation).
 
 const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -77,6 +78,10 @@ const CSS = `
 .pl-table .pl-heat { color: var(--pl-orange); }
 .pl-table .pl-rule { grid-column: 1 / -1; border-top: 1.5px solid var(--pl-rule); margin: 0.22em 0; }
 .pl-table .pl-foot { grid-column: 1 / -1; color: var(--pl-teal); font-weight: 600; }
+.pl-compact { padding: 0.55em 0.8em; margin: 0; }
+.pl-compact .pl-body { display: block; }
+.pl-compact .pl-caption { display: none; }
+.pl-compact .pl-table { grid-template-columns: auto 1fr 1fr 1fr; row-gap: 0.05em; margin-top: 0.2em; }
 `;
 
 function svg(tag, attrs, parent) {
@@ -100,6 +105,8 @@ function render({ model, el }) {
   const root = html("div", "pl-root", el);
   root.setAttribute("data-prevent-swipe", "");
   root.style.fontSize = get("fontSize", "15px");
+  const compact = get("compact", false) === true;
+  if (compact) root.classList.add("pl-compact");
 
   // state: the protocol shown, the run under way, the trace of (l, f) drawn so far, and the finished results
   let shown = null, run = null, trace = [[L1, K * L1]], lNow = L1, fNow = K * L1, wNow = 0;
@@ -160,11 +167,20 @@ function render({ model, el }) {
   const panel = html("div", "pl-panel", body);
   const caption = html("div", "pl-caption", panel);
   const table = html("div", "pl-table", panel), cells = {};
-  html("div", null, table); html("div", "pl-head", table, "work"); html("div", "pl-head pl-heat", table, "heat");
-  html("div", "pl-rule", table);
-  for (const key in PROTOCOLS) {
-    html("div", null, table, PROTOCOLS[key].label);
-    cells[key] = [html("div", "pl-num", table), html("div", "pl-num pl-heat", table)];
+  if (compact) {                                                         // one column per pull, rows work and heat
+    html("div", null, table);
+    for (const key in PROTOCOLS) { html("div", "pl-head", table, PROTOCOLS[key].label); cells[key] = []; }
+    html("div", null, table, "work");
+    for (const key in PROTOCOLS) cells[key][0] = html("div", "pl-num", table);
+    html("div", "pl-heat", table, "heat");
+    for (const key in PROTOCOLS) cells[key][1] = html("div", "pl-num pl-heat", table);
+  } else {                                                               // one row per pull, columns work and heat
+    html("div", null, table); html("div", "pl-head", table, "work"); html("div", "pl-head pl-heat", table, "heat");
+    html("div", "pl-rule", table);
+    for (const key in PROTOCOLS) {
+      html("div", null, table, PROTOCOLS[key].label);
+      cells[key] = [html("div", "pl-num", table), html("div", "pl-num pl-heat", table)];
+    }
   }
   html("div", "pl-rule", table);
   html("div", "pl-foot", table).innerHTML = `stored every time: ΔF = ${DF.toFixed(2)} pN nm`;
