@@ -1,6 +1,6 @@
 ---
 title: "Entropy and Information"
-subtitle: "Chem 5630 · Lecture 1.5"
+subtitle: "Chem 5630 · Lecture 1.4"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -21,210 +21,211 @@ resources:
   - ../../1_stats/figs
 ---
 
-## Which sequence is more surprising?
+## How much do you learn from an observation?
 
-$$HHHHHHHH \qquad\qquad HTHTTHHT$$
+- **A base in a genome is read: G.** Four equally likely bases, two yes/no questions
+- **A position that is G in 97% of all relatives is read: G.** Expected. Almost nothing learned
+- **A gas is found evenly spread over its box.** No surprise. All atoms on the left: astonishing
 
-- A fair coin gives **each** of them with the same probability, $2^{-N}$
-- So why does one feel shocking and the other boring?
+The less probable the outcome, the more is learned from it
 
-::: {.fragment}
-- We read the **macrostate**: "all heads" has one microstate, "about half heads" has many
-- Rare macrostate, big surprise: **surprise is information**
-:::
+- **How is information measured**, and what is its average?
+- **Why is that average the entropy of thermodynamics?**
+- **Which probabilities to assign** when only an average is known?
 
-## Information must add up
+## Surprise
 
-Draw a card. $\;E_1$: a heart, $P = \tfrac{1}{4}$. $\quad E_2$: a Queen, $P = \tfrac{1}{13}$. $\quad$ Both: $P = \tfrac{1}{52}$
-
-- Learning both should give $I(E_1 \text{ and } E_2) = I(E_1) + I(E_2)$
-- Probabilities multiply, information adds: only a **logarithm** does that
+Information from an event of probability $p$: zero if certain, larger if rarer, **additive for independent events**
 
 ::: {.keyeq}
-$$I_i = -\log_2 p_i$$
+$$s(p) = -\ln p = \ln\frac{1}{p} \qquad\qquad s(p_1 p_2) = s(p_1) + s(p_2)$$
 :::
 
-- The minus sign makes it positive. Base 2 measures it in **bits**
-
-## One bit, one yes/no question
-
-$$I(X = 0) = I(X = 1) = -\log_2 \tfrac{1}{2} = 1 \text{ bit}$$
-
-- A symmetric random walk is a string of left/right answers
-
-$$(x_0, x_1, \dots, x_N) = 10111101001010100100$$
-
-- Decoding an $N$-step trajectory takes $N$ bits
-- Driving directions: one bit per turn
+- Natural logarithm: **nats**. Base 2: **bits**, one yes/no question each. Times $k_B$: J/K
+- One of 4 bases: 2 bits. One of 20 amino acids: 4.3 bits
+- All $N$ atoms in the left half: $p = 2^{-N}$, a surprise of **$N$ bits**
 
 ## Shannon entropy: the average surprise
 
 ::: {.keyeq}
-$$S = -\sum_i p_i \log_2 p_i = \big\langle -\log_2 p \big\rangle$$
+$$S = -\sum_i p_i \ln p_i$$
 :::
 
-- A property of the **whole distribution**, not of one outcome
-- $H$ with $\log_2$: bits. $\ S$ with $\ln$: units of $k_B$
-- Von Neumann to Shannon: call it entropy, since "no one knows what entropy really is, so in a debate you will always have the advantage"
+![](../../1_stats/figs/ent_binary.png){.nostretch width="52%" fig-align="center"}
 
-## Entropy of a coin
+- The information **missing** before the outcome is known. Zero if certain, $\ln W$ if all equal
 
-![](../../1_stats/figs/ent_binary.png){.nostretch width="78%" fig-align="center"}
-
-- Largest for the fair coin: one full bit per flip
-- A predictable coin tells you almost nothing: 0.08 bits at $p = 0.99$
-
-## Example: two kittens
+## Example: a conserved position
 
 ::: {.worked}
-There are two kittens. We are told that at least one of them is a male. How much information is in this message?
+A position of a DNA binding site is G in 91% of the known sites and A, C or T in 3% each. Find its entropy and its information content.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$E_1 = \{mm, mf, fm, ff\} \qquad\longrightarrow\qquad E_2 = \{mm, mf, fm\}$$
-
-$$H(E_1) - H(E_2) = \log_2 4 - \log_2 3 = 0.41 \text{ bits}$$
+$$S = -0.91\log_2 0.91 - 3\,(0.03\log_2 0.03) = 0.58\ \text{bits} \quad\;\; 2 - 0.58 = 1.42\ \text{bits}$$
 :::
 
-- Less than one bit: the message rules out only one of four possibilities
+- 1.42 bits: the height of the letter stack in a sequence logo
 
 ::::
 
-## A fraction of a bit?
-
-- 1000 balls: 999 blue, 1 red. Where is the red one?
-- $S = \log_2 1000 = 9.97$ bits in total, **0.01 bit per ball**
-- Ask "is it in this half?": one question rules out 500 balls at once
-- Clever questions beat asking about every ball in turn
-- English: $\log_2 27 = 4.75$ bits per symbol if all were equally likely, about **1.3** in real text
-
 ## Equal microstates: Boltzmann
 
-All $\Omega$ microstates equally likely, $p_i = 1/\Omega$:
+$W$ microstates, each with $p_i = 1/W$: every term of the sum is the same, $\;S = \ln W$
 
 ::: {.keyeq}
-$$S = -\sum_i \frac{1}{\Omega}\log\frac{1}{\Omega} = k_B \log \Omega$$
+$$S = k_B \ln W$$
 :::
 
-A macrostate $A$ with $\Omega(A)$ microstates:
+- $k_B = 1.381\times 10^{-23}$ J/K converts nats to J/K. Per mole, $N_A k_B = R$
+- $S/(k_B\ln 2)$: yes/no questions needed to find the microstate
+- Independent systems: $W = W_1 W_2$, so **entropies add**
+- Unequal microstates: $\;S = -k_B\sum_i p_i\ln p_i$ (Module 3)
 
-$$P(A) = \frac{\Omega(A)}{\Omega} \qquad\Longrightarrow\qquad P(A) \sim e^{S(A)}$$
+## Example: one bit per molecule
 
-- The entropy of a macrostate says **how probable** it is: large deviations again
-
-## A gas finds its largest macrostate
-
-![](../../1_stats/figs/ent_gas.png){.nostretch width="57%" fig-align="center"}
-
-- 400 particles start on the left. Nothing pushes them to spread
-- $n_L \approx N/2$ simply has overwhelmingly more microstates
-
-## Is information physical?
-
-:::: {.columns}
-::: {.column width="40%"}
-![](../../1_stats/figs/max-dem.png){width="100%"}
+::: {.worked}
+A gas of $N$ atoms expands freely from $V$ to $2V$. By how much does its entropy rise? Evaluate for one mole.
 :::
-::: {.column width="60%"}
 
-- **Maxwell's demon** sorts fast and slow molecules through a door
-- Hot gets hotter, cold gets colder, with no work done?
-- Gathering and erasing the information has a thermodynamic cost
-- **Lowering entropy takes work**: information is physical
+:::: {.fragment}
+
+::: {.soln}
+$$W \to 2^N W \qquad \Delta S = N k_B\ln 2 \qquad \text{one mole: } R\ln 2 = 5.76\ \text{J/K}$$
 :::
+
+- The value Lecture 2.1 gets from heat and temperature. One more yes/no question per atom: left or right?
+
+::::
+
+## The entropy of a macrostate
+
+$N$ two-state units, a fraction $f$ in the first state: $\;W = N!/[n!\,(N - n)!]$, $\;n = fN$. Stirling:
+
+::: {.keyeq}
+$$W(f) \approx e^{N s(f)}, \qquad s(f) = -f\ln f - (1 - f)\ln(1 - f)$$
+:::
+
+- $s(f)$: the Shannon entropy of one unit. $S(f) = N k_B\,s(f)$
+- Equally likely microstates: $\;P(f) = W(f)/2^N \approx e^{-N[\ln 2 - s(f)]}$
+- **The rate function of Lecture 1.3 is the entropy the macrostate lacks**
+- The most probable macrostate has the largest entropy
+
+## Predict: where does the entropy go?
+
+400 atoms start in the left fifth of a box. The macrostate is $n_L$, the number in the left half.
+
+**Sketch the entropy $\ln W(n_L)$ against time. Does it ever come back down?**
+
+:::: {.fragment}
+
+![](../../1_stats/figs/ent_gas.png){.nostretch width="62%" fig-align="center"}
+
+- It rises and stays. The return is allowed, with probability $5^{-400}$
+
 ::::
 
 ## The maximum entropy principle
 
-We know a few averages. Which distribution claims **nothing more**?
+Only an average $\langle x\rangle$ is known. Many distributions have it. **Take the one with the largest entropy**: any other claims knowledge that nobody has
 
-- Maximize $S = -\sum_k p_k \log p_k$
-- subject to what we know:
-
-$$\sum_k p_k = 1, \qquad \sum_k p_k\,x_k = \langle x\rangle, \qquad \dots$$
-
-- No constraints at all: the flat distribution, $p_k = 1/\Omega$
-
-## MaxEnt always gives an exponential
-
-**1. Lagrangian**: one multiplier per constraint
-
-$$J[p] = -\sum_k p_k\log p_k - \lambda_0\Big(\sum_k p_k - 1\Big) - \lambda_1\Big(\sum_k p_k x_k - \langle x\rangle\Big)$$
-
-**2. Stationary**: $\;\partial J/\partial p_k = -(1 + \log p_k) - \lambda_0 - \lambda_1 x_k = 0$
+$$\frac{\partial}{\partial p_k}\Big[-\sum_j p_j\ln p_j - \alpha\Big(\sum_j p_j - 1\Big) - \lambda\Big(\sum_j p_j x_j - \langle x\rangle\Big)\Big] = 0$$
 
 ::: {.keyeq}
-$$p_k = \frac{e^{-\lambda_1 x_k}}{Z}, \qquad Z = \sum_k e^{-\lambda_1 x_k}$$
+$$p_k = \frac{e^{-\lambda x_k}}{Z}, \qquad Z = \sum_k e^{-\lambda x_k}, \qquad \langle x\rangle = -\frac{\partial\ln Z}{\partial\lambda}$$
 :::
 
-**3. Solve** for $\lambda_1$ from the constraint $\sum_k p_k x_k = \langle x\rangle$
+- A known average **always gives an exponential**. $Z$ is the **partition function**
 
-## Predict: a die that averages 5.5
+## Example: a die that averages 4.5
 
-A die rolls **5.5** on average. That is all we know.
-
-- What is the least biased guess for $p_6$? About $\tfrac{1}{6}$, $\tfrac{1}{2}$, $\tfrac{2}{3}$ or nearly 1?
-- Is the multiplier $B$ in $p_i = e^{-Bx_i}/Z$ positive or negative?
-
-::: {.fragment}
-- $B = -1.09$, **negative**: high faces are exponentially favored
-- $p_6 = 0.66$, $\;p_5 = 0.22$, $\;p_1 = 0.003$
+::: {.worked}
+A die averages 4.5 instead of 3.5 over many rolls. Nothing else is known. What are the least biased probabilities of its faces?
 :::
 
-## Live: the maximum-entropy die
+:::: {.fragment}
+
+::: {.soln}
+$$p_k = \frac{e^{-\lambda k}}{Z} \quad\;\; \lambda = -0.371 \quad\;\; p_k = 0.05,\, 0.08,\, 0.11,\, 0.17,\, 0.24,\, 0.35$$
+:::
+
+- Each face is 1.45 times as probable as the one below: a Boltzmann factor, with the face as the energy
+
+::::
+
+## Live: the maximum entropy die
 
 ```{=html}
-<div id="md-live" style="width: 1100px; margin: 0 auto;"></div>
+<div id="me-live" style="width: 1100px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/maxent_die.mjs";
-  const opts = { fontSize: "19px", mean: 3.5, note: false };
-  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("md-live") });
+  const opts = { fontSize: "19px", mean: 4.5, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("me-live") });
 </script>
 ```
 
-## Constrain the energy: Boltzmann
+## One principle, four distributions
 
-A system exchanges energy with a bath: only the mean $\langle E\rangle = U$ is fixed
+| what is known | maximum entropy distribution |
+|:------------------------------|:------------------------------------------|
+| nothing but the list of states | uniform, $p_k = 1/W$ |
+| the mean of a positive variable | exponential, $p(t) = k\,e^{-kt}$ |
+| the mean and the variance | Gaussian |
+| **the mean energy** | **Boltzmann, $p_k = e^{-\beta E_k}/Z$** |
 
-$$J = -\sum_k p_k\log p_k - \lambda\Big(\sum_k p_k - 1\Big) - \beta\Big(\sum_k p_k E_k - U\Big)$$
+- A molecule in contact with its surroundings: its energy fluctuates, its average energy is fixed
+- The foundation of Module 3, where $\beta = 1/k_BT$
 
-::: {.keyeq}
-$$p_k = \frac{e^{-\beta E_k}}{Z}$$
-:::
-
-- The die's multiplier $B$ was a $\beta$ all along
-- Statistical mechanics as inference: the least biased distribution at fixed $U$
-
-## Entropy needs a reference
-
-A diffusing particle: $\;p(x,t) = \dfrac{1}{\sqrt{4\pi Dt}}\,e^{-x^2/4Dt}, \qquad S(t) = \tfrac{1}{2}\log(4\pi e Dt)$
-
-- For a continuous variable $S$ depends on the grid $\Delta x$, and diverges as it is refined
+## Relative entropy
 
 ::: {.keyeq}
-$$D_{\mathrm{KL}}(P\|Q) = \sum_x P(x)\log\frac{P(x)}{Q(x)} \;\geq\; 0$$
+$$D(P\,\|\,Q) = \sum_x P(x)\ln\frac{P(x)}{Q(x)} \;\ge\; 0$$
 :::
 
-- The cost of using $Q$ when the system follows $P$. Zero only if $P = Q$
-- The large-deviation rate function is one: $I(f) = D(f\|p)$
+- The extra surprise of someone who expects $Q$ while the outcomes follow $P$
+- Zero only when $P = Q$. **Not symmetric**: not a distance
+- The rate function of Lecture 1.3: $\;I(f) = D(f\,\|\,p)$. Data tell $P$ from $Q$ as $e^{-N D}$
+- From the uniform distribution: $\;D = \ln W - S$, the entropy deficit
 
-## KL divergence is not symmetric
+## Missing what happens costs more
 
-![](../../1_stats/figs/ent_kl_asym.png){.nostretch width="80%" fig-align="center"}
+![](../../1_stats/figs/ent_kl_asym.png){.nostretch width="72%" fig-align="center"}
 
-- $D(P\|Q)$ punishes a $Q$ that **misses** where $P$ lives far more than one that wastes probability
-- A directed measure, not a distance
+- **The narrow model** gives no probability to tails that occur: $D = 0.81$
+- **The broad model** wastes probability, at a smaller cost: $D = 0.32$. Exchange $P$ and $Q$: they trade places
 
-## The arrow of time
+## Example: two Gaussians
 
-![](../../1_stats/figs/ent_arrow.png){.nostretch width="70%" fig-align="center"}
+::: {.worked}
+Find $D(P\|Q)$ for two Gaussians, $P$ with $\mu_1, \sigma_1$ and $Q$ with $\mu_2, \sigma_2$.
+:::
 
-$$D(p_{t_1}\|p_{t_2}) = \frac{1}{2}\left(\frac{t_1}{t_2} - 1 + \ln\frac{t_2}{t_1}\right) > 0$$
+:::: {.fragment}
 
-- Spreading is distinguishable from its time reverse: **irreversibility**
+::: {.soln}
+$$D(P\,\|\,Q) = \ln\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}$$
+:::
 
-# Takeaway {.center}
+- Equal widths: $D = \Delta\mu^2/2\sigma^2$, half the squared distance between the means
 
-> Information is surprise, $-\log_2 p$, and entropy is its average: the number of yes/no questions needed to pin down the microstate. For equally likely microstates it is Boltzmann's $k_B\log\Omega$, and it ranks macrostates by probability. Maximizing entropy under constraints is the least biased inference and always gives an exponential, $p_k = e^{-\lambda x_k}/Z$: constrain the mean energy and the Boltzmann distribution follows. Relative entropy compares two distributions without reference to a grid, and its asymmetry between forward and reversed diffusion is the statistical arrow of time.
+::::
+
+## The approach to equilibrium
+
+![](../../1_stats/figs/ent_relax.png){.nostretch width="70%" fig-align="center"}
+
+- A process without memory: **$D(p_t\,\|\,p_{\text{eq}})$ can only decrease**, whatever the start
+- $k_BT\,D$ is the free energy above equilibrium (Lecture 6.1). This is irreversibility
+
+## Summary
+
+| idea | key equation | what it says |
+|:------------------|:------------------------------|:------------------------------------------|
+| surprise | $s(p) = -\ln p$ | information from an event; additive |
+| Shannon entropy | $S = -\sum_i p_i\ln p_i$ | average surprise, the missing information |
+| Boltzmann's entropy | $S = k_B\ln W$ | $W$ equally likely microstates, in J/K |
+| macrostate entropy | $W(f) \approx e^{N s(f)}$ | the largest entropy is the most probable |
+| maximum entropy | $p_k = e^{-\lambda x_k}/Z$ | a known average gives an exponential |
+| relative entropy | $D(P\Vert Q) = \sum_x P\ln(P/Q) \ge 0$ | distance from $Q$; falls toward equilibrium |

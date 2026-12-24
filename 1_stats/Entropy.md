@@ -4,954 +4,604 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Entropy and Information
+# Entropy and information
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/Entropy.html)
 
-:::{admonition} **What you will learn**
+```{code-cell} python
+:tags: [remove-cell]
+# synced: style
+import numpy as np
+import matplotlib.pyplot as plt
 
-- Entropy is a measure of information or uncertainty, quantified using probability distributions.
-- When expressed in $\log_2$, entropy represents the number of binary (yes/no) questions needed to identify a microstate within a macrostate.
-- Entropy quantifies the diversity of microstates, reaching its maximum for a uniform (flat) distribution.
-- The Maximum Entropy (MaxEnt) principle provides the most unbiased way to infer probability distributions given empirical constraints.
-- Relative entropy quantifies the information lost when approximating one probability distribution with another.
-- Relative entropy also shows that information (or uncertainty) tends to increase irreversibly in the absence of external interventions.
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
+```
 
-:::
+:::{note} **What you need to know**
 
-## Surprise and information
-
-### Surprise (self-information)
-
-The sequences
-
-$$
-HHHHHHH \quad \text{and} \quad HTHTTHHT
-$$
-
-have exactly the same probability for a fair coin:
-
-$$
-P(N)=2^{-N}
-$$
-
-- So why does one feel shocking and the other boring?
-- How would you describe each sequence to a friend?
-- Frame the problem in terms of micro and macro states.
-
-**A measure of information (whatever it may be) is closely related to the element of... surprise!**
-
-- An expected event has very high probability and so conveys little information.
-- An unexpected event has very low probability and so conveys much information.
-
-> If we quantify surprise we will quantify information
-
-### Additivity of information
-
-**Knowledge leads to gaining information.** Which is more surprising (contains more information)?
-
-- $E_1$: the card is a heart, $P(E_1) = \frac{1}{4}$
-- $E_2$: the card is a Queen, $P(E_2)  =  \frac{4}{52} = \frac{1}{13}$
-- $E_1$ and $E_2$: the card is the Queen of hearts, $P(E_1 \text{ and } E_2) = \frac{1}{52}$
-
-**Knowledge of events should add up our information, with $I(E) \geq 0$:**
-
-1. We learn the card is a heart, $I(E_1)$
-2. We learn the card is a Queen, $I(E_2)$
-3. $I(E_1 \text{ and } E_2) = I(E_1) + I(E_2)$
-
-**A logarithm of probability is a good candidate function for information!**
-
-$$\log_2 \big[P(E_1) P(E_2)\big] = \log_2 P(E_1) + \log_2 P(E_2)$$
-
-- What about the sign? Probabilities are below one, so the minus sign makes information positive:
-
-:::{important} **Surprise (self-information)**
-
-$$I_i = -\log_2 p_i$$
-
-- This quantifies the **surprise or self-information** associated with one specific event or microstate with probability $p_i$
+- The **surprise** of an event of probability $p$ is $-\ln p$. It is the only measure of information that adds up for independent events. In base 2 it counts yes/no questions, in **bits**.
+- The **Shannon entropy** $S = -\sum_i p_i \ln p_i$ is the average surprise of a distribution: the information that is missing before the outcome is known. It is zero for a certain outcome and largest, $\ln W$, for $W$ equally likely ones.
+- For $W$ equally likely microstates the entropy is **Boltzmann's** $S = k_B \ln W$. The constant $k_B$ only converts the units to J/K.
+- The number of microstates of a **macrostate** grows as $W(f) \approx e^{N s(f)}$, where $s(f)$ is the entropy per unit. The most probable macrostate is the one of largest entropy, and the rate function of Lecture 1.3 is the entropy that a macrostate lacks.
+- The **maximum entropy principle** picks the least biased distribution that agrees with what is known. A known average always gives an exponential distribution, $p_k = e^{-\lambda x_k}/Z$. With the energy as the known average this is the Boltzmann distribution.
+- The **relative entropy** $D(P\|Q) = \sum_x P \ln (P/Q)$ measures how far a distribution $P$ is from a reference $Q$. It is never negative, it is not symmetric, and measured from the equilibrium distribution it can only decrease with time.
 
 :::
 
-### Why bits (base two)
+### How much do you learn from an observation?
 
-- Consider a symmetric 1D random walk with equal jump probabilities. We can view a **random walk as a string of Yes/No questions**.
-- Imagine driving to a location: how many left/right turn instructions do you need to reach the destination?
-- You gain one bit of information when you are told a Yes/No answer
+Three observations, each with an outcome that was uncertain before it was made:
 
-$$I(X=0) = I(X=1) = -\log_2 \frac{1}{2} = 1$$
+- **A base in a genome is read and turns out to be G.** If the four bases were equally likely, two yes/no questions would have found it: is it a purine? is it G?
+- **The same position is read in a related species, where it is G in 97% of all relatives.** Finding G again was expected and teaches almost nothing. Finding T would be news.
+- **A gas of $N$ atoms is found evenly spread over its box.** Nobody is surprised. Finding all the atoms in the left half would be astonishing, although that arrangement is exactly as probable as any other single arrangement of the atoms.
 
-- To decode an $N$-step random walk trajectory we need $N$ bits.
+The less probable the outcome, the more is learned from it. This lecture makes that quantitative and answers three questions:
 
-$$(x_0,x_1,...x_N) = 10111101001010100100$$
+- **How is information measured**, and what is its average over a whole distribution?
+- **Why is that average the entropy of thermodynamics**, the quantity that a gas maximizes when it spreads?
+- **Which probabilities should be assigned** when all that is known is an average?
 
-## Shannon entropy
+### Surprise
 
-- If we want to understand the overall uncertainty in the system, we need to consider all possible outcomes weighted by their probability of occurrence.
-- Rather than looking at the surprise of a single event, **we consider the average surprise one would experience over many trials drawn from $p$.**
-- Taking the expectation of surprise over the entire distribution, $\langle -\log p \rangle$, we arrive at Shannon's expression for entropy.
+Let $s(p)$ be the information gained when an event of probability $p$ is observed. Three requirements fix it:
 
-:::{important} **Shannon Entropy**
+- A certain event teaches nothing: $s(1) = 0$.
+- A less probable event teaches more: $s$ falls as $p$ rises.
+- Information from **independent** events adds up. Their probabilities multiply, so $s(p_1 p_2) = s(p_1) + s(p_2)$.
 
-$$S = -\sum_i p_i \log_2 p_i$$
+Only the logarithm turns a product into a sum.
 
-- $S$: entropy (information) measured in bits
-- $p_i$: probability of microstate $i$, e.g. coin flip or die roll outcomes
+:::{important} **Surprise**
 
+$$
+s(p) = -\ln p = \ln\frac{1}{p}
+$$
+
+- $p$: the probability of the event that was observed.
+- With the natural logarithm the unit is the **nat**. Dividing by $\ln 2$ gives $s = \log_2(1/p)$ in **bits**: one bit is the answer to one yes/no question with equally likely answers.
+- Multiplying by $k_B$ gives the units of thermodynamic entropy, J/K. The choice of unit changes nothing else.
 :::
 
-- One often uses $H$ to denote Shannon entropy ($\log_2$) and the letter $S$ with $\log_e$ for entropy in units of the Boltzmann constant $k_B$.
-- For now let's just roll with $k_B=1$: we won't be doing any thermodynamics in here.
-- John von Neumann's advice to Claude Shannon: "You should call it entropy, for two reasons. In the first place your uncertainty function has been used in statistical mechanics under that name. In the second place, and more importantly, no one knows what entropy really is, so in a debate you will always have the advantage."
+One of four equally likely bases carries $\log_2 4 = 2$ bits. One of twenty equally likely amino acids carries $\log_2 20 = 4.3$ bits. All $N$ atoms of a gas in the left half has probability $2^{-N}$ and a surprise of $N$ bits, one for each atom. A mole of bits would have to be delivered before that observation is believed.
+
+### Shannon entropy
+
+A source of outcomes with probabilities $p_1, p_2, \dots$ gives a surprise of $-\ln p_i$ whenever outcome $i$ occurs, which happens with probability $p_i$. Its average is the entropy.
+
+:::{important} **Shannon entropy**
+
+$$
+S = -\sum_i p_i \ln p_i
+$$
+
+- $p_i$: the probability of outcome $i$. The sum runs over all outcomes, and terms with $p_i = 0$ contribute nothing.
+- $S$ is the **average surprise**: the information gained, on average, when the outcome is learned. Before the outcome is known, it is the information that is **missing**.
+- $S = 0$ when one outcome is certain. $S$ is largest, $\ln W$, when all $W$ outcomes are equally likely.
+- For independent variables the entropies add: $S_{xy} = S_x + S_y$.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: ent_binary
-import numpy as np
-import matplotlib.pyplot as plt
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+p = np.linspace(0.004, 1, 500)
+ax.plot(p, -np.log2(p), color=CARDINAL)
+marks = [(1 / 2, "a coin toss, 1 bit", (0.56, 1.35)), (1 / 4, "a DNA base, 2 bits", (0.31, 2.35)),
+         (1 / 20, "an amino acid, 4.3 bits", (0.11, 4.6))]
+for pm, lab, (tx, ty) in marks:
+    ax.plot(pm, -np.log2(pm), "o", color=TEAL, ms=8)
+    ax.text(tx, ty, lab, fontsize=12, va="center")
+ax.set_xlabel("probability of the event, $p$"); ax.set_ylabel("surprise (bits)"); ax.set_xlim(0, 1.02); ax.set_ylim(0, 7)
 
-def binary_entropy(p):
-    """Binary Shannon entropy in bits, for 0 < p < 1."""
-    return -p * np.log2(p) - (1 - p) * np.log2(1 - p)
-
-p_vals = np.linspace(0.001, 0.999, 1000)   # avoid the endpoints, where log(0) appears
-
-fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
-
-# Left: binary Shannon entropy
-ax[0].plot(p_vals, binary_entropy(p_vals), lw=3, color='midnightblue',
-           label=r"$H(p)=-p\log_2 p-(1-p)\log_2(1-p)$")
-ax[0].set_xlabel(r"Probability $p$", fontsize=13)
-ax[0].set_ylabel("Entropy (bits)", fontsize=13)
-ax[0].set_title("Binary Shannon Entropy", fontsize=14)
-ax[0].set_ylim(0, 1.25)
-ax[0].legend(fontsize=11, loc='upper center', frameon=False)
-ax[0].grid(True, alpha=0.4)
-
-# Right: three two-outcome distributions and their entropy
-distributions = {
-    "Uniform (0.5, 0.5)": [0.5, 0.5],
-    "Skewed (0.8, 0.2)": [0.8, 0.2],
-    "Extreme (0.99, 0.01)": [0.99, 0.01],
-}
-colors = ["skyblue", "salmon", "lightgreen"]
-width = 0.25
-x_ticks = np.arange(2)
-
-for i, (label, probs) in enumerate(distributions.items()):
-    entropy_val = -np.sum(np.array(probs) * np.log2(probs))
-    ax[1].bar(x_ticks + i * width - width, probs, width=width, color=colors[i],
-              label=f"{label}: {entropy_val:.2f} bits")
-
-ax[1].set_xticks(x_ticks)
-ax[1].set_xticklabels(["Outcome 1", "Outcome 2"], fontsize=12)
-ax[1].set_ylabel("Probability", fontsize=13)
-ax[1].set_title("Example Distributions", fontsize=14)
-ax[1].set_ylim(0, 1.3)
-ax[1].legend(fontsize=11, frameon=False)
-ax[1].grid(True, axis='y', alpha=0.4)
-
-plt.tight_layout()
+q = np.linspace(1e-6, 1 - 1e-6, 500)
+bx.plot(q, -(q * np.log2(q) + (1 - q) * np.log2(1 - q)), color=CARDINAL)
+for qm, lab, ha, dx in [(0.5, "fair coin: 1 bit", "center", 0), (0.9, "90 : 10\n0.47 bits", "right", -0.03), (0.03, "97 : 3\n0.19 bits", "left", 0.04)]:
+    sm = -(qm * np.log2(qm) + (1 - qm) * np.log2(1 - qm))
+    bx.plot(qm, sm, "o", color=TEAL, ms=8)
+    bx.text(qm + dx, sm - 0.1 if qm == 0.5 else sm, lab, ha=ha, va="top" if qm == 0.5 else "center", fontsize=12)
+bx.set_xlabel("probability of the first outcome, $p$"); bx.set_ylabel("entropy (bits)"); bx.set_xlim(0, 1); bx.set_ylim(0, 1.1)
 plt.show()
 ```
 
-- From the Shannon formula $S=-\sum_i p_i\log p_i$ we see clearly that entropy is a statistical quantity characterized by the probability distribution over all possibilities.
-- The more uncertain (unpredictable) the outcome, the higher the entropy of the probability distribution that generates it.
+Fig. Left: the surprise of an event against its probability, with three events marked. Right: the entropy of a variable with two outcomes, of probabilities $p$ and $1 - p$.
 
-```{code-cell} python
-:tags: [hide-input]
-from scipy import stats
+- **Surprise has no upper limit.** It grows without bound as the event becomes less probable.
+- **Entropy does.** Two outcomes hold at most one bit, reached when they are equally likely.
+- **A lopsided source holds little information.** A position that is G in 97% of the cases has an entropy of 0.19 bits: the rare outcome is very surprising, but it is rare.
 
-fig, axes = plt.subplots(2, 2, figsize=(9, 6))
-x = np.linspace(-5, 5, 1000)
+:::{note} **Example: a conserved position in a protein binding site**
 
-distributions = {
-    "Flat (Uniform)": stats.uniform(loc=-2.5, scale=5),
-    "Gaussian (Normal)": stats.norm(loc=0, scale=1),
-    "Narrow Gaussian": stats.norm(loc=0, scale=0.5),
-    "Exponential": stats.expon(scale=1),
-}
+A position of a DNA binding site is G in 91% of the known sites and A, C or T in 3% each. Find its entropy. How much more is known about this position than about a position with no preference?
 
-for ax, (name, dist) in zip(axes.flatten(), distributions.items()):
-    pdf = dist.pdf(x)
-    ax.plot(x, pdf, color='black')
-    ax.fill_between(x, pdf, alpha=0.2, color='gray')
-    ax.set_title(f"{name}: entropy = {dist.entropy():.2f}")
-    ax.set_yticks([])
+**Solution.** In bits,
 
-plt.tight_layout()
-plt.show()
-```
+$$
+S = -0.91\log_2 0.91 - 3\times 0.03\log_2 0.03 = 0.124 + 0.455 = 0.58\ \text{bits}
+$$
 
-### Quick exercises
-
-::::{admonition} **Exercise: Information per letter $I(m)$ to decode the message**
-:class: note, dropdown
-
-- Let $m$ represent the letters in an alphabet. For example:
-
-  - **Korean:** 24 letters
-  - **English:** 26 letters
-  - **Russian:** 33 letters
-
-- The information content associated with these alphabets satisfies:
-
-  $$
-  I(\text{Russian}) > I(\text{English}) > I(\text{Korean})
-  $$
-
-- The information of a sequence of letters is additive, regardless of the order in which they are transmitted:
-
-  $$
-  I(m_1, m_2) = I(m_1) + I(m_2)
-  $$
-
-- **Question:** If the symbols of the English alphabet (+ blank) appear equally probably, what is the information carried by a single symbol? This must be $\log_2(26 + 1) = 4.755$ bits, but for actual English sentences, it is known to be about **$1.3$ bits. Why?**
-
-:::{dropdown} **Solution**
-
-- Not every letter has equal probability or frequency of appearing in a sentence!
-
+A position with no preference has $\log_2 4 = 2$ bits. The difference, $2 - 0.58 = 1.42$ bits, is the **information content** of the position. It is the height of the letter stack in a sequence logo, and it measures how strongly the protein constrains the base.
 :::
 
-::::
+### Equally likely microstates: Boltzmann's entropy
 
-::::{admonition} **Exercise: entropy of die rolls**
-:class: note, dropdown
+Lecture 1.1 counted the microstates of a system and assigned them equal probabilities. With $p_i = 1/W$ for each of the $W$ microstates, every term of the Shannon entropy is the same:
 
-- How much knowledge do we need to find out the outcome of a fair die?
-- We are told the die shows a digit higher than 2 (3, 4, 5 or 6). How much knowledge does this information carry?
+$$
+S = -\sum_{i=1}^{W}\frac{1}{W}\ln\frac{1}{W} = \ln W
+$$
 
-:::{dropdown} **Solution**
+:::{important} **Boltzmann's entropy**
 
-- $H(E_1) = \log_2 6$
-- $H(E_1) - H(E_2) = \log_2 6 - \log_2 4$
+$$
+S = k_B \ln W
+$$
 
+- $W$: the number of equally likely microstates.
+- $k_B = 1.381\times 10^{-23}$ J/K: Boltzmann's constant. It converts nats into J/K, the units in which entropy was first measured. Per mole, $N_A k_B = R$.
+- $S/(k_B\ln 2)$ is the number of yes/no questions needed to find out which microstate the system is in.
+- Two independent systems have $W = W_1 W_2$ microstates, so their entropies add. This is why entropy, and not $W$, is the extensive quantity.
 :::
 
-::::
+For microstates that are not equally likely the general form is $S = -k_B\sum_i p_i\ln p_i$, the Shannon entropy in thermodynamic units. Module 3 uses it for a system at a fixed temperature.
 
-::::{admonition} **Exercise: Two cats**
-:class: note, dropdown
+:::{note} **Example: one bit per molecule**
 
-There are two kittens. We are told that at least one of them is a male. What is the information we get from this message?
+A gas of $N$ atoms expands freely from a volume $V$ to $2V$. By how much does its entropy rise? Evaluate for one mole.
 
-:::{dropdown} **Solution**
+**Solution.** Each atom has twice as many positions available, and the velocities are unaffected, so the number of microstates is multiplied by $2$ for every atom: $W \to 2^N W$.
 
-$$E_1 = \{mm,mf,fm, ff \} $$
+$$
+\Delta S = k_B\ln\left(2^N W\right) - k_B\ln W = N k_B\ln 2
+$$
 
-$$E_2 = \{mm,mf,fm\}$$
-
-$$H(E_1) -H(E_2) = \log_2 4 -\log_2 3 = 0.41$$
-
+For one mole, $\Delta S = R\ln 2 = 5.76$ J/K, the value that Lecture 2.1 obtains from heat and temperature alone. In the language of this lecture, after the expansion one more yes/no question per atom is needed to locate it: left half or right half? The entropy rose by one bit per molecule.
 :::
 
-::::
+### The entropy of a macrostate
 
-::::{admonition} **Exercise: Monty Hall problem**
-:class: note, dropdown
+A macrostate is a set of microstates, and the entropy of a macrostate is the logarithm of how many it holds. Take $N$ two-state units, such as atoms in the left or right half of a box, and let the macrostate be the fraction $f$ that is in the first state. Lecture 1.1 counted $W = N!/[n!\,(N - n)!]$ microstates with $n = fN$, and Stirling's approximation gave its logarithm.
 
-There are five boxes, of which one contains a prize. A game participant is asked to choose one box. After they choose one of the five boxes, the "coordinator" of the game identifies as empty three of the four unchosen boxes. What is the information of this message?
+:::{important} **Entropy of a macrostate**
 
-:::{dropdown} **Solution**
+$$
+W(f) \approx e^{N s(f)}, \qquad s(f) = -f\ln f - (1 - f)\ln(1 - f)
+$$
 
-- $H(E_1) = \log_2 5 = 2.322$
-- $H(E_2) = -\frac{1}{5} \log_2 \frac{1}{5} - \frac{4}{5} \log_2 \frac{4}{5} = 0.722$
-- $H(E_1)-H(E_2) = 1.6$
-
+- $f$: the fraction of the $N$ units in the first state. $W(f)$: the number of microstates with that fraction.
+- $s(f)$: the entropy per unit, in units of $k_B$. It is the Shannon entropy of one unit that is in the first state with probability $f$.
+- $S(f) = k_B\ln W(f) = N k_B\,s(f)$: the entropy of the macrostate, proportional to $N$.
+- The number of microstates is exponential in $N$, so a small difference in $s$ is an enormous ratio of $W$.
 :::
 
-::::
-
-::::{admonition} **Exercise: Why are there non-integer numbers of YES/NO questions?**
-:class: note, dropdown
-
-Explain the origin of the non-integer information. Why does it take less than one bit to encode information?
-
-:::{dropdown} **Solution**
-
-- We have encountered a fraction of a bit of information several times now. What does it imply in terms of the number of YES/NO questions? In some cases a single YES/NO question can rule out more than one elementary event.
-- In other words, we can ask clever questions that get us to the answer faster than doing YES/NO on every single possibility.
-- 999 blue balls and 1 red ball: how many questions do we need to ask to determine the colors of all balls? $S = 9.97$ bits, or 0.01 bit per ball. Divide the container into 500 and 500 and ask where the red ball is: one question rules out 500 balls at once.
-
-:::
-
-::::
-
-## Entropy, microstates and macrostates
-
-- When all $\Omega$ microstates of the system have equal probability $p_i=\frac{1}{\Omega}$, the entropy of the system is:
+When the microstates are equally likely, the probability of a macrostate is its share of them: $P(f) = W(f)/2^N$. This is the large deviation form of Lecture 1.3, and it identifies the rate function:
 
 $$
-S= -\sum_i \frac{1}{\Omega} \log \frac{1}{\Omega} = -\Omega \cdot  \frac{1}{\Omega} \log \frac{1}{\Omega} = \log\Omega
+P(f) \approx e^{-N\left[\ln 2 - s(f)\right]} \qquad\Longrightarrow\qquad I(f) = \ln 2 - s(f)
 $$
 
-- We arrive at the expression for entropy first obtained by Boltzmann, where thermal energy units (Boltzmann's constant) are used.
-
-:::{important} **Entropy expression for equally probable microstates**
-
-$$S(\Omega) = k_B \log \Omega$$
-
-- $\Omega$: **number of microstates available to the system**
-- $k_B$: Boltzmann's constant
-
-:::
-
-- The **entropy of a macrostate $A$** which has $\Omega(A)$ microstates can be written in terms of the macrostate probability
-
-$$P(A) = \frac{\Omega(A)}{\Omega}$$
-
-$$S(A) = \log \Omega(A) = \log P(A) + const$$
-
-- The entropy of a macrostate **quantifies how probable that macrostate is!** This is yet another manifestation of the Large Deviation Theorem we encountered before
-
-$$P(A) \sim e^{S(A)}$$
-
-:::{admonition} **Flashback to Random Walk, Binomial, and Large Deviation Theorem**
-:class: tip, dropdown
-
-- [Where have we seen the entropy expression before?](https://dpotoyan.github.io/Statmech4ChemBio/randomwalk)
-
-- Probability of a macrostate ($n$ gas particles out of $N$ landing in the right hand side of the container):
-
-$$
-  P(n) = \frac{\Omega(n)}{\Omega_{\text{total}}} =  \frac{N!}{n! (N-n)!} \cdot \frac{1}{2^N}
-$$
-
-- where $\Omega_{\text{total}} = 2^N$ is the **total number of microstates**.
-- When we took the log of this we called it entropy, but why?
-
-$$
-S(n) = \log \frac{N!}{n! (N-n)!} = N \left[ - f \log f - (1-f) \log (1-f) \right] = N s(f)
-$$
-
-- Here, $f = n/N$ represents the **fraction (empirical probability)** of steps to the right in a random walk.
-- $s(f) = S/N$ is the **entropy per particle (or per step)**, while $S$ is the **total entropy**.
-
-**Connection to the Large Deviation Theorem.** When we express probability in terms of entropy, we recover the **Large Deviation Theorem**, which states that **fluctuations from the most likely macrostates are exponentially suppressed**:
-
-$$
-P(f) \sim e^{N s(f)}
-$$
-
-This result highlights how entropy naturally governs the likelihood of macrostates in statistical mechanics.
-
-:::
-
-A gas of $N = 400$ non-interacting particles starts in the left part of a box. The macrostate is the number $n_L$ of particles in the left half: the gas spreads, and from then on $n_L$ stays near $N/2$, the macrostate with by far the most microstates.
+**The rate function is the entropy that the macrostate lacks**, measured from the largest possible value. The most probable macrostate is the one of maximum entropy, and every other macrostate is exponentially less probable. A system that moves among its microstates without preference is therefore found in the macrostate of largest entropy almost all the time. That is the second law of thermodynamics, seen from below.
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: ent_gas
-# 2D gas in a box: free flight with elastic walls; macrostate n_L = number of particles in the left half
-from scipy.stats import binom
+from scipy.special import gammaln
 
 rng = np.random.default_rng(0)
-N, dt, speed, n_steps = 400, 0.01, 0.55, 20_000
-
-x = rng.random(N) * 0.45            # start on the left to show the mixing
-y = rng.random(N)
+N, dt, speed, n_steps = 400, 0.01, 0.55, 3000
+x, y = rng.random(N) * 0.2, rng.random(N)                  # all the atoms start in the left fifth of the box
 theta = rng.random(N) * 2 * np.pi
 vx, vy = speed * np.cos(theta), speed * np.sin(theta)
 
-snap_at = [0, 60, n_steps - 1]
-snaps, nL = {}, np.empty(n_steps, dtype=int)
-for step in range(n_steps):
+snap_at, snaps, nL = [0, n_steps - 1], {}, np.empty(n_steps, dtype=int)
+for step in range(n_steps):                                # free flight with elastic walls
     if step in snap_at:
         snaps[step] = (x.copy(), y.copy())
     nL[step] = np.sum(x < 0.5)
     x, y = x + vx * dt, y + vy * dt
-    vx[(x < 0) | (x > 1)] *= -1; x = np.clip(x, 0, 1)      # reflect at the walls
+    vx[(x < 0) | (x > 1)] *= -1; x = np.clip(x, 0, 1)
     vy[(y < 0) | (y > 1)] *= -1; y = np.clip(y, 0, 1)
 
-fig = plt.figure(figsize=(11, 6))
-gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.38, wspace=0.3)
-for k, step in enumerate(snap_at):
-    ax = fig.add_subplot(gs[0, k])
-    ax.scatter(*snaps[step], s=6, color='steelblue')
-    ax.axvline(0.5, color='k', lw=1.5)
-    ax.set(xlim=(0, 1), ylim=(0, 1), aspect='equal', xticks=[], yticks=[],
-           title=f"step {step:,}:  $n_L$ = {nL[step]}")
-
-ax_t = fig.add_subplot(gs[1, :2])
-ax_t.plot(nL[:3000], lw=0.8, color='steelblue')
-ax_t.axhline(N / 2, color='k', lw=0.8, ls='--')
-ax_t.set(xlabel='step', ylabel='$n_L$', title='The macrostate relaxes to $N/2$, then fluctuates')
-
-ax_h = fig.add_subplot(gs[1, 2])
-eq = nL[2000:]                                              # after the gas has spread
-n_vals = np.arange(150, 251)
-ax_h.hist(eq, bins=np.arange(149.5, 251.5, 2), density=True, color='steelblue', alpha=0.6, label='simulation')
-ax_h.plot(n_vals, binom.pmf(n_vals, N, 0.5), color='crimson', lw=1.8, label=r'$\Omega(n_L)/2^N$')
-ax_h.set(xlabel='$n_L$', ylabel='$P(n_L)$', title='Macrostate occupancy', ylim=(0, 0.06))
-ax_h.legend(frameon=False, fontsize=9, loc='upper right')
+lnW = gammaln(N + 1) - gammaln(nL + 1) - gammaln(N - nL + 1)   # entropy of the macrostate n_L, in units of k_B
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.3), gridspec_kw={"width_ratios": [1, 1, 1.6], "wspace": 0.32})
+for ax, step, lab in zip(axes[:2], snap_at, ["start", "later"]):
+    ax.scatter(*snaps[step], s=5, color=TEAL)
+    ax.axvline(0.5, color=GRAY, lw=1.2, ls="--")
+    ax.set(xlim=(0, 1), ylim=(0, 1), aspect="equal", xticks=[], yticks=[])
+    ax.set_xlabel(f"{lab}: {nL[step]} on the left", fontsize=13)
+    for s in ax.spines.values():
+        s.set_visible(True)
+ax = axes[2]
+ax.plot(np.arange(n_steps) * dt, lnW, color=TEAL, lw=1.3)
+ax.axhline(N * np.log(2), color=CARDINAL, ls="--", lw=2)
+ax.text(29.5, N * np.log(2) - 12, r"$N\ln 2$", color=CARDINAL, fontsize=14, ha="right", va="top")
+ax.set_xlabel("time"); ax.set_ylabel(r"entropy, $\ln W(n_L)$"); ax.set_xlim(0, 30); ax.set_ylim(0, 300)
 plt.show()
 ```
 
-## What entropy means
+Fig. A gas of 400 atoms that do not interact, released in the left fifth of a box. Left and middle: the atoms at the start and later. Right: the entropy $\ln W(n_L)$ of the macrostate "$n_L$ atoms in the left half" against time, with its largest possible value (red, dashed).
 
-### Entropy as information
+- **The entropy rises from zero and stays at the top.** Nothing pushes the atoms apart. There are simply far more microstates with an even split.
+- **The fluctuations that remain are small.** Once the gas has spread, the entropy stays within a few percent of its largest value: the gas visits only macrostates near the even split.
+- **The motion is reversible, the entropy is not.** Every atom moves by Newton's laws, which run as well backward. The return to the left fifth is allowed, and it has a probability of $5^{-400}$.
 
-Entropy measures the **information required to specify the exact microstate** of a system. Equivalently, it is the **number of binary (yes/no) questions** needed to uniquely identify that microstate.
-
-Examples include specifying:
-
-- the full trajectory of an $N$-step random walk,
-- the detailed molecular configuration of a gas.
-
-### Entropy as uncertainty
-
-Entropy quantifies **uncertainty over microstates**.
-
-- **Broad, uniform distributions** over microstates correspond to **high entropy**.
-- **Narrow, concentrated distributions** correspond to **low entropy**.
-
-When all microstates are equally likely, $S = k_B \ln \Omega$, where $\Omega$ is the number of accessible microstates. Systems naturally evolve toward macrostates with higher entropy because these correspond to **overwhelmingly more microstates** and are therefore statistically favored.
-
-### Physical meaning
-
-High entropy means that many microstates are consistent with the same macrostate, making the exact microstate hard to identify.
-
-- **Lowering entropy requires physical work**, such as compressing a gas to reduce the number of accessible configurations.
-- **In isolated systems, entropy tends to increase**, reflecting the statistical bias toward more probable macrostates.
-
-This statistical tendency is the content of the **Second Law of Thermodynamics**.
-
-### Is information physical?
-
-:::{figure} ./figs/max-dem.png
-:width: 35%
-:align: center
-
-Maxwell's demon controlling the door that allows the passage of single molecules from one side to the other. The initial hot gas gets hotter at the end of the process while the cold gas gets colder.
-:::
-
-- **Maxwell's Demon** is a thought experiment that challenges the second law of thermodynamics by envisioning a tiny being capable of sorting molecules based on their speeds.
-- By selectively allowing faster or slower molecules to pass through a gate, the demon appears to reduce entropy without expending energy.
-- However, the act of gathering and processing information incurs a thermodynamic cost, ensuring that the overall entropy balance is maintained.
-- This paradox underscores that information is a physical quantity with measurable effects on energy and entropy.
-
-## Maximum Entropy (MaxEnt) principle
-
-- Probability represents our incomplete information. Given partial knowledge about some variables, how should we construct a probability distribution that is unbiased beyond what we know?
-- The **Maximum Entropy (MaxEnt) Principle** provides the best approach: we choose probabilities to **maximize Shannon entropy** while satisfying the given constraints.
-
-$$
-S = - \sum_k p_k \log p_k.
-$$
-
-- We seek to maximize $S(p)$ subject to the constraints:
-
-$$
-\sum_k p_k = 1, \quad \sum_k p_k \, x_k = \langle x \rangle, \quad \sum_k p_k \, y_k = \langle y \rangle, \quad \text{etc.}
-$$
-
-- To enforce these constraints, we introduce **Lagrange multipliers** $\lambda_0, \lambda_1, \lambda_2, \dots$, leading to the **Lagrangian** (also called the objective function):
-
-$$
-J[p] = - \sum_k p_k \log p_k - \lambda_0 \left( \sum_k p_k - 1 \right) - \lambda_1 \left( \sum_k p_k \, x_k - \langle x \rangle \right) - \lambda_2 \left( \sum_k p_k \, y_k - \langle y \rangle \right) - \dots
-$$
-
-- To maximize $J[p]$, we take its derivative with respect to $p_k$:
-
-$$
-\frac{\delta J}{\delta p_k} = - (1 + \log p_k) - \lambda_0 - \lambda_1 x_k - \lambda_2 y_k - \dots = 0.
-$$
-
-$$
-\log p_k = - 1 - \lambda_0 - \lambda_1 x_k - \lambda_2 y_k - \dots
-$$
-
-$$
-p_k = e^{-1 - \lambda_0} e^{- \lambda_1 x_k} e^{- \lambda_2 y_k} \dots
-$$
-
-- Since $e^{-1 - \lambda_0}$ is simply a constant normalization factor, we define $Z = e^{1+\lambda_0}$ and arrive at the final expression for the probability distribution.
-
-:::{important} **MaxEnt: maximize entropy subject to constraints**
-
-- **Step 1:** construct the entropy functional $J[p]$ with a Lagrange multiplier for each constraint on the variables $x$, $y$, ...
-
-- **Step 2:** maximize $J[p]$ by setting $\delta J[p] = 0$:
-
-$$
-p_k = \frac{1}{Z} e^{- \lambda_1 x_k- \lambda_2 y_k - \dots}, \qquad Z = \sum_k e^{- \lambda_1 x_k- \lambda_2 y_k- \dots}
-$$
-
-- **Step 3:** solve for the $\lambda_i$ using the constraints:
-
-$$
-\sum_k p_k \, x_k= \langle x \rangle, \quad \sum_k p_k \, y_k= \langle y \rangle, \quad \dots
-$$
-
-:::
-
-**Interpretation of MaxEnt**
-
-- The probability distribution takes an **exponential form** in the constrained variables $x_k, y_k, \dots$.
-- The normalization constant $Z$ (also called the **partition function**) ensures that the probabilities sum to 1.
-- The Lagrange multipliers $\lambda_1, \lambda_2, \dots$ encode the specific constraints imposed on the system.
-- This result is fundamental in **statistical mechanics**, where it leads to **Boltzmann distributions**, and in **machine learning**, where it underpins **maximum entropy models**.
-
-### Application of MaxEnt: the biased die
-
-- If we are given a fair die, MaxEnt predicts $p_i=1/6$, as there are no constraints.
-- But suppose we are given a biased die which rolls on average $\langle x \rangle = 5.5$. The entropy function to maximize becomes:
-
-$$ J[p_1, p_2, \dots] = - \sum_i p_i \log p_i - \lambda \left( \sum_i p_i - 1 \right) - B \left( \sum_i p_i x_i - 5.5 \right). $$
-
-- Solving the variational equation, we find that the optimal probability distribution follows an exponential form:
-
-$$ p_i = \frac{e^{- B x_i}}{Z}, \qquad Z = \sum_{i=1}^{6} e^{- B x_i}, $$
-
-- where $Z$ is the partition function ensuring normalization.
-- To determine $B$, we use the constraint $\langle x \rangle = 5.5$:
-
-$$ \sum_{i=1}^{6} x_i \frac{e^{- B x_i}}{Z} = 5.5. $$
-
-- This equation has no closed-form solution, but its left side is monotonic in the unknown, so a numerical root finder solves it at once:
-
-```{code-cell} python
-:tags: [hide-input]
-from scipy.optimize import root
-
-x = np.arange(1, 7)
-target_mean = 5.5
-
-def maxent_prob(B):
-    """MaxEnt die: p_i = exp(-B x_i) / Z."""
-    w = np.exp(-B * x)
-    return w / w.sum()
-
-def constraint(B):
-    """Zero when the die has the target average."""
-    return [maxent_prob(B[0]) @ x - target_mean]
-
-B_opt = root(constraint, [0.0]).x[0]      # solve for the Lagrange multiplier
-p_opt = maxent_prob(B_opt)
-
-print(f"B = {B_opt:.4f}")
-for i, p in zip(x, p_opt):
-    print(f"P({i}) = {p:.4f}")
-```
-
-```{code-cell} python
-:tags: [hide-input]
-fig, ax = plt.subplots(figsize=(6, 3.8))
-ax.bar(x, p_opt, edgecolor='black', color='steelblue')
-ax.axhline(1 / 6, color='gray', ls='--', lw=1, label='fair die, 1/6')
-ax.set(title=rf"MaxEnt die with $\langle x \rangle$ = {target_mean}  ($B$ = {B_opt:.2f})",
-       xlabel="Die outcome", ylabel="Probability", xticks=x)
-ax.grid(axis='y', linestyle='--', alpha=0.6)
-ax.legend(frameon=False)
-plt.show()
-```
-
-- The distribution has the form of the Boltzmann factor in statistical mechanics, with the outcome playing the role of the energy and $B$ the role of $1/k_BT$.
-- Here the required average is above the fair value of 3.5, so $B$ is negative and higher outcomes are exponentially *more* probable. For an average below 3.5, $B$ is positive and higher outcomes are exponentially suppressed, just like high energies.
-
-Slide the average and watch the die tilt. The entropy is largest for the fair die and drops to zero as the average is pushed toward 1 or 6, where only one face is left.
-
-```{anywidget} ../widgets/maxent_die.mjs
-{"mean": 5.5}
-```
-
-:::{tip} **Physical constraints on energy**
-
-- If the system is in thermal contact with a heat bath at temperature $T$, energy is allowed to fluctuate. The mean energy $\langle E \rangle = U$, however, should be constant, hence we use it as a constraint:
-
-$$ J = -\sum_k p_k \log p_k - \lambda \left( \sum_k p_k - 1 \right) - \beta \left( \sum_k p_k E_k - U \right). $$
-
-- Solving, we obtain the Boltzmann distribution:
-
-$$ p_k = \frac{e^{-\beta E_k}}{Z} $$
-
-:::
-
-## Relative entropy
-
-- In the MaxEnt derivation, we implicitly maximized entropy **relative to an underlying assumption of equal-probability microstates**. We now make this idea precise.
-- Consider a 1D Brownian particle starting at $x_0=0$ and diffusing freely. Its probability distribution at time $t$ is Gaussian:
-
-$$
-p(x,t)=\frac{1}{\sqrt{4\pi Dt}}e^{-x^2/(4Dt)}.
-$$
-
-- The Shannon entropy of this distribution is
-
-$$
-S(t)=-\int p(x,t)\log p(x,t)\,dx = \frac{1}{2}\log(4\pi eDt),
-$$
-
-- suggesting that entropy grows as the particle spreads in space.
-
-### Grid dependence of Shannon entropy
-
-- For continuous variables, Shannon entropy is **not absolute**: it depends on the choice of spatial resolution $\Delta x$. Refining the grid causes $S$ to diverge, making it unsuitable for comparing entropy across different distributions or times.
-- To obtain a **well-defined, resolution-independent measure**, we instead use **relative entropy**.
-
-:::{important} **Relative Entropy (Kullback–Leibler Divergence)**
-
-$$
-D_{\mathrm{KL}}(P\|Q)=\sum_x P(x)\log\frac{P(x)}{Q(x)},\qquad
-D_{\mathrm{KL}}(P\|Q)=\int P(x)\log\frac{P(x)}{Q(x)}\,dx.
-$$
-
-- $Q$: reference / model / prior distribution
-- $P$: distribution describing the system
-
-:::
-
-- Relative entropy quantifies the **information cost of using $Q$ when the system is actually distributed as $P$**. It is non-negative and vanishes if and only if $P=Q$.
-
-:::{note} **Connection to Random Walks and Large Deviations**
+:::{tip} **Going further: is information physical?**
 :class: dropdown
 
-In the random-walk problem, we encountered the large-deviation form
+:::{figure} ./figs/max-dem.png
+:width: 420px
+:align: center
 
-$$
-P_N(f)\sim e^{-NI(f)}.
-$$
-
-The rate function is precisely a relative entropy:
-
-$$
-I(f)=f_+\log\frac{f_+}{p_+}+f_-\log\frac{f_-}{p_-}
-= D(f\|p).
-$$
-
-Thus, relative entropy **quantifies how unlikely it is to observe deviations from typical behavior**.
-
+Maxwell's demon sorts fast and slow molecules by opening a door at the right moments.
 :::
 
-:::{dropdown} **Quantifying entropy of regions A and B**
-
-- Let $X$ be a random variable with distribution $p(x)$. Partition its domain into two disjoint regions $A$ and $B$.
-
-**Probabilities (weights)**
+Maxwell imagined a being that watches the molecules of a gas and opens a door only for the fast ones. It would build up a temperature difference without work, and lower the entropy of the gas, with information alone. The resolution took a century. The demon must record what it sees, and its memory is a physical system. **Landauer's principle** says that erasing one bit of memory produces an entropy of at least $k_B\ln 2$ in the surroundings, a heat of
 
 $$
-P_A = \int_A p(x)\,dx, \qquad P_B = 1 - P_A
+k_B T\ln 2 = 2.9\times 10^{-21}\ \text{J at 298 K}, \qquad \text{or } 1.7\ \text{kJ per mole of bits}
 $$
 
-**Conditional (within-region) entropies** would then be:
-
-$$
-H_A \equiv H(X \mid X \in A)
-= -\int_A \frac{p(x)}{P_A}\log\!\left(\frac{p(x)}{P_A}\right) dx
-$$
-
-$$
-H_B \equiv H(X \mid X \in B)
-= -\int_B \frac{p(x)}{P_B}\log\!\left(\frac{p(x)}{P_B}\right) dx
-$$
-
-- These quantify the **intrinsic spread / heterogeneity within each region**, independent of how often the region is occupied.
-
-**Macro (between-region) entropy.** Define a coarse-grained variable $M \in \{A,B\}$.
-
-$$
-H(M) = -P_A \log P_A - P_B \log P_B
-$$
-
-This quantifies the **uncertainty about which region the system is in**.
-
-**Exact entropy decomposition**
-
-$$
-\boxed{
-H(X) = H(M) + P_A H_A + P_B H_B
-}
-$$
-
-> **Total entropy = between-region uncertainty + weighted within-region uncertainty.**
-
-- $H(M)$: uncertainty **between** regions A and B
-- $H_A, H_B$: uncertainty **within** regions (conditional entropies)
-- $P_A, P_B$: weights that tell how much each region contributes
-
+The entropy that the demon removes from the gas reappears when its memory is reset. The bit of this lecture and the $k_B\ln 2$ of thermodynamics are the same quantity. Experiments with single colloidal particles in optical traps have measured the Landauer limit, and Lecture 6.4 returns to them.
 :::
 
-### Asymmetry of KL divergence and irreversibility
+### The maximum entropy principle
 
-- Consider two normal distributions,
+Probabilities so far came from symmetry: equally likely microstates. Often something else is known, such as the average energy of a molecule, and a distribution must be assigned to states that are clearly not equally likely. Many distributions have the right average. Which one should be used?
 
-$$
-P(x)=\mathcal{N}(\mu_1,\sigma_1^2), \qquad
-Q(x)=\mathcal{N}(\mu_2,\sigma_2^2).
-$$
+The **maximum entropy principle** answers: of all the distributions that agree with what is known, take the one with the largest entropy. Any other choice has less missing information, and so claims knowledge that nobody has. The counting argument of the last section supports it: the maximum entropy distribution is the one that can be realized in the largest number of ways.
 
-- The KL divergence can be computed analytically:
+Let the variable take the values $x_k$ with unknown probabilities $p_k$, and let its average $\langle x\rangle$ be known. Maximize the entropy subject to the two constraints, normalization and the average, with a Lagrange multiplier for each:
 
 $$
-D_{\mathrm{KL}}(P\|Q)
-= \ln\frac{\sigma_2}{\sigma_1}
-+ \frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}
-- \frac{1}{2}.
+\frac{\partial}{\partial p_k}\left[-\sum_j p_j\ln p_j - \alpha\Big(\sum_j p_j - 1\Big) - \lambda\Big(\sum_j p_j x_j - \langle x\rangle\Big)\right] = -\ln p_k - 1 - \alpha - \lambda x_k = 0
 $$
 
-- This expression is **not symmetric** under $P\leftrightarrow Q$, highlighting that KL divergence defines a *directed* notion of distance between distributions.
-- For diffusion, the probability distribution at time $t$ is Gaussian with variance $\sigma^2(t)=2Dt$. Comparing distributions at two times $t_1$ and $t_2$ yields:
+So $\ln p_k$ is linear in $x_k$. The multiplier $\alpha$ is fixed by normalization and $\lambda$ by the average.
+
+:::{important} **Maximum entropy distribution**
 
 $$
-D(p_{t_1}\|p_{t_2})
-= \frac{1}{2}\left(\frac{t_1}{t_2}-1+\ln\frac{t_2}{t_1}\right).
+p_k = \frac{e^{-\lambda x_k}}{Z}, \qquad Z = \sum_k e^{-\lambda x_k}, \qquad \langle x\rangle = -\frac{\partial\ln Z}{\partial\lambda}
 $$
 
-- This quantity is strictly positive unless $t_1=t_2$.
+- $x_k$: the values of the variable whose average is known. $p_k$: their least biased probabilities.
+- $Z$: the normalization, a sum over all the values. It is called the **partition function**.
+- $\lambda$: the Lagrange multiplier. Its value is found from the last equation, which says that the average comes out right.
+- With no constraint other than normalization, $\lambda = 0$ and all values are equally likely.
+- With several known averages there is one multiplier and one exponential factor for each.
+:::
 
-**Physical interpretation of relative entropy.** KL divergence measures the **statistical distinguishability** between probability distributions. For diffusion, the forward process (spreading in time) is statistically distinguishable from the hypothetical time-reversed process (spontaneous contraction).
+:::{note} **Example: a die that averages 4.5**
 
-$$
-D_{\mathrm{KL}}(P_{\text{forward}}\|P_{\text{backward}}) > 0
-$$
+A die is rolled many times and the average is 4.5 instead of 3.5. Nothing else is known. What are the least biased probabilities of its faces?
 
-- This asymmetry reflects **irreversibility**: diffusion naturally increases entropy, while its time-reversed counterpart is overwhelmingly improbable.
-- This statistical asymmetry underlies the **thermodynamic arrow of time**.
+**Solution.** The faces are $x_k = k$, so $p_k = e^{-\lambda k}/Z$: each face is more probable than the one before by the same factor $e^{-\lambda}$. The condition $\sum_k k\,p_k = 4.5$ has no solution in closed form, but its left side falls steadily as $\lambda$ rises, and a root finder gives $\lambda = -0.371$.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: ent_arrow
-# Forward diffusion spreads (variance t), the reversed process contracts (variance 2.1 - t)
-t_forward = np.linspace(0.1, 2, 100)
-t_reverse = t_forward[::-1]
+from scipy.optimize import brentq
 
-x = np.linspace(-8, 8, 801)
-sigma_forward = np.sqrt(t_forward[:, None])
-sigma_reverse = np.sqrt(t_reverse[:, None])
+faces = np.arange(1, 7)
 
-P_forward = np.exp(-x**2 / (2 * sigma_forward**2)) / (np.sqrt(2 * np.pi) * sigma_forward)
-P_reverse = np.exp(-x**2 / (2 * sigma_reverse**2)) / (np.sqrt(2 * np.pi) * sigma_reverse)
+def maxent_die(lam):
+    """Maximum entropy probabilities of the faces, p_k = exp(-lam k) / Z."""
+    w = np.exp(-lam * faces)
+    return w / w.sum()
 
-# D_KL(P_forward || P_reverse) at each time, by numerical integration, and from the formula above
-D_KL = np.trapezoid(P_forward * np.log(P_forward / P_reverse), x, axis=1)
-D_exact = 0.5 * (t_forward / t_reverse - 1 + np.log(t_reverse / t_forward))
-
-fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
-
-view = np.abs(x) <= 3
-extent = [t_forward.min(), t_forward.max(), -3, 3]
-ax[0].imshow(P_forward[:, view].T, extent=extent, aspect='auto', origin='lower', cmap='Blues', alpha=0.7)
-ax[0].imshow(P_reverse[:, view].T, extent=extent, aspect='auto', origin='lower', cmap='Reds', alpha=0.5)
-ax[0].set_xlabel("Time")
-ax[0].set_ylabel("Position")
-ax[0].set_title("Forward (blue) vs reverse (red) diffusion")
-ax[0].annotate("", xy=(1.8, 2.5), xytext=(0.3, 2.5), arrowprops=dict(arrowstyle="->", lw=1.5))
-ax[0].annotate("", xy=(0.3, -2.5), xytext=(1.8, -2.5), arrowprops=dict(arrowstyle="->", lw=1.5))
-
-ax[1].plot(t_forward, D_KL, color='black', lw=2,
-           label=r'$D_{KL}(P_{\mathrm{forward}} \| P_{\mathrm{reverse}})$, numerical')
-ax[1].plot(t_forward[::6], D_exact[::6], 'o', ms=4, color='crimson', label='formula')
-ax[1].set_xlabel("Time")
-ax[1].set_ylabel("KL divergence")
-ax[1].set_title("Arrow of time and irreversibility")
-ax[1].legend(frameon=False)
-
-plt.tight_layout()
-plt.show()
+lam = brentq(lambda l: maxent_die(l) @ faces - 4.5, -5, 5)   # the multiplier that gives an average of 4.5
+p_die = maxent_die(lam)
+print(f"lambda = {lam:.3f}, ratio of neighboring faces = {np.exp(-lam):.3f}")
+print("faces:        ", "      ".join(str(k) for k in faces))
+print("probabilities:", "  ".join(f"{p:.3f}" for p in p_die))
+print(f"entropy = {-(p_die * np.log(p_die)).sum():.3f}   fair die: ln 6 = {np.log(6):.3f}")
 ```
 
-### Relative entropy in machine learning
+Each face is 1.45 times as probable as the one below it. The distribution has the form of a Boltzmann factor with the face in the role of the energy, and $\lambda$ is negative because the average was pushed above the fair value. Slide the average in the widget and watch the die tilt. The entropy is largest for the fair die, and it falls to zero as the average approaches 1 or 6, where a single face is left.
 
-- If $Q(x)$ assigns **very low probability** where $P(x)$ is large, the term $\log \frac{P(x)}{Q(x)}$ becomes large, **strongly penalizing underestimation** of the data distribution.
-- If $Q(x)$ is **broader than $P(x)$** and assigns probability to unlikely regions, the penalty is mild because $P(x)$ is small there.
-- As a result, KL divergence is **asymmetric** and **not a true distance metric**.
-- It penalizes **missing probability mass** far more than **wasting probability mass**, which is why it is widely used in machine learning and statistical inference.
-
-The closed form for two Gaussians makes the asymmetry concrete. Take $P = \mathcal{N}(0, 1)$ and a model $Q$ that is either too broad or too narrow:
-
-```{code-cell} python
-:tags: [hide-input]
-def kl_gauss(mu1, s1, mu2, s2):
-    """D_KL(P || Q) for P = N(mu1, s1^2) and Q = N(mu2, s2^2)."""
-    return np.log(s2 / s1) + (s1**2 + (mu1 - mu2)**2) / (2 * s2**2) - 0.5
-
-for name, s2 in [("Q too broad  (sigma = 2.0)", 2.0), ("Q too narrow (sigma = 0.5)", 0.5)]:
-    print(f"{name}:  D(P||Q) = {kl_gauss(0, 1, 0, s2):.3f}   D(Q||P) = {kl_gauss(0, s2, 0, 1):.3f}")
+```{anywidget} ../widgets/maxent_die.mjs
+{"mean": 4.5}
 ```
+
+The distributions of Lecture 1.2 are all of this kind. Each is the least biased distribution for a different piece of knowledge:
+
+| what is known | maximum entropy distribution |
+| :-- | :-- |
+| nothing but the list of states | uniform, $p_k = 1/W$ |
+| the mean of a positive variable, $\langle t\rangle$ | exponential, $p(t) = k\,e^{-kt}$ with $k = 1/\langle t\rangle$ |
+| the mean and the variance | Gaussian |
+| the mean energy, $\langle E\rangle$ | Boltzmann, $p_k = e^{-\beta E_k}/Z$ |
+
+The last line is the foundation of Module 3. A molecule in contact with its surroundings does not have a fixed energy, but its average energy is fixed, and the least biased distribution over its states is exponential in the energy. The multiplier $\beta$ will turn out to be $1/k_BT$.
+
+### Relative entropy
+
+Entropy measures the information missing from one distribution. Many questions compare two: a model with the data, a guess with the truth, the present state of a system with its equilibrium.
+
+:::{important} **Relative entropy**
+
+$$
+D(P\,\|\,Q) = \sum_x P(x)\ln\frac{P(x)}{Q(x)} \;\ge\; 0
+$$
+
+- $P$: the distribution that the outcomes actually follow. $Q$: the reference, or the model. For continuous variables the sum is an integral over densities.
+- $D$ is the average, over $P$, of the difference in surprise, $\ln(1/Q) - \ln(1/P)$: the extra surprise of someone who expects $Q$ while the outcomes follow $P$.
+- $D \ge 0$, and $D = 0$ only when $P = Q$.
+- $D(P\|Q) \ne D(Q\|P)$ in general: it is not a distance.
+- It is also called the **Kullback-Leibler divergence**.
+:::
+
+The relative entropy has already appeared twice in this module without its name.
+
+- **It is the rate function of Lecture 1.3.** For a two-state unit with probabilities $(p, 1 - p)$ and observed fractions $(f, 1 - f)$, $I(f) = f\ln(f/p) + (1 - f)\ln[(1 - f)/(1 - p)] = D(f\|p)$. The probability that $N$ samples drawn from $Q$ look as if they came from $P$ is $e^{-N D(P\|Q)}$: the relative entropy is the rate at which data tell two distributions apart.
+- **Measured from the uniform distribution, it is the entropy deficit.** With $Q = 1/W$, $D(P\|Q) = \ln W - S(P)$. Maximizing the entropy is the same as minimizing the relative entropy to the uniform distribution.
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: ent_kl_asym
 from scipy.stats import norm
 
-xg = np.linspace(-5, 5, 1000)
-P = norm.pdf(xg, 0, 1)
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-for ax, (title, s2) in zip(axes, [("Model $Q$ too broad", 2.0), ("Model $Q$ too narrow", 0.5)]):
-    Q = norm.pdf(xg, 0, s2)
-    ax.plot(xg, P, lw=2, color='steelblue', label=r'$P = \mathcal{N}(0, 1)$')
-    ax.plot(xg, Q, lw=2, ls='--', color='crimson', label=rf'$Q = \mathcal{{N}}(0, {s2}^2)$')
-    ax.fill_between(xg, P, Q, color='gray', alpha=0.25)
-    ax.set_title(f"{title}\n$D(P\\|Q)$ = {kl_gauss(0, 1, 0, s2):.2f},   $D(Q\\|P)$ = {kl_gauss(0, s2, 0, 1):.2f}",
-                 fontsize=12)
-    ax.set_xlabel('$x$')
-    ax.legend(frameon=False, loc='upper left', fontsize=9)
-axes[0].set_ylabel('Probability density')
-plt.tight_layout()
+xs = np.linspace(-5, 5, 1000)
+P = norm.pdf(xs)
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+ax.fill_between(xs, P, color=TEAL, alpha=0.3, lw=0); ax.plot(xs, P, color=TEAL)
+for s2, col, (tx, ty), lab in [(2.0, ORANGE, (2.5, 0.13), "$Q$ too broad"), (0.5, PURPLE, (0.62, 0.68), "$Q$ too narrow")]:
+    Q = norm.pdf(xs, 0, s2)
+    ax.plot(xs, Q, color=col); ax.text(tx, ty, lab, color=col, fontsize=13)
+    integrand = P * np.log(P / Q)
+    bx.plot(xs, integrand, color=col)
+    bx.fill_between(xs, integrand, color=col, alpha=0.2, lw=0)
+ax.text(-4.8, 0.3, "$P$", color=TEAL, fontsize=15)
+ax.set_xlabel("$x$"); ax.set_ylabel("density"); ax.set_xlim(-5, 5); ax.set_ylim(0, 0.85)
+bx.axhline(0, color=GRAY, lw=1)
+bx.text(1.5, -0.2, "too narrow:\n$D = 0.81$", color=PURPLE, fontsize=13); bx.text(-4.7, -0.2, "too broad:\n$D = 0.32$", color=ORANGE, fontsize=13)
+bx.set_xlabel("$x$"); bx.set_ylabel(r"$P\,\ln(P/Q)$"); bx.set_xlim(-5, 5)
 plt.show()
 ```
 
-- A $Q$ that is too broad costs little in $D(P\|Q)$; a $Q$ that is too narrow misses the tails of $P$ and costs much more. Swapping the arguments swaps which mistake is expensive.
+Fig. Left: a standard Gaussian $P$ (teal) and two models of it, one twice too broad (orange) and one twice too narrow (purple). Right: the integrand of $D(P\|Q)$ for each model. The area under each curve is the relative entropy.
 
-:::{note} **Protein Sequences, Evolution, and Entropy**
-:class: dropdown
+- **The narrow model is punished more.** It gives almost no probability to the tails, where $P$ still has some, and the logarithm of the ratio is large there.
+- **The broad model wastes probability** where $P$ has little, at a smaller cost: 0.32 against 0.81.
+- **Exchange $P$ and $Q$ and the two numbers trade places.** $D(P\|Q)$ punishes a model that misses what happens; $D(Q\|P)$ punishes a model that predicts what does not happen. Lecture 7.3 uses both orders.
 
-**1. Sequence conservation as low entropy**
+:::{note} **Example: the relative entropy of two Gaussians**
 
-Protein sequences evolve under functional and structural constraints. At each sequence position $i$, amino-acid usage is described by a probability distribution $p_i(a)$.
+Find $D(P\|Q)$ for two Gaussians, $P$ with mean $\mu_1$ and variance $\sigma_1^2$ and $Q$ with $\mu_2$ and $\sigma_2^2$. Evaluate it for the two models of the figure.
 
-The **site entropy**
-
-$$
-S_i = -\sum_a p_i(a)\log p_i(a)
-$$
-
-measures variability at that position.
-
-- **Low entropy** → strong evolutionary conservation (few amino acids tolerated)
-- **High entropy** → weak constraint (many amino acids allowed)
-
-Conserved sites often correspond to **active sites, binding interfaces, or structural cores**.
-
-**2. Coevolution as shared constraint**
-
-Some positions are not conserved individually but are **correlated across evolution**.
-
-For two positions $i,j$, define a joint distribution $p_{ij}(a,b)$. Their **mutual information**
+**Solution.** The logarithm of the ratio of the two densities is
 
 $$
-I(i,j) = \sum_{a,b} p_{ij}(a,b)\log\frac{p_{ij}(a,b)}{p_i(a)p_j(b)}
+\ln\frac{P(x)}{Q(x)} = \ln\frac{\sigma_2}{\sigma_1} - \frac{(x - \mu_1)^2}{2\sigma_1^2} + \frac{(x - \mu_2)^2}{2\sigma_2^2}
 $$
 
-quantifies coevolution.
-
-- High $I(i,j)$: mutations at $i$ depend on mutations at $j$
-- Indicates **structural contacts, compensatory mutations, or allosteric coupling**
-
-Coevolution reflects **constraints on combinations**, not individual residues.
-
-**3. Entropy reduction by function**
-
-Evolution does not minimize entropy everywhere — it **redistributes it**.
-
-- Functional requirements reduce entropy at critical sites
-- Flexibility and robustness allow entropy elsewhere
-- Coevolution preserves function while permitting sequence diversity
-
-Thus, proteins balance:
+Average it over $P$, with $\langle (x - \mu_1)^2\rangle = \sigma_1^2$ and $\langle (x - \mu_2)^2\rangle = \sigma_1^2 + (\mu_1 - \mu_2)^2$:
 
 $$
-\text{global sequence diversity} \quad \text{vs} \quad \text{local constraints}
+D(P\,\|\,Q) = \ln\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}
 $$
 
-**4. Big picture**
-
-- **Entropy** quantifies how many sequences are compatible with function
-- **Conservation** identifies where entropy is suppressed
-- **Coevolution** reveals how entropy is shared across positions
-
-> **Evolution sculpts protein sequences by concentrating entropy away from functionally critical degrees of freedom.**
-
+For $\sigma_1 = 1$ and a model with $\sigma_2 = 2$: $D = \ln 2 + 1/8 - 1/2 = 0.32$. For $\sigma_2 = 1/2$: $D = -\ln 2 + 2 - 1/2 = 0.81$. For equal widths and means that differ by $\Delta\mu$, $D = \Delta\mu^2/2\sigma^2$: half the squared distance between the means, in units of the width.
 :::
 
-## Takeaways
+#### Relative entropy and the approach to equilibrium
 
-- **Information is surprise:** an event of probability $p$ carries $-\log_2 p$ bits, and Shannon entropy $S = -\sum_i p_i \log p_i$ is the average surprise, the number of yes/no questions needed to pin down the microstate.
-- **Equal microstates give Boltzmann's formula:** $S = k_B \log \Omega$, and the entropy of a macrostate measures its probability, $P(A) \sim e^{S(A)}$.
-- **MaxEnt is the least biased inference:** maximizing entropy under constraints always gives an exponential family $p_k = e^{-\lambda x_k}/Z$; constraining the mean energy gives the Boltzmann distribution.
-- **Relative entropy compares distributions:** $D_{\mathrm{KL}}(P\|Q) \geq 0$ is resolution independent, asymmetric, and it is the rate function of large deviations.
-- **Irreversibility is statistical:** forward diffusion is distinguishable from its time reverse, which is the arrow of time.
+The third appearance of the relative entropy is the most important for this course. Let $p_t$ be the distribution of a system at time $t$ and $p_{\text{eq}}$ the distribution that it reaches after a long time. For any process without memory that leaves $p_{\text{eq}}$ unchanged, **$D(p_t\|p_{\text{eq}})$ can only decrease**.
 
-## Problems
+```{code-cell} python
+:tags: [hide-input]
+# fig: ent_relax
+M = 50                                                     # sites of a box with reflecting walls
+T = np.zeros((M, M))                                       # one step: stay with probability 1/2, hop left or right with 1/4 each
+for i in range(M):
+    for j, w in ((i - 1, 0.25), (i + 1, 0.25)):
+        if 0 <= j < M: T[j, i] += w
+        else: T[i, i] += w                                 # a hop into the wall is not made
+    T[i, i] += 0.5
+peq = np.ones(M) / M
 
-### Problem-1: Compute Entropy for gas partitioning
+def relax(p0, n_steps, keep=()):
+    """Evolve p0 for n_steps; return the relative entropy to equilibrium at every step and the kept distributions."""
+    p, D, kept = p0.copy(), [], {}
+    for t in range(n_steps + 1):
+        if t in keep: kept[t] = p.copy()
+        nz = p > 0
+        D.append(np.sum(p[nz] * np.log(p[nz] / peq[nz])))
+        p = T @ p
+    return np.array(D), kept
 
-- A container is divided into two equal halves. It contains **100 non-interacting gas particles** that can freely move between the two sides. A macrostate is defined by the fraction of particles in the right half $f$.
+starts = {"one site": np.eye(M)[8], "two peaks": 0.5 * np.eye(M)[5] + 0.5 * np.eye(M)[40], "left half": np.r_[np.ones(M // 2), np.zeros(M // 2)] / (M // 2)}
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+D1, kept = relax(starts["one site"], 5000, keep=(20, 200, 1000, 5000))
+for (t, p), col, ty in zip(kept.items(), [ORANGE, PURPLE, TEAL, CARDINAL], [0.118, 0.103, 0.088, 0.073]):
+    ax.plot(np.arange(M) + 0.5, p, color=col)
+    ax.text(48, ty, f"{t} steps", color=col, fontsize=12.5, ha="right")
+ax.set_xlabel("position (site)"); ax.set_ylabel("probability"); ax.set_xlim(0, M); ax.set_ylim(0, 0.135)
 
-1. **Write down an expression for entropy $S(f)$**
-    - Consult the section on the [Random Walk and Combinatorics formula](https://dpotoyan.github.io/Statmech4ChemBio/randomwalk)
+for (name, p0), col, ty in zip(starts.items(), [TEAL, ORANGE, PURPLE], [2.2, 0.85, 0.33]):
+    D, _ = relax(p0, 5000)
+    bx.semilogy(D, color=col); bx.text(4800, ty, "start: " + name, color=col, fontsize=12.5, ha="right")
+bx.set_xlabel("time (steps)"); bx.set_ylabel(r"$D(p_t\,\|\,p_{\mathrm{eq}})$"); bx.set_xlim(0, 5000); bx.set_ylim(1e-4, 6)
+plt.show()
+```
 
-2. **Evaluate $S(f)$ for:**
-   - $f_L = 0.1$ (10% left, 90% right)
-   - $f_L = 0.25$ (25% left, 75% right)
-   - $f_L = 0.5$ (50% left, 50% right)
+Fig. A random walker in a box of 50 sites with reflecting walls. Left: the distribution of its position 20, 200, 1000 and 5000 steps after release at site 9. Right: the relative entropy to the uniform equilibrium distribution against time, for three different starting distributions.
 
-3. **Relate entropy to probability using Large Deviation Theory** and answer the following questions:
+- **Every starting distribution relaxes to the same uniform one**, and its relative entropy to equilibrium falls at every step, whatever the start.
+- **Here the equilibrium is uniform, so $D = \ln W - S$**: the fall of the relative entropy is the rise of the entropy.
+- **With forces the equilibrium is not uniform**, and the entropy of the system alone can fall, as when a gas condenses. The relative entropy to equilibrium still decreases. Lecture 6.1 proves this and shows that $k_BT\,D(p_t\|p_{\text{eq}})$ is the free energy of the system above its equilibrium value.
 
-   - Which macrostate is most probable?
-   - How does entropy influence probability?
-   - Why are extreme fluctuations (e.g., $f = 0.1$) unlikely?
+The irreversibility of the macroscopic world is this one-way decrease. No microscopic step is forbidden from running backward. A distribution far from equilibrium is one of very few, and relaxation carries it toward the one that all the others approach.
 
-### Problem-2: Gaussians in 2D
+:::{tip} **Going further: entropy in protein sequences**
+:class: dropdown
 
-- Consider three 2D Gaussians $P(x,y)$ with zero means, unit variances and correlation coefficients $\rho = 0$, $0.5$ and $0.9$ between $x$ and $y$. Draw 1000 samples from each and plot them.
+Protein sequences from one family, aligned position by position, are a sample from the distribution of sequences that fold and function. Two entropies of this lecture are the standard tools to read them.
 
-
-- Compute entropy using probability distributions $P(x,y)$, $P(x|y=0)$, $P(x)$ and $P(y)$
-- Compute relative entropy $D_{KL}(P(x,y)\| p(x) p(y))$, which is known as **Mutual Information**. How can you interpret this quantity?
-- Estimate the distributions from histograms of the samples, then compare with the exact results for a Gaussian. How does the mutual information depend on $\rho$?
-
-
-### Problem-3: Gambling with ten sided die
-
-- Take a ten sided die described by random variable $X =1,2,\dots,10$
-- Experiment shows that after many throws the average number the die shows is $E[x]=5$ with variance $V[X] = 1.5$.
-- Determine the probabilities of the ten die sides $p(x)$. Follow the six sided die example on this page, but remember there are now two constraints, one on the mean and one on the variance!
-
-### Problem-4: Biased Random walker in 2D
-
-A **random walker** moves on a **2D grid**, taking steps in one of four possible directions. Each step occurs with **unknown probabilities**:
-
-$$
-p_{\rightarrow}, p_{\leftarrow}, p_{\uparrow}, p_{\downarrow}$$
-
-which satisfy the **normalization condition**:
-
-$$
-p_{\rightarrow} + p_{\leftarrow} + p_{\uparrow} + p_{\downarrow} = 1.
-$$
-
-Experimental measurements indicate the **expected displacement per step**:
+**Conservation is low entropy.** At each position $i$ of the alignment the amino acids occur with frequencies $p_i(a)$, and the site entropy
 
 $$
-\mathbb{E}[x] = p_{\rightarrow} - p_{\leftarrow} = \mu_x = 0.2, \quad
-\mathbb{E}[y] = p_{\uparrow} - p_{\downarrow} = \mu_y = 0.1.
+S_i = -\sum_a p_i(a)\ln p_i(a)
 $$
 
-Using the **Maximum Entropy (MaxEnt) principle**, determine the probabilities $p^*$ by **numerically solving an optimization problem**.
+measures how much variation the position tolerates. Positions with low entropy are constrained: active sites, binding interfaces, the core of the fold.
 
-- Maximize the entropy numerically under the two constraints and normalization, or solve for the two Lagrange multipliers.
+**Coevolution is relative entropy.** Two positions that are in contact in the folded structure cannot mutate independently. Their joint distribution $p_{ij}(a, b)$ then differs from the product of the single-site frequencies, and the relative entropy between the two,
 
-### Problem-5: Arrow of time in 2D diffusion
+$$
+I(i, j) = \sum_{a, b} p_{ij}(a, b)\ln\frac{p_{ij}(a, b)}{p_i(a)\,p_j(b)}
+$$
 
-1. **Simulate 2D diffusion using a Gaussian distribution**
-   - Model diffusion in **two dimensions** with a probability distribution:
+is called the **mutual information**. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. Lecture 7.2 builds the maximum entropy model of a protein family from these single-site and pair frequencies.
+:::
 
-     $$
-     P(x, y, t) = \frac{1}{4\pi D t} \exp\left(-\frac{x^2 + y^2}{4 D t}\right)
-     $$
+### Summary
 
-   - Generate samples at different time steps $t$ from a normal distribution with time-dependent variance.
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-2. **Compute the relative entropy as a function of time $S_{\text{rel}}(t)$**
-   - Use **relative entropy** (Kullback-Leibler divergence) to compare the probability distributions at time $t$ with a reference time $t_0 = 0.1$:
+* - idea
+  - key equation
+  - what it says
+* - surprise
+  - $s(p) = -\ln p$
+  - information gained from an event; adds up for independent events
+* - Shannon entropy
+  - $S = -\sum_i p_i\ln p_i$
+  - average surprise, the information missing from a distribution
+* - Boltzmann's entropy
+  - $S = k_B\ln W$
+  - entropy of $W$ equally likely microstates, in J/K
+* - entropy of a macrostate
+  - $W(f) \approx e^{N s(f)}$
+  - the most probable macrostate has the largest entropy
+* - maximum entropy
+  - $p_k = \dfrac{e^{-\lambda x_k}}{Z}$
+  - a known average gives an exponential distribution
+* - relative entropy
+  - $D(P\|Q) = \sum_x P\ln\dfrac{P}{Q} \ge 0$
+  - how far $P$ is from $Q$; decreases on the way to equilibrium
+:::
 
-     $$
-     D_{\text{KL}}(P(x, y, t) \| P(x, y, t_0))
-     $$
+Module 2 meets entropy again from the other side, as a quantity measured with heat and temperature, before Module 3 joins the two pictures.
 
-3. **Compare forward and reverse evolution of diffusion**
-   - Compute the relative entropy between **forward** ($t \to t + \Delta t$) and **reverse** ($t \to t - \Delta t$) diffusion distributions.
-   - Quantify how diffusion leads to **irreversible evolution** by evaluating:
+### Problems
 
-     $$
-     D_{\text{KL}}(P_{\text{forward}} \| P_{\text{reverse}})
-     $$
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
 
-4. **Interpret the results**
-   - How does **relative entropy change with time**?
-   - Why is the forward process distinguishable from the reverse process?
-   - What does this tell us about the **arrow of time**?
+#### Problem 1: How much information does a binding site need?
+
+The genome of *E. coli* has $4.6\times 10^{6}$ base pairs. A regulatory protein must find its binding site among them. (a) How many bits are needed to specify one position in the genome? (b) A position of the binding site is one base in 70% of the known sites and each of the other three in 10%. Find its entropy and its information content, taking the four bases as equally likely elsewhere in the genome. (c) A site carries a total information of 12 bits. How often does a sequence that fits it as well occur by chance in the genome? (d) How many bits should a site have to be found about once by chance, and how many positions like the one of (b) does that take?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) One of $4.6\times 10^6$ equally likely positions: $\log_2(4.6\times 10^6) = 22.1$ bits.
+
+(b) $S = -0.7\log_2 0.7 - 3\times 0.1\log_2 0.1 = 0.360 + 0.997 = 1.36$ bits. A position without preference has 2 bits, so the information content is $2 - 1.36 = 0.64$ bits.
+
+(c) Each bit of information halves the fraction of random sequences that fit. A site of 12 bits is matched by a fraction $2^{-12}$ of random positions, so it occurs $4.6\times 10^6\times 2^{-12} \approx 1100$ times by chance. Such a site cannot be found reliably.
+
+(d) One chance match needs $2^{-R}\times 4.6\times 10^6 \approx 1$, so $R = 22$ bits: the information of the site must equal the information needed to locate it. With 0.64 bits per position that takes about 35 positions. Real sites are shorter because their positions are better conserved, typically above 1 bit each.
+:::
+
+#### Problem 2: Residual entropy
+
+(a) In a crystal of carbon monoxide each molecule can lie in one of two orientations, CO or OC, with almost the same energy. If the orientations are frozen in at random, what is the molar entropy of the crystal at $T = 0$? The measured value is 4.6 J/(mol K). (b) In ice each oxygen is bonded to four neighbors, with one hydrogen on each bond. A water molecule can place its two own hydrogens on any two of its four bonds. Count the orientations of one molecule. (c) An orientation of the whole crystal is acceptable only if every bond holds exactly one hydrogen. Treating the bonds as independent, each of the $2N$ bonds of a crystal of $N$ molecules is acceptable with probability $1/2$. Estimate the number of acceptable configurations and the molar residual entropy of ice. The measured value is 3.4 J/(mol K).
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Two orientations for each of $N$ molecules give $W = 2^N$ and $S = N k_B\ln 2$. Per mole, $R\ln 2 = 5.76$ J/(mol K). The measured 4.6 J/(mol K) is smaller: the two orientations are not quite equally likely, and the crystal orders partly before it freezes.
+
+(b) Two bonds out of four: $\binom{4}{2} = 6$ orientations.
+
+(c) Without the bond rule there are $6^N$ configurations. A bond is shared by two molecules, and each of them puts a hydrogen on it with probability $1/2$. Of the four combinations, two give exactly one hydrogen, so a bond is acceptable with probability $1/2$:
+
+$$
+W \approx 6^N\left(\frac{1}{2}\right)^{2N} = \left(\frac{3}{2}\right)^N \quad\Longrightarrow\quad S = R\ln\frac{3}{2} = 3.37\ \text{J/(mol K)}
+$$
+
+Pauling's estimate agrees with the measured 3.4 J/(mol K). An entropy measured with a calorimeter confirms a count of microstates.
+:::
+
+#### Problem 3: The entropy cost of folding a protein
+
+In the unfolded state each residue of a protein can take about 6 backbone conformations independently of the others. The folded state is a single conformation. (a) How many conformations does an unfolded chain of 100 residues have, and how many bits are needed to specify one? (b) Find the molar conformational entropy that is lost on folding. (c) Find the corresponding free energy cost $T\Delta S$ at 298 K, and compare with the typical stability of a folded protein, 20 to 60 kJ/mol. What does the comparison say? (d) A chain that tried one conformation every $10^{-13}$ s would need how long to try them all?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $W = 6^{100} = 6.5\times 10^{77}$ conformations, and $100\log_2 6 = 258$ bits.
+
+(b) $\Delta S = R\ln W = 100\,R\ln 6 = 1490$ J/(mol K) is lost.
+
+(c) $T\Delta S = 298\times 1490 = 444$ kJ/mol. The stability of the folded state is ten times smaller. Folding is therefore a small difference of two large terms: the entropy lost by the chain is almost exactly paid for by the interactions in the folded state and by the entropy gained by the water that is released from nonpolar side chains. This near cancellation is why proteins unfold with a small change of temperature or of solvent.
+
+(d) $6.5\times 10^{77}\times 10^{-13}$ s $= 6.5\times 10^{64}$ s, against an age of the universe of $4\times 10^{17}$ s. Proteins fold in milliseconds, so they do not search at random. This is Levinthal's paradox, and its resolution is that the energy guides the search.
+:::
+
+#### Problem 4: Maximum entropy with a known energy
+
+A molecule has three conformations with energies $0$, $\varepsilon$ and $2\varepsilon$. Its average energy is measured to be $\varepsilon/2$. (a) Write the maximum entropy probabilities in terms of $x = e^{-\beta\varepsilon}$. (b) Solve for $x$ and find the three probabilities. (c) Find $\beta\varepsilon$. (d) The distribution $(3/4, 0, 1/4)$ has the same average energy. Compare its entropy with that of the maximum entropy distribution. What does it assume that was not given?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $p_k = e^{-\beta E_k}/Z$ gives $p_0 = 1/Z$, $p_1 = x/Z$, $p_2 = x^2/Z$ with $Z = 1 + x + x^2$.
+
+(b) The average energy, in units of $\varepsilon$:
+
+$$
+\frac{x + 2x^2}{1 + x + x^2} = \frac{1}{2} \quad\Longrightarrow\quad 3x^2 + x - 1 = 0, \quad x = \frac{\sqrt{13} - 1}{6} = 0.434
+$$
+
+Then $Z = 1.623$ and the probabilities are $0.616$, $0.268$ and $0.116$. Check: $0.268 + 2\times 0.116 = 0.500$.
+
+(c) $\beta\varepsilon = -\ln 0.434 = 0.834$. With $\beta = 1/k_BT$ this says $k_BT = 1.2\,\varepsilon$.
+
+(d) Maximum entropy: $S = -(0.616\ln 0.616 + 0.268\ln 0.268 + 0.116\ln 0.116) = 0.90$. The other distribution: $S = -(0.75\ln 0.75 + 0.25\ln 0.25) = 0.56$. It has the right average but assumes that the middle conformation never occurs, which nothing in the measurement supports.
+:::
+
+#### Problem 5: Telling two models apart
+
+A receptor is bound to its ligand with probability $P = 0.6$. A competing model says $Q = 0.5$. The receptor is observed at $N$ well-separated times, and each observation finds it bound or free. (a) Compute $D(P\|Q)$ for one observation. (b) The logarithm of the ratio of the probabilities that the two models give to the whole record grows, on average, as $N D(P\|Q)$. How many observations are needed before the true model is favored by 100 to 1? (c) Compute $D(Q\|P)$. Is the asymmetry large here? (d) A third model says that the receptor is always bound. What is the relative entropy of the truth from it, and what does the value mean?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $D(P\|Q) = 0.6\ln(0.6/0.5) + 0.4\ln(0.4/0.5) = 0.1094 - 0.0893 = 0.0201$.
+
+(b) A ratio of 100 to 1 is a logarithm of $\ln 100 = 4.6$, reached on average after $N = 4.6/0.0201 \approx 230$ observations. The relative entropy is small because the models are close, and close models need many data. The rate function of Lecture 1.3 said the same from the other side: $e^{-N I(0.6)}$ is the probability that a fair coin imitates a 60% coin for $N$ tosses.
+
+(c) $D(Q\|P) = 0.5\ln(0.5/0.6) + 0.5\ln(0.5/0.4) = -0.0912 + 0.1116 = 0.0204$. For two distributions that are close, the relative entropy is nearly symmetric: both orders reduce to the same quadratic form, the parabola of the rate function.
+
+(d) The model gives probability zero to "free", which the true distribution produces 40% of the time: $D = 0.6\ln(0.6/1) + 0.4\ln(0.4/0) = \infty$. A single observation of a free receptor rules the model out for good. A model should never assign zero probability to something that can happen.
+:::
+
+#### Problem 6: The entropy of a continuous variable
+
+For a continuous variable the entropy is defined with the density, $S = -\int p(x)\ln p(x)\,dx$. (a) Show that a Gaussian of variance $\sigma^2$ has $S = \tfrac{1}{2}\ln(2\pi e\,\sigma^2)$. (b) Evaluate $S$ for a bond length with $\sigma = 0.04$ Å, with the length in Å and then in pm. Can this entropy be negative? What is wrong with it as a measure of missing information? (c) Show that the difference of the entropies of two Gaussians does not depend on the unit of length. (d) Show the same for the relative entropy of two Gaussians, using the result of the example. Why is the relative entropy the right generalization of entropy to continuous variables?
+
+#### Problem 7: Where the Gaussian comes from
+
+(a) A continuous variable on the whole real line has a known mean $\mu$ and a known variance $\sigma^2$. Show that the maximum entropy density is the Gaussian. Use two multipliers, one for $\langle x\rangle$ and one for $\langle x^2\rangle$. (b) A positive variable has a known mean $\langle t\rangle$. Show that the maximum entropy density is the exponential, and find its rate. (c) A molecule has a known average kinetic energy $\langle \tfrac{1}{2}mv_x^2\rangle$ and nothing else is known about its velocity. What is the least biased distribution of $v_x$? Compare with Lecture 1.2. (d) Lecture 1.3 obtained the Gaussian as the limit of a sum of many independent terms. In what sense do the two derivations say the same thing?
+
+#### Problem 8: Project: the entropy of a tilted die and the rare averages of a fair one
+
+Use the widget of this lecture. (a) Record the entropy $S$ of the maximum entropy die for averages from 1.5 to 5.5 in steps of 0.5, and plot $\ln 6 - S$ against the average. Where is its minimum, and what is its shape near the minimum? (b) Roll $N$ fair dice in Python and estimate the probability that their average is 4.5 or more, for $N = 10$, 20 and 40, from at least $10^6$ trials each. (c) Plot $-\ln P/N$ against $1/N$. Does it approach the value of $\ln 6 - S$ that you recorded for an average of 4.5? (d) Explain the agreement with the two readings of the relative entropy given in this lecture: when $N$ fair dice produce an unusual average, what do their faces look like?
