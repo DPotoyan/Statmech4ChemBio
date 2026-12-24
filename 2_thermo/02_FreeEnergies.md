@@ -469,6 +469,7 @@ ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2)
 ax.plot(Sg, Fs + Ts * Sg, color=TEAL, lw=1.6)
 ax.plot([Ss, Ss], [Ts * Ss, Ts * Ss + Fs], color=TEAL, lw=4, solid_capstyle="butt", label="smallest gap: $F$")
 ax.plot([3.4, 3.4], [Ts * 3.4, 2 + 0.25 * 3.4**2], color=GRAY, lw=2.2, ls=":", label="a larger gap")
+ax.plot([0, 0], [0, Fs], color=TEAL, lw=7, solid_capstyle="butt", clip_on=False, zorder=4)   # the same length on the axis
 ax.plot(0, Fs, "s", color=TEAL, ms=9, clip_on=False, zorder=5)
 for y_end, lab, col in [(Eg[-1], "$E(S)$", "k"), (Fs + Ts * 4, "tangent, slope $T$", TEAL), (Ts * 4, "$E = TS$", CARDINAL)]:
     ax.text(4.1, y_end, lab, color=col, fontsize=13, va="center")          # each label at the end of its line
@@ -479,9 +480,10 @@ ax.set_xlabel("entropy $S$"); ax.set_ylabel("energy $E$")
 plt.show()
 ```
 
-Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (thick teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. Any other gap is larger (gray dotted). The tangent at $S^*$ (thin teal) cuts the vertical axis at the same value $F$ (square).
+Fig. $F(T) = \min_S[E(S) - TS]$ read off a graph. Black: the energy as a function of entropy. Red: the line $E = TS$. The vertical gap between them is $E - TS$; it is smallest (thick teal) at the entropy $S^*$ where the curve is parallel to the line, $\partial E/\partial S = T$, and that smallest gap is $F$. Any other gap is larger (gray dotted). The tangent at $S^*$ (thin teal) is parallel to the red line, so it stays the same distance above it everywhere: it cuts the vertical axis at the same value $F$ (square, with the same teal length drawn on the axis).
 
-- **The free energy is the smallest gap.** $F(T) = \min_S[E(S) - TS]$, and the formula $F = E - TS$ is this gap evaluated at the point that wins.
+- **The free energy is the smallest gap.** At each $S$ the gap is $E(S) - TS$. It shrinks while the curve is less steep than the line and grows once it is steeper, so it is smallest where the two are parallel, $\partial E/\partial S = T$. That smallest gap is $F(T) = \min_S[E(S) - TS]$, and the formula $F = E - TS$ is the gap evaluated at $S^*$.
+- **The intercept is the same length.** The tangent at $S^*$ is parallel to the line $E = TS$, and two parallel lines are the same vertical distance apart everywhere. At $S = 0$ the red line is at zero, so the height of the tangent there, its intercept, is again $F$.
 - **Minimizing over $S$ is the bath's job.** At fixed $T$ the system exchanges energy with the bath until $E - TS$ is as small as it can be, which is the free energy minimum principle seen on one curve.
 
 Each temperature picks out one tangent of $E(S)$, and $F(T)$ records where that tangent cuts the axis. The function $F(T)$ is therefore a list of the tangent lines of $E(S)$, one slope and one intercept each.
