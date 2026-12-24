@@ -289,10 +289,10 @@ Most of chemistry and all of biology happens in contact with a bath: a flask in 
 
 #### The reversible work theorem
 
-Take a system in contact with a bath at temperature $T$ from one equilibrium state to another, both at the bath temperature, doing work $W$ on it along the way. At fixed temperature heat passes freely between system and bath, so the work is the quantity we control and measure. How is it tied to the change of state?
+Take a system in contact with a bath at temperature $T$ from one equilibrium state to another, both at the bath temperature, doing work $W$ on it along the way. At fixed temperature heat passes freely between system and bath, so the work is the quantity we control and measure. Compare two ways of making the same change: slowly and reversibly, with work $W_{rev}$ and heat $Q_{rev}$, and any other way, with work $W$ and heat $Q$.
 
-1. **First law.** $\Delta E = Q + W$, so $W = \Delta E - Q$: the work is the energy the system keeps minus the heat it takes in.
-2. **Slowly.** In a reversible process at temperature $T$ the heat is $Q = T\Delta S$ (Lecture 2.1). The temperature is the same at both ends, so $T\Delta S = \Delta(TS)$ and
+1. **Same states, same $\Delta E$.** The energy is a state function, so the first law gives the same sum for both ways: $\Delta E = Q + W = Q_{rev} + W_{rev}$.
+2. **Slowly.** In a reversible process at temperature $T$ the heat is $Q_{rev} = T\Delta S$ (Lecture 2.1). The temperature is the same at both ends, so $T\Delta S = \Delta(TS)$ and
 
 $$
 W_{rev} = \Delta E - T\Delta S = \Delta(E - TS)
@@ -300,11 +300,10 @@ $$
 
 The reversible work at fixed temperature is the change of a state function. That function is the **Helmholtz free energy**, $F = E - TS$.
 
-3. **Fast.** For any process in contact with a bath the Clausius inequality of Lecture 2.1 holds, $Q \leq T\Delta S$: the system takes in less heat than in the reversible process, or gives off more.
-4. **Together.** Putting 3 into 1,
+3. **Any other way.** From step 1, $W = W_{rev} + Q_{rev} - Q = W_{rev} + (T\Delta S - Q)$. The Clausius inequality of Lecture 2.1 says $Q \leq T\Delta S$ for any process in contact with a bath, so the bracket cannot be negative:
 
 $$
-W = \Delta E - Q \;\geq\; \Delta E - T\Delta S = \Delta F
+W \;\geq\; W_{rev} = \Delta F
 $$
 
 Work done in a hurry is partly dissipated inside the system. To end at the bath temperature the system must hand that part to the bath as heat, so less than $W$ is stored. The shortfall is the entropy produced: $\Delta S_{total} = \Delta S - Q/T$, so $W - \Delta F = T\Delta S - Q = T\,\Delta S_{total}$.
@@ -322,32 +321,43 @@ $$
 
 ```{code-cell} python
 :tags: [hide-input]
+# fig: fe_pulling
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 k, l1, l2 = 0.1, 5.0, 20.0                             # pN/nm and nm: a chain with a linear force-extension curve
-l = np.linspace(0, 23, 200)
-fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.6), sharey=True, gridspec_kw={"wspace": 0.12})
+l, ls = np.linspace(0, 23, 200), np.linspace(l1, l2, 100)
+zx = np.linspace(0, l2, 29); zy = 3.1 + 0.16 * np.where(np.arange(29) % 2, 1, -1); zy[[0, -1]] = 3.1   # the chain
+fig, axes = plt.subplots(2, 1, figsize=(5.6, 4.9), sharex=True, gridspec_kw={"hspace": 0.34})
 for ax, fast in zip(axes, [False, True]):
     ax.plot(l, k * l, color=CARDINAL, lw=1.6, ls="--")
-    ls = np.linspace(l1, l2, 100)
+    ax.fill_between(ls, 0, k * ls, color=TEAL, alpha=0.3, lw=0)                       # stored in the chain
     if fast:
-        ax.fill_between(ls, 0, k * l2, color=ORANGE, alpha=0.25, lw=0)
-        ax.plot([l1, l2], [k * l2, k * l2], color=ORANGE, lw=2.8)
-        ax.text(5, 2.45, f"constant force: $W$ = {k * l2 * (l2 - l1):.0f} pN nm", color=ORANGE, fontsize=12.5)
+        ax.fill_between(ls, k * ls, k * l2, color=ORANGE, alpha=0.4, lw=0)            # dissipated
+        ax.plot([l1, l2], [k * l2, k * l2], color="k", lw=2.8)
+        ax.set_title(f"irreversible, full force at once:  $W$ = {k * l2 * (l2 - l1):.0f} pN nm", loc="left", fontsize=12.5)
     else:
-        ax.fill_between(ls, 0, k * ls, color=TEAL, alpha=0.25, lw=0)
-        ax.plot(ls, k * ls, color=TEAL, lw=2.8)
-        ax.text(5, 2.45, f"reversible: $W = \\Delta F$ = {0.5 * k * (l2**2 - l1**2):.2f} pN nm", color=TEAL, fontsize=12.5)
-    ax.text(21, k * 21 - 0.35, "$f_{eq}(l)$", color=CARDINAL, fontsize=12.5)
-    ax.set_xlim(0, 25); ax.set_ylim(0, 2.8)
-    ax.set_xticks([l1, l2]); ax.set_xticklabels([r"$l_1$", r"$l_2$"])
-    ax.set_xlabel("extension $l$")
-axes[0].set_ylabel("applied force (pN)")
+        ax.plot(ls, k * ls, color="k", lw=2.8)
+        ax.set_title(f"reversible, force raised slowly:  $W_{{rev}}$ = {0.5 * k * (l2**2 - l1**2):.2f} pN nm", loc="left", fontsize=12.5)
+    ax.plot([0, 0], [2.75, 3.45], color="k", lw=4)                                     # wall
+    ax.plot(zx, zy, color="k", lw=1.3); ax.plot(l2, 3.1, "o", color="k", ms=7)
+    ax.annotate("", xy=(l2 + 3.6, 3.1), xytext=(l2 + 0.4, 3.1), arrowprops=dict(arrowstyle="-|>", color="k", lw=2, mutation_scale=15))
+    ax.text(l2 + 4.0, 3.1, "$f$", fontsize=14, va="center")
+    for x0 in (l1, l2):
+        ax.plot([x0, x0], [0, 2.7], color=GRAY, lw=0.8, ls=":")
+    ax.set_xlim(0, 26); ax.set_ylim(0, 3.6); ax.set_yticks([]); ax.set_ylabel("force")
+axes[1].set_xticks([l1, l2]); axes[1].set_xticklabels([r"$l_1$", r"$l_2$"]); axes[1].set_xlabel("extension $l$")
+fig.legend(handles=[Line2D([], [], color=CARDINAL, lw=1.6, ls="--", label="equilibrium force $f_{eq}(l)$"),
+                    Line2D([], [], color="k", lw=2.8, label="applied force $f$"),
+                    Patch(color=TEAL, alpha=0.3, label=r"stored: $\Delta F$"),
+                    Patch(color=ORANGE, alpha=0.4, label="dissipated as heat")],
+           loc="lower center", bbox_to_anchor=(0.5, 0.94), ncol=2, fontsize=11.5, columnspacing=1.4)
 plt.show()
 ```
 
-Fig. Stretching a chain molecule from $l_1$ to $l_2$ in a bath. Red dashed: the equilibrium force-extension curve $f_{eq}(l)$, linear here. The work is the area under the applied force. Left: the force is raised slowly so that it always matches $f_{eq}$ (teal). Right: the full final force is applied at once, and the chain is dragged to $l_2$ against it (orange).
+Fig. Two ways of stretching a chain molecule from $l_1$ to $l_2$ in a bath, following Limmer. The chain is drawn at the top of each panel, anchored to a wall and pulled by the force $f$. Red dashed: the equilibrium force-extension curve $f_{eq}(l)$, linear here. Black: the applied force; the work is the area under it. Top: the force is raised slowly so that it always matches $f_{eq}$. Bottom: the full final force is applied at once, and the chain is dragged to $l_2$ against it.
 
-- **The slow pull does the least work.** Its area is $\Delta F$; any faster protocol pushes harder than the chain resists at some point and does more.
-- **The extra area is heat.** The orange area minus the teal area is the dissipated work, released into the bath (Problem 4 works the numbers).
+- **The slow pull does the least work.** Its area (teal) is $W_{rev} = \Delta F$; any faster protocol pushes harder than the chain resists at some point and does more.
+- **The extra area is heat.** The fast pull stores the same teal area, since the two states are the same. The orange area on top of it is the dissipated work, released into the bath (Problem 4 works the numbers).
 
 The widget stretches the same chain live. Pull it slowly, faster and suddenly, and compare the work with the free energy stored in the chain.
 
@@ -453,15 +463,17 @@ Sg = np.linspace(0, 4, 300)
 Eg = 2 + 0.25 * Sg**2                                    # a convex E(S) at fixed V, N, for illustration
 Ts, Ss = 1.0, 2.0                                        # temperature T and the point where E'(S) = T
 Fs = 2 + 0.25 * Ss**2 - Ts * Ss                          # the smallest gap, F = E - T S
-fig, ax = plt.subplots(figsize=(6.0, 4.4))
-ax.plot(Sg, Eg, color="k", lw=2.6, label="$E(S)$")
-ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2, label="line $E = TS$")
-ax.plot(Sg, Fs + Ts * Sg, color=TEAL, lw=1.6, label="tangent of slope $T$")
+fig, ax = plt.subplots(figsize=(6.4, 4.4))
+ax.plot(Sg, Eg, color="k", lw=2.6)
+ax.plot(Sg, Ts * Sg, color=CARDINAL, lw=2)
+ax.plot(Sg, Fs + Ts * Sg, color=TEAL, lw=1.6)
 ax.plot([Ss, Ss], [Ts * Ss, Ts * Ss + Fs], color=TEAL, lw=4, solid_capstyle="butt", label="smallest gap: $F$")
 ax.plot([3.4, 3.4], [Ts * 3.4, 2 + 0.25 * 3.4**2], color=GRAY, lw=2.2, ls=":", label="a larger gap")
 ax.plot(0, Fs, "s", color=TEAL, ms=9, clip_on=False, zorder=5)
-ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=11.5, columnspacing=1.4, handlelength=1.6)
-ax.set_xlim(0, 4.4); ax.set_ylim(0, 6.2)
+for y_end, lab, col in [(Eg[-1], "$E(S)$", "k"), (Fs + Ts * 4, "tangent, slope $T$", TEAL), (Ts * 4, "$E = TS$", CARDINAL)]:
+    ax.text(4.1, y_end, lab, color=col, fontsize=13, va="center")          # each label at the end of its line
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=12, columnspacing=1.6, handlelength=1.6)
+ax.set_xlim(0, 5.9); ax.set_ylim(0, 6.4)
 ax.set_xticks([Ss]); ax.set_xticklabels(["$S^*$"]); ax.set_yticks([Fs]); ax.set_yticklabels(["$F$"])
 ax.set_xlabel("entropy $S$"); ax.set_ylabel("energy $E$")
 plt.show()
