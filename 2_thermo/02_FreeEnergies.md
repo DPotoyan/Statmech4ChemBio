@@ -182,6 +182,54 @@ $$
 - The maximum principle is the macroscopic shadow of MaxEnt (Lecture 1.5): the equilibrium state is the one with the most microstates.
 :::
 
+The idea of a constraint is easiest to see when the thing held back is matter. A box has two equal halves separated by a partition, with $N$ molecules of gas A on the left and $N$ molecules of gas B on the right, at the same temperature and pressure. The partition is the constraint. The internal variable it holds fixed is the fraction $\xi$ of the A molecules that are on the right; by symmetry the same fraction of the B molecules is on the left.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_mixing
+from matplotlib.lines import Line2D
+rng = np.random.default_rng(3)
+fig = plt.figure(figsize=(5.6, 5.5))
+gs = fig.add_gridspec(2, 2, height_ratios=[0.62, 1], hspace=0.42, wspace=0.12)
+for j, (frac, title) in enumerate([(0.0, r"partition closed: $\xi = 0$"), (0.5, r"partition open: $\xi = 1/2$")]):
+    ax = fig.add_subplot(gs[0, j]); ax.set_xlim(0, 2); ax.set_ylim(0, 1); ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values(): sp.set_visible(True); sp.set_linewidth(1.6); sp.set_edgecolor("k")
+    for col, home in [(PURPLE, 0), (ORANGE, 1)]:                       # A starts on the left, B on the right
+        side = np.where(rng.random(26) < frac, 1 - home, home)
+        ax.plot(side + 0.08 + 0.84 * rng.random(26), 0.08 + 0.84 * rng.random(26), "o", color=col, ms=4.5)
+    ax.plot([1, 1], [0, 1], color="k", lw=3.2 if frac == 0 else 1.2, ls="-" if frac == 0 else ":")
+    ax.set_title(title, fontsize=12.5)
+ax = fig.add_subplot(gs[1, :])
+xi = np.linspace(1e-4, 1 - 1e-4, 400)
+Smix = -2 * (xi * np.log(xi) + (1 - xi) * np.log(1 - xi))             # (S - S_0) / N k_B
+ax.plot(xi, Smix, color=TEAL, lw=2.8)
+ax.plot(0, 0, "o", ms=10, mfc="white", mec="k", mew=2, clip_on=False, zorder=5)
+ax.plot(0.5, 2 * np.log(2), "o", color=CARDINAL, ms=10, zorder=5)
+ax.annotate("", xy=(0.4, 1.12), xytext=(0.07, 0.32), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16, connectionstyle="arc3,rad=-0.25"))
+ax.set_xlim(0, 1); ax.set_ylim(0, 1.75); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", "1/2", "1"]); ax.set_yticks([])
+ax.set_xlabel(r"fraction of A on the right, $\xi$"); ax.set_ylabel("entropy $S(\\xi)$")
+fig.legend(handles=[Line2D([], [], color=PURPLE, marker="o", ls="", ms=6, label="gas A"), Line2D([], [], color=ORANGE, marker="o", ls="", ms=6, label="gas B"),
+                    Line2D([], [], color="k", marker="o", mfc="white", mew=2, ms=8, ls="", label="held by the partition"),
+                    Line2D([], [], color=CARDINAL, marker="o", ms=9, ls="", label="equilibrium")],
+           loc="lower center", bbox_to_anchor=(0.5, 0.94), ncol=4, fontsize=11, columnspacing=1.0, handletextpad=0.2)
+plt.show()
+```
+
+Fig. A constraint and its release. Top: gas A (purple) and gas B (orange) kept apart by a partition, and the same box after the partition is opened. Bottom: the entropy of the box for every value of the internal variable $\xi$. The partition holds the system at $\xi = 0$ (open circle); once it is opened, $\xi$ climbs to the maximum at $\xi = 1/2$ (red).
+
+:::{note} **Example: two gases mix**
+
+A box of volume $V$ holds $N$ molecules of ideal gas A in its left half and $N$ molecules of ideal gas B in its right half, at the same temperature. The partition is opened. Find the equilibrium value of the fraction $\xi$ of A on the right, and the entropy gained.
+
+**Solution.** At fixed temperature, $n$ molecules of an ideal gas in a volume $v$ have $S = nk_B\ln(v/n)$ plus terms that do not depend on $v$ (Lecture 2.1). Gas A has $N(1 - \xi)$ molecules on the left and $N\xi$ on the right, each group in a volume $V/2$, and gas B is its mirror image:
+
+$$
+S(\xi) = S_0 - 2Nk_B\big[\,\xi\ln\xi + (1 - \xi)\ln(1 - \xi)\,\big]
+$$
+
+Setting $dS/d\xi = 0$ gives $\ln\frac{1 - \xi}{\xi} = 0$, so $\xi^{eq} = 1/2$: each gas spreads evenly over the box, and $\Delta S = S(1/2) - S(0) = 2Nk_B\ln 2$. Each gas has doubled its volume, the free expansion of Lecture 2.1 done twice. No energy changed hands. The mixing is driven by entropy alone.
+:::
+
 #### Equilibrium conditions
 
 Now let A and B exchange volume and molecules as well as energy, with $E = E_A + E_B$, $V = V_A + V_B$ and $N = N_A + N_B$ fixed. The argument of the opening section repeats for each quantity. The entropies add, and the Gibbs relation in entropy form gives the change of the total for a small transfer to A:
