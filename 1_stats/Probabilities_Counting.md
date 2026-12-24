@@ -394,7 +394,7 @@ plt.show()
 Fig. Left: $\ln N!$ (gray points) and its two Stirling approximations. Right: their relative errors, which shrink as $N$ grows.
 
 - **The simple form is better than 1% from $N = 100$ on.** At $N = 10^{23}$ its relative error is about $5\times 10^{-24}$.
-- **What matters in this course is $\ln W$, not $W$.** Logarithms turn the products of factorials into sums, and Stirling turns the sums into smooth functions that can be differentiated. Entropy (Lecture 1.5) is exactly this logarithm.
+- **What matters in this course is $\ln W$, not $W$.** Logarithms turn the products of factorials into sums, and Stirling turns the sums into smooth functions that can be differentiated. Entropy (Lecture 1.4) is exactly this logarithm.
 
 :::{note} **Example: how many microstates does the even split have?**
 
@@ -547,7 +547,7 @@ $$
 \ln W(N, n) \approx -N\left[x\ln x + (1 - x)\ln(1 - x)\right], \qquad x = \frac{n}{N}
 $$
 
-(b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $W$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.5 as the entropy of a two-state system.
+(b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $W$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.4 as the entropy of a two-state system.
 
 #### Problem 7: Restriction sites in a genome
 

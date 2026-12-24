@@ -10,6 +10,7 @@ kernelspec:
 
 :::{admonition} **What you will learn**
 
+- How the **diffusion equation** follows from the random walk, and again from Fick's law and the conservation of particles.
 - How a **random trajectory** (Langevin equation) and a **deterministic probability density** (Fokker–Planck equation) describe the same Brownian motion.
 - The **Smoluchowski equation** as conservation of probability with two currents, **drift** and **diffusion**.
 - Why zero current gives the **Boltzmann distribution**, why that is **detailed balance**, and what a steady state with a current looks like.
@@ -18,6 +19,79 @@ kernelspec:
 - Why the **free energy** of a relaxing system can only decrease, and how that statement is the relative entropy of the [entropy page](../1_stats/Entropy.md).
 
 :::
+
+## From the random walk to the diffusion equation
+
+The [random walk lecture](../1_stats/RandomWalk.md) followed a walker that takes a step of length $\ell$ to the left or to the right once every $\tau$, and found that its position after a time $t$ is Gaussian with variance $2Dt$, where $D = \ell^2/2\tau$. That was a statement about the solution. This section finds the equation that the density $p(x, t)$ obeys, twice: from the microscopic steps and from a macroscopic conservation law. The same two routes, with a force added, lead to the Fokker–Planck equation in the rest of the page.
+
+### Chapman–Kolmogorov: summing over the intermediate position
+
+A walker with no memory gets from $x_1$ at time $t_1$ to $x_3$ at time $t_3$ by passing through some position $x_2$ at an intermediate time $t_2$. The two legs are independent, so their probabilities multiply, and the intermediate positions are mutually exclusive, so their contributions add.
+
+:::{figure} ./figs/CK-visual.png
+:width: 50%
+
+The transition probability from $x_1$ to $x_3$ is the sum over every intermediate position $x_2$ of the probabilities of the two legs.
+:::
+
+:::{important} **Chapman–Kolmogorov equation**
+
+$$
+p(x_3, t_3 \mid x_1, t_1) = \int p(x_3, t_3 \mid x_2, t_2)\; p(x_2, t_2 \mid x_1, t_1)\, dx_2
+$$
+
+- $p(x_2, t_2 \mid x_1, t_1)$: the **transition probability** density, from the start to the intermediate position.
+- The equation is the product rule and the sum rule of probability, applied to a process without memory (a **Markov** process).
+
+:::
+
+The case used most often connects the density at one time to the density a moment later:
+
+$$
+p(x, t + \tau) = \int p(x, t + \tau \mid x', t)\; p(x', t)\, dx'.
+$$
+
+### The diffusion equation from the random walk
+
+For the random walk the transition probability is simple. A walker can arrive at $x$ only from $x - \ell$ or from $x + \ell$, each with probability $1/2$, so the integral reduces to two terms:
+
+$$
+p(x, t + \tau) = \tfrac{1}{2}\, p(x - \ell, t) + \tfrac{1}{2}\, p(x + \ell, t).
+$$
+
+When the density changes little over one step, expand the right side in a Taylor series,
+
+$$
+p(x \pm \ell, t) = p(x, t) \pm \ell\, \frac{\partial p}{\partial x} + \frac{\ell^2}{2} \frac{\partial^2 p}{\partial x^2} + \dots
+$$
+
+The first derivatives cancel, because a step to the left is as likely as a step to the right. What is left is
+
+$$
+\frac{p(x, t + \tau) - p(x, t)}{\tau} = \frac{\ell^2}{2\tau}\, \frac{\partial^2 p}{\partial x^2}.
+$$
+
+Let the steps become small and frequent, $\ell \to 0$ and $\tau \to 0$, with $D = \ell^2/2\tau$ held fixed.
+
+:::{important} **Diffusion equation**
+
+$$
+\frac{\partial p}{\partial t} = D\, \frac{\partial^2 p}{\partial x^2}, \qquad D = \frac{\ell^2}{2\tau}
+$$
+
+- The density at $x$ changes at a rate set by its **curvature**: peaks sink and valleys fill.
+- The solution for a walker released at $x = 0$ is the Gaussian of the random walk lecture, $p(x, t) = e^{-x^2/4Dt}/\sqrt{4\pi D t}$, as substitution confirms.
+
+:::
+
+### The same equation from Fick's law
+
+The macroscopic route starts from two statements about a density of particles $\rho(x, t)$ and their **flux** $J(x, t)$, the number that crosses a unit area per unit time.
+
+- **Particles are conserved.** The number of particles in a thin slab changes only by the difference between the flux in and the flux out. This is the **continuity equation**, $\partial\rho/\partial t = -\partial J/\partial x$.
+- **The flux runs down the gradient.** Random motion carries more particles from the crowded side of a plane than from the empty side, so $J = -D\,\partial\rho/\partial x$. This is **Fick's law**.
+
+Substituting the second into the first gives the diffusion equation again, $\partial\rho/\partial t = D\,\partial^2\rho/\partial x^2$, now for a density of many particles. For independent particles $\rho = N p$, and the two equations are the same. In three dimensions the second derivative becomes the Laplacian, $\partial\rho/\partial t = D\nabla^2\rho$.
 
 ## From one trajectory to a probability density
 
@@ -41,7 +115,7 @@ $$
 
 :::
 
-The velocity has two parts. The first is the **drift**: the force $-U'(x)$ times the mobility $1/(m\gamma)$. The second is the noise, whose strength is the diffusion coefficient $D$ of the [diffusion page](../1_stats/Diffusion.md). The relation $D = k_B T/(m\gamma)$ between the two is the **Einstein relation**. For now it is inherited from the fluctuation–dissipation theorem; below it will appear a second time, as the condition for reaching the Boltzmann distribution.
+The velocity has two parts. The first is the **drift**: the force $-U'(x)$ times the mobility $1/(m\gamma)$. The second is the noise, whose strength is the diffusion coefficient $D$ of the section above. The relation $D = k_B T/(m\gamma)$ between the two is the **Einstein relation**. For now it is inherited from the fluctuation–dissipation theorem; below it will appear a second time, as the condition for reaching the Boltzmann distribution.
 
 Over a short time step $\Delta t$ the noise integrates to a Gaussian random number of variance $2D\Delta t$, which gives the simplest integrator for this equation, the **Euler–Maruyama** scheme:
 
@@ -118,7 +192,7 @@ So the same physics has two descriptions. The Langevin equation is a stochastic 
 
 ### Probability is conserved
 
-Particles are neither created nor destroyed, so the density can change at a point only because probability flows in or out. This is the continuity equation of the [diffusion page](../1_stats/Diffusion.md), with a **probability current** $J(x, t)$ in place of the particle flux:
+Particles are neither created nor destroyed, so the density can change at a point only because probability flows in or out. This is the continuity equation of the first section, with a **probability current** $J(x, t)$ in place of the particle flux:
 
 $$
 \frac{\partial p}{\partial t} = -\frac{\partial J}{\partial x}.
@@ -148,7 +222,7 @@ With $U = 0$ this is the diffusion equation. The argument above is physical rath
 :::{admonition} **Derivation from the short-time moments (Kramers–Moyal expansion)**
 :class: dropdown
 
-The noise has no memory, so the process is Markov, and the density at $t + \Delta t$ follows from the density at $t$ by the Chapman–Kolmogorov equation of the [diffusion page](../1_stats/Diffusion.md). Let $w(\Delta \mid x)$ be the probability density of a displacement $\Delta$ in the time $\Delta t$, starting from $x$. A particle that arrives at $x$ started at $x - \Delta$:
+The noise has no memory, so the process is Markov, and the density at $t + \Delta t$ follows from the density at $t$ by the Chapman–Kolmogorov equation of the first section. Let $w(\Delta \mid x)$ be the probability density of a displacement $\Delta$ in the time $\Delta t$, starting from $x$. A particle that arrives at $x$ started at $x - \Delta$:
 
 $$
 p(x, t + \Delta t) = \int p(x - \Delta, t)\, w(\Delta \mid x - \Delta)\, d\Delta.

@@ -495,7 +495,7 @@ $$
 
 :::
 
-This is **Brownian dynamics**, the motion of a particle in a viscous solvent. With $U = 0$ it is the diffusion of the [random walk and diffusion pages](../1_stats/Diffusion.md), with diffusion coefficient $D = k_B T/(m\gamma)$.
+This is **Brownian dynamics**, the motion of a particle in a viscous solvent. With $U = 0$ it is the diffusion of the [random walk lecture](../1_stats/RandomWalk.md), with diffusion coefficient $D = k_B T/(m\gamma)$.
 
 Friction and noise are not independent: both come from the same collisions with the bath. The bath forgets a collision almost immediately, so the random force has no memory, and its strength is fixed by the friction and the temperature.
 

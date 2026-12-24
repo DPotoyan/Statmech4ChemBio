@@ -618,7 +618,7 @@ $$
 \Delta S_{gas} = \int_V^{2V}\frac{p}{T}\,dV' = R\ln 2 = 5.76\ \text{J/K}
 $$
 
-In the free expansion nothing else changed, so the total entropy rose by 5.76 J/K with $Q = 0$: irreversible, as $\Delta S > Q/T_{bath} = 0$ says. In the slow expansion the bath gave up $Q = RT\ln 2$ and lost $Q/T = R\ln 2$: the total change is zero, and the process is reversible. Per molecule $\Delta S_{gas} = k_B\ln 2$, one bit: each molecule can now be in either half of the box (Lecture 1.5).
+In the free expansion nothing else changed, so the total entropy rose by 5.76 J/K with $Q = 0$: irreversible, as $\Delta S > Q/T_{bath} = 0$ says. In the slow expansion the bath gave up $Q = RT\ln 2$ and lost $Q/T = R\ln 2$: the total change is zero, and the process is reversible. Per molecule $\Delta S_{gas} = k_B\ln 2$, one bit: each molecule can now be in either half of the box (Lecture 1.4).
 :::
 
 The widget puts this mole of gas in a cylinder with a piston. Double its volume in three ways, slowly with insulated walls, slowly in a bath, and freely behind a divider, and compare the numbers on the right.
@@ -791,6 +791,6 @@ A monatomic van der Waals gas has the equation of state $p = nRT/(V - nb) - an^2
 The notebook `2_thermo/vdw_autograd.ipynb` in the course repository solves the van der Waals equation for the volume in three ways; you may borrow from it.
 
 :::{seealso}
-- Lecture 1.5 introduces entropy as missing information; the free expansion example shows the two pictures agree, $k_B\ln 2$ per molecule.
+- Lecture 1.4 introduces entropy as missing information; the free expansion example shows the two pictures agree, $k_B\ln 2$ per molecule.
 - Lecture 3.1 derives the same entropy by counting microstates, $S = k_B\ln\Omega$, and recovers $1/T = \partial S/\partial E$ as the condition for energy sharing.
 :::

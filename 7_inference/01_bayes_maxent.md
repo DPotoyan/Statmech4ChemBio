@@ -198,7 +198,7 @@ $$
 The error bar on a parameter is set by the curvature of the log-likelihood and shrinks as $1/\sqrt{N}$.
 :::
 
-This is the same saddle-point argument that made the [most probable macrostate](../1_stats/RandomWalk.md) dominate a sum over macrostates, and the same $1/\sqrt{N}$ that makes [energy fluctuations](../3_ensembles/nvt.md) negligible in a large system. A flat direction in parameter space (small $I$) is a soft mode: the data do not constrain it, and the error bar is large.
+This is the same saddle-point argument that made the [most probable macrostate](../1_stats/Entropy.md) dominate a sum over macrostates, and the same $1/\sqrt{N}$ that makes [energy fluctuations](../3_ensembles/nvt.md) negligible in a large system. A flat direction in parameter space (small $I$) is a soft mode: the data do not constrain it, and the error bar is large.
 
 For the lifetimes, $\ln p = \ln k - k t$, so $I(k) = 1/k^2$ and
 

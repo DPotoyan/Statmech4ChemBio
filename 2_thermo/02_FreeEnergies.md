@@ -179,7 +179,7 @@ $$
 
 - $\xi$: an internal variable, free once its constraint is released, with the total $E$ and $\mathbf{X}$ fixed.
 - A real process can only raise $S$. A state is a stable equilibrium if every **virtual displacement** $\delta\xi$ lowers the entropy, $(\Delta S)_{E,\mathbf{X}} \leq 0$, so no spontaneous change is possible.
-- The maximum principle is the macroscopic shadow of MaxEnt (Lecture 1.5): the equilibrium state is the one with the most microstates.
+- The maximum principle is the macroscopic shadow of MaxEnt (Lecture 1.4): the equilibrium state is the one with the most microstates.
 :::
 
 The idea of a constraint is easiest to see when the thing held back is matter. A box is divided by a partition, with gas A on the left and gas B on the right, at the same temperature and pressure. The partition is the constraint. The internal variable it holds fixed is the fraction $\xi$ of the molecules that have crossed to the other side.
