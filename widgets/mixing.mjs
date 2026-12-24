@@ -11,14 +11,14 @@
 // largest at xi = 1/2, where it is N k_B ln 2. The closed partition holds xi fixed, at 0 to begin with. Opened,
 // xi climbs to 1/2 and then only fluctuates about it. Closed again, xi is held at whatever value it has.
 //
-// Layout: one row of buttons; the box above the curve S(xi) with a dot at the current xi, with no sentences in the
+// Layout: one row of buttons; the box (gas A red, gas B blue) above the curve S(xi) with a dot at the current xi, with no sentences in the
 // picture; and on the right the one place to read: a one-sentence caption and the numbers.
 //
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
 // Model keys, optional: fontSize (CSS size); compact (true puts the numbers in one row under the picture and leaves
 // out the caption, for a slide where the widget shares the space with a derivation).
 
-const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00", PURPLE = "#6a3d9a";
+const TEAL = "#107895", CARDINAL = "#C8102E", BLUE = "#1f5fbf";
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const EACH = 80;                                 // molecules of each gas, so N = 160 in all
@@ -85,12 +85,12 @@ const TEXT = {
 
 const CSS = `
 .mx-root { --mx-fg: #212529; --mx-muted: #6c757d; --mx-border: #ced4da; --mx-btn: #f8f9fa; --mx-card: #ffffff;
-  --mx-teal: ${TEAL}; --mx-red: ${CARDINAL}; --mx-a: ${PURPLE}; --mx-b: ${ORANGE}; --mx-rule: #dee2e6; --mx-on: #e7f1f4;
+  --mx-teal: ${TEAL}; --mx-a: ${CARDINAL}; --mx-b: ${BLUE}; --mx-rule: #dee2e6; --mx-on: #e7f1f4;
   color: var(--mx-fg); background: var(--mx-card); border: 1px solid var(--mx-border); border-radius: 10px;
   padding: 0.8em 1.1em; text-align: left; line-height: 1.4; letter-spacing: normal; font-family: inherit;
   box-sizing: border-box; max-width: 100%; margin: 0.6em 0 1.2em; }
 .mx-root.mx-dark { --mx-fg: #e9ecef; --mx-muted: #adb5bd; --mx-border: #495057; --mx-btn: #2b3035; --mx-card: #1e2125;
-  --mx-teal: #45a9c6; --mx-red: #f05d6f; --mx-a: #b08fd8; --mx-b: #f59f3a; --mx-rule: #495057; --mx-on: #1f3a44; }
+  --mx-teal: #45a9c6; --mx-a: #f05d6f; --mx-b: #6ea8fe; --mx-rule: #495057; --mx-on: #1f3a44; }
 .mx-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; margin: 0 0 0.5em; }
 .mx-btn { font: inherit; color: var(--mx-fg); background: var(--mx-btn); border: 1.5px solid var(--mx-border);
   border-radius: 999px; padding: 0.15em 0.95em; cursor: pointer; line-height: 1.5; margin: 0; }
@@ -181,8 +181,8 @@ function render({ model, el }) {
   let d = "";
   for (let i = 0; i <= 200; i++) d += (i ? "L" : "M") + X(i / 200).toFixed(1) + "," + Y(entropy(i / 200)).toFixed(1);
   svg("path", { d, fill: "none", stroke: "var(--mx-teal)", "stroke-width": 3 }, plot);
-  const guide = svg("line", { stroke: "var(--mx-red)", "stroke-width": 1.4, "stroke-dasharray": "3 4" }, plot);
-  const point = svg("circle", { r: 8, fill: "var(--mx-red)", stroke: "var(--mx-card)", "stroke-width": 2 }, plot);
+  const guide = svg("line", { stroke: "var(--mx-fg)", "stroke-width": 1.4, "stroke-dasharray": "3 4" }, plot);
+  const point = svg("circle", { r: 8, fill: "var(--mx-fg)", stroke: "var(--mx-card)", "stroke-width": 2 }, plot);
 
   // the one place to read: a caption and the numbers
   const panel = html("div", "mx-panel", body);

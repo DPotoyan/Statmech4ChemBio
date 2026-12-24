@@ -188,13 +188,14 @@ The idea of a constraint is easiest to see when the thing held back is matter. A
 :tags: [hide-input]
 # fig: fe_mixing
 from matplotlib.lines import Line2D
+BLUE = "#1f5fbf"
 rng = np.random.default_rng(3)
 fig = plt.figure(figsize=(5.6, 5.5))
 gs = fig.add_gridspec(2, 2, height_ratios=[0.62, 1], hspace=0.42, wspace=0.12)
 for j, (frac, title) in enumerate([(0.0, r"partition closed: $\xi = 0$"), (0.5, r"partition open: $\xi = 1/2$")]):
     ax = fig.add_subplot(gs[0, j]); ax.set_xlim(0, 2); ax.set_ylim(0, 1); ax.set_xticks([]); ax.set_yticks([])
     for sp in ax.spines.values(): sp.set_visible(True); sp.set_linewidth(1.6); sp.set_edgecolor("k")
-    for col, home in [(PURPLE, 0), (ORANGE, 1)]:                       # A starts on the left, B on the right
+    for col, home in [(CARDINAL, 0), (BLUE, 1)]:                       # A starts on the left, B on the right
         side = np.where(rng.random(26) < frac, 1 - home, home)
         ax.plot(side + 0.08 + 0.84 * rng.random(26), 0.08 + 0.84 * rng.random(26), "o", color=col, ms=4.5)
     ax.plot([1, 1], [0, 1], color="k", lw=3.2 if frac == 0 else 1.2, ls="-" if frac == 0 else ":")
@@ -204,18 +205,18 @@ xi = np.linspace(1e-4, 1 - 1e-4, 400)
 Smix = -(xi * np.log(xi) + (1 - xi) * np.log(1 - xi))                 # (S - S_0) / N k_B
 ax.plot(xi, Smix, color=TEAL, lw=2.8)
 ax.plot(0, 0, "o", ms=10, mfc="white", mec="k", mew=2, clip_on=False, zorder=5)
-ax.plot(0.5, np.log(2), "o", color=CARDINAL, ms=10, zorder=5)
-ax.annotate("", xy=(0.4, 0.56), xytext=(0.07, 0.16), arrowprops=dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16, connectionstyle="arc3,rad=-0.25"))
+ax.plot(0.5, np.log(2), "o", color="k", ms=10, zorder=5)
+ax.annotate("", xy=(0.4, 0.56), xytext=(0.07, 0.16), arrowprops=dict(arrowstyle="-|>", color="k", lw=2, mutation_scale=16, connectionstyle="arc3,rad=-0.25"))
 ax.set_xlim(0, 1); ax.set_ylim(0, 0.875); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", "1/2", "1"]); ax.set_yticks([])
 ax.set_xlabel(r"fraction that has crossed, $\xi$"); ax.set_ylabel("entropy $S(\\xi)$")
-fig.legend(handles=[Line2D([], [], color=PURPLE, marker="o", ls="", ms=6, label="gas A"), Line2D([], [], color=ORANGE, marker="o", ls="", ms=6, label="gas B"),
+fig.legend(handles=[Line2D([], [], color=CARDINAL, marker="o", ls="", ms=6, label="gas A"), Line2D([], [], color=BLUE, marker="o", ls="", ms=6, label="gas B"),
                     Line2D([], [], color="k", marker="o", mfc="white", mew=2, ms=8, ls="", label="held by the partition"),
-                    Line2D([], [], color=CARDINAL, marker="o", ms=9, ls="", label="equilibrium")],
+                    Line2D([], [], color="k", marker="o", ms=9, ls="", label="equilibrium")],
            loc="lower center", bbox_to_anchor=(0.5, 0.94), ncol=4, fontsize=11, columnspacing=1.0, handletextpad=0.2)
 plt.show()
 ```
 
-Fig. A constraint and its release. Top: gas A (purple) and gas B (orange) kept apart by a partition, and the same box after the partition is opened. Bottom: the entropy of the box for every value of the internal variable $\xi$. The partition holds the system at $\xi = 0$ (open circle); once it is opened, $\xi$ climbs to the maximum at $\xi = 1/2$ (red).
+Fig. A constraint and its release. Top: gas A (red) and gas B (blue) kept apart by a partition, and the same box after the partition is opened. Bottom: the entropy of the box for every value of the internal variable $\xi$. The partition holds the system at $\xi = 0$ (open circle); once it is opened, $\xi$ climbs to the maximum at $\xi = 1/2$ (filled circle).
 
 :::{note} **Example: two gases mix**
 
@@ -233,7 +234,7 @@ $$
 \Delta S = -Nk_B\,(x_A\ln x_A + x_B\ln x_B) > 0
 $$
 
-For equal sides $x_A = x_B = 1/2$ and $\Delta S = Nk_B\ln 2$. The same formula gives the entropy of every state on the way. When a fraction $\xi$ of the molecules has crossed, each half holds a mixture with mole fractions $\xi$ and $1 - \xi$, so
+For equal sides $x_A = x_B = 1/2$ and $\Delta S = Nk_B\ln 2$. The same formula gives the entropy of every state on the way. When a fraction $\xi$ of the molecules has crossed, the mole fraction of A is $x_A = \xi$ in the right half and $1 - \xi$ in the left half, so
 
 $$
 S(\xi) = S(0) - Nk_B\big[\,\xi\ln\xi + (1 - \xi)\ln(1 - \xi)\,\big]
