@@ -69,6 +69,42 @@ def gas_box():
     plt.close(fig)
 
 
+@register
+def walk_cloud():
+    """Lecture 1.3: 400 random walkers released from one point in two dimensions. Every walker takes independent
+    steps; one path is traced (orange). The dashed circle (red) is the predicted root mean square distance,
+    sqrt(2 n) step lengths after n steps: the cloud grows as the square root of the number of steps."""
+    rng = np.random.default_rng(5)
+    M, frames, per = 400, 90, 4                           # walkers, frames, steps per frame
+    steps = rng.normal(0, 1, (frames * per, M, 2))        # each coordinate of a step has variance 1
+    pos = np.concatenate([np.zeros((1, M, 2)), np.cumsum(steps, axis=0)])[::per]
+    lim = 2.4 * np.sqrt(2 * frames * per)
+
+    fig = plt.figure(figsize=(4.4, 4.9))
+    ax = fig.add_axes([0.04, 0.03, 0.92, 0.82])
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_xticks([]); ax.set_yticks([]); ax.set_aspect("equal")
+    for side in ax.spines.values():
+        side.set_visible(True); side.set_color(GRAY); side.set_linewidth(1.6)
+    dots = ax.scatter(pos[0, :, 0], pos[0, :, 1], s=14, lw=0, color=TEAL, alpha=0.7)
+    path, = ax.plot([], [], color=ORANGE, lw=1.6)
+    theta = np.linspace(0, 2 * np.pi, 200)
+    circle, = ax.plot([], [], color=CARDINAL, lw=2, ls=(0, (5, 4)))
+    label = fig.text(0.5, 0.92, "", ha="center", va="center", fontsize=15)
+
+    def update(k):
+        n = k * per
+        dots.set_offsets(pos[k])
+        path.set_data(pos[:k + 1, 0, 0], pos[:k + 1, 0, 1])
+        r = np.sqrt(2 * n)
+        circle.set_data(r * np.cos(theta), r * np.sin(theta))
+        label.set_text(f"steps: {n:3d}     rms distance: {np.sqrt((pos[k] ** 2).sum(axis=1).mean()):4.1f}")
+
+    ani = FuncAnimation(fig, update, frames=frames + 1, interval=50)
+    ani.save("1_stats/figs/walk_cloud.gif", writer=PillowWriter(fps=18), dpi=GIF_DPI)
+    print("wrote 1_stats/figs/walk_cloud.gif")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:] or REGISTRY:
         REGISTRY[name]()

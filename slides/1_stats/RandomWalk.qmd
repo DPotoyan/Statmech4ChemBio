@@ -1,5 +1,5 @@
 ---
-title: "Random Walk and Limit Theorems"
+title: "Sums, Random Walks and Limit Theorems"
 subtitle: "Chem 5630 · Lecture 1.3"
 author: "Davit Potoyan"
 format:
@@ -21,197 +21,233 @@ resources:
   - ../../1_stats/figs
 ---
 
-## A walk of N steps
+## How far does a molecule get?
 
-Each step is a **binary outcome**: right $(+1)$ with probability $p_+$, left $(-1)$ with probability $p_-$
+:::: {.columns}
+::: {.column width="46%"}
+![](../../1_stats/figs/walk_cloud.gif){width="100%"}
+:::
+::: {.column width="54%"}
 
-$$p_+ + p_- = 1$$
+A protein moves at 10 m/s between collisions, yet takes 50 ms to cross a bacterium
 
-The same model, three ways:
+- **The cloud grows more and more slowly.** Why?
+- **Every path differs, the cloud has one shape.** Which?
+- **A few walkers are far outside the circle.** How rare?
 
-- A particle hopping on a line for $N$ steps
-- $N$ coin tosses, heads or tails
-- $N$ non-interacting molecules, each in the left or right half of a container
+All three are questions about **sums of random variables**
+:::
+::::
 
-## Microstates: which sequence
+## Predict: a hundred times more steps
 
-One experiment gives one **sequence**: $\;+1, -1, -1, +1, -1\;$ or $\;HTHTT$
+A walker steps left or right at random. After 100 steps it is typically 10 steps from the start.
 
-$$\Omega = 2^N \quad \text{sequences}$$
+**How far is it, typically, after 10,000 steps?**
+
+:::: {.fragment}
+
+$$\sqrt{\langle x^2\rangle} = \ell\sqrt{N}$$
+
+- **100 steps away**, not 1000. A hundred times the steps, ten times the distance
+- Steps to the left cancel steps to the right. Only $\sqrt{N}$ of them are left over
+
+::::
+
+## The sum of N independent variables
+
+$N$ independent variables with the same distribution, of mean $\mu$ and variance $\sigma^2$
 
 ::: {.keyeq}
-$$P(\text{sequence}) = p_+^{N_+}\,p_-^{N_-}$$
+$$S_N = x_1 + x_2 + \dots + x_N \qquad\Longrightarrow\qquad \langle S_N\rangle = N\mu, \qquad \sigma_S^2 = N\sigma^2$$
 :::
 
-- Unbiased walk: every sequence has probability $1/2^N$
-- Biased walk: the probability depends only on **how many** $+$ and $-$ steps
+- Means always add. **Variances add for independent variables** (Lecture 1.2)
+- The mean grows as $N$, the spread only as $\sqrt{N}$
+- Relative fluctuation: $\;\sigma_S/\langle S_N\rangle \propto 1/\sqrt{N}$
+- Energy of $10^{20}$ molecules: fluctuations of 1 part in $10^{10}$. **A sharp value**
 
-## Macrostates: how many, not which
-
-Keep only the counts: $\;N_+ + N_- = N$, $\;$ net displacement $\;x = N_+ - N_-$
+## The law of large numbers
 
 ::: {.keyeq}
-$$P(N_+ \mid N, p_+) = \frac{N!}{N_+!\,N_-!}\;p_+^{N_+}\,p_-^{N_-}$$
+$$\bar{x}_N = \frac{1}{N}\sum_{i=1}^{N} x_i \qquad\Longrightarrow\qquad \langle \bar{x}_N\rangle = \mu, \qquad \sigma_{\bar{x}} = \frac{\sigma}{\sqrt{N}}$$
 :::
 
-- The first factor **counts** the sequences in the macrostate
-- The second is the probability of **each** of them
-- In terms of $x$: $\;N_\pm = (N \pm x)/2$
+![](../../1_stats/figs/rw_lln.png){.nostretch width="50%" fig-align="center"}
 
-## Predict: what does more steps do?
+- $\sigma/\sqrt{N}$: the **standard error** of an average. One more digit, 100 times the data
 
-Plot the probability of the displacement against $x/N$ for a fair walk, with
-
-$$N = 10,\; 50,\; 100,\; 200$$
-
-- Does the curve get **wider**, get **narrower**, or keep its shape?
-- What happens to the **height** of the peak?
-
-## The distribution sharpens
-
-![](../../1_stats/figs/rw_binomial.png){.nostretch width="52%" fig-align="center"}
-
-- Against $x/N$ the width shrinks as $1/\sqrt{N}$
-- More allowed values share the probability, so each one is less likely
-
-## Large N: the binomial becomes a Gaussian
-
-Expand $\log P(n)$ to second order around its peak $\tilde{n}$:
-
-$$\frac{d}{dn}\log P = \log\!\left(\frac{N-n}{n}\cdot\frac{p}{1-p}\right) = 0 \;\;\Longrightarrow\;\; \tilde{n} = Np$$
-
-$$\frac{d^2}{dn^2}\log P\,\Big|_{\tilde{n}} = -\frac{1}{Np(1-p)}$$
-
-::: {.keyeq}
-$$P(n) \approx \frac{1}{\sqrt{2\pi\sigma^2}}\;e^{-(n-\mu)^2/2\sigma^2}, \qquad \mu = Np, \quad \sigma^2 = Np(1-p)$$
-:::
-
-## The same result for the displacement
-
-With $x = 2N_+ - N$, the mean and variance follow from those of $N_+$:
-
-$$\langle x\rangle = N(p_+ - p_-), \qquad \sigma_x^2 = 4Np_+p_-$$
-
-$$z = \frac{x - N(p_+ - p_-)}{2\sqrt{Np_+p_-}} \;\xrightarrow[N\to\infty]{}\; \mathcal{N}(0,1)$$
-
-- Mean grows as $N$, width only as $\sqrt{N}$
-- Allowed $x$ are spaced by $\Delta x = 2$: probability $=$ density $\times\,\Delta x$
-
-## Rare events: the Poisson limit
-
-$p \to 0$ and $N \to \infty$ with $\lambda = Np$ fixed: rain in a forest, radioactive decay
-
-$$\frac{N!}{(N-n)!} \approx N^n, \qquad \left(1 - \frac{\lambda}{N}\right)^{N} \to e^{-\lambda}$$
-
-::: {.keyeq}
-$$P(n) = \frac{\lambda^n}{n!}\,e^{-\lambda}$$
-:::
-
-- Heavily skewed: the Gaussian does not describe it
-
-## Take the log: entropy minus energy
-
-Use the **fraction** of $+$ steps, $f = N_+/N$, and write $p \equiv p_+$
-
-::: {.keyeq}
-$$\log P(f \mid N, p) = S(f) - E(f)$$
-:::
-
-- $S(f)$: log of the **number of sequences** in the macrostate
-- $E(f)$: an energy-like term that carries the **bias**
-- In a simulation $f$ fluctuates, and converges to $p$ for long walks
-
-## Energy measures the bias
-
-$$E = -\log\!\left[p^{Nf}(1-p)^{N(1-f)}\right] = N\,\epsilon(f)$$
-
-$$\epsilon(f) = -\big[f\log p + (1-f)\log(1-p)\big]$$
-
-- **Linear** in $f$: each $+$ step costs $-\log p$, each $-$ step costs $-\log(1-p)$
-- No bias, $p = \tfrac{1}{2}$: every macrostate has the same $E = N\log 2$
-
-## Entropy counts the sequences
-
-Stirling, $\log N! \approx N\log N - N$, applied to the binomial coefficient:
-
-$$S = \log\frac{N!}{N_+!\,N_-!} \approx N\log N - N_+\log N_+ - N_-\log N_-$$
-
-::: {.keyeq}
-$$S(f) = N\,s(f), \qquad s(f) = -f\log f - (1-f)\log(1-f)$$
-:::
-
-- Largest at $f = \tfrac{1}{2}$, zero at $f = 0$ and $f = 1$
-
-## Example: 50 heads or 90 heads?
+## Example: the error bar of a lifetime
 
 ::: {.worked}
-A fair coin is tossed $N = 100$ times. How much more likely is the macrostate with 50 heads than the one with 90 heads?
+An experiment records 100 visits of a ligand to a receptor. The average time bound is 2.1 s. What is its error bar? How many visits give 1%?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-Fair coin: the energy term is the same for both, so only the entropy differs
-
-$$s(0.5) = 0.693, \qquad s(0.9) = 0.325$$
-
-$$\frac{P(0.5)}{P(0.9)} \approx e^{N[s(0.5) - s(0.9)]} = e^{36.8} \approx 10^{16}$$
+$$\sigma \approx 2.1\ \text{s} \;\;\text{(exponential)} \qquad \sigma_{\bar{t}} = \frac{2.1\ \text{s}}{\sqrt{100}} = 0.21\ \text{s} \qquad \tau = 2.1 \pm 0.2\ \text{s}$$
 :::
 
-- Exact ratio of binomial coefficients: $6\times 10^{15}$
+- Relative error $1/\sqrt{N}$: **1% takes 10,000 visits**. Valid for independent measurements only
 
 ::::
 
-## Large deviation theory
-
-$$\log P_N(f) \approx -N\big[\epsilon(f) - s(f)\big] = -N\,I(f)$$
+## The central limit theorem
 
 ::: {.keyeq}
-$$P_N(f) \sim e^{-N I(f)}, \qquad I(f) = f\log\frac{f}{p} + (1-f)\log\frac{1-f}{1-p}$$
+$$z = \frac{S_N - N\mu}{\sigma\sqrt{N}} \quad\xrightarrow[\;N \to \infty\;]{}\quad p(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}$$
 :::
 
-- $I(f)$ is the **rate function**: it does **not** depend on $N$
-- $I = 0$ at $f = p$, positive everywhere else
-- Any fraction other than $p$ becomes exponentially unlikely as $N$ grows
+- The sum of many independent variables is **Gaussian**, with mean $N\mu$ and variance $N\sigma^2$
+- The average $\bar{x}_N$ is Gaussian, with mean $\mu$ and variance $\sigma^2/N$
+- **Nothing about a term matters except $\mu$ and $\sigma$**
+- Needs a finite variance. Heavy tails break it
 
-## Reading the rate function
+## From an exponential to a Gaussian
 
-![](../../1_stats/figs/rw_rate_function.png){.nostretch width="86%" fig-align="center"}
+![](../../1_stats/figs/rw_clt.png){.nostretch width="96%" fig-align="center"}
 
-- $I = \epsilon - s$ touches zero where the entropy curve meets the energy line: $f = p$
-- $N = 50$ already gives a sharp peak there
+- The sum of $N$ times bound, shifted and scaled. Dashed: the standard Gaussian
+- **Five terms make a hump, thirty make a Gaussian.** The tails are the last to agree
 
-## How good is the approximation?
+## Live: sums become Gaussian
 
-![](../../1_stats/figs/rw_ldt_vs_binomial.png){.nostretch width="45%" fig-align="center"}
+```{=html}
+<div id="cs-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/clt_sums.mjs";
+  const opts = { fontSize: "19px", parent: "exponential", N: 2, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("cs-live") });
+</script>
+```
 
-- Lines: $e^{-N I(f)}$, normalized. Points: the exact binomial
-- Visibly off at $N = 5$, on top of each other by $N = 50$
+## Example: more than 2600 bound
 
-## Near the minimum: Gaussian again
+::: {.worked}
+A cell has 10,000 receptors, each bound with probability 1/4 independently. How often are more than 2600 bound?
+:::
 
-Put $f = p_+ + \delta f$ and expand the logarithms to second order. The linear terms cancel:
+:::: {.fragment}
 
-$$I(f) \approx \frac{(\delta f)^2}{2}\left(\frac{1}{p_+} + \frac{1}{p_-}\right) = \frac{(\delta f)^2}{2\,p_+p_-}$$
+::: {.soln}
+$$Np = 2500 \quad\; \sqrt{Np(1 - p)} = 43.3 \quad\; z = \frac{100}{43.3} = 2.3 \quad\; P(z > 2.3) = 1.0\%$$
+:::
+
+- The exact binomial sum, with 7400 terms, also gives 1.0%
+
+::::
+
+## The random walk
+
+A step $s_i = \pm\ell$ at every tick, with equal probability: $\;\mu = 0$, $\;\sigma^2 = \ell^2$
 
 ::: {.keyeq}
-$$P(f) \approx \exp\!\left[-\frac{(\delta f)^2}{2\,p_+p_-/N}\right], \qquad \sigma_f^2 = \frac{p_+p_-}{N}$$
+$$x_N = s_1 + s_2 + \dots + s_N \qquad\Longrightarrow\qquad \langle x_N\rangle = 0, \qquad \langle x_N^2\rangle = N\ell^2$$
 :::
 
-- Small fluctuations are Gaussian, with a width that shrinks as $1/\sqrt{N}$
+- The cloud stays centered on the start. Its size is $\ell\sqrt{N}$
+- The cross terms $\langle s_i s_j\rangle$ vanish: **the steps are independent**
+- Central limit theorem: the positions are Gaussian
+
+$$P(x) \approx \frac{1}{\sqrt{2\pi N\ell^2}}\,\exp\!\left[-\frac{x^2}{2N\ell^2}\right]$$
+
+## Walks spread as the square root of N
+
+![](../../1_stats/figs/rw_walks.png){.nostretch width="74%" fig-align="center"}
+
+- After 1000 steps most walkers are within 30 steps of the start
+- **Scaled by $\sqrt{N}$, every distribution is one curve.** The walk keeps only the variance of a step
+
+## Example: a polymer is a random walk
+
+::: {.worked}
+$\lambda$-phage DNA is 16.5 $\mu$m long and behaves as a chain of freely pointing segments of $b = 100$ nm. How far apart are its ends in solution?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle R^2\rangle = N b^2 \qquad N = 165 \qquad \sqrt{\langle R^2\rangle} = 100\ \text{nm}\times\sqrt{165} = 1.3\ \mu\text{m}$$
+:::
+
+- A coil 13 times smaller than the stretched molecule. Segments play the role of steps
+
+::::
+
+## From steps to time: diffusion
+
+One step every $\tau$: $\;N = t/\tau$
+
+::: {.keyeq}
+$$\langle x^2\rangle = 2Dt, \qquad D = \frac{\ell^2}{2\tau} \qquad\qquad p(x, t) = \frac{1}{\sqrt{4\pi D t}}\,\exp\!\left[-\frac{x^2}{4Dt}\right]$$
+:::
+
+- $D$, the **diffusion coefficient**, is all that remains of the microscopic steps
+- In $d$ dimensions: $\;\langle r^2\rangle = 2dDt$
+- Distance grows as $\sqrt{t}$. **A distance $L$ takes a time $L^2/2D$**
+- $p(x, t)$ solves the diffusion equation (Lecture 6.1)
+
+## Fast over small distances, hopeless over large
+
+![](../../1_stats/figs/rw_spreading.png){.nostretch width="74%" fig-align="center"}
+
+- A small protein, $D = 10\ \mu$m$^2$/s. Four times the time, twice the width
+- **50 ms across a bacterium, 1600 years down a nerve.** Large cells need motors and flows
+
+## Large deviations: the rare walkers
+
+A fraction $f = n/N$ of $N$ two-state units is on, each with probability $p$. Binomial and Stirling:
+
+::: {.keyeq}
+$$P_N(f) \approx e^{-N I(f)}, \qquad I(f) = f\ln\frac{f}{p} + (1 - f)\ln\frac{1 - f}{1 - p}$$
+:::
+
+- $I(f)$, the **rate function**: zero at $f = p$, positive everywhere else, independent of $N$
+- A deviation that is a fixed fraction of $N$ is **exponentially rare in $N$**
+- The same form holds for any average: $\;P(\bar{x}) \approx e^{-N I(\bar{x})}$
+
+## One curve for every N
+
+![](../../1_stats/figs/rw_rate.png){.nostretch width="74%" fig-align="center"}
+
+- **The minimum** is the law of large numbers. **The parabola** is the central limit theorem
+- Far from the minimum the parabola is too low: the Gaussian overestimates rare events
+
+## Example: the gas that stays to one side
+
+::: {.worked}
+A box holds 1000 atoms, each equally likely in either half. How probable is it that 60% are in the left half? That 90% are?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$I(0.6) = 0.0201:\; P \approx e^{-20} \approx 10^{-9} \qquad I(0.9) = 0.368:\; P \approx 10^{-160}$$
+:::
+
+- The Gaussian gives $10^{-9}$ and $10^{-139}$: right for 60%, **wrong by 21 orders of magnitude for 90%**
+
+::::
 
 ## Three theorems, one distribution
 
-Step $s_i = \pm 1$, $\;x = \sum_i s_i$, $\;\mu = 2p - 1$, $\;\sigma^2 = 4p(1-p)$
+| | what it describes | size of the deviation | statement |
+|:--------------|:------------------|:------------------|:------------------------------|
+| **law of large numbers** | the typical value | none | $\bar{x}_N \to \mu$ |
+| **central limit theorem** | the usual fluctuations | of order $\sigma/\sqrt{N}$ | Gaussian, variance $\sigma^2/N$ |
+| **large deviations** | the rare events | of order 1 | $P(\bar{x}) \approx e^{-N I(\bar{x})}$ |
 
-| Theorem | Describes | Statement |
-|:--|:--|:--|
-| **LLN** | the typical value | $x/N \to \mu$ |
-| **CLT** | typical fluctuations | $(x - N\mu)/\sqrt{N} \Rightarrow \mathcal{N}(0, \sigma^2)$ |
-| **LDT** | rare events | $P(x/N = v) \approx e^{-N I(v)}$ |
+- The probability of a macrostate is the exponential of $N$ times a function of the macrostate
+- The most probable macrostate minimizes that function. **Next lecture: it is an entropy**
 
-- LLN: **where** $I$ has its minimum. CLT: its **curvature** there. LDT: the **whole** function
+## Summary
 
-# Takeaway {.center}
-
-> A walk of $N$ steps has $2^N$ sequences, and a macrostate that fixes only the count $N_+$ has a binomial probability. Its logarithm is entropy minus energy: the entropy counts the sequences and the energy-like term carries the bias. Together they give $P_N(f) \sim e^{-N I(f)}$ with a rate function that does not depend on $N$. The minimum of $I$ is the law of large numbers, its curvature is the central limit theorem with a width that shrinks as $1/\sqrt{N}$, and the full function gives the exponentially rare tails.
+| idea | key equation | what it says |
+|:------------------|:------------------------------|:------------------------------------------|
+| sum of $N$ variables | $\langle S_N\rangle = N\mu$, $\;\sigma_S^2 = N\sigma^2$ | relative fluctuations fall as $1/\sqrt{N}$ |
+| law of large numbers | $\sigma_{\bar{x}} = \sigma/\sqrt{N}$ | the error bar of an average |
+| central limit theorem | $(S_N - N\mu)/\sigma\sqrt{N} \to$ Gaussian | only $\mu$ and $\sigma$ of a term matter |
+| random walk | $\langle x_N^2\rangle = N\ell^2$ | $N$ steps cover $\ell\sqrt{N}$ |
+| diffusion | $\langle x^2\rangle = 2Dt$, $\;D = \ell^2/2\tau$ | a distance $L$ takes $L^2/2D$ |
+| large deviations | $P_N(f) \approx e^{-N I(f)}$ | rare events are exponentially rare in $N$ |

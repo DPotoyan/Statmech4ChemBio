@@ -4,611 +4,570 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Random Walk and Limit Theorems
+# Sums, random walks and limit theorems
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/1_stats/RandomWalk.html)
 
-:::{admonition} **What you will learn**
-
-- **The 1D random walk** as a unifying example that connects probability, statistics, and thermodynamics.
-- **Microstates and macrostates**: the exact binomial description of step counts, and how macroscopic behavior emerges from microscopic randomness.
-- **Law of Large Numbers** explains typical behavior, the **Central Limit Theorem** gives Gaussian fluctuations around the mean, and **Large Deviation Theory** describes exponentially rare events far from the typical value.
-- **Entropy and energy** of a macrostate: how combinatorics and probability naturally lead to thermodynamic structure.
-
-:::
-
-## Random walk in 1D
-
-Consider a system with a **binary outcome**, where each trial results in either a “+” or “−” outcome with fixed probabilities
-
-$$
-p_{+} + p_{-} = 1
-$$
-
-A classic example is a **one-dimensional random walk** of $N$ steps, where a particle moves right $(+1)$ or left $(-1)$ at each step.
-
-Other equivalent examples include:
-- tossing $N$ coins (heads or tails),
-- counting $N$ non-interacting molecules on the left vs right side of a container.
-
-### Microstates
-
-Each experiment generates a specific **sequence of outcomes**, for example
-
-$$
-+1, -1, -1, +1, -1
-$$
-
-or equivalently for coin tosses
-
-$$
-HTHTT
-$$
-
-Each sequence represents a **single microstate**. Since each step has two possible outcomes, the total number of microstates is
-
-$$
-\Omega = 2^N
-$$
-
-- For an **unbiased random walk** $(p_{+} = p_{-} = 1/2)$, all microstates are equally probable, with probability $1/2^N$.
-- For a **biased random walk** $(p_{+} \neq p_{-})$, microstate probabilities depend on the number of $+$ and $-$ steps.
-
-:::{important} **Probability of a microstate (sequence)**
-
-$$
-P(\text{sequence}) = p_{+}^{N_{+}} \, p_{-}^{N_{-}}
-$$
-
-where $N_{+}$ and $N_{-}$ are the numbers of $+$ and $-$ steps in the sequence.
-:::
-
-### Macrostates
-
-Often, we are not interested in the exact order of steps, but only in **how many** steps go to the right or left. These quantities define a **macrostate**:
-
-$$
-N_{+} + N_{-} = N
-$$
-
-The **net displacement** from the origin is
-
-$$
-x = N_{+} - N_{-}
-$$
-
-Many different microstates correspond to the same macrostate.
-
-:::{important} **Probability of a macrostate**
-
-**Probability of $N_{+}$ steps to the right**
-
-$$
-P(N_{+} \mid N, p_{+})
-=
-\frac{N!}{N_{+}! \, N_{-}!}
-\, p_{+}^{N_{+}} \, p_{-}^{N_{-}}
-$$
-
-**Probability of a net displacement $x=N_{+}-N_{-}$**
-
-$$
-P(x \mid N, p_{+})
-=
-\frac{N!}
-{\left(\frac{N+x}{2}\right)! \left(\frac{N-x}{2}\right)!}
-\, p_{+}^{(N+x)/2} \, p_{-}^{(N-x)/2}
-$$
-
-:::
-
-The binomial probability, written in terms of the displacement $x$:
-
 ```{code-cell} python
-:tags: [hide-input]
+:tags: [remove-cell]
+# synced: style
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.special import comb
 
-def P_x(N, x, p):
-    """Binomial probability of a net displacement x = N_+ - N_- after N steps."""
-    if (N + x) % 2 != 0:       # x and N must have the same parity
-        return 0.0
-    k = (N + x) // 2           # number of '+' steps
-    return comb(N, k) * (p**k) * ((1 - p)**(N - k))
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
 ```
+
+:::{note} **What you need to know**
+
+- The **sum of $N$ independent random variables** has a mean that grows as $N$ and a spread that grows only as $\sqrt{N}$. Relative to the mean, the fluctuations of a sum shrink as $1/\sqrt{N}$. This is why macroscopic quantities have sharp values.
+- **Law of large numbers**: the average of $N$ independent measurements converges to the mean $\mu$, and its error bar is the **standard error** $\sigma/\sqrt{N}$. One more digit costs a hundred times more data.
+- **Central limit theorem**: the sum of many independent variables is Gaussian, whatever the distribution of the terms, as long as their variance is finite. Only the mean and the variance of a term survive.
+- A **random walk** is such a sum: after $N$ steps of length $\ell$ the mean displacement is zero and the root mean square displacement is $\ell\sqrt{N}$. With one step every $\tau$ this is **diffusion**, $\langle x^2\rangle = 2Dt$ with $D = \ell^2/2\tau$, and the positions are Gaussian with variance $2Dt$.
+- Distance grows as $\sqrt{t}$, so the time to diffuse a distance $L$ grows as $L^2$: milliseconds across a bacterium, centuries along a nerve.
+- **Large deviations**: the probability of an average far from the mean falls exponentially with $N$, $P_N(f) \approx e^{-N I(f)}$. The minimum of the **rate function** $I(f)$ is the law of large numbers, its curvature is the central limit theorem, and its full shape gives the rare events that the Gaussian gets wrong.
+
+:::
+
+### How far does a molecule get?
+
+A small protein in water moves at about 10 m/s between collisions. At that speed it would cross a bacterium, one micrometer, in a tenth of a microsecond. It actually takes about 50 milliseconds, half a million times longer, because it changes direction at every collision with the solvent. Its path is a **random walk**.
+
+:::{figure} ./figs/walk_cloud.gif
+:align: center
+:width: 360px
+
+Fig. 400 random walkers released from one point, with the path of one of them traced (orange). The dashed circle (red) is the root mean square distance predicted for the number of steps taken.
+:::
+
+Watch the cloud grow and three questions come up:
+
+- **The cloud grows more and more slowly.** After 360 steps the typical walker is only about 27 step lengths from the start, not 360. Why the square root?
+- **Every path is different, yet the cloud always has the same shape.** What is that shape, and why does it not depend on the details of a step?
+- **A few walkers are far outside the circle.** How rare is a walker that gets twice as far as the typical one? One that never turns back?
+
+The displacement of a walker is a sum of many independent steps. The answers to all three questions are statements about sums of random variables, and they apply as well to the energy of a gas, the number of bound receptors, and the average of repeated measurements.
+
+### The sum of N independent variables
+
+Let $x_1, x_2, \dots, x_N$ be independent random variables with the same distribution, of mean $\mu$ and variance $\sigma^2$. Lecture 1.2 gave the two rules needed for their sum: means always add, and variances add for independent variables.
+
+:::{important} **Mean and variance of a sum**
+
+$$
+S_N = x_1 + x_2 + \dots + x_N \qquad\Longrightarrow\qquad \langle S_N\rangle = N\mu, \qquad \sigma_S^2 = N\sigma^2
+$$
+
+- $\mu$, $\sigma^2$: the mean and the variance of one term. $N$: the number of independent terms.
+- The mean of the sum grows as $N$, its spread $\sigma_S = \sigma\sqrt{N}$ only as $\sqrt{N}$: independent fluctuations partly cancel.
+- The relative fluctuation, $\sigma_S/\langle S_N\rangle = (\sigma/\mu)/\sqrt{N}$, falls as $1/\sqrt{N}$.
+:::
+
+The number of bound receptors in Lecture 1.2 was a sum of this kind, with $\mu = p$ and $\sigma^2 = p(1 - p)$. So is the energy of a dilute gas, a sum over molecules. For $N = 10^{20}$ molecules the relative fluctuation of the energy is of order $10^{-10}$: the energy of a macroscopic sample is, for every practical purpose, a fixed number. Thermodynamics works with such numbers.
+
+### The law of large numbers
+
+Dividing the sum by $N$ gives the **average** of the $N$ values, the quantity that every experiment and every simulation reports. Dividing by $N$ divides the mean by $N$ and the variance by $N^2$.
+
+:::{important} **Law of large numbers and the standard error**
+
+$$
+\bar{x}_N = \frac{1}{N}\sum_{i=1}^{N} x_i \qquad\Longrightarrow\qquad \langle \bar{x}_N\rangle = \mu, \qquad \sigma_{\bar{x}} = \frac{\sigma}{\sqrt{N}}
+$$
+
+- $\bar{x}_N$: the average of $N$ independent measurements. It is itself a random variable: repeat the experiment and it comes out a little different.
+- $\langle\bar{x}_N\rangle = \mu$: the average is centered on the true mean.
+- $\sigma_{\bar{x}} = \sigma/\sqrt{N}$: the **standard error**, the error bar of the average. It vanishes as $N \to \infty$, which is the law of large numbers.
+- Halving the error bar takes four times the data. One more digit takes a hundred times.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: rw_binomial
-p = 0.5                          # probability of '+'
-N_values = [10, 50, 100, 200]
+# fig: rw_lln
+rng = np.random.default_rng(1)
+N = np.unique(np.logspace(0, 4, 160).astype(int))
+times = rng.exponential(1.0, (400, N[-1]))                 # 400 experiments, each 10,000 times bound with k = 1 /s
+running = np.cumsum(times, axis=1)[:, N - 1] / N           # the average of the first N times, for each experiment
 
-plt.figure(figsize=(7, 4.5))
-for N in N_values:
-    x_vals = np.arange(-N, N + 1, 2)
-    P_vals = [P_x(N, x, p) for x in x_vals]
-    plt.plot(x_vals / N, P_vals, marker="o", ms=4, label=f"N = {N}")
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+for r in running[:25]:
+    ax.semilogx(N, r, color=TEAL, lw=1, alpha=0.55)
+for sign in (1, -1):
+    ax.semilogx(N, 1 + sign / np.sqrt(N), color=CARDINAL, ls="--", lw=2)
+ax.text(60, 1.75, r"$\mu \pm \sigma/\sqrt{N}$", color=CARDINAL, fontsize=14)
+ax.set_xlabel("number of times averaged, $N$"); ax.set_ylabel("average time bound (s)"); ax.set_ylim(0, 2.3)
 
-plt.xlabel(r"$x/N$")
-plt.ylabel(r"$P(x)$")
-plt.title(fr"Binomial distribution in $x = N_+ - N_-$  (p = {p})")
-plt.legend()
-plt.tight_layout()
+bx.loglog(N[::6], running.std(axis=0)[::6], "o", color=TEAL, ms=5.5)
+bx.loglog(N, 1 / np.sqrt(N), color=CARDINAL, lw=2)
+bx.text(60, 0.2, r"$\sigma/\sqrt{N}$", color=CARDINAL, fontsize=14); bx.text(3, 0.03, "400 experiments", color=TEAL, fontsize=12.5)
+bx.set_xlabel("number of times averaged, $N$"); bx.set_ylabel("spread of the average (s)")
 plt.show()
 ```
 
-Plotted against $x/N$, the distribution sharpens around its mean as $N$ grows.
+Fig. Left: the running average of the times a ligand stays bound ($k = 1$ s$^{-1}$, so $\mu = \sigma = 1$ s) in 25 repeated experiments, with the band $\mu \pm \sigma/\sqrt{N}$ (red, dashed). Right: the spread of the average over 400 experiments (points) against $\sigma/\sqrt{N}$ (red).
 
-### Large-$N$ limits of the binomial
+- **Every experiment converges to the same number.** The first few averages are anywhere between 0 and 2 s; after 10,000 visits all 25 runs agree to within a few percent.
+- **The convergence is slow.** A slope of $-1/2$ on the logarithmic plot: 100 visits give 10%, and 1% takes 10,000.
 
-For large $N$, the binomial is well-approximated by a normal distribution, so $x$ is also approximately normal:
+:::{note} **Example: the error bar of a lifetime**
 
-$$
-x \;\sim\; \mathcal{N}\!\big(N(p_{+}-p_{-}),\,4Np_{+}p_{-}\big).
-$$
+A single-molecule experiment records 100 visits of a ligand to a receptor and finds an average time bound of 2.1 s. What is the error bar of this lifetime? How many visits are needed to know it to 1%?
 
-Equivalently, the standardized displacement converges in distribution to a standard Gaussian:
-
-$$
-z
-=
-\frac{x-N(p_{+}-p_{-})}{2\sqrt{Np_{+}p_{-}}}
-\;\xrightarrow[N\to\infty]{}\;
-\mathcal{N}(0,1)
-$$
-
-:::{important} **Gaussian limit of the random walk**
+**Solution.** For an exponential distribution the spread of a single time equals its mean (Lecture 1.2), so $\sigma \approx 2.1$ s. The standard error of the average of 100 times is
 
 $$
-P(x\mid N,p_{+}) \approx \frac{1}{2\sqrt{2\pi Np_{+}p_{-}}}
-\exp\!\left[-\frac{\big(x-N(p_{+}-p_{-})\big)^2}{8Np_{+}p_{-}}\right]
+\sigma_{\bar{t}} = \frac{\sigma}{\sqrt{N}} = \frac{2.1\ \text{s}}{\sqrt{100}} = 0.21\ \text{s} \qquad\Longrightarrow\qquad \tau = 2.1 \pm 0.2\ \text{s}
 $$
 
-This is a probability **density** in $x$. The allowed values of $x$ are spaced by $\Delta x = 2$, so the probability of one of them is the density times $\Delta x$.
+The relative error is $1/\sqrt{N}$, so 1% needs $N = 10^4$ visits. An average quoted without its error bar and without $N$ cannot be judged.
 :::
 
-:::{admonition} **Gaussian or large $N$ limit of Binomial Distribution**
-:class: tip dropdown
+The standard error assumes **independent** measurements. Successive frames of a simulation or successive points of a slow drift are correlated, and $N$ correlated values hold less information than $N$ independent ones. Lecture 4.3 shows how to count the independent ones.
 
-The binomial distribution for large values of $N$ has a sharply peaked distribution around its maximum (most likely) value $\tilde{n}$. This motivates us to seek a continuous approximation by Taylor expanding the probability distribution around its maximum value, $\Delta n = n - \tilde{n}$, and keeping terms up to quadratic order.
+### The central limit theorem
 
-$$
-P_N(n) = \frac{N!}{n! (N - n)!} p^{n} (1-p)^{N-n}
-$$
+The mean and the variance of a sum say where it is centered and how wide it is. The central limit theorem gives its whole distribution.
 
-Thus, from the onset, we aim for a Gaussian distribution. The task is to find the coefficients and justify that the third term in the Taylor expansion is negligible compared to the second.
+:::{important} **Central limit theorem**
 
 $$
-\log P(n) = \log P(\tilde{n}) + \frac{1}{2} B_2 \Delta n^2 + O(\Delta n^3)
+z = \frac{S_N - N\mu}{\sigma\sqrt{N}} \quad\xrightarrow[\;N \to \infty\;]{}\quad p(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}
 $$
 
-$$
-\log P(n) = \log N! - \log n! - \log( N - n)! + n \log p + (N - n) \log(1-p)
-$$
-
-We evaluate the derivative of $\log n!$ in the limit of $n \gg 1$ as:
-
-$$
-\frac{d}{dn} \log n! = \frac{\log(n+1)! - \log n!}{n+1 - n} \approx \log(n+1) \approx \log(n)
-$$
-
-- We could also arrive at the same result by using Stirling's approximation $\log N! \approx N \log N - N$.
-- Taking the first derivative of the Taylor expansion for the binomial distribution, we find the peak of the distribution around which we expand:
-
-$$
-\frac{d}{dn} \log P(n) \Big|_{n = \tilde{n}} = - \log n + \log(N - n) + \log(p) - \log(1-p) = 0
-$$
-
-$$
-\log \left( \frac{N - n}{n} \cdot \frac{p}{1 - p} \right) = 0 \quad \Rightarrow \quad \tilde{n} = N p
-$$
-
-- We recall that $\tilde{n} = N p$ is also the mean of the binomial distribution!
-- Having found the peak of the distribution and knowing the first derivative, we now proceed to compute the second derivative:
-
-$$
-B_2 = \frac{d^2}{d n^2} \log P(n) \Big|_{n = \tilde{n}}
-$$
-
-$$
-= \frac{d}{dn} \log \left( \frac{N - n}{n} \cdot \frac{p}{1 - p} \right) = \left( -\frac{1}{N - n} - \frac{1}{n} \right) \Bigg|_{n = \tilde{n}} = -\frac{1}{N p(1 - p)}
-$$
-
-- While the first derivative gave us the mean of the binomial distribution, we notice that the second derivative produces the variance $\sigma^2 = N p (1 - p)$.
-- Now, all that remains is to plug the coefficients into our approximated probability distribution and normalize it. Why normalize? The binomial was already properly normalized, but since we made an approximation by neglecting higher-order terms, we must re-normalize.
-
-$$
-P(n) \approx P(\tilde{n}) e^{-(n - \tilde{n})^2 / 2N p (1 - p)}
-$$
-
-- Normalizing the Gaussian distribution is done via the following integral:
-
-$$
-\int_{-\infty}^{+\infty} e^{-a x^2} dx = \left(\frac{\pi}{a}\right)^{1/2}
-$$
-
-$$
-\int P(\tilde{n}) e^{-(n - \tilde{n})^2 / 2N p (1 - p)} dn = P(\tilde{n}) (2\pi N p (1 - p))^{1/2} = 1
-$$
-
-- Finally, we obtain the normalized Gaussian approximation to the binomial distribution:
-
-$$
-P(n) \approx \frac{1}{(2\pi N p (1 - p))^{1/2}} e^{-(n - \tilde{n})^2 / 2N p (1 - p)} = \frac{1}{(2\pi \sigma^2)^{1/2}} e^{-(n - \mu)^2 / 2\sigma^2}
-$$
+- $S_N$: the sum of $N$ independent variables with the same distribution, of mean $\mu$ and finite variance $\sigma^2$.
+- $z$: the sum, shifted by its mean and scaled by its spread. It becomes a standard Gaussian.
+- Said without scaling: for large $N$ the sum is Gaussian with mean $N\mu$ and variance $N\sigma^2$, and the average $\bar{x}_N$ is Gaussian with mean $\mu$ and variance $\sigma^2/N$.
+- **Nothing about the distribution of a term matters except $\mu$ and $\sigma$.**
 :::
-
-:::{admonition} **Poisson limit: large $N$ and small $p$ such that $Np=const$**
-:class: tip dropdown
-
-- This is the situation of rare events, like rains in a forest or radioactive decay of uranium, where each individual event has a small chance of happening, $p \rightarrow 0$, yet there is a large number of trials, $N\rightarrow \infty$, such that one has a constant average number of events $\lambda = pN = const$.
-- In this limit the distribution is no longer well described by the Gaussian, as its shape is heavily skewed due to the tiny values of $p$.
-
-$$P_N(n) = \frac{N!}{n! (N-n)!} p^n (1-p)^{(N-n)}$$
-
-- Writing the factorial ratio $N!/(N-n)!$ explicitly we realize that it is dominated by $N^n$, and also $N-n \approx N$:
-
-$$P_N(n) = \frac{N(N-1)\cdots(N-n+1)}{n!} p^n (1-p)^{(N-n)} \approx \frac{N^n}{n!} p^n (1-p)^{N}$$
-
-- Next let us plug in $\lambda = pN = const$ and recall the definition of the exponential, $\lim_{N\rightarrow \infty }(1-\lambda/N)^N = e^{-\lambda}$:
-
-$$P(n) = \frac{N^n}{n!} \Big( \frac{\lambda}{N} \Big)^n \Big( 1-\frac{\lambda}{N} \Big)^{N} = \frac{\lambda^n}{n!} \Big( 1-\frac{\lambda}{N} \Big)^{N} \approx \frac{\lambda^n}{n!} e^{-\lambda}$$
-:::
-
-## Entropy and energy of a macrostate
-
-A macrostate of a random walk with $N$ steps is specified by the number of “+” steps $N_{+}$ (with $N_{-} = N - N_{+}$). The logarithm of the probability of observing a given macrostate is
-
-$$
-\log P(N_{+} \mid N, p_{+})
-=
-\log \frac{N!}{N_{+}! N_{-}!}
-+
-\log \left[ p_{+}^{N_{+}} \, p_{-}^{N_{-}} \right]
-$$
-
-### Frequencies and probabilities
-
-In simulations, we measure the **fractions of steps**
-
-$$
-f_{\pm} = \frac{N_{\pm}}{N}
-$$
-
-These fractions fluctuate in finite simulations but converge to the true probabilities in the long-time limit:
-
-$$
-f_{\pm} \to p_{\pm}
-$$
-
-Since $f_{+} + f_{-} = 1$ and $p_{+} + p_{-} = 1$, we introduce the shorthand notation
-
-$$
-f \equiv f_{+}, \qquad p \equiv p_{+}
-$$
-
-With this notation, the logarithm of the macrostate probability can be written as
-
-$$
-\log P(f \mid N, p) = S(f) - E(f)
-$$
-
-where
-- $S(f)$ is an entropy term, related to the number of microstates in a macrostate
-- $E(f)$ is an energy-like term encoding the bias in step probabilities
-
-### Energy as a measure of bias
-
-The probability factor contributes an energy-like term
-
-$$
-E = - \log \left[ p^{Nf} (1-p)^{N(1-f)} \right]
-$$
-
-which simplifies to
-
-$$
-E = -N \left[ f \log p + (1-f) \log (1-p) \right]
-= N \, \epsilon(f)
-$$
-
-where $\epsilon(f) = E/N = -\left[ f \log p + (1-f) \log (1-p) \right]$ is the energy per step.
-
-When $p = \frac{1}{2}$, there is no bias and the energy reduces to
-
-$$
-E = N \log 2
-$$
-
-### Entropy as the logarithm of the number of microstates
-
-The entropy term arises from the combinatorial factor. Using Stirling’s approximation,
-
-$$
-S(f) = \log \frac{N!}{N_{+}! N_{-}!}
-\approx
-N \log N
--
-N_{+} \log N_{+}
--
-N_{-} \log N_{-}
-$$
-
-Rewriting in terms of the fraction $f = N_{+}/N$ gives $S(f) = N s(f)$, where $s(f) = S/N$ is the entropy per step.
-
-:::{important} **Entropy of a macrostate in an $N$-step random walk**
-
-- **Entropy of a macrostate** defined by a fraction of steps $f$ is:
-
-$$S(f) = N \Big[-f \log f - (1-f) \log (1-f)\Big]$$
-
-- Alternatively, in terms of the displacement per step $x/N = 2f - 1$:
-
-$$S(x) = -N \Bigg[\frac{1+x/N}{2} \log \frac{1+x/N}{2} + \frac{1-x/N}{2} \log \frac{1-x/N}{2}\Bigg]$$
-:::
-
-## Large deviation theory
-
-- For many systems, the probability of observing a macrostate characterized by a fraction $f$ has the form
-
-$$
-\log P_N(f)
-\approx
-- N \big[ \epsilon(f) - s(f) \big]
-= -N I(f)
-$$
-
-- where $I(f)$ is a function that does **not** depend on $N$.
-- As the number of steps, molecules, or components $N$ increases, the probability distribution becomes sharply concentrated near the minimum of $I(f)$.
-- This function therefore controls both the **shape** and **decay** of the probability distribution in the large-$N$ limit. This general scaling behavior is known as **Large Deviation Theory**.
-
-:::{important} **Large Deviation Theorem (LDT)**
-
-For a macrostate probability $P_N(f)$, where $f = n/N$ is an empirical fraction or average over $N$ components,
-
-$$
-P_N(f) \sim e^{-N I(f)}
-$$
-
-The function $I(f)$ is called the **rate function** and quantifies how unlikely fluctuations away from the most probable value are.
-:::
-
-### Example: random walk
-
-- For a random walk, the large deviation function measures how deviations of the empirical fractions $f_{\pm}$ from the true probabilities $p_{\pm}$ are suppressed as $N$ increases:
-
-$$
-I(f)
-=
-f_{+} \log \frac{f_{+}}{p_{+}}
-+
-f_{-} \log \frac{f_{-}}{p_{-}}
-$$
-
-- As $N$ grows, fluctuations away from $f_{+} = p_{+}$ become exponentially unlikely.
-
-For a biased walk, the three functions and the probability they predict take a few lines:
 
 ```{code-cell} python
 :tags: [hide-input]
-p = 0.7                                   # bias: probability of a '+' step
-f = np.linspace(0.01, 0.99, 200)          # fraction of '+' steps (avoiding log 0)
+# fig: rw_clt
+from scipy.stats import gamma, norm, binom
 
-s   = -(f * np.log(f) + (1 - f) * np.log(1 - f))    # entropy per step
-eps = -(f * np.log(p) + (1 - f) * np.log(1 - p))    # energy per step
-I   = eps - s                                       # rate function
-
-N = 50
-P_ldt = np.exp(-N * I)                    # exponential suppression away from f = p
-P_ldt /= np.trapezoid(P_ldt, f)           # normalize as a probability density in f
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: rw_rate_function
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-
-axes[0].plot(f, s, label=r"$s(f)$ (entropy)", color="blue")
-axes[0].plot(f, eps, label=r"$\epsilon(f)$ (energy)", color="green")
-axes[0].plot(f, I, label=r"$I(f)$ (rate function)", color="red")
-axes[0].axvline(p, linestyle="--", color="black", label=r"$f_+ = p_+$")
-axes[0].set_xlabel(r"$f_+$")
-axes[0].set_ylabel("value per step")
-axes[0].set_title(fr"Entropy, energy, and rate function ($p_+ = {p}$)")
-axes[0].legend()
-axes[0].grid(alpha=0.4)
-
-axes[1].plot(f, P_ldt, label=r"$P_N(f_+)$", color="purple")
-axes[1].axvline(p, linestyle="--", color="black", label=r"$f_+ = p_+$")
-axes[1].set_xlabel(r"$f_+$")
-axes[1].set_ylabel(r"$P_N(f_+)$")
-axes[1].set_title(fr"Probability distribution ($N = {N}$)")
-axes[1].legend()
-axes[1].grid(alpha=0.4)
-
-plt.tight_layout()
+fig, axes = plt.subplots(1, 4, figsize=(11, 2.9), sharey=True, gridspec_kw={"wspace": 0.08})
+z = np.linspace(-3.5, 3.5, 700)
+for ax, n in zip(axes, [1, 2, 5, 30]):
+    dens = np.sqrt(n) * gamma.pdf(n + z * np.sqrt(n), n)   # exact density of the scaled sum of n exponential times
+    ax.fill_between(z, dens, color=TEAL, alpha=0.35, lw=0); ax.plot(z, dens, color=TEAL, lw=2)
+    ax.plot(z, norm.pdf(z), color=CARDINAL, lw=2, ls="--")
+    ax.text(0.96, 0.9, f"$N = {n}$", transform=ax.transAxes, ha="right", fontsize=14)
+    ax.set_xlabel("$z$"); ax.set_xticks([-2, 0, 2]); ax.set_ylim(0, 1.05)
+axes[0].set_ylabel("$p(z)$")
 plt.show()
 ```
 
-How good is the approximation? Compare $e^{-N I(f)}$ with the exact binomial for a fair coin and growing $N$:
+Fig. The distribution of the scaled sum $z$ of $N$ times bound, each one exponentially distributed (teal), against the standard Gaussian (red, dashed).
+
+- **One exponential is as far from a bell as a distribution gets**: lopsided, with its peak at the lowest value.
+- **Five terms already make a hump, thirty make a Gaussian.** The lopsidedness fades as $1/\sqrt{N}$.
+- **The convergence is fastest near the center.** The far tails are the last to agree, a point taken up at the end of this lecture.
+
+The widget does the same experiment with other starting distributions. Choose one, slide $N$, and compare the histogram with the Gaussian. In *sum* mode the window follows the sum, so only the shape changes; in *mean* mode the window is fixed and the histogram narrows.
+
+```{anywidget} ../widgets/clt_sums.mjs
+{"parent": "exponential", "N": 2}
+```
+
+- **Symmetric distributions converge fastest.** A uniform variable is close to a Gaussian by $N = 3$; the exponential needs ten times more terms.
+- **The mean mode is the law of large numbers.** The histogram of the average narrows as $1/\sqrt{N}$ around $\mu$.
+
+:::{note} **Example: more than 2600 bound**
+
+A cell has 10,000 receptors, each bound with probability $1/4$ independently of the others. How often are more than 2600 bound?
+
+**Solution.** The number bound is a sum of 10,000 two-state variables, with mean $N p = 2500$ and spread $\sqrt{N p(1 - p)} = 43.3$ (Lecture 1.2). By the central limit theorem it is Gaussian, and 2600 is
+
+$$
+z = \frac{2600 - 2500}{43.3} = 2.3
+$$
+
+standard deviations above the mean. A Gaussian has 1.0% of its probability above $z = 2.3$. The exact binomial sum, with its 7400 terms, also gives 1.0%.
+:::
+
+:::{tip} **Going further: why a Gaussian? Cumulants**
+:class: dropdown
+
+Define the **generating function** of a random variable as the average $G(k) = \langle e^{ikx}\rangle$. For a sum of independent variables the average of the product $e^{ikx_1}e^{ikx_2}\cdots$ factorizes, so the generating function of the sum is the $N$th power of that of one term, and its logarithm is $N$ times as large:
+
+$$
+\ln G_S(k) = N\ln G(k)
+$$
+
+Expand the logarithm in powers of $k$. The coefficients are called **cumulants**; the first is the mean and the second the variance:
+
+$$
+\ln G(k) = i k\,\mu - \frac{k^2}{2}\,\sigma^2 + \frac{(ik)^3}{3!}\,\kappa_3 + \frac{(ik)^4}{4!}\,\kappa_4 + \dots
+$$
+
+So **every cumulant of a sum is $N$ times the cumulant of one term**. Now scale the sum by its spread, $z = (S_N - N\mu)/(\sigma\sqrt{N})$, which replaces $k$ by $k/(\sigma\sqrt{N})$. The $n$th cumulant of $z$ is
+
+$$
+\frac{N\,\kappa_n}{(\sigma\sqrt{N})^n} \;\propto\; N^{1 - n/2}
+$$
+
+The second cumulant stays equal to 1. The third, which measures lopsidedness, falls as $1/\sqrt{N}$, the fourth as $1/N$, and all the higher ones faster. What is left is $\ln G_z(k) = -k^2/2$, the generating function of the standard Gaussian.
+
+The argument needs the variance to exist. A distribution with tails so heavy that $\sigma^2$ is infinite does not obey the theorem: its sums are dominated by a few enormous terms. The logarithm of a generating function returns in Module 3, where $\ln Z$ generates the cumulants of the energy, and in Lecture 4.5.
+:::
+
+### The random walk
+
+A walker on a line takes a step $s_i$ at every tick of a clock: $+\ell$ or $-\ell$ with equal probability, independently of the steps before. One step has mean $\mu = 0$ and variance $\sigma^2 = \ell^2$. The position after $N$ steps is the sum of the steps, so everything above applies with no further work.
+
+:::{important} **Random walk**
+
+$$
+x_N = \sum_{i=1}^{N} s_i, \quad s_i = \pm\ell \qquad\Longrightarrow\qquad \langle x_N\rangle = 0, \qquad \langle x_N^2\rangle = N\ell^2
+$$
+
+$$
+P(x) \approx \frac{1}{\sqrt{2\pi N\ell^2}}\,\exp\!\left[-\frac{x^2}{2N\ell^2}\right]
+$$
+
+- $\ell$: the length of a step. $N$: the number of steps.
+- $\langle x_N\rangle = 0$: left and right are equally likely, so the cloud of walkers stays centered on the start.
+- $\sqrt{\langle x_N^2\rangle} = \ell\sqrt{N}$: the **root mean square displacement**, the size of the cloud. The cross terms $\langle s_i s_j\rangle$ vanish because the steps are independent.
+- The Gaussian is a density in $x$. The exact distribution is binomial: $n$ steps to the right, with $x = (2n - N)\ell$.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: rw_ldt_vs_binomial
-def plot_large_deviation(N, theta, color):
-    """Large deviation approximation for given N and bias theta."""
-    f = np.linspace(0.01, 0.99, 200)
-    I = f * np.log(f / theta) + (1 - f) * np.log((1 - f) / (1 - theta))   # rate function
-    p_ldt = np.exp(-N * I)
-    p_ldt /= np.trapezoid(p_ldt, f)                                       # normalize as a density
-    plt.plot(f, p_ldt, color=color, linestyle="-", linewidth=2, label=f"LDT approx. (N={N})")
+# fig: rw_walks
+rng = np.random.default_rng(3)
+steps = rng.choice([-1, 1], (30, 1000))
+x = np.concatenate([np.zeros((30, 1)), np.cumsum(steps, axis=1)], axis=1)
+n = np.arange(1001)
 
-def plot_binomial(N, theta, color):
-    """Exact binomial distribution for given N and bias theta."""
-    n = np.arange(N + 1)
-    f = n / N                                                             # counts to fractions
-    prob = comb(N, n) * theta**n * (1 - theta)**(N - n)
-    prob /= np.trapezoid(prob, f)                                         # same normalization as the LDT curve
-    plt.plot(f, prob, 'o', color=color, markersize=5, label=f"Binomial (N={N})")
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+ax.plot(n, x.T, color=TEAL, lw=0.8, alpha=0.6)
+for sign in (1, -1):
+    ax.plot(n, sign * np.sqrt(n), color=CARDINAL, lw=2.2)
+ax.text(40, 60, r"$\pm\,\ell\sqrt{N}$", color=CARDINAL, fontsize=14)
+ax.set_xlabel("number of steps, $N$"); ax.set_ylabel(r"position, $x/\ell$"); ax.set_xlim(0, 1000); ax.set_ylim(-80, 80)
 
-theta = 0.5                      # fair coin
-Ns = [5, 10, 20, 50, 100]
-colors = plt.cm.viridis(np.linspace(0.2, 0.8, len(Ns)))
-
-plt.figure(figsize=(8, 5.2))
-for i, N in enumerate(Ns):
-    plot_large_deviation(N, theta, colors[i])
-    plot_binomial(N, theta, colors[i])
-
-plt.xlabel(r"$f_+$", fontsize=13)
-plt.ylabel("probability density", fontsize=13)
-plt.title("Binomial distribution (points) and large deviation approximation (lines)", fontsize=12)
-plt.legend(loc="upper left", fontsize=9)
-plt.grid(alpha=0.4)
+zz = np.linspace(-3.6, 3.6, 300)
+bx.plot(zz, norm.pdf(zz), color=CARDINAL, lw=2.2, zorder=0)
+for N_, col, ms in zip([10, 100, 1000], [ORANGE, PURPLE, TEAL], [8, 5.5, 3.5]):
+    k = np.arange(N_ + 1)
+    bx.plot((2 * k - N_) / np.sqrt(N_), binom.pmf(k, N_, 0.5) * np.sqrt(N_) / 2, "o", color=col, ms=ms)
+for (tx, ty), lab, col in zip([(1.45, 0.36), (1.45, 0.315), (1.45, 0.27)], ["$N = 10$", "$N = 100$", "$N = 1000$"], [ORANGE, PURPLE, TEAL]):
+    bx.text(tx, ty, lab, color=col, fontsize=13)
+bx.set_xlabel(r"scaled position, $x/(\ell\sqrt{N})$"); bx.set_ylabel("density"); bx.set_xlim(-3.6, 3.6); bx.set_ylim(0, 0.44)
 plt.show()
 ```
 
-### Gaussian nature of fluctuations
+Fig. Left: thirty random walks of 1000 steps, with the root mean square displacement $\pm\ell\sqrt{N}$ (red). Right: the exact binomial distribution of the position after 10, 100 and 1000 steps (points), plotted against the scaled position, and the standard Gaussian (red).
 
-- For large systems, the probability of observing a fraction $f$ typically has the large-deviation form
+- **The walks spread, but slowly.** After 1000 steps most walkers are within about 30 steps of the start. A walker that never turned back would be at 1000.
+- **Scaled by $\sqrt{N}$, all the distributions are one curve.** Ten steps are already close to the Gaussian, and the points for 100 and 1000 steps lie on it.
+- **The step could have been anything.** Uniform steps, Gaussian steps, or steps of two different lengths give the same cloud, as long as the variance of a step is $\ell^2$. The walk forgets everything about its steps except their variance.
 
-$$
-P(f) \sim e^{-N I(f)}
-$$
+:::{note} **Example: a polymer is a random walk**
 
-- where $I(f)$ is the large deviation function. The most probable value $f_{\text{min}}$ minimizes $I(f)$. To understand small fluctuations, we expand $I(f)$ around this minimum:
+A long flexible polymer is a chain of $N$ segments of length $b$ that point in independent random directions. The DNA of bacteriophage $\lambda$ is 16.5 $\mu$m long, and double-stranded DNA behaves as a chain of segments of $b = 100$ nm. How far apart are its two ends in solution?
 
-$$
-I(f)= I(f_{\text{min}}) + \frac{1}{2} I''(f_{\text{min}}) (f - f_{\text{min}})^2 + \cdots
-$$
-
-- Keeping only the quadratic term we once again see that for large $N$, **fluctuations around the most probable value are Gaussian**, with a width that shrinks as $1/\sqrt{N}$.
+**Solution.** The end-to-end vector is a sum of $N$ independent vectors of length $b$, $\mathbf{R} = \mathbf{r}_1 + \dots + \mathbf{r}_N$. The cross terms $\langle \mathbf{r}_i\cdot\mathbf{r}_j\rangle$ vanish as they do for the walk on a line, so
 
 $$
-P(f)
-\approx
-\exp\left[
-- \frac{N}{2} I''(f_{\text{min}}) (f - f_{\text{min}})^2
-\right]
+\langle R^2\rangle = N b^2 \qquad\Longrightarrow\qquad \sqrt{\langle R^2\rangle} = b\sqrt{N}
 $$
 
-:::{admonition} **Example of Gaussian limit of Large Deviation function for random walk**
-:class: note dropdown
-
-The large deviation rate function for a simple random walk is given by:
-
-$$
-I(f) = f_+ \log \frac{f_+}{p_+} + f_- \log \frac{f_-}{p_-}
-$$
-
-where $f_+$ and $f_-$ are empirical step fractions, and $p_+$, $p_-$ are their expected values with $p_+ + p_- = 1$.
-
-**Expansion around the minimum**
-
-The function $I(f)$ is minimized at $f_+ = p_+$, $f_- = p_-$. Introducing small deviations $\delta f$:
-
-$$
-f_+ = p_+ + \delta f, \quad f_- = p_- - \delta f.
-$$
-
-Expanding the logarithms:
-
-$$
-\log \frac{p_+ + \delta f}{p_+} \approx \frac{\delta f}{p_+} - \frac{(\delta f)^2}{2 p_+^2}, \quad
-\log \frac{p_- - \delta f}{p_-} \approx -\frac{\delta f}{p_-} - \frac{(\delta f)^2}{2 p_-^2}.
-$$
-
-Substituting into $I(f)$, the linear terms cancel, and we obtain:
-
-$$
-I(f) \approx \frac{(\delta f)^2}{2} \left( \frac{1}{p_+} + \frac{1}{p_-} \right).
-$$
-
-**Gaussian limit**
-
-By the large deviation principle:
-
-$$
-P(f) \approx e^{-N I(f)} = e^{-N \frac{(\delta f)^2}{2} \left( \frac{1}{p_+} + \frac{1}{p_-} \right)} = e^{- \frac{(\delta f)^2}{2 p_{+}p_{-}/N} }
-$$
-
-This is a Gaussian with variance:
-
-$$
-\sigma^2 = \frac{p_+ p_-}{N}.
-$$
-
-Thus, the empirical frequency $f_+$ follows a Gaussian distribution in the large $N$ limit.
-
+The chain has $N = 16{,}500/100 = 165$ segments, so its ends are $100\ \text{nm}\times\sqrt{165} = 1.3\ \mu$m apart: a coil thirteen times smaller than the stretched molecule. Here the number of segments plays the role of the number of steps. Lecture 4.6 builds the theory of polymers on this picture.
 :::
 
-## Big picture: LLN, CLT, and LDT for a 1D random walk
+### From steps to time: diffusion
 
-Consider a biased random walk with
-- $N$ steps
-- step $s_i = \pm 1$
-- $P(s_i=+1)=p$, $P(s_i=-1)=1-p$
+If the walker takes one step every $\tau$ seconds, the number of steps is $N = t/\tau$ and the mean square displacement grows in proportion to the time: $\langle x^2\rangle = \ell^2 t/\tau$. The step length and the step time enter only through the combination $D = \ell^2/2\tau$, the **diffusion coefficient**.
 
-Define the total displacement
+:::{important} **Diffusion**
 
 $$
-x = \sum_{i=1}^N s_i,
-\qquad
-\mu = \mathbb{E}[s_i]=p-(1-p)=2p-1,
-\qquad
-\sigma^2=\mathrm{Var}(s_i)=4p(1-p).
+\langle x^2\rangle = 2Dt, \qquad D = \frac{\ell^2}{2\tau} \qquad\qquad p(x, t) = \frac{1}{\sqrt{4\pi D t}}\,\exp\!\left[-\frac{x^2}{4Dt}\right]
 $$
 
-and the displacement per step $v = x/N$.
+- $D$: the diffusion coefficient, in m$^2$/s. It is all that remains of the microscopic steps.
+- $p(x, t)$: the density of the position at time $t$ of a walker that started at $x = 0$. A Gaussian of variance $2Dt$.
+- In $d$ dimensions each coordinate is an independent walk, so $\langle r^2\rangle = 2dDt$.
+- The distance covered grows as $\sqrt{t}$. The time to cover a distance $L$ is about $L^2/2D$.
+:::
 
-| Theorem | What it describes | Scaling with $N$ | Statement for random walk | What it tells us physically |
-|----------|-------------------|------------------|----------------------------|-----------------------------|
-| **Law of Large Numbers (LLN)** | Typical value | Fluctuations $\sim 1/\sqrt{N}$ | $\dfrac{x}{N} \to \mu$ | The average velocity converges to the drift |
-| **Central Limit Theorem (CLT)** | Typical fluctuations | Width $\sim \sqrt{N}$ | $\dfrac{x-N\mu}{\sqrt{N}} \Rightarrow \mathcal{N}(0,\sigma^2)$ | Near the mean, the distribution becomes Gaussian |
-| **Large Deviation Theory (LDT)** | Rare events | Probability $\sim e^{-N I(v)}$ | $P\!\left(\dfrac{x}{N}=v\right)\approx e^{-N I(v)}$ | Exponentially small probability of atypical drift |
+```{code-cell} python
+:tags: [hide-input]
+# fig: rw_spreading
+D = 10.0                                                   # a small protein inside a cell, um^2/s
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+xs = np.linspace(-5, 5, 500)
+for t, col, (tx, ty) in zip([0.01, 0.04, 0.16], [ORANGE, PURPLE, TEAL], [(0.55, 0.78), (1.15, 0.33), (2.4, 0.15)]):
+    ax.plot(xs, norm.pdf(xs, 0, np.sqrt(2 * D * t)), color=col)
+    ax.text(tx, ty, f"$t = {1000 * t:.0f}$ ms", color=col, fontsize=13)
+ax.set_xlabel(r"position, $x$ ($\mu$m)"); ax.set_ylabel(r"$p(x, t)$ ($\mu$m$^{-1}$)"); ax.set_xlim(-5, 5); ax.set_ylim(0, 0.95)
 
-### Hierarchy of approximations
+L = np.logspace(-1.5, 6.5, 50)                             # um
+bx.loglog(L, L**2 / (2 * D), color=CARDINAL, lw=2)
+marks = [(1, "bacterium, 50 ms", "left", 2.5), (20, "animal cell, 20 s", "left", 2.5),
+         (1e3, "1 mm, 14 hours", "right", 0.4), (1e6, "1 m of nerve, 1600 years", "right", 0.4)]
+for Lm, lab, ha, shift in marks:
+    bx.plot(Lm, Lm**2 / (2 * D), "o", color=TEAL, ms=8)
+    bx.text(Lm * shift, Lm**2 / (2 * D), lab, ha=ha, va="center", fontsize=12)
+bx.text(4e3, 3e2, r"$t = L^2/2D$", color=CARDINAL, fontsize=14, rotation=0)
+bx.set_xlabel(r"distance, $L$ ($\mu$m)"); bx.set_ylabel("time to diffuse (s)"); bx.set_xlim(L[0], L[-1]); bx.set_ylim(1e-4, 1e13)
+plt.show()
+```
 
-**Conceptually:**
+Fig. A small protein in a cell, $D = 10\ \mu$m$^2$/s. Left: the density of its position 10, 40 and 160 ms after release at $x = 0$. Right: the time needed to diffuse a distance $L$ (red), with four distances marked.
 
-- **LLN** → tells us *where the distribution concentrates*
-- **CLT** → tells us *its Gaussian shape near the peak*
-- **LDT** → tells us *how the tails decay far from the peak*
+- **Four times the time, twice the width.** Each curve is twice as wide and half as high as the one before.
+- **Diffusion is fast over small distances and hopeless over large ones.** The same protein that crosses a bacterium in 50 ms would need 1600 years to travel down a one-meter nerve. Large cells move their cargo with motors and flows.
+- **This answers the opening question.** The protein moves at 10 m/s, but it reverses so often that only $\sqrt{N}$ of its $N$ steps add up.
 
-**Graphically:**
+The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. Lecture 6.1 derives it from the random walk and adds forces.
 
-- LLN identifies the **maximum** of the distribution
-- CLT describes the **quadratic expansion near the maximum**
-- LDT provides the **full rate function** governing the global shape
+The widget releases a few thousand walkers and compares them with both predictions. Change the rule for a step (a coin flip, a uniform step, a Gaussian step): as long as the variance of a step is the same, so is everything else.
+
+```{anywidget} ../widgets/diffusion_walkers.mjs
+{"N": 3000, "ell": 1}
+```
+
+- **The histogram follows the Gaussian of variance $2Dt$** from the first few tens of steps on.
+- **The mean square displacement follows the line $2Dt$**, for every step rule.
+
+### Large deviations: the rare walkers
+
+The central limit theorem describes fluctuations of the size of the spread, a few times $\sigma\sqrt{N}$ around the mean of the sum. It says nothing reliable about deviations that are a finite fraction of $N$: all the atoms of a gas in one half of the box, a walker that goes right 90% of the time. Lecture 1.1 found these to be extraordinarily improbable. How improbable can be computed.
+
+Take $N$ independent two-state units, each "on" with probability $p$, and ask for the probability that a fraction $f = n/N$ of them is on. This is the binomial distribution, and for large $N$ Stirling's approximation turns its logarithm into $N$ times a function of $f$ alone:
 
 $$
-\boxed{
-P\!\left(\frac{x}{N}=v\right)
-\approx
-\exp[-N I(v)]
-}
+\begin{aligned}
+\ln P_N(f) &= \ln\frac{N!}{n!\,(N - n)!} + n\ln p + (N - n)\ln(1 - p) \\
+&\approx -N\left[f\ln\frac{f}{p} + (1 - f)\ln\frac{1 - f}{1 - p}\right]
+\end{aligned}
 $$
 
-Near the minimum of $I(v)$:
+:::{important} **Large deviations**
 
 $$
-I(v) \approx \frac{(v-\mu)^2}{2\sigma^2}
-\quad \Longrightarrow \quad
-\text{CLT Gaussian}
+P_N(f) \approx e^{-N I(f)}, \qquad I(f) = f\ln\frac{f}{p} + (1 - f)\ln\frac{1 - f}{1 - p}
 $$
 
-## Takeaways
+- $f = n/N$: the observed fraction of units that are on. $p$: the probability that one unit is on.
+- $I(f)$: the **rate function**. It does not depend on $N$. It is zero at $f = p$ and positive everywhere else.
+- The $\approx$ means that the two sides agree in the exponent: $-\ln P_N(f)/N \to I(f)$ for large $N$.
+- A deviation that is a fixed fraction of $N$ has a probability that falls **exponentially** with $N$.
+:::
 
-- A walk of $N$ steps has $2^N$ microstates. A macrostate fixes only $N_+$, collects $N!/(N_+!\,N_-!)$ of them, and has a binomial probability.
-- The log of a macrostate probability splits into **entropy minus energy**, $\log P = S(f) - E(f)$: entropy counts the sequences, the energy-like term carries the bias.
-- **LDT**: $P_N(f) \sim e^{-N I(f)}$ with the rate function $I(f) = \epsilon(f) - s(f)$, which is zero at $f = p$ and independent of $N$.
-- The minimum of $I$ is the **LLN**, its quadratic expansion is the **CLT** (a Gaussian of variance $p_+p_-/N$ in $f$), and the full function gives the tails.
-- Fluctuations of fractions shrink as $1/\sqrt{N}$, while the binomial also has a Poisson limit for rare events with $Np$ fixed.
+The same form holds for the average of $N$ independent variables of any kind, $P(\bar{x}) \approx e^{-N I(\bar{x})}$, with a rate function that depends on the distribution of one term.
 
-## Problems
+```{code-cell} python
+:tags: [hide-input]
+# fig: rw_rate
+from scipy.special import gammaln
 
-1. Add a Gaussian curve to the binomial distribution plot. Keep in mind when comparing a discrete and a continuous distribution: you are comparing $P(x_n)$ to $P(x)\Delta x$, where $\Delta x$ is the spacing between discrete points!
-2. Plot the entropy as a function of the fraction of molecules going to the left/right corners.
-3. Plot the energy as a function of the bias to go left/right.
-4. Plot the large deviation function as a function of the fraction.
+def rate(f, p):
+    """Rate function of a two-state variable: I(f) = f ln(f/p) + (1-f) ln((1-f)/(1-p)), with 0 ln 0 = 0."""
+    f = np.asarray(f, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        a = np.where(f > 0, f * np.log(f / p), 0.0)
+        b = np.where(f < 1, (1 - f) * np.log((1 - f) / (1 - p)), 0.0)
+    return a + b
+
+f = np.linspace(0, 1, 401)
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+ax.plot(f, rate(f, 0.5), color=CARDINAL)
+ax.plot(f, (f - 0.5)**2 / (2 * 0.25), color=GRAY, ls="--", lw=1.8)
+ax.plot(0.5, 0, "o", color="k", ms=7)
+ax.annotate("law of large numbers:\nthe minimum, $f = p$", xy=(0.5, 0.012), xytext=(0.5, 0.23), ha="center", fontsize=12,
+            arrowprops=dict(arrowstyle="-|>", color="k", lw=1.1))
+ax.text(0.5, 0.47, "central limit theorem:\nthe dashed parabola", ha="center", fontsize=12)
+ax.text(0.05, 0.64, "$I(f)$", color=CARDINAL, fontsize=14)
+ax.set_xlabel("fraction, $f$"); ax.set_ylabel("rate function"); ax.set_xlim(0, 1); ax.set_ylim(0, 0.72)
+
+bx.plot(f, rate(f, 0.5), color=CARDINAL, ls="--", lw=2, zorder=5)
+for N_, col in zip([10, 100, 1000], [ORANGE, PURPLE, TEAL]):
+    k = np.arange(N_ + 1)
+    lnP = gammaln(N_ + 1) - gammaln(k + 1) - gammaln(N_ - k + 1) - N_ * np.log(2)
+    bx.plot(k / N_, -lnP / N_, "o-" if N_ == 10 else "-", color=col, ms=5, lw=3.5 if N_ == 1000 else 1.8)
+for ty, lab, col in zip([0.66, 0.6, 0.54, 0.48], ["$N = 10$", "$N = 100$", "$N = 1000$", "$I(f)$"], [ORANGE, PURPLE, TEAL, CARDINAL]):
+    bx.text(0.5, ty, lab, color=col, fontsize=13, ha="center")
+bx.set_xlabel("fraction, $f$"); bx.set_ylabel(r"$-\ln P_N(f)\,/\,N$"); bx.set_xlim(0, 1); bx.set_ylim(0, 0.72)
+plt.show()
+```
+
+Fig. Left: the rate function for $p = 1/2$ (red) and its parabolic approximation around the minimum (gray, dashed). Right: the exact binomial probability for $N = 10$, 100 and 1000, plotted as $-\ln P_N(f)/N$, against the rate function (red, dashed).
+
+- **Divided by $N$, the logarithms of very different distributions are one curve.** The probabilities themselves differ by hundreds of orders of magnitude; what they share is the rate function.
+- **The minimum is the law of large numbers.** Every $f$ other than $p$ has a probability that vanishes as $N$ grows.
+- **The parabola is the central limit theorem.** Near the minimum, $I(f) \approx (f - p)^2/2p(1 - p)$, a Gaussian in $f$ with the variance $p(1 - p)/N$ of Lecture 1.2.
+- **Far from the minimum the parabola is too low.** There the Gaussian overestimates how often a rare event happens.
+
+:::{note} **Example: the gas that stays to one side**
+
+A box holds 1000 atoms, each equally likely to be in either half. Estimate the probability that (a) 60% or (b) 90% of the atoms are in the left half, and compare with what a Gaussian would give.
+
+**Solution.** With $p = 1/2$ the rate function is $I(f) = f\ln 2f + (1 - f)\ln 2(1 - f)$.
+
+(a) $I(0.6) = 0.6\ln 1.2 + 0.4\ln 0.8 = 0.0201$, so $P \approx e^{-20.1} \approx 10^{-9}$. The parabola gives $(0.1)^2/0.5 = 0.0200$: the Gaussian is still accurate.
+
+(b) $I(0.9) = 0.9\ln 1.8 + 0.1\ln 0.2 = 0.368$, so $P \approx e^{-368} \approx 10^{-160}$. The parabola gives $(0.4)^2/0.5 = 0.320$ and a probability of $e^{-320} \approx 10^{-139}$, too large by 21 orders of magnitude.
+
+At $f = 1$ the rate function is $\ln 2$ and $P = e^{-N\ln 2} = 2^{-N}$, the exact result of Lecture 1.1 for all the atoms on the left. The Gaussian is a good description of what is usually seen, and a poor one of what is almost never seen.
+:::
+
+The three theorems of this lecture describe the same distribution at three levels of detail:
+
+| | what it describes | size of the deviation | statement |
+| :-- | :-- | :-- | :-- |
+| law of large numbers | the typical value | none | $\bar{x}_N \to \mu$ |
+| central limit theorem | the usual fluctuations | of order $\sigma/\sqrt{N}$ | Gaussian around $\mu$ with variance $\sigma^2/N$ |
+| large deviations | the rare events | of order 1 | $P(\bar{x}) \approx e^{-N I(\bar{x})}$ |
+
+The rate function is the first appearance of a pattern that organizes the rest of the course: the probability of a macrostate is the exponential of $N$ times a function of the macrostate, and the most probable macrostate is found by minimizing that function. The next lecture identifies the function as an entropy.
+
+### Summary
+
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
+
+* - idea
+  - key equation
+  - what it says
+* - sum of $N$ variables
+  - $\langle S_N\rangle = N\mu$, $\;\sigma_S^2 = N\sigma^2$
+  - the mean grows as $N$, the spread as $\sqrt{N}$: relative fluctuations fall as $1/\sqrt{N}$
+* - law of large numbers
+  - $\sigma_{\bar{x}} = \dfrac{\sigma}{\sqrt{N}}$
+  - an average converges to the mean; its error bar halves for four times the data
+* - central limit theorem
+  - $\dfrac{S_N - N\mu}{\sigma\sqrt{N}} \to$ standard Gaussian
+  - a sum of many independent terms is Gaussian; only $\mu$ and $\sigma$ of a term matter
+* - random walk
+  - $\langle x_N^2\rangle = N\ell^2$
+  - $N$ steps of length $\ell$ cover a distance $\ell\sqrt{N}$
+* - diffusion
+  - $\langle x^2\rangle = 2Dt$, $\;D = \dfrac{\ell^2}{2\tau}$
+  - positions are Gaussian with variance $2Dt$; a distance $L$ takes a time $L^2/2D$
+* - large deviations
+  - $P_N(f) \approx e^{-N I(f)}$
+  - a deviation of order 1 is exponentially rare in $N$; the rate function gives the exponent
+:::
+
+The next lecture asks what the logarithm of a probability measures, and finds **entropy**.
+
+### Problems
+
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: Averaging calorimeter runs
+
+One run of an isothermal titration calorimeter gives the enthalpy of binding of a ligand with a random error of $\sigma = 2.0$ kJ/mol. (a) What is the error bar of the average of 4 independent runs? (b) How many runs are needed for an error bar of 0.5 kJ/mol? Of 0.2 kJ/mol? (c) The instrument is miscalibrated and adds 1.5 kJ/mol to every run. What does averaging do to this error? (d) The four runs use the same stock solution, whose concentration error shifts all of them together, so that the errors of any two runs have a covariance of $c = 1.0$ (kJ/mol)$^2$. Find the error bar of the average of 4 runs, and of a very large number of runs.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $\sigma_{\bar{x}} = \sigma/\sqrt{N} = 2.0/\sqrt{4} = 1.0$ kJ/mol.
+
+(b) $N = (\sigma/\sigma_{\bar{x}})^2$: 16 runs for 0.5 kJ/mol and 100 runs for 0.2 kJ/mol.
+
+(c) Nothing. Every run is drawn from a distribution whose mean is the true value plus 1.5 kJ/mol, and the average converges to that mean. Averaging removes random error and leaves a systematic one untouched.
+
+(d) The variance of the sum of $N$ runs is the $N$ single variances plus the covariances of all $N(N - 1)$ ordered pairs, and the average divides the sum by $N$:
+
+$$
+\sigma_{\bar{x}}^2 = \frac{N\sigma^2 + N(N - 1)\,c}{N^2} = \frac{\sigma^2}{N} + \left(1 - \frac{1}{N}\right)c
+$$
+
+For $N = 4$: $1.0 + 0.75 = 1.75$ (kJ/mol)$^2$, an error bar of 1.3 kJ/mol instead of 1.0. For $N \to \infty$ the variance tends to $c$, an error bar of 1.0 kJ/mol that no amount of repetition removes. The $1/\sqrt{N}$ law needs independent measurements.
+:::
+
+#### Problem 2: A clock made of many steps
+
+A motor protein completes one cycle by passing through 50 chemical steps in a row. Each step takes an exponentially distributed time with a mean of 2 ms, independently of the others. (a) Find the mean and the standard deviation of the time of a full cycle. (b) Compare the relative spread of the cycle time with that of a process that has a single step of the same mean duration. (c) Estimate the probability that a cycle takes longer than 130 ms. (d) How does the relative spread of the cycle time depend on the number of steps, and what does this suggest about how a cell can build an accurate timer from unreliable parts?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) One step has $\mu = 2$ ms and, being exponential, $\sigma = 2$ ms. The cycle time is the sum of 50 independent steps: $\langle T\rangle = 50 \times 2 = 100$ ms and $\sigma_T = 2\sqrt{50} = 14$ ms.
+
+(b) The relative spread of the cycle is $14/100 = 14\%$. A single exponential step of mean 100 ms would have a relative spread of 100%.
+
+(c) By the central limit theorem $T$ is close to Gaussian. $z = (130 - 100)/14.1 = 2.1$, and a Gaussian has 1.7% of its probability above $z = 2.1$.
+
+(d) $\sigma_T/\langle T\rangle = 1/\sqrt{N}$ for $N$ equal steps. A single chemical step is the worst possible clock, but a chain of many steps is a good one. A histogram of cycle times that is narrow and peaked away from zero is therefore evidence of several hidden steps, and the measured relative spread gives a lower bound on their number.
+:::
+
+#### Problem 3: Diffusion across a synapse and through a tissue
+
+(a) The neurotransmitter glutamate has $D = 500\ \mu$m$^2$/s and must cross a synaptic cleft of 20 nm. How long does it take? (b) Oxygen in tissue has $D = 2000\ \mu$m$^2$/s. How long does it take to diffuse 100 $\mu$m? To diffuse 1 cm? (c) A cell needs its oxygen within about one second of delivery. How far can it be from a blood vessel?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $t = L^2/2D = (0.02\ \mu\text{m})^2/(2\times 500\ \mu\text{m}^2/\text{s}) = 4\times 10^{-7}$ s, less than a microsecond. Diffusion is the fastest transport there is over molecular distances, which is why synapses use it.
+
+(b) For 100 $\mu$m: $t = (100)^2/(2\times 2000) = 2.5$ s. For 1 cm $= 10^4\ \mu$m: $t = 10^8/4000 = 2.5\times 10^4$ s, about 7 hours. A hundred times the distance takes ten thousand times as long.
+
+(c) $L = \sqrt{2Dt} = \sqrt{2\times 2000\times 1} = 63\ \mu$m. In animal tissues cells are rarely more than a few tens of micrometers from a capillary. An organism larger than a fraction of a millimeter cannot live on diffusion alone and needs a circulation.
+:::
+
+#### Problem 4: Drift against diffusion
+
+A walker steps $+\ell$ with probability $p$ and $-\ell$ with probability $1 - p$, once every $\tau$. (a) Find the mean and the variance of its position after $N$ steps. (b) For $p = 0.51$, after how many steps does the mean displacement exceed the spread? (c) Write the mean displacement as $vt$ and the variance as $2Dt$, and find the time $t^*$ after which the drift dominates in terms of $v$ and $D$. (d) A protein with $D = 10\ \mu$m$^2$/s is carried by a flow of $v = 1\ \mu$m/s. Find $t^*$ and the distance traveled by then.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) One step has mean $\mu = p\,\ell - (1 - p)\,\ell = (2p - 1)\,\ell$ and $\langle s^2\rangle = \ell^2$, so its variance is $\ell^2 - (2p - 1)^2\ell^2 = 4p(1 - p)\,\ell^2$. For the sum:
+
+$$
+\langle x_N\rangle = N(2p - 1)\,\ell, \qquad \sigma_x^2 = 4Np(1 - p)\,\ell^2
+$$
+
+(b) The mean grows as $N$ and the spread as $\sqrt{N}$, so the mean always wins in the end. They are equal when $N(2p - 1) = 2\sqrt{Np(1 - p)}$, that is $N^* = 4p(1 - p)/(2p - 1)^2 = 4(0.51)(0.49)/(0.02)^2 \approx 2500$ steps.
+
+(c) With $N = t/\tau$: $v = (2p - 1)\,\ell/\tau$ and $D = 2p(1 - p)\,\ell^2/\tau$, which is $\ell^2/2\tau$ for a small bias. The drift $vt$ equals the spread $\sqrt{2Dt}$ at $t^* = 2D/v^2$.
+
+(d) $t^* = 2(10)/1^2 = 20$ s, and the distance is $vt^* = 20\ \mu$m. Over shorter distances diffusion is faster than the flow; over longer ones the flow wins. This is roughly the size of an animal cell, and one reason why bacteria need no transport machinery while large cells do.
+:::
+
+#### Problem 5: Small and large fluctuations of a density
+
+A box holds $N$ atoms of a gas, each equally likely to be in either half. (a) Evaluate the rate function and its parabolic approximation for a fraction $f = 0.51$ in the left half. (b) Estimate the probability of finding at least 51% of the atoms in the left half for $N = 10^6$ and for $N = 10^{20}$. (c) Repeat (a) for $f = 0.75$. By what factor does the Gaussian approximation misjudge the probability for $N = 1000$? (d) For which deviations is the central limit theorem enough?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $I(0.51) = 0.51\ln 1.02 + 0.49\ln 0.98 = 2.0\times 10^{-4}$. The parabola gives $(0.01)^2/0.5 = 2.0\times 10^{-4}$: the same to the digits shown.
+
+(b) $P \approx e^{-N I}$: $e^{-200} \approx 10^{-87}$ for a million atoms, and $e^{-2\times 10^{16}}$ for $10^{20}$ atoms. A one percent excess of density in half of a macroscopic container never happens.
+
+(c) $I(0.75) = 0.75\ln 1.5 + 0.25\ln 0.5 = 0.1308$, and the parabola gives $(0.25)^2/0.5 = 0.1250$. For $N = 1000$ the exponents are $-130.8$ and $-125.0$: the Gaussian probability is too large by a factor $e^{5.8} \approx 330$.
+
+(d) The parabola is the first term of an expansion of $I(f)$ around $f = p$. It is accurate while $f - p$ is small compared with $p$ and $1 - p$, which covers every fluctuation of a few standard deviations when $N$ is large. Deviations that are a finite fraction of the whole need the full rate function.
+:::
+
+#### Problem 6: Signal averaging in NMR
+
+An NMR spectrum is acquired by adding up $N$ repeated scans. The signal is the same in every scan. The noise is independent from scan to scan, with zero mean and standard deviation $\sigma$. (a) Show that the signal-to-noise ratio of the sum grows as $\sqrt{N}$. (b) A spectrum acquired in one hour has a signal-to-noise ratio of 5. How long does a ratio of 20 take? (c) A sample of half the concentration gives half the signal per scan. How much longer must it be measured for the same signal-to-noise ratio? (d) Why does a doubling of the magnetic field, which roughly triples the signal per scan, save so much instrument time?
+
+#### Problem 7: The ideal chain
+
+A polymer is modeled as $N$ segments of length $b$ pointing in independent random directions in three dimensions. (a) Show that $\langle R^2\rangle = Nb^2$ for the end-to-end vector $\mathbf{R}$, and that each of its components has the variance $Nb^2/3$. (b) Use the central limit theorem to write the density of $R_x$, and then of the vector $\mathbf{R}$, for large $N$. (c) The logarithm of this density is, up to a constant, the logarithm of the number of chain shapes with end-to-end vector $\mathbf{R}$. How does it change when the chain is stretched from $\mathbf{R} = 0$ to $R$? Compare its form with the energy of a spring. (d) Evaluate the Gaussian density at full extension, $R = Nb$, relative to its value at $R = 0$, for $N = 165$. What is the true probability of a chain longer than $Nb$? Which theorem of this lecture is needed to describe a strongly stretched chain?
+
+#### Problem 8: Project: how fast does a sum become Gaussian?
+
+Use the first widget of this lecture, which reports the distance of the histogram from the Gaussian. (a) For the exponential distribution, record the distance for $N = 1, 2, 5, 10, 20$ and 50 once the histogram has settled, and plot it against $N$ on logarithmic axes. With what power of $N$ does it fall? (b) Repeat for the uniform distribution. Is the power the same? (c) Explain the difference with the cumulants of the "Going further" box: which cumulant controls the approach to the Gaussian for a lopsided distribution, and which for a symmetric one? (d) The coin and the die are discrete. What limits how close their histograms can come to the Gaussian curve at small $N$, and how does this show in your numbers?

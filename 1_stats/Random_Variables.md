@@ -499,7 +499,7 @@ The fourth distribution is the bell curve. It is fixed by its mean and its varia
 :::{important} **Gaussian (normal) distribution**
 
 $$
-p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\left[-\frac{(x - \mu)^2}{2\sigma^2}\right], \qquad \langle x\rangle = \mu, \qquad \big\langle (x - \mu)^2\big\rangle = \sigma^2
+p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\left[-\frac{(x - \mu)^2}{2\sigma^2}\right], \quad \langle x\rangle = \mu, \quad \big\langle (x - \mu)^2\big\rangle = \sigma^2
 $$
 
 - $\mu$: the mean, where the peak is. $\sigma$: the standard deviation, the half-width of the peak.
