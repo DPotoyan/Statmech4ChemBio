@@ -198,30 +198,62 @@ $$
 standard deviations above the mean. A Gaussian has 1.0% of its probability above $z = 2.3$. The exact binomial sum, with its 7400 terms, also gives 1.0%.
 :::
 
-:::{tip} **Going further: why a Gaussian? Cumulants**
+:::{tip} **Going further: a proof of the central limit theorem**
 :class: dropdown
 
-Define the **generating function** of a random variable as the average $G(k) = \langle e^{ikx}\rangle$. For a sum of independent variables the average of the product $e^{ikx_1}e^{ikx_2}\cdots$ factorizes, so the generating function of the sum is the $N$th power of that of one term, and its logarithm is $N$ times as large:
+The proof needs one new tool. The **characteristic function** of a random variable is the average
 
 $$
-\ln G_S(k) = N\ln G(k)
+G(k) = \big\langle e^{ikx}\big\rangle = \int p(x)\,e^{ikx}\,dx
 $$
 
-Expand the logarithm in powers of $k$. The coefficients are called **cumulants**; the first is the mean and the second the variance:
+It is the Fourier transform of the density and holds the same information: knowing $G(k)$ for every $k$ fixes $p(x)$. Expanding the exponential shows that its Taylor coefficients are the moments, $G(k) = 1 + ik\langle x\rangle - \tfrac{1}{2}k^2\langle x^2\rangle + \dots$
+
+To keep the algebra short, measure every term from its mean in units of its spread, $y_i = (x_i - \mu)/\sigma$, so that $\langle y\rangle = 0$ and $\langle y^2\rangle = 1$. The scaled sum of the theorem is then $z = (y_1 + \dots + y_N)/\sqrt{N}$.
+
+**Step 1: the average factorizes.** The exponential of a sum is a product, and the average of a product of independent variables is the product of their averages (Lecture 1.2). All $N$ factors are the same:
+
+$$
+G_z(k) = \Big\langle e^{ik(y_1 + \dots + y_N)/\sqrt{N}}\Big\rangle = \Big\langle e^{iky/\sqrt{N}}\Big\rangle^{N} = \left[G\!\left(\frac{k}{\sqrt{N}}\right)\right]^{N}
+$$
+
+**Step 2: for large $N$ only two moments are left.** The argument $k/\sqrt{N}$ is small, so expand $G$. The linear term vanishes because the mean of $y$ is zero, and the quadratic term has the coefficient $\tfrac{1}{2}$ because its variance is one:
+
+$$
+G\!\left(\frac{k}{\sqrt{N}}\right) = 1 - \frac{k^2}{2N} + \dots
+$$
+
+The terms left out are smaller than $1/N$. The first of them is $(ik)^3\langle y^3\rangle/(6N^{3/2})$.
+
+**Step 3: take the limit**, with $(1 + a/N)^N \to e^{a}$:
+
+$$
+G_z(k) = \left[1 - \frac{k^2}{2N} + \dots\right]^{N} \;\xrightarrow[\;N \to \infty\;]{}\; e^{-k^2/2}
+$$
+
+**Step 4: recognize the answer.** The characteristic function of a standard Gaussian follows by completing the square, $-\tfrac{1}{2}z^2 + ikz = -\tfrac{1}{2}(z - ik)^2 - \tfrac{1}{2}k^2$:
+
+$$
+\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}\,e^{ikz}\,dz = e^{-k^2/2}
+$$
+
+The two characteristic functions agree, so the densities agree: $z$ is a standard Gaussian. Every property of one term except $\mu$ and $\sigma$ was in the terms that step 2 left out.
+
+**How fast? Cumulants.** Take the logarithm of step 1 for the unscaled sum: $\ln G_S(k) = N\ln G(k)$. The Taylor coefficients of $\ln G$ are called **cumulants**. The first is the mean and the second the variance:
 
 $$
 \ln G(k) = i k\,\mu - \frac{k^2}{2}\,\sigma^2 + \frac{(ik)^3}{3!}\,\kappa_3 + \frac{(ik)^4}{4!}\,\kappa_4 + \dots
 $$
 
-So **every cumulant of a sum is $N$ times the cumulant of one term**. Now scale the sum by its spread, $z = (S_N - N\mu)/(\sigma\sqrt{N})$, which replaces $k$ by $k/(\sigma\sqrt{N})$. The $n$th cumulant of $z$ is
+So **every cumulant of a sum is $N$ times the cumulant of one term**. Scaling the sum by its spread $\sigma\sqrt{N}$ divides the $n$th cumulant by $(\sigma\sqrt{N})^n$:
 
 $$
 \frac{N\,\kappa_n}{(\sigma\sqrt{N})^n} \;\propto\; N^{1 - n/2}
 $$
 
-The second cumulant stays equal to 1. The third, which measures lopsidedness, falls as $1/\sqrt{N}$, the fourth as $1/N$, and all the higher ones faster. What is left is $\ln G_z(k) = -k^2/2$, the generating function of the standard Gaussian.
+The second cumulant of $z$ stays equal to 1. The third, which measures lopsidedness, falls as $1/\sqrt{N}$, the fourth as $1/N$, and all the higher ones faster.
 
-The argument needs the variance to exist. A distribution with tails so heavy that $\sigma^2$ is infinite does not obey the theorem: its sums are dominated by a few enormous terms. The logarithm of a generating function returns in Module 3, where $\ln Z$ generates the cumulants of the energy, and in Lecture 4.5.
+The proof needs the variance to exist. A distribution with tails so heavy that $\sigma^2$ is infinite does not obey the theorem: its sums are dominated by a few enormous terms. The logarithm of a characteristic function returns in Module 3, where $\ln Z$ generates the cumulants of the energy, and in Lecture 4.5. The four steps follow Y. Oono, *Perspectives on Statistical Thermodynamics* (Cambridge University Press, 2017), section 4.7.
 :::
 
 ### The random walk
@@ -336,6 +368,58 @@ Fig. A small protein in a cell, $D = 10\ \mu$m$^2$/s. Left: the density of its p
 
 The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. Lecture 6.1 derives it from the random walk and adds forces.
 
+:::{tip} **Going further: the random walk by Fourier transform**
+:class: dropdown
+
+The distribution of the position can be computed directly, for steps of any kind. Let every step be drawn from a density $w(s)$ with mean zero and variance $\ell^2$.
+
+**Step 1: a delta function selects the walks that end at $x$.** The Dirac delta function $\delta(y)$ is zero everywhere except at $y = 0$ and integrates to one, so that $\int f(y)\,\delta(y - a)\,dy = f(a)$. The density of the position after $N$ steps is the sum over all sequences of steps, each weighted by its probability, that keeps only the sequences adding up to $x$:
+
+$$
+P_N(x) = \int ds_1 \cdots \int ds_N\, w(s_1)\cdots w(s_N)\,\delta\big(x - s_1 - \dots - s_N\big)
+$$
+
+For two steps the integral over $s_2$ can be done at once and gives $P_2(x) = \int w(s_1)\,w(x - s_1)\,ds_1$, the convolution of two step densities. For $N$ steps the delta function ties all the integrals together.
+
+**Step 2: write the delta function as a sum of waves.**
+
+$$
+\delta(y) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-iky}
+$$
+
+With $y = x - s_1 - \dots - s_N$ the exponential is a product, $e^{-ikx}\,e^{iks_1}\cdots e^{iks_N}$, with one factor for each step. The constraint is gone, and the $N$ integrals over the steps are separate and identical:
+
+$$
+P_N(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}\left[\int w(s)\,e^{iks}\,ds\right]^{N} = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}\,\big[G(k)\big]^{N}
+$$
+
+Here $G(k) = \langle e^{iks}\rangle$ is the characteristic function of one step, the same function as in the proof of the central limit theorem. The result is exact for every $N$: **the Fourier transform of $P_N$ is the $N$th power of the Fourier transform of one step.** For the coin-flip walker $G(k) = \tfrac{1}{2}(e^{ik\ell} + e^{-ik\ell}) = \cos k\ell$. Expanding $\cos^N k\ell$ with the binomial theorem and transforming term by term returns the binomial distribution of the box above.
+
+**Step 3: many steps.** $|G(k)| \le 1$, and $G = 1$ at $k = 0$, so the $N$th power is negligible except near $k = 0$. There $G(k) = 1 - \tfrac{1}{2}k^2\ell^2 + \dots$, which is the start of an exponential:
+
+$$
+\big[G(k)\big]^{N} \approx e^{-N\ell^2k^2/2}
+$$
+
+For the coin flip, $\cos^N k\ell$ returns to $\pm 1$ at $k\ell = \pi, 2\pi, \dots$ These extra peaks only record that the walker sits on a lattice. They do not change the smooth envelope.
+
+**Step 4: transform back.** The integral over $k$ is Gaussian, and completing the square gives
+
+$$
+P_N(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}\,e^{-N\ell^2k^2/2} = \frac{1}{\sqrt{2\pi N\ell^2}}\,\exp\!\left[-\frac{x^2}{2N\ell^2}\right]
+$$
+
+This is the Gaussian of the random walk box, now derived without choosing a step rule: only the variance $\ell^2$ of a step entered.
+
+**What it says about diffusion.** With $N = t/\tau$ and $D = \ell^2/2\tau$ the exponent is $N\ell^2k^2/2 = Dk^2t$. The Fourier transform of the density is
+
+$$
+\tilde{p}(k, t) = e^{-Dk^2t} \qquad\Longrightarrow\qquad \frac{\partial\tilde{p}}{\partial t} = -Dk^2\,\tilde{p}
+$$
+
+A ripple of wavelength $2\pi/k$ in the density decays at the rate $Dk^2$. Fine ripples die first, which is how diffusion smooths a profile. Multiplying a Fourier transform by $-k^2$ is taking the second derivative with respect to $x$, so the equation on the right is the diffusion equation, $\partial p/\partial t = D\,\partial^2 p/\partial x^2$, reached here without a Taylor expansion in $x$.
+:::
+
 The widget releases a few thousand walkers and compares them with both predictions. Change the rule for a step (a coin flip, a uniform step, a Gaussian step): as long as the variance of a step is the same, so is everything else.
 
 ```{anywidget} ../widgets/diffusion_walkers.mjs
@@ -371,6 +455,31 @@ $$
 :::
 
 The same form holds for the average of $N$ independent variables of any kind, $P(\bar{x}) \approx e^{-N I(\bar{x})}$, with a rate function that depends on the distribution of one term.
+
+:::{tip} **Going further: the rate function of any variable**
+:class: dropdown
+
+For the two-state unit the rate function came from Stirling's approximation. For the average of $N$ independent variables of any kind it comes from one inequality. A positive variable $Y$ exceeds a value $c$ with a probability of at most $\langle Y\rangle/c$, because the values above $c$ alone contribute at least $c\,P(Y \ge c)$ to the mean.
+
+Take a value $a$ above the mean $\mu$ and any $k > 0$. The average is at least $a$ exactly when $e^{kS_N}$ is at least $e^{kNa}$. Apply the inequality to $Y = e^{kS_N}$, whose mean factorizes over the independent terms, and write $M(k) = \langle e^{kx}\rangle$ for the average of one factor:
+
+$$
+P(\bar{x}_N \ge a) \;\le\; e^{-kNa}\,\big\langle e^{kS_N}\big\rangle = e^{-kNa}\,M(k)^{N} = e^{-N[\,ka - \ln M(k)\,]}
+$$
+
+This holds for every $k > 0$, so the best bound has the largest exponent:
+
+$$
+I(a) = \max_k\big[\,k\,a - \ln M(k)\,\big]
+$$
+
+The bound is also the right exponent, $-\ln P/N \to I(a)$ for large $N$. This is **Cramér's theorem**. Two checks:
+
+- **A two-state unit** has $M(k) = 1 - p + p\,e^{k}$. The maximum is at $e^{k} = a(1 - p)/[p(1 - a)]$, and substituting gives $I(a) = a\ln(a/p) + (1 - a)\ln[(1 - a)/(1 - p)]$, the rate function of the box.
+- **A Gaussian variable** has $\ln M(k) = \mu k + \tfrac{1}{2}\sigma^2k^2$. The maximum is at $k = (a - \mu)/\sigma^2$ and $I(a) = (a - \mu)^2/2\sigma^2$, a parabola everywhere. Only for Gaussian terms is the central limit theorem right for deviations of every size.
+
+$M(k)$ is the characteristic function at an imaginary argument, $M(k) = G(-ik)$, so $\ln M(k)$ generates the cumulants. The rate function is its **Legendre transform**, the operation that Lecture 2.2 uses to pass from the energy to the free energies. In Module 3 the same pair returns under other names: $\ln Z$, a function of the temperature, and the entropy, a function of the energy.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -570,4 +679,4 @@ A polymer is modeled as $N$ segments of length $b$ pointing in independent rando
 
 #### Problem 8: Project: how fast does a sum become Gaussian?
 
-Use the first widget of this lecture, which reports the distance of the histogram from the Gaussian. (a) For the exponential distribution, record the distance for $N = 1, 2, 5, 10, 20$ and 50 once the histogram has settled, and plot it against $N$ on logarithmic axes. With what power of $N$ does it fall? (b) Repeat for the uniform distribution. Is the power the same? (c) Explain the difference with the cumulants of the "Going further" box: which cumulant controls the approach to the Gaussian for a lopsided distribution, and which for a symmetric one? (d) The coin and the die are discrete. What limits how close their histograms can come to the Gaussian curve at small $N$, and how does this show in your numbers?
+Use the first widget of this lecture, which reports the distance of the histogram from the Gaussian. (a) For the exponential distribution, record the distance for $N = 1, 2, 5, 10, 20$ and 50 once the histogram has settled, and plot it against $N$ on logarithmic axes. With what power of $N$ does it fall? (b) Repeat for the uniform distribution. Is the power the same? (c) Explain the difference with the cumulants in the proof of the central limit theorem ("Going further" box): which cumulant controls the approach to the Gaussian for a lopsided distribution, and which for a symmetric one? (d) The coin and the die are discrete. What limits how close their histograms can come to the Gaussian curve at small $N$, and how does this show in your numbers?

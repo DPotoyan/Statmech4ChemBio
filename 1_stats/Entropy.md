@@ -66,6 +66,26 @@ Let $s(p)$ be the information gained when an event of probability $p$ is observe
 
 Only the logarithm turns a product into a sum.
 
+:::{tip} **Going further: why only the logarithm?**
+:class: dropdown
+
+The third requirement is an equation for an unknown function, $s(p_1 p_2) = s(p_1) + s(p_2)$. Differentiate both sides with respect to $p_1$, and then set $p_1 = 1$:
+
+$$
+p_2\,s'(p_1 p_2) = s'(p_1) \qquad\Longrightarrow\qquad p_2\,s'(p_2) = s'(1) \equiv -c
+$$
+
+So $s'(p) = -c/p$ for every $p$, and integrating gives $s(p) = -c\ln p + \text{constant}$. The first requirement, $s(1) = 0$, removes the constant. The second, that $s$ falls as $p$ rises, makes $c$ positive. Nothing is left to choose but $c$, and $c$ only sets the unit: 1 for nats, $1/\ln 2$ for bits, $k_B$ for J/K.
+
+Shannon proved a stronger statement about the average. Suppose a choice among three outcomes is made in two stages: first between outcome 1 and "the rest", which has the probability $q = p_2 + p_3$, and then, if needed, between 2 and 3. The information missing should not depend on how the choice is staged, with the second stage counted only as often as it happens:
+
+$$
+S(p_1, p_2, p_3) = S(p_1, q) + q\,S\!\left(\frac{p_2}{q}, \frac{p_3}{q}\right)
+$$
+
+The entropy $-\sum_i p_i\ln p_i$ of the next section obeys this rule, as writing out the right side shows: the terms $-q\ln q$ and $(p_2 + p_3)\ln q$ cancel. Shannon showed that, up to the choice of unit, it is the only function that does, if it is also continuous in the probabilities and grows with the number of equally likely outcomes.
+:::
+
 :::{important} **Surprise**
 
 $$
@@ -343,6 +363,30 @@ $$
 - $D \ge 0$, and $D = 0$ only when $P = Q$.
 - $D(P\|Q) \ne D(Q\|P)$ in general: it is not a distance.
 - It is also called the **Kullback-Leibler divergence**.
+:::
+
+:::{tip} **Going further: why relative entropy is never negative**
+:class: dropdown
+
+The proof rests on one inequality: $\ln u \le u - 1$ for every $u > 0$, with equality only at $u = 1$. The line $u - 1$ is the tangent to the logarithm at $u = 1$, and the logarithm curves downward, so it lies below its tangent everywhere else. Apply it with $u = Q(x)/P(x)$ and average over $P$:
+
+$$
+\begin{aligned}
+-D(P\,\|\,Q) = \sum_x P(x)\ln\frac{Q(x)}{P(x)} &\le \sum_x P(x)\left[\frac{Q(x)}{P(x)} - 1\right] \\
+&= \sum_x Q(x) - \sum_x P(x) = 0
+\end{aligned}
+$$
+
+Equality needs $u = 1$ in every term, that is $Q(x) = P(x)$ for every outcome. The result is known as **Gibbs' inequality**, and two statements made earlier in this lecture follow from it.
+
+- **No distribution over $W$ outcomes has an entropy above $\ln W$.** With the uniform reference $Q = 1/W$, $D(P\|Q) = \ln W - S(P) \ge 0$.
+- **The maximum entropy distribution is a maximum**, not only a stationary point. Let $q_k = e^{-\lambda x_k}/Z$ and let $P$ be any other distribution with the same average $\langle x\rangle$. Then $\ln q_k = -\lambda x_k - \ln Z$ has the same average over $P$ as over $q$, namely $-S(q)$, and
+
+$$
+D(P\,\|\,q) = \sum_k P_k\ln P_k - \sum_k P_k\ln q_k = S(q) - S(P) \;\ge\; 0
+$$
+
+Every other distribution with the same average has less entropy than $q$, and the deficit is its relative entropy to $q$.
 :::
 
 The relative entropy has already appeared twice in this module without its name.

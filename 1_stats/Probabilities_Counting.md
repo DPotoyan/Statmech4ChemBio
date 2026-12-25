@@ -409,6 +409,30 @@ $$
 So $W(N, N/2) \approx 2^N$: the even split alone has nearly as many microstates as all macrostates together. For $N = 1000$ the exact value is $\ln W = 689.5$ against $N\ln 2 = 693.1$; the difference, $\frac{1}{2}\ln(\pi N/2)$, is what the $\sqrt{2\pi N}$ term recovers.
 :::
 
+:::{tip} **Going further: where the $\sqrt{2\pi N}$ comes from**
+:class: dropdown
+
+The factorial can be written as an integral, which integration by parts, done $N$ times, confirms:
+
+$$
+N! = \int_0^\infty x^N e^{-x}\,dx = \int_0^\infty e^{\,g(x)}\,dx, \qquad g(x) = N\ln x - x
+$$
+
+The integrand is the product of a rising power and a falling exponential, so it has a single peak. The slope $g'(x) = N/x - 1$ vanishes at $x = N$, where the curvature is $g''(N) = -1/N$. To second order around the peak,
+
+$$
+g(x) \approx N\ln N - N - \frac{(x - N)^2}{2N}
+$$
+
+The first two terms are the simple form of Stirling's approximation: the logarithm of the height of the peak. The third makes the integrand a Gaussian of width $\sqrt{N}$ centered on $x = N$. The peak is far narrower than its distance from zero, so the lower limit can be moved to $-\infty$, and the Gaussian integral of Lecture 1.2 gives the rest:
+
+$$
+N! \approx N^N e^{-N}\int_{-\infty}^{\infty} e^{-(x - N)^2/2N}\,dx = N^N e^{-N}\sqrt{2\pi N}
+$$
+
+This way of doing an integral, by its highest point and the Gaussian around it, is called **Laplace's method**. It works whenever the exponent is proportional to a large number, and the course uses it again and again: a sum over the macrostates of $10^{23}$ molecules is its largest term times a correction that does not matter in the logarithm.
+:::
+
 ### Summary
 
 :::{list-table}
