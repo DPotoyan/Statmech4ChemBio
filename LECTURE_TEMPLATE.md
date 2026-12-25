@@ -43,6 +43,9 @@ Boxes, one meaning each:
 - `:::{note} **Example: what it shows**`: a worked example with an inline `**Solution.**` paragraph.
 - `:::{tip} **Going further: ...**` with `:class: dropdown`: derivations and side topics off the main line. Not in
   the deck.
+- A directive inside another (a figure in a dropdown) needs more colons on the outer one: `::::{tip}` ... `::::`
+  around `:::{figure}` ... `:::`. With equal fences the inner `:::` closes the outer box and the text that follows is
+  shown as raw markdown.
 - `:::{admonition} **Solution**` with `:class: dropdown solution`: the answer to a solved problem (violet card).
 - `:::{seealso}`: pointers to labs and notebooks.
 

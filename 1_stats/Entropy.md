@@ -259,7 +259,7 @@ Fig. A gas of 400 atoms that do not interact, released in the left fifth of a bo
 - **The fluctuations that remain are small.** Once the gas has spread, the entropy stays within a few percent of its largest value: the gas visits only macrostates near the even split.
 - **The motion is reversible, the entropy is not.** Every atom moves by Newton's laws, which run as well backward. The return to the left fifth is allowed, and it has a probability of $5^{-400}$.
 
-:::{tip} **Going further: is information physical?**
+::::{tip} **Going further: is information physical?**
 :class: dropdown
 
 :::{figure} ./figs/max-dem.png
@@ -276,7 +276,7 @@ k_B T\ln 2 = 2.9\times 10^{-21}\ \text{J at 298 K}, \qquad \text{or } 1.7\ \text
 $$
 
 The entropy that the demon removes from the gas reappears when its memory is reset. The bit of this lecture and the $k_B\ln 2$ of thermodynamics are the same quantity. Experiments with single colloidal particles in optical traps have measured the Landauer limit, and Lecture 6.4 returns to them.
-:::
+::::
 
 ### The maximum entropy principle
 
@@ -287,7 +287,10 @@ The **maximum entropy principle** answers: of all the distributions that agree w
 Let the variable take the values $x_k$ with unknown probabilities $p_k$, and let its average $\langle x\rangle$ be known. Maximize the entropy subject to the two constraints, normalization and the average, with a Lagrange multiplier for each:
 
 $$
-\frac{\partial}{\partial p_k}\left[-\sum_j p_j\ln p_j - \alpha\Big(\sum_j p_j - 1\Big) - \lambda\Big(\sum_j p_j x_j - \langle x\rangle\Big)\right] = -\ln p_k - 1 - \alpha - \lambda x_k = 0
+\begin{aligned}
+&\frac{\partial}{\partial p_k}\left[-\sum_j p_j\ln p_j - \alpha\Big(\sum_j p_j - 1\Big) - \lambda\Big(\sum_j p_j x_j - \langle x\rangle\Big)\right] \\
+&\qquad = -\ln p_k - 1 - \alpha - \lambda x_k = 0
+\end{aligned}
 $$
 
 So $\ln p_k$ is linear in $x_k$. The multiplier $\alpha$ is fixed by normalization and $\lambda$ by the average.
