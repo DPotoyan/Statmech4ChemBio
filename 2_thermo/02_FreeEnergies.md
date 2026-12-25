@@ -38,7 +38,7 @@ except Exception:
 - The entropy is a **concave** function of the extensive variables. Concavity makes equilibrium **stable** and forces $C_V > 0$: a part that gains energy gets hotter and gives it back (Le Chatelier).
 - At constant temperature the work done on a system is at least the change of its **Helmholtz free energy**, $W \geq \Delta F$ with $F = E - TS$: the **reversible work theorem**. The excess is dissipated as heat into the bath.
 - With no work possible, $F$ can only fall: at fixed $T$ and $V$ equilibrium is the **minimum of $F$**, and at fixed $T$ and $p$ the **minimum of $G = E - TS + pV$**. Minimizing a free energy is maximizing the entropy of system plus bath.
-- A **Legendre transform**, $\Phi = E - \sum_i f_iX_i$, trades an extensive variable for its conjugate intensive one without losing information. It turns $E(S, V, N)$ into $H$, $F$, $G$ and $\Omega$, and geometrically it stores a convex curve as the family of its tangents.
+- A **Legendre transform**, $\Phi = E - \sum_i f_iX_i$, trades an extensive variable for its conjugate intensive one without losing information. It turns $E(S, V, N)$ into $H$, $F$, $G$ and $\Psi$, and geometrically it stores a convex curve as the family of its tangents.
 
 :::
 
@@ -641,9 +641,9 @@ Swapping one, two or three pairs gives the potentials in use:
 | enthalpy | $H = E + pV$ | $S, p, N$ | $dH = T\,dS + V\,dp + \mu\,dN$ | $S, p, N$ |
 | Helmholtz free energy | $F = E - TS$ | $T, V, N$ | $dF = -S\,dT - p\,dV + \mu\,dN$ | $T, V, N$ |
 | Gibbs free energy | $G = E - TS + pV$ | $T, p, N$ | $dG = -S\,dT + V\,dp + \mu\,dN$ | $T, p, N$ |
-| grand potential | $\Omega = E - TS - \mu N$ | $T, V, \mu$ | $d\Omega = -S\,dT - p\,dV - N\,d\mu$ | $T, V, \mu$ |
+| grand potential | $\Psi = E - TS - \mu N$ | $T, V, \mu$ | $d\Psi = -S\,dT - p\,dV - N\,d\mu$ | $T, V, \mu$ |
 
-- **Every derivative is a physical quantity.** $S = -(\partial F/\partial T)_V$, $p = -(\partial F/\partial V)_T$, $V = (\partial G/\partial p)_T$, and with the Euler relation, $G = \mu N$ and $\Omega = -pV$.
+- **Every derivative is a physical quantity.** $S = -(\partial F/\partial T)_V$, $p = -(\partial F/\partial V)_T$, $V = (\partial G/\partial p)_T$, and with the Euler relation, $G = \mu N$ and $\Psi = -pV$.
 - **Stability, again.** $F$ is convex in $V$ and concave in $T$: $(\partial^2 F/\partial V^2)_T = 1/(V\kappa_T) \geq 0$ gives $\kappa_T > 0$, and $-(\partial^2 F/\partial T^2)_V = C_V/T \geq 0$ gives $C_V > 0$ again.
 
 #### The geometry of the transform
@@ -819,7 +819,7 @@ Light pushes on the walls with one third of its energy density. Check: $-\partia
   - fixed $T, p$: $\Delta G < 0$ is spontaneous; $-\Delta G$ is the most useful work
 * - Legendre transform of $E$
   - $\Phi = E - \sum_i f_iX_i$
-  - trades $X_i$ for $f_i$: $H$, $F$, $G$, $\Omega$
+  - trades $X_i$ for $f_i$: $H$, $F$, $G$, $\Psi$
 * - Legendre transform
   - $g(p) = \max_x[\,p\,x - f(x)\,]$
   - a convex curve as the family of its tangents; involutive
