@@ -4,936 +4,678 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Intro to Statistical Ensembles
+# From Counting to the Boltzmann Distribution
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/nve.html)
 
-:::{admonition} **What you will learn**
-
-- **Statistical Ensembles**: Understanding the role of ensembles in statistical mechanics and how they describe macroscopic systems using probability distributions.
-- **Microcanonical Ensemble (NVE)**: Definition, characteristics, and assumptions—fixed energy, volume, and particle number; statistical weight of microstates.
-- **Canonical Ensemble (NVT)**: Definition and significance—fixed temperature, volume, and particle number; derivation of the Boltzmann factor.
-- **Equivalence of Ensembles**: Conditions under which the microcanonical and canonical ensembles give equivalent thermodynamic predictions in the thermodynamic limit.
-- **Partition Function ($Z$)**: Role of the partition function in statistical mechanics, its connection to thermodynamic properties (free energy, entropy, internal energy).
-- **Boltzmann Distribution**: Probability of a system being in a given energy state at equilibrium, leading to macroscopic observables.
-- **Thermodynamic Connections**: How ensemble averages link to macroscopic properties such as energy, entropy, and pressure.
-- **Fluctuations and Large System Limits**: How energy fluctuations in the canonical ensemble become negligible for large systems, reinforcing ensemble equivalence.
-:::
-
-:::{figure} ./figs/ensembl.png
-:align: center
-
-Statistical ensembles: the same system under different constraints imposed by its surroundings.
-:::
-
-## Microcanonical ensemble (NVE)
-
-- A collection of all possible microscopic arrangements consistent with an equilibrium thermodynamic state is called a **statistical ensemble**.
-- The ensemble defines a sample space of microstates over which we define micro- and macrostate probabilities.
-- Consider an isolated fluid system with $N=const$, $V=const$ and $E=const$. This is called a **microcanonical ensemble**.
-- In the absence of any physical constraints, no microstate is more probable than any other. This is known as the "principle of equal a priori probability".
-
 ```{code-cell} python
-:tags: [hide-input]
-# fig: nve_ensemble
-import matplotlib.pyplot as plt
+:tags: [remove-cell]
+# synced: style
 import numpy as np
+import matplotlib.pyplot as plt
 
-def draw_system(ax, x_offset=0, label=r'Fixed: $N$, $V$, $E$', bath=False):
-    """One member of an ensemble: a box of particles with velocity arrows"""
-    ax.add_patch(plt.Rectangle((x_offset, 0), 3, 3, edgecolor='black', linewidth=2, facecolor='none'))
-    ax.text(x_offset + 1.5, 3.2, label, ha='center', fontsize=10)
-
-    rng = np.random.default_rng(x_offset)       # a different microstate in each box
-    positions = rng.random((30, 2)) * 2.5 + np.array([x_offset + 0.25, 0.25])
-    for px, py in positions:
-        ax.plot(px, py, 'ko', markersize=6)
-        dx, dy = rng.uniform(-0.5, 0.5, size=2)
-        ax.arrow(px, py, dx * 0.5, dy * 0.5, head_width=0.1, head_length=0.1, fc='black', ec='black')
-
-    if bath:                                    # wavy line: thermal contact with a heat bath
-        y = np.linspace(0, 3, 100)
-        ax.plot(x_offset - 0.5 + 0.2 * np.sin(5 * np.pi * y), y, 'r', linewidth=2)
-
-fig, ax = plt.subplots(figsize=(11, 3.6))
-ax.set_xlim(-1, 12); ax.set_ylim(-1, 4); ax.axis('off')
-for x_offset in (0, 4, 8):
-    draw_system(ax, x_offset)
-ax.text(5.5, -0.5, r'Microcanonical Ensemble ($NVE$): same macrostate, different microstates', ha='center', fontsize=12)
-plt.tight_layout()
-plt.show()
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
 ```
 
-:::{important} **A priori equal probability of microstates with energy $E$**
+:::{note} **What you need to know**
 
-$$p_i = \frac{1}{\Omega(N, V, E)}$$
-
-- $i=1,2,3,...$ label the distinct configurations, or microstates, with energy $E$
-:::
-
-- Plugging the postulate of equal microstate probabilities into the probabilistic expression of entropy gives a simple relationship between the number of microstates and the entropy:
-
-$$S = -k_B \sum_i p_i \log p_i = -k_B\, \Omega \cdot  \frac{1}{\Omega} \log \frac{1}{\Omega}$$
-
-:::{important} **Entropy in the microcanonical ensemble (Boltzmann equation)**
-
-$$S = k_B \log \Omega$$
-
-- $\Omega$ is the number of microstates **consistent with a macrostate of our system**.
-- $S(N, V, E)$ is the entropy of an isolated system.
-- $k_B =1.380649\cdot 10^{-23}\ J/K$ is Boltzmann's constant.
-:::
-
-### A simple example: three spins
-
-- Consider a system of three **non-interacting** spins, each of which can point either up ($\uparrow$) or down ($\downarrow$), where both orientations carry the **same energy** $\epsilon$. The total energy is therefore always $E = N\epsilon = 3\epsilon$, and the microcanonical ensemble is defined by $N=3$, $V$, and $E=3\epsilon$.
-
-- Because every spin state costs the same energy, **all** $2^3 = 8$ configurations are microstates of this ensemble:
-
-$$\boxed{
-\uparrow \uparrow \uparrow, \quad
-\uparrow \uparrow \downarrow, \quad
-\uparrow \downarrow \uparrow, \quad
-\downarrow \uparrow \uparrow, \quad
-\uparrow \downarrow \downarrow, \quad
-\downarrow \uparrow \downarrow, \quad
-\downarrow \downarrow \uparrow, \quad
-\downarrow \downarrow \downarrow}
-$$
-
-- There are $\Omega = 2^3 = 8$ microstates, and the Boltzmann entropy is:
-
-$$
-S = k_B \log 2^3  = 3k_B \log 2
-$$
-
-- For $N$ spins with equal energies, $\Omega=2^N$ and the entropy scales **linearly** (extensively) with system size $N$:
-
-$$
-S = Nk_B \log 2
-$$
-
-:::{admonition} **Exercise**
-:class: note
-
-Quantify the number of microstates of three spins given that a down spin has energy zero and an up spin has energy $\epsilon$, for the following two systems:
-- Total energy is $E=2\epsilon$
-- Total energy is $E=3\epsilon$
-:::
-
-### The number of microstates grows exponentially with system size
-
-```{code-cell} python
-:tags: [hide-input]
-rng = np.random.default_rng(1)
-num_particles, Lx, Ly, cell_size = 200, 10, 10, 2.5
-
-plt.figure(figsize=(4, 4))
-plt.scatter(rng.uniform(0, Lx, num_particles), rng.uniform(0, Ly, num_particles), color='blue', s=20, alpha=0.7)
-for g in np.arange(0, Lx + cell_size, cell_size):
-    plt.axvline(g, color='black', linewidth=0.8)
-    plt.axhline(g, color='black', linewidth=0.8)
-plt.xlabel("x"); plt.ylabel("y")
-plt.title("A 2D box cut into statistically\nindependent cells", fontsize=11)
-plt.xlim(0, Lx); plt.ylim(0, Ly)
-plt.show()
-```
-
-- To estimate how the number of microstates behaves as a function of system size, consider **$N$ particles** in a volume **$V$**, with **particle density** $\rho = \frac{N}{V}$.
-- Dividing the system into $M = V/v$ statistically independent subregions (each of volume $v$) containing $\Omega_{\text{sub}}$ microstates each, we get:
-
-$$
-\Omega(E) = \left( \Omega_{\text{sub}} \right)^M = \left( \Omega^{1/\rho v}_{\text{sub}} \right)^N
-$$
-
-- The number of microstates grows exponentially with system size $N$. This is a large deviation property, and it makes the entropy **extensive**.
-
-:::{important} **Large deviation property of $\Omega$**
-
-$$
-\Omega(E) \sim e^{N s(E/N)}
-$$
-
-$$
-S(E) = k_B \log \Omega(E) \sim k_B N s(E/N)
-$$
-
-- $s(E/N)$ is the entropy per particle, an intensive quantity.
-- $S(E)$ is the total entropy of the $N$-particle system, an extensive quantity.
+- In an **isolated system** every microstate of the given energy is equally likely. The entropy counts them, $S = k_B\ln\Omega(E)$, and this is the **microcanonical ensemble**.
+- **Temperature is a slope**: $1/k_BT = \beta = \partial\ln\Omega/\partial E$, the rate at which microstates are gained with energy. Two systems that share energy settle where their slopes are equal.
+- A system in contact with a **bath** at temperature $T$ is found in a microstate of energy $E_i$ with the probability $p_i = e^{-\beta E_i}/Z$, the **Boltzmann distribution**. This is the **canonical ensemble**, and the bath enters only through $T$.
+- The **partition function** $Z = \sum_i e^{-\beta E_i}$ is the sum of the Boltzmann factors over all microstates. Grouped by energy, it is a rising count $\Omega(E)$ against a falling weight $e^{-\beta E}$.
+- The **free energy** is its logarithm, $F = -k_BT\ln Z$. All the thermodynamics of Module 2 follows from $Z$ by differentiation.
+- The mean energy and its **fluctuations** are derivatives of $\ln Z$: $\langle E\rangle = -\partial\ln Z/\partial\beta$ and $\sigma_E^2 = k_BT^2C_V$. Relative fluctuations fall as $1/\sqrt{N}$, which is why the two ensembles agree for large systems.
 
 :::
 
-## Applications of NVE
+### A molecule in a bath
 
-### Particles in a box
-
-- For a single quantum particle in a cubical box of side $L$, the allowed energy levels are:
-
-$$
-E_{n_x, n_y, n_z} \sim (n_x^2 + n_y^2 + n_z^2)
-$$
-
-- Here $n_x, n_y, n_z$ are **positive integers** (quantum numbers).
-- To determine the number of microstates with total energy **at most** $E$, we count the number of allowed quantum states $(n_x, n_y, n_z)$ satisfying:
-
-$$
-n_x^2 + n_y^2 + n_z^2 \leq E
-$$
-
-- For large $E$, this corresponds to counting integer lattice points inside the positive octant of a sphere of radius $R = \sqrt{E}$. The number of points scales as the **volume**:
-
-$$
-\Omega(E) \approx \frac{1}{8}\cdot\frac{4}{3} \pi R^3  \propto E^{3/2}
-$$
-
-- For **$N$ independent particles**, each particle contributes an independent set of quantum numbers, meaning we now count lattice points in a **$3N$-dimensional hypersphere**:
-
-$$
-\Omega(E) \sim E^{3N/2}
-$$
+Module 1 counted the microstates of an isolated box of gas and found that the macrostate with the most microstates is the one that is seen. Module 2 gave that count a name, entropy, and showed that an isolated system at equilibrium has the largest entropy its constraints allow. Neither says what a chemist most often needs to know.
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: nve_box_states
-fig = plt.figure(figsize=(13, 4.2))
+# fig: nve_bath
+from matplotlib.patches import Rectangle, FancyArrowPatch
 
-# Scaling of the number of microstates
-ax1 = fig.add_subplot(131)
-E = np.linspace(1, 10, 200)
-for N, color in zip([1, 5, 10], ['gray', 'steelblue', 'black']):
-    ax1.plot(E, E**(1.5 * N), label=f"N = {N}", color=color, lw=2.5)
-ax1.set_xlabel("Energy $E$")
-ax1.set_ylabel(r"$\Omega(E) \sim E^{3N/2}$")
-ax1.set_title(r"Scaling of $\Omega(E)$")
-ax1.set_yscale('log')
-ax1.grid(True, linestyle='--', alpha=0.7)
-ax1.legend(frameon=False)
+rng = np.random.default_rng(4)
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw={"wspace": 0.12})
+for a in (ax, bx):
+    a.set_xlim(0, 10); a.set_ylim(0, 6.4); a.set_aspect("equal"); a.axis("off")
 
-# Quantum states in 2D: lattice points inside a quarter circle
-ax2 = fig.add_subplot(132)
-n_max, R_values = 15, [5, 10, 15]
-nx, ny = np.meshgrid(np.arange(1, n_max + 1), np.arange(1, n_max + 1))
-inside = nx**2 + ny**2 <= max(R_values)**2
-ax2.scatter(nx[inside], ny[inside], color='black', s=10)
-theta = np.linspace(0, np.pi / 2, 100)
-for R in R_values:
-    ax2.plot(R * np.cos(theta), R * np.sin(theta), label=f'R = {R}', linewidth=1.5)
-ax2.set_xlabel(r'$n_x$'); ax2.set_ylabel(r'$n_y$')
-ax2.set_title('States with energy below $R^2$ (2D)')
-ax2.legend(frameon=False, loc='upper right')
-ax2.set_xlim(0, n_max + 0.5); ax2.set_ylim(0, n_max + 0.5)
-ax2.grid(True, linestyle='--', alpha=0.5)
-ax2.set_aspect('equal')
+# left: an isolated system, drawn with a double wall
+ax.add_patch(Rectangle((1.0, 0.9), 8, 4.4, fc="white", ec="black", lw=5))
+ax.add_patch(Rectangle((1.0, 0.9), 8, 4.4, fc="none", ec="white", lw=2))
+ax.scatter(rng.uniform(1.5, 8.5, 60), rng.uniform(1.4, 4.8, 60), s=28, color=TEAL)
+ax.text(5, 5.75, "isolated: $N$, $V$, $E$ fixed", ha="center", fontsize=14)
+ax.text(5, 0.25, "every microstate equally likely", ha="center", fontsize=13, color=TEAL)
 
-# Quantum states in 3D: lattice points inside an octant of a sphere
-ax3 = fig.add_subplot(133, projection='3d')
-n = np.arange(1, 11)
-nx, ny, nz = np.meshgrid(n, n, n)
-inside = nx**2 + ny**2 + nz**2 <= 10**2
-ax3.scatter(nx[inside], ny[inside], nz[inside], color='black', s=5)
-ax3.set_xlabel(r'$n_x$'); ax3.set_ylabel(r'$n_y$'); ax3.set_zlabel(r'$n_z$')
-ax3.set_title('States with energy below $R^2$ (3D)')
-ax3.view_init(elev=20, azim=45)
-
-plt.tight_layout()
+# right: a small system inside a large bath
+bx.add_patch(Rectangle((0.6, 0.9), 8.8, 4.4, fc=TEAL, alpha=0.13, ec="none"))
+bx.add_patch(Rectangle((0.6, 0.9), 8.8, 4.4, fc="none", ec="black", lw=5))
+bx.add_patch(Rectangle((0.6, 0.9), 8.8, 4.4, fc="none", ec="white", lw=2))
+xb, yb = rng.uniform(0.9, 9.1, 150), rng.uniform(1.2, 5.0, 150)
+keep = ~((xb > 3.6) & (xb < 8.1) & (yb > 2.0) & (yb < 4.2)) & ~((xb < 3.6) & (yb > 4.2))
+bx.scatter(xb[keep], yb[keep], s=14, color=TEAL, alpha=0.7)
+bx.add_patch(Rectangle((3.9, 2.2), 2.2, 1.8, fc="white", ec=CARDINAL, lw=2.5))
+bx.scatter(rng.uniform(4.2, 5.8, 7), rng.uniform(2.45, 3.75, 7), s=30, color=CARDINAL)
+bx.add_patch(FancyArrowPatch((6.25, 2.85), (7.85, 2.85), arrowstyle="<->", mutation_scale=20, lw=2.2, color=ORANGE))
+bx.text(7.05, 3.3, "energy", ha="center", fontsize=13, color=ORANGE)
+bx.text(2.1, 4.5, "bath at $T$", ha="center", fontsize=13, color=TEAL)
+bx.text(5, 5.75, "in a bath: $N$, $V$, $T$ fixed", ha="center", fontsize=14)
+bx.text(5, 0.25, "which microstates, and how often?", ha="center", fontsize=13, color=CARDINAL)
 plt.show()
 ```
 
-### Two-state system
+Fig. Left: an isolated system has a fixed energy. Right: a small system (red) exchanges energy with a much larger bath (teal). The two together are isolated.
 
-- Given $N$ non-interacting spins, where each spin can be up ($\uparrow$) with energy $\epsilon$ or down ($\downarrow$) with energy $0$, the total energy is:
+A molecule in solution, a protein in a cell, a sample in a thermostat: none of them is isolated. Each trades energy with surroundings so large that their temperature does not change. Its energy is not fixed, and its microstates are not equally likely.
 
-  $$
-  E = n\epsilon
-  $$
+- **How likely is a state of energy $E_i$** when the temperature is $T$? A conformer that lies 4 kJ/mol above the most stable one is populated at room temperature. One that lies 40 kJ/mol above is not. Where is the line, and why?
+- **What replaces the count $\Omega$** when the energy is free to fluctuate?
+- **How large are those fluctuations**, and when can they be ignored?
 
-- Determine the fraction of excited spins $f=\frac{n}{N} = \frac{E}{N\epsilon}$, where $n$ is the number of up spins, and show how this fraction changes with temperature.
+The answers come from counting once more, this time the microstates of the bath.
 
-$$
-\log\Omega(E, N) = \log \frac{N!}{n! (N-n)!} = \log \frac{N!}{(E/\epsilon)!\, (N-E/\epsilon)!}
-$$
+### The isolated system: counting
 
-- Using Stirling's approximation $\log N!=N\log N-N$ we get:
+Start where Modules 1 and 2 ended. An isolated system has a fixed energy $E$, volume $V$ and number of molecules $N$. Its **microstates** are all the ways the molecules can be arranged, in position and in motion, with that energy. Nothing in the constraints favors one of them, so all are taken to be equally likely. This is the one postulate of equilibrium statistical mechanics, and the collection of these equally likely microstates is called the **microcanonical ensemble**.
 
-$$
-\log\Omega(E, N)  \approx N \log N - \frac{E}{\epsilon} \log \frac{E}{\epsilon} - \bigg(N - \frac{E}{\epsilon}\bigg)  \log \bigg(N - \frac{E}{\epsilon}\bigg)
-$$
+Module 1 wrote $W$ for a number of microstates. From here on it is $\Omega$, the usual symbol in statistical mechanics, and it is always a function of the constraints.
 
-- We connect the number of excited spins to the equilibrium temperature via thermodynamics:
-
-$$\frac{1}{T} = \frac{dS}{dE} = k_B \frac{d  \log\Omega}{dE}$$
+:::{important} **Microcanonical ensemble**
 
 $$
-\frac{1}{k_BT} = - \frac{1}{\epsilon} \log \frac{E}{\epsilon} + \frac{1}{\epsilon} \log \bigg(N - \frac{E}{\epsilon}\bigg)
+p_i = \frac{1}{\Omega(E, V, N)}, \qquad S(E, V, N) = k_B\ln\Omega(E, V, N)
 $$
 
-$$
-\frac{E}{\epsilon} = \bigg(N - \frac{E}{\epsilon}\bigg)  e^{-\frac{\epsilon}{k_B T} }
-$$
-
-:::{important} **Excited fraction of a two-state system**
-
-$$
-f = \frac{E}{N\epsilon} = \frac{1}{1 + e^{\epsilon / k_B T }}
-$$
-
+- $\Omega(E, V, N)$: the number of microstates with energy $E$, volume $V$ and $N$ molecules.
+- $p_i$: the probability of microstate $i$. It is the same for all of them.
+- $S$: the entropy, the function that Lecture 2.1 built from heat and temperature. Lecture 1.4 reached the same formula as the information missing about $\Omega$ equally likely states.
+- $k_B = 1.381\times 10^{-23}$ J/K: Boltzmann's constant. It converts the pure number $\ln\Omega$ to J/K.
 :::
 
-- This is the well-known Boltzmann factor result for a two-level system in thermal equilibrium. At high temperatures ($k_B T \gg \epsilon$), approximately half the spins are excited ($f \to 1/2$). At low temperatures ($k_B T \ll \epsilon$), the excited fraction vanishes exponentially: $f \approx e^{-\epsilon / k_B T} \to 0$.
+Two properties of $\Omega$ carry over from Module 1.
 
-```{code-cell} python
-:tags: [hide-input]
-# fig: nve_two_state
-from scipy.special import comb
+- **It multiplies.** Two independent systems have $\Omega = \Omega_A\Omega_B$ microstates, so their entropies add.
+- **It is exponential in the size.** For $N$ molecules $\Omega \approx e^{N s(e)/k_B}$, where $e = E/N$ is the energy per molecule and $s(e)$ the entropy per molecule (Lecture 1.4). Doubling the system squares the count.
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+With $S = k_B\ln\Omega$ the entropy maximum of Lecture 2.2 has a plain meaning: when a constraint is released, the system moves to the macrostate that can be realized in the largest number of ways.
 
-# Number of microstates against energy, for different numbers of spins
-for N in [10, 20, 50]:
-    n = np.arange(0, N + 1)                       # number of up spins, E = n * epsilon
-    axes[0].plot(n, comb(N, n), label=f'N = {N}', marker='o', ms=4)
-axes[0].set_yscale('log')
-axes[0].set_xlabel(r'Total energy $E/\epsilon$')
-axes[0].set_ylabel(r'$\Omega(E)$ (number of microstates)')
-axes[0].set_title(r'Growth of $\Omega(E)$ with energy')
-axes[0].legend(frameon=False)
-axes[0].grid(True, which='both', linestyle='--', alpha=0.6)
+### Temperature is a slope
 
-# Fraction of excited spins against temperature
-kT = np.linspace(0.02, 6, 300)                    # k_B T in units of epsilon
-axes[1].plot(kT, 1 / (1 + np.exp(1 / kT)), color='crimson', lw=2.5)
-axes[1].axhline(0.5, color='gray', ls='--', lw=1)
-axes[1].text(5.9, 0.507, r'high-$T$ limit: $f = 1/2$', ha='right', va='bottom', color='gray')
-axes[1].set_xlabel(r"$k_B T / \epsilon$")
-axes[1].set_ylabel(r"fraction of excited spins $f$")
-axes[1].set_title("Excited fraction against temperature")
-axes[1].set_ylim(0, 0.55)
-axes[1].grid(True, linestyle='--', alpha=0.6)
+Lecture 2.1 defined temperature through the entropy, $1/T = (\partial S/\partial E)_{V,N}$. In terms of the count this is a statement about how fast microstates are gained when energy is added.
 
-plt.tight_layout()
-plt.show()
-```
-
-### Energy partitioning in an isolated system
-
-```{code-cell} python
-:tags: [hide-input]
-fig, ax = plt.subplots(figsize=(6, 4.2))
-ax.set_xlim(-1, 7); ax.set_ylim(-0.5, 4.8); ax.axis('off')
-
-ax.add_patch(plt.Rectangle((0, 0), 6, 4, edgecolor='black', facecolor='lightblue', linewidth=2))        # reservoir
-ax.add_patch(plt.Rectangle((2, 1.2), 2, 1.6, edgecolor='black', facecolor='lightcoral', linewidth=2))   # system
-ax.text(0.3, 3.5, r'Reservoir $\Omega_R(E_T-E)$', fontsize=12, fontweight='bold')
-ax.text(2.3, 1.8, r'System $\Omega(E)$', fontsize=12, fontweight='bold')
-ax.annotate("", xy=(5.2, 2), xytext=(4, 2), arrowprops=dict(arrowstyle="<->", color='black', lw=1.8))
-ax.text(4.5, 2.2, r'$E$', fontsize=12, fontweight='bold')
-ax.set_title(r'An isolated box with total energy $E_T$, shared by a system and a reservoir', fontsize=11)
-plt.tight_layout()
-plt.show()
-```
-
-- $\Omega_T(E_T)$ is the **total number of microstates** of the whole isolated box, which is divided into:
-  - $\Omega(E)$, the **number of microstates available to the system of interest**
-  - $\Omega_R(E_T - E)$, the **number of microstates available to the reservoir**
-
-- Since the reservoir and the system can be considered statistically independent, the probability of finding the system in a **macrostate** with energy $E$ is:
-
-:::{important} **Probability of an energy partitioning**
+:::{important} **Temperature from counting**
 
 $$
-p(E) = \frac{\Omega(E)\, \Omega_R(E_T - E)}{\Omega_T(E_T)}, \qquad \Omega_T(E_T) = \sum_E \Omega(E)\, \Omega_R(E_T - E)
+\beta \equiv \frac{1}{k_BT} = \left(\frac{\partial\ln\Omega}{\partial E}\right)_{V,N}
 $$
 
+- $\beta$: the inverse temperature, in J$^{-1}$. It is the relative increase of $\Omega$ per unit of added energy.
+- A cold system (large $\beta$) gains many microstates from a little energy. A hot one (small $\beta$) gains few.
+- $k_BT$ at 298 K is $4.1\times 10^{-21}$ J for one molecule, or $RT = 2.5$ kJ/mol.
 :::
 
-- This is the number of microstates where the system gets energy $E$ and the reservoir $E_T-E$, divided by the total number of microstates. The latter is the sum over all possible partitionings of the energy, so the probability of macrostates is normalized, $\sum_E p(E)=1$.
-- The system is more likely to be in a macrostate $E$ if there are more microstates that realize this partitioning.
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: nve_partition_schematic
-import matplotlib.cm as cm
-
-total_energy = 5
-fig, axes = plt.subplots(1, total_energy + 1, figsize=(12, 2.6), constrained_layout=True)
-colors = cm.Reds(np.linspace(0.3, 1, total_energy + 1))      # darker: more energy in the system
-
-for i, E_sys in enumerate(range(total_energy, -1, -1)):
-    ax = axes[i]
-    ax.set_xlim(-0.2, 6.2); ax.set_ylim(-0.2, 4.2); ax.axis('off')
-    ax.add_patch(plt.Rectangle((0, 0), 6, 4, edgecolor='black', facecolor='lightblue', linewidth=2))
-    ax.add_patch(plt.Rectangle((2, 1.2), 2, 1.6, edgecolor='black', facecolor=colors[::-1][i], linewidth=2))
-    ax.text(0.4, 3.3, rf'$\Omega_R({total_energy - E_sys})$', fontsize=11, fontweight='bold')
-    ax.text(3, 2, rf'$\Omega({E_sys})$', fontsize=11, fontweight='bold', ha='center', va='center',
-            color='white' if E_sys >= 3 else 'black')
-
-fig.suptitle(r'The macrostates when the total energy is $E_T = 5$ J', fontsize=13)
-plt.show()
-```
-
-How sharply is one partitioning preferred? Take two ideal gases with $\Omega \sim E^{3N/2}$ each, give them a total energy to share, and compute $p(E_1)$ for growing system sizes:
-
-```{code-cell} python
-:tags: [hide-input]
-def p_partition(N1, N2, E_total=5.0, n=400):
-    """Probability density of system 1 holding energy E1, for two ideal gases with Omega ~ E^(3N/2)"""
-    E1 = np.linspace(0.01, E_total - 0.01, n)
-    log_omega = 1.5 * N1 * np.log(E1) + 1.5 * N2 * np.log(E_total - E1)   # log of Omega_1 * Omega_2
-    p = np.exp(log_omega - log_omega.max())
-    return E1, p / np.trapezoid(p, E1)
-
-for N1, N2 in [(5, 10), (10, 20), (20, 40)]:
-    E1, p = p_partition(N1, N2)
-    mean = np.trapezoid(E1 * p, E1)
-    width = np.sqrt(np.trapezoid((E1 - mean)**2 * p, E1))
-    print(f"N1 = {N1:2d}, N2 = {N2:2d}:  most likely E1 = {E1[np.argmax(p)]:.2f},  width = {width:.2f}")
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: nve_partitioning
-plt.figure(figsize=(6.5, 4.4))
-for N1, N2 in [(5, 10), (10, 20), (20, 40)]:
-    E1, p = p_partition(N1, N2)
-    plt.plot(E1, p, lw=2, label=rf'$N_1={N1},\ N_2={N2}$')
-plt.axvline(5 / 3, color='black', linestyle=':', linewidth=2, label=r'$E_1 = \frac{N_1}{N_1+N_2}E_T$')
-plt.xlabel(r"Energy given to system 1, $E_1$")
-plt.ylabel(r"$p(E_1)$")
-plt.title("Probability distribution of the energy partitioning")
-plt.legend(frameon=False)
-plt.grid(True, alpha=0.4)
-plt.show()
-```
-
-The most likely partitioning does not move, and the distribution narrows around it as the systems grow.
-
-## Temperature is the driver of energy partitioning
-
-- Which partitioning is most likely? For two systems exchanging energy we can write down the probability of a macrostate and find its maximum with respect to $E$:
+To see why this slope decides where energy goes, let two systems $A$ and $B$ share a total energy $E_{\rm tot}$. Every microstate of the pair is equally likely, so the probability that $A$ holds the energy $E_A$ is proportional to the number of microstates with that split:
 
 $$
-\frac{d }{dE}\log p(E) = \frac{d }{dE} \bigg[ \log\Omega(E) + \log\Omega_R(E_{T}-E) \bigg]= 0
+p(E_A) \;\propto\; \Omega_A(E_A)\,\Omega_B(E_{\rm tot} - E_A)
 $$
 
-$$\frac{d \log\Omega}{dE} = \frac{d \log\Omega_R}{dE_R}$$
+The most probable split maximizes $\ln\Omega_A + \ln\Omega_B$. Setting the derivative with respect to $E_A$ to zero gives $\partial\ln\Omega_A/\partial E_A = \partial\ln\Omega_B/\partial E_B$: **the split with the most microstates is the one with equal temperatures.** If $A$ is colder, moving energy to it gains more microstates in $A$ than are lost in $B$, and that is the direction heat flows.
 
-- Since $\log p(E)\sim S(E)+S_R(E_T-E)$, we note that **maximizing the probability of a macrostate is the same as maximizing the entropy of the macrostate!**
-- We also come to appreciate that the inverse temperature $\beta=\frac{1}{k_BT}$ quantifies the rate of growth of microstates with energy, and that at the most likely partitioning it is the same in both systems.
-- At lower temperatures $\beta$ is larger, indicating faster growth of microstates. At higher temperatures $\beta$ is smaller, indicating slower growth of microstates with the addition of energy.
-
-:::{important} **Inverse Temperature $\beta$**
-
-$$\frac{d \log\Omega}{dE}=\frac{1}{k_B}\frac{dS}{dE}=\frac{1}{k_BT} = \beta$$
-
-- $\beta$ has units of inverse energy, e.g. $J^{-1}$
-:::
-
-### Run it live: two solids sharing energy
-
-Two Einstein solids, $A$ and $B$, share $q$ quanta of energy. A solid of $N$ oscillators holding $q$ quanta has $\Omega(N, q) = \binom{q+N-1}{q}$ microstates, so everything above can be counted exactly. Start with all the energy in one solid and watch the red marker drift to the peak, where the two temperatures agree. Then make both solids larger: what happens to the width of the peak relative to $q$?
+The widget makes this concrete with two model solids that share quanta of energy. Start with all the energy in one solid and watch the red marker drift to the peak. Then make the solids larger.
 
 ```{anywidget} ../widgets/energy_sharing.mjs
 {"NA": 30, "NB": 60, "q": 90}
 ```
 
-### Thermal equilibrium in ideal gases
-
-- For a system of non-interacting particles in a box, the number of microstates follows $\Omega \sim E^{\frac{3}{2}N}$. The total entropy of two such systems sharing the energy $E_T$ is:
-
-  $$
-  S_{\text{total}} \sim k_B \log \Omega_1(E_1)\,\Omega_2(E_T-E_1) = \frac{3}{2} N_1k_B\log E_1 + \frac{3}{2} N_2k_B\log(E_T-E_1)
-  $$
-
-- Maximizing the entropy with respect to the energy $E_1$ of the first subsystem gives us the equilibrium value $U_1$ that it gets, with $U_2 = E_T - U_1$:
-
-  $$
-  \frac{\partial S_{\text{total}}}{\partial E_1}\bigg|_{E_1=U_1} = \frac{3}{2} k_B \frac{N_1}{U_1} - \frac{3}{2} k_B \frac{N_2}{E_T-U_1} = 0.
-  $$
-
-- Each term is the definition of an inverse temperature, which in equilibrium we see is equal for the two systems exchanging energy:
-
-  $$
-  \frac{1}{k_B T} = \frac{3}{2} \frac{N_1}{U_1} = \frac{3}{2} \frac{N_2}{U_2}.
-  $$
-
-- This leads to the well-known result that each degree of freedom receives $\frac{1}{2} k_B T$ of thermal energy:
-
-  $$
-  U = \frac{3}{2} N k_B T.
-  $$
-
-- Solving for $U_1$ we also see that each system gets energy in proportion to its size:
-
-  $$
-  U_1 = \frac{N_1}{N_1 + N_2} E_T
-  $$
-
-:::{admonition} **Why Energy Fluctuations are Gaussian**
-:class: tip dropdown
-
-- To analyze small fluctuations $\Delta E = E_1 - U_1$, we expand the total entropy $S_{\text{total}}(E_1)$ around $U_1$ in a Taylor series:
-
-  $$
-  S_{\text{total}}(E_1) \approx S_{\text{total}}(U_1) + \frac{1}{2} \frac{\partial^2 S_{\text{total}}}{\partial E_1^2} \Big|_{U_1} (E_1 - U_1)^2.
-  $$
-
-- Since the first derivative vanishes at equilibrium, the dominant term governing the probability is the second derivative:
-
-  $$
-  \frac{\partial^2 S_{\text{total}}}{\partial E_1^2} = -\frac{3}{2} k_B \left( \frac{N_1}{U_1^2} + \frac{N_2}{U_2^2} \right).
-  $$
-
-- The negative sign confirms that entropy is maximized at equilibrium, ensuring that small deviations follow:
-
-  $$
-  p(E_1) \propto e^{S_{\text{total}}(E_1)/k_B} \propto e^{-\frac{(E_1 - U_1)^2}{2 \sigma^2}}.
-  $$
-
-- The variance of energy fluctuations follows from the curvature of the entropy:
-
-  $$
-  \sigma^2 = \left(-\frac{1}{k_B}\frac{\partial^2 S_{\text{total}}}{\partial E_1^2} \right)^{-1} = \frac{2}{3} \frac{U_1^2 U_2^2}{(N_1 U_2^2 + N_2 U_1^2)}.
-  $$
-
-  In the thermodynamic limit, where $N_1, N_2 \gg 1$, this scales as:
-
-  $$
-  \sigma^2 \sim O(N).
-  $$
-
-- Thus, energy fluctuations around equilibrium follow a **Gaussian distribution**, with variance scaling as $O(N)$. Since the mean scales as $N$, fluctuations relative to the mean become negligible in the thermodynamic limit, reinforcing the stability of equilibrium.
-
-:::
-
-## Constant temperature ensemble (NVT)
+- **The marker settles where the two slopes cancel**, which is where the two temperatures agree.
+- **Energy is shared in proportion to size**, not equally: the larger solid holds more.
+- **The marker keeps moving.** Equilibrium is the most probable split, with fluctuations around it.
 
 ```{code-cell} python
 :tags: [hide-input]
-fig, ax = plt.subplots(figsize=(11, 3.6))
-ax.set_xlim(-1.4, 12); ax.set_ylim(-1, 4); ax.axis('off')
-for x_offset in (0, 4, 8):
-    draw_system(ax, x_offset, label=r'Fixed: $N$, $V$, $T$', bath=True)
-ax.text(5.5, -0.5, r'Canonical Ensemble ($NVT$): same temperature, different energies', ha='center', fontsize=12)
-ax.text(-1, 1.5, 'Heat Bath', ha='center', va='center', fontsize=10, color='r', rotation=90)
-plt.tight_layout()
+# fig: nve_sharing
+from scipy.special import gammaln
+
+def ln_omega_solid(N, q):
+    """ln of the number of ways to place q quanta on N oscillators: (q + N - 1)! / (q! (N - 1)!)"""
+    return gammaln(q + N) - gammaln(q + 1) - gammaln(N)
+
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+NA, NB, q = 30, 60, 90
+qA = np.arange(q + 1)
+la, lb = ln_omega_solid(NA, qA), ln_omega_solid(NB, q - qA)
+ax.plot(qA / q, la, color=TEAL); ax.plot(qA / q, lb, color=ORANGE); ax.plot(qA / q, la + lb, color=CARDINAL)
+ax.axvline(1 / 3, color=GRAY, lw=1.2, ls="--", zorder=0)
+ax.text(0.84, 46, r"$\ln\Omega_A$", color=TEAL, fontsize=14); ax.text(0.03, 62, r"$\ln\Omega_B$", color=ORANGE, fontsize=14)
+ax.text(0.60, 116, r"$\ln\Omega_A + \ln\Omega_B$", color=CARDINAL, fontsize=14)
+ax.set_xlabel("fraction of the energy in $A$"); ax.set_ylabel(r"$\ln\Omega$"); ax.set_xlim(0, 1); ax.set_ylim(0, 125)
+
+for scale, col, (tx, ty) in zip([1, 10, 100], [ORANGE, PURPLE, TEAL], [(0.56, 0.62), (0.42, 0.80), (0.37, 0.97)]):
+    qq = q * scale; x = np.arange(qq + 1)
+    lp = ln_omega_solid(NA * scale, x) + ln_omega_solid(NB * scale, qq - x)
+    bx.plot(x / qq, np.exp(lp - lp.max()), color=col)
+    bx.text(tx, ty, f"$N_A = {NA * scale}$", color=col, fontsize=13)
+bx.set_xlabel("fraction of the energy in $A$"); bx.set_ylabel("probability (peak = 1)"); bx.set_xlim(0, 1); bx.set_ylim(0, 1.08)
 plt.show()
 ```
 
-- We start by considering an isolated box ($NVE$ ensemble) inside which there is a system of interest exchanging energy with a much larger reservoir, or heat bath.
+Fig. Two solids, $B$ twice the size of $A$, share their energy. Left: the logarithms of the two counts and their sum, for $N_A = 30$. The dashed line marks the split with equal temperatures. Right: the probability of each split for three sizes at the same energy per oscillator.
+
+- **One count rises while the other falls.** Their sum has a maximum where the two slopes are equal and opposite.
+- **The maximum is at one third**, the share of the oscillators that belong to $A$.
+- **The peak sharpens as $1/\sqrt{N}$.** For a mole of oscillators no other split would ever be seen. This is the sharpening of Lecture 1.1, now for energy.
+
+:::{note} **Example: the temperature of a two-state system, by counting**
+
+$N$ molecules each have two states, a ground state of energy 0 and an excited state of energy $\varepsilon$. The system is isolated with total energy $E = n\varepsilon$. What fraction of the molecules is excited at temperature $T$?
+
+**Solution.** The energy fixes the number excited, $n$, and the number of ways to choose them is the binomial coefficient of Lecture 1.1. With Stirling's approximation and $f = n/N$:
 
 $$
-p(E) = \frac{\Omega(E)\, \Omega_R(E_T - E)}{\Omega_T(E_T)}
+\ln\Omega = \ln\frac{N!}{n!\,(N - n)!} \approx -N\big[f\ln f + (1 - f)\ln(1 - f)\big]
 $$
 
-- Using the fact that the reservoir is **much larger than the system**, $E \ll E_T$, we can Taylor expand the log of its number of microstates (its entropy) around $E_T$:
-
-$$\log\Omega_R(E_T-E) \approx \log\Omega_R(E_T)  - \bigg(\frac{\partial \log \Omega_R}{\partial E} \bigg) E = const  - \beta E$$
-
-- The first term is a constant independent of the energy of the system. The factor in front of the energy we recognize as the inverse temperature, $\beta  = \frac{d\log\Omega_R}{dE}=\frac{1}{k_BT}$.
+The energy is $E = Nf\varepsilon$, so the slope is
 
 $$
-\Omega_R(E_T - E) \sim e^{- \beta E}
+\beta = \frac{\partial\ln\Omega}{\partial E} = \frac{1}{N\varepsilon}\frac{\partial\ln\Omega}{\partial f} = \frac{1}{\varepsilon}\ln\frac{1 - f}{f}
+\qquad\Longrightarrow\qquad f = \frac{1}{1 + e^{\varepsilon/k_BT}}
 $$
 
-- We now have an ensemble of microstates of the system specified by the $NVT$ variables, and the **reservoir's influence enters only through the temperature!**
-- Microstates of the $NVT$ ensemble have different energies, weighted exponentially: the price for borrowing energy from the bath.
-
-:::{important} **Boltzmann distribution (NVT)**
-
-**Probability of a Macrostate**
-
-$$
-p(E) = \frac{\Omega(E) e^{-\beta E}}{Z}
-$$
-
-**Probability of a Microstate**
-
-$$
-p_i = \frac{e^{-\beta E_i}}{Z}
-$$
-
-**Partition Function**
-
-$$
-  Z = \sum_E \Omega(E) e^{-\beta E} = \sum_i e^{-\beta E_i}
-$$
-:::
-
-:::{admonition} **MaxEnt leads to the canonical distribution**
-:class: tip dropdown
-
-- We can use the Maximum Entropy principle to assign probabilities for an ensemble where a physical constraint fixes the average energy, $\langle E\rangle =U$:
-
-$$J[p_i] = -\sum_i p_i \log p_i -\alpha \bigg(\sum_i p_i -1 \bigg)-\beta \bigg(\sum_i p_i E_i -U \bigg)$$
-
-$$\delta J = 0 \rightarrow  -1 -\log p_i -\alpha-\beta E_i=0$$
-
-- The **probability of each microstate** is now weighted by an exponential of the microstate energy:
-
-$$p_i = \frac{e^{-\beta E_i}}{\sum_i e^{-\beta E_i}}$$
-
-- The **probability of each macrostate**, containing $\Omega(E)$ microstates, is:
-
-$$p(E) = \frac{\Omega(E)e^{-\beta E}}{\sum_E \Omega(E) e^{-\beta E}}$$
-
-- By comparing with thermodynamics we can confirm that the Lagrange multiplier is the inverse temperature, $\beta=\frac{1}{k_BT}$.
-
-:::
-
-### Partition functions and the thermodynamic limit
-
-$$Z = \sum_E \Omega(E)\, e^{-\beta E} \xrightarrow{\text{continuum limit}} \int \Omega(E)\, e^{-\beta E}\, dE$$
-
-- The microcanonical and canonical ensembles are linked via a **Laplace transform.** Recall that the energy $E$ and the free energy $F$ are linked via a **Legendre transform**.
-- When going from the $NVE$ to the $NVT$ ensemble we are adopting a convenient variable, $\beta$, in place of $E$.
-- The number of states **grows exponentially** with system size $N$, $\Omega(E) = e^{S/k_B} \sim e^{N}$, while the Boltzmann factor **decays exponentially** with energy, $e^{-\beta E} \sim e^{-N}$.
-- The **dominant contribution** to the partition function comes from a narrow region around the ensemble average, the equilibrium value of the energy $U=\langle E\rangle$. Deviations from the average are exponentially negligible!
-
-:::{important} **Legendre vs Laplace Transforms**
-
-$$
-Z =\int e^{-\beta (E-TS(E))}dE \approx e^{-\beta \min_E [E - TS(E)]} = e^{-\beta(U - TS)} = e^{-\beta F}
-$$
-
-$$F = -k_BT \log Z = U - TS $$
-
-- $U = \langle E \rangle$ is the **average energy**, with fluctuations of order $O(N^{1/2})$.
-- $F$ is the **Helmholtz free energy**.
-
+At low temperature, $k_BT \ll \varepsilon$, the excited fraction is $e^{-\varepsilon/k_BT}$, exponentially small. At high temperature it approaches one half. The calculation worked, but it needed the count for every energy. The rest of the lecture finds a shorter way.
 :::
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: nve_laplace
-E = np.linspace(0, 10, 200)
-beta = 1.0                                      # inverse temperature, 1/kT
+# fig: nve_lnomega
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+f = np.linspace(1e-4, 1 - 1e-4, 500)
+s = -f * np.log(f) - (1 - f) * np.log(1 - f)
+ax.plot(f, s, color=TEAL)
+for f0, col, lab, (tx, ty) in [(0.08, PURPLE, "cold: steep", (0.13, 0.17)), (0.30, ORANGE, "hot: shallow", (0.37, 0.50))]:
+    s0 = -f0 * np.log(f0) - (1 - f0) * np.log(1 - f0); m = np.log((1 - f0) / f0)
+    t = np.array([f0 - 0.07, f0 + 0.12])
+    ax.plot(t, s0 + m * (t - f0), color=col, lw=1.8); ax.plot(f0, s0, "o", color=col, ms=7)
+    ax.text(tx, ty, lab, color=col, fontsize=13, va="center")
+ax.text(0.5, 0.33, r"slope $= \varepsilon/k_BT$", fontsize=13, ha="center")
+ax.set_xlabel(r"energy per molecule, $E/N\varepsilon$"); ax.set_ylabel(r"$\ln\Omega\,/\,N$"); ax.set_xlim(0, 1); ax.set_ylim(0, 0.78)
 
-S = 2.5 * np.log(1 + E)                         # a model entropy S(E)/k_B that grows with energy
-boltzmann = np.exp(-beta * E)
-p_E = np.exp(S) * boltzmann                     # Omega(E) e^{-beta E}
-
-plt.figure(figsize=(7, 4.4))
-plt.plot(E, S / S.max(), label=r"entropy $S(E)$ (scaled)", color="blue", linestyle="--")
-plt.plot(E, boltzmann, label=r"Boltzmann factor $e^{-\beta E}$", color="red", linestyle="--")
-plt.plot(E, p_E / p_E.max(), label=r"$p(E) \propto \Omega(E)\, e^{-\beta E}$ (scaled)", color="black", lw=2)
-plt.axvline(E[np.argmax(p_E)], color="green", linestyle=":", label=r"most probable energy")
-plt.xlabel("Energy $E$")
-plt.ylabel("scaled functions")
-plt.title("Growing number of states times decaying Boltzmann factor")
-plt.legend(frameon=False)
-plt.grid(True, linestyle="--", alpha=0.6)
+N = 200                                                    # exact count for 200 molecules, slope by finite difference
+n = np.arange(1, 100)
+lnO = gammaln(N + 1) - gammaln(n + 1) - gammaln(N - n + 1)
+beta = (lnO[2:] - lnO[:-2]) / 2                            # d ln(Omega) / dn, in units of 1/epsilon
+bx.plot(1 / beta[::4], n[1:-1][::4] / N, "o", color=TEAL, ms=5.5)
+t = np.linspace(0.05, 5, 300)
+bx.plot(t, 1 / (1 + np.exp(1 / t)), color=CARDINAL, zorder=0)
+bx.axhline(0.5, color=GRAY, lw=1.2, ls="--", zorder=0)
+bx.text(2.6, 0.31, r"$\dfrac{1}{1 + e^{\varepsilon/k_BT}}$", color=CARDINAL, fontsize=14)
+bx.text(0.9, 0.08, "counting, $N = 200$", color=TEAL, fontsize=13)
+bx.set_xlabel(r"temperature, $k_BT/\varepsilon$"); bx.set_ylabel("fraction excited"); bx.set_xlim(0, 5); bx.set_ylim(0, 0.56)
 plt.show()
 ```
 
-## Examples of using NVT
+Fig. The two-state system. Left: the logarithm of the count per molecule against the energy, with its tangent at a low and at a higher energy. Right: the fraction excited against the temperature obtained from the slope of the exact count for 200 molecules (points), and the formula of the example (red).
 
-### Non-interacting spins
+- **The curve is steep where the energy is low**: the first few excitations can be placed in very many ways. Steep means cold.
+- **The slope vanishes at half filling**, which is reached only as $T \to \infty$. No temperature excites more than half of the molecules.
+- **Two hundred molecules already follow the formula.** Stirling's approximation costs nothing visible here.
 
-- Consider an ensemble of three non-interacting spins under constant temperature. The up spin has energy $\epsilon$ and the down spin $0$.
+### A system in a bath: the Boltzmann distribution
 
-| Microstate | Configuration | Total Energy $E$ | Degeneracy $\Omega(E)$ |
-|------------|--------------|------------------|----------------|
-| 1 | $\downarrow \downarrow \downarrow$ | $0$ | 1 |
-| 2 | $\downarrow \downarrow \uparrow$ | $\epsilon$ | 3 |
-| 3 | $\downarrow \uparrow \downarrow$ | $\epsilon$ | 3 |
-| 4 | $\uparrow \downarrow \downarrow$ | $\epsilon$ | 3 |
-| 5 | $\downarrow \uparrow \uparrow$ | $2\epsilon$ | 3 |
-| 6 | $\uparrow \downarrow \uparrow$ | $2\epsilon$ | 3 |
-| 7 | $\uparrow \uparrow \downarrow$ | $2\epsilon$ | 3 |
-| 8 | $\uparrow \uparrow \uparrow$ | $3\epsilon$ | 1 |
-
-- The partition function is the sum over all $2^3=8$ microstates:
-
-$$Z = 1+3e^{-\beta \epsilon}+ 3e^{-2\beta \epsilon}+e^{-3\beta \epsilon}$$
-
-- The probability of the microstate $\downarrow \downarrow \uparrow$ is:
-
-$$p_2 = \frac{e^{-\beta \epsilon}}{Z}$$
-
-- The probability of the macrostate $E=\epsilon$ is:
-
-$$p(E=\epsilon) = \frac{3e^{-\beta \epsilon}}{Z}$$
-
-::::{admonition} **Non-interacting identical spins**
-:class: note
-
-- Consider three spins where the up and down orientations have equal energy $\epsilon$.
-- Show that the sum over microstates and the sum over macrostates lead to the same expression for the partition function.
-- Write down the free energy of the system and identify its entropic and energetic parts.
-
-:::{dropdown} **Solution**
-
-**Sum over macrostates**
-
-$$Z = \sum_E \Omega(E)e^{-\beta E} = 8e^{-3\beta\epsilon }$$
-
-**Sum over microstates**
+Now let system $B$ be enormous, a **bath**, and ask about one microstate $i$ of the small system, with energy $E_i$. The system and the bath together are isolated with energy $E_{\rm tot}$, so every microstate of the pair is equally likely. Fixing the system in microstate $i$ leaves the bath with the energy $E_{\rm tot} - E_i$, which it can hold in $\Omega_B(E_{\rm tot} - E_i)$ ways:
 
 $$
-Z = \sum_i e^{-\beta E_i}
+p_i \;\propto\; \Omega_B(E_{\rm tot} - E_i)
 $$
 
-- Since each spin is independent, $E=E_1+E_2+E_3$, the sum factorizes!
+The system's energy is a tiny part of the total, so expand the logarithm of the bath's count to first order. The slope is the bath's inverse temperature:
 
 $$
-Z = \sum_{s_1} e^{-\beta E_1}   \sum_{s_2} e^{-\beta E_2}  \sum_{s_3} e^{-\beta E_3}
+\ln\Omega_B(E_{\rm tot} - E_i) \approx \ln\Omega_B(E_{\rm tot}) - \frac{\partial\ln\Omega_B}{\partial E}\,E_i = \text{constant} - \beta E_i
 $$
 
-- Each sum runs over the two possible spin orientations ($\uparrow$, $\downarrow$), both of which have the same energy $\epsilon$, so:
+Every joule that the system takes costs the bath a factor $e^{-\beta\times 1\,\text{J}}$ in microstates. That is all the system knows about the bath.
+
+:::{important} **Boltzmann distribution**
 
 $$
-\sum_{s_i} e^{-\beta E_i} = e^{-\beta \epsilon} + e^{-\beta \epsilon} = 2 e^{-\beta \epsilon}
+p_i = \frac{e^{-\beta E_i}}{Z}, \qquad Z = \sum_i e^{-\beta E_i}, \qquad \beta = \frac{1}{k_BT}
 $$
 
-- Thus, for three spins:
-
-$$
-Z = \left( 2 e^{-\beta \epsilon} \right)^3 = 8 e^{-3\beta \epsilon}
-$$
-
-**Free energy**
-
-$$F = -k_BT \log Z = -k_BT \log(8\, e^{-3\beta\epsilon}) = 3\epsilon - T\, k_B \log 8$$
-
-- The energetic part is $E = 3\epsilon$ and the entropic part is $-TS$ with $S = k_B \log 8$.
-
+- $p_i$: the probability of finding the system in microstate $i$, of energy $E_i$, when it is in equilibrium with a bath at temperature $T$.
+- $e^{-\beta E_i}$: the **Boltzmann factor**. It is the number of bath microstates left when the system takes the energy $E_i$, up to a constant.
+- $Z$: the **partition function**, the sum of the Boltzmann factors over all microstates of the system. It makes the probabilities add up to one.
+- The system with fixed $N$, $V$ and $T$ and these probabilities is the **canonical ensemble**.
+- Two microstates differ in probability only through their energy difference: $p_j/p_i = e^{-\beta(E_j - E_i)}$.
 :::
 
-::::
-
-### Two-state particles (NVT)
-
-- Consider a simple two-level system where the lower level has energy $0$ and the upper level $\epsilon$. Determine how the fraction of excited particles $f=\frac{n}{N}$ changes with temperature.
-
-- Solving the two-state particle system in the NVT ensemble is much easier, because the partition function decouples into single-particle contributions:
-
-$$Z = \sum^{N}_{n=0} \binom{N}{n} e^{-\beta n\epsilon}  = (1+e^{-\beta \epsilon})^N$$
-
-$$F= -k_B T \log Z = -k_BT N \log(1+e^{-\beta \epsilon})$$
-
-$$\langle E \rangle  = \frac{\partial \log Z}{\partial (-\beta)} =  \frac{N\epsilon}{1+e^{\beta \epsilon}}$$
-
-$$f = \frac{\langle E \rangle}{N\epsilon} = \frac{1}{1+e^{\beta \epsilon}}$$
-
-- We obtained the same expression as with NVE, in fewer steps!
-
-## Free energy and macrostate probabilities
-
-1. **Microstates:** The relative population of microstates is dictated by the ratio of Boltzmann weights, which depends on the energy difference $\Delta E$.
-
-$$p_1 = \frac{e^{-\beta E_1}}{Z} = \frac{e^{-\beta E_1}}{e^{-\beta F}}$$
-
-$${\frac{p_2}{p_1} = e^{-\beta (E_2-E_1)}}$$
-
-2. **Macrostates:** The probability of a macrostate with energy $E_A$ is obtained by summing over all microstates with energy $E_A$, or simply by multiplying by $\Omega_A$. The latter is related to the entropy, which turns the numerator into the free energy of the macrostate $A$: $F_A = E_A-TS_A$.
-
-$$p_A =\frac{\Omega (E_A)\, e^{-\beta E_A}}{Z} = \frac{e^{-\beta F_A}}{e^{-\beta F}}$$
-
-- The relative population of macrostates is dictated by the ratio of the entropic factor times the Boltzmann weight, which depends on the free energy difference $\Delta F$.
-
-$${\frac{p_B}{p_A} = e^{-\beta (F_B-F_A)}}$$
-
-:::{important} **Log of macrostate probability is free energy**
-
-- Free energy of a macrostate, or of a continuous coordinate $X$, with respect to some reference state:
-
-$$F(X) = -k_BT \log p(X)+const$$
-
-:::
+Nothing was assumed about the bath except that it is large, and nothing about the system at all: it can be one molecule or a liter of liquid. Lecture 1.4 reached the same exponential form from the other side, as the least biased distribution with a known average energy. There the multiplier $\lambda$ had no meaning. Here it is $1/k_BT$.
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: nve_free_energy
-x = np.linspace(-2, 2, 400)
-F_x = 3 * (x**4 - 1.2 * x**2) + 2 + 0.5 * x      # a tilted double-well free energy profile, in units of kT
+# fig: nve_boltzmann
+RT = 8.314 * 298.15 / 1000                                 # kJ/mol
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+dE = np.linspace(0, 60, 300)
+ax.semilogy(dE, np.exp(-dE / RT), color=CARDINAL)
+ax.axvline(RT, color=GRAY, lw=1.2, ls=":", zorder=0); ax.text(RT + 1, 4e-11, "$RT$", fontsize=12.5)
+for e, lab, dx, dy, ha in [(3.8, "gauche butane, 3.8 kJ/mol", 3, 5, "left"), (20, "a hydrogen bond, 20 kJ/mol", 2.5, 8, "left"), (50, "50 kJ/mol", 0, 400, "center")]:
+    ax.plot(e, np.exp(-e / RT), "o", color=TEAL, ms=8)
+    ax.text(e + dx, np.exp(-e / RT) * dy, lab, fontsize=12.5, ha=ha, va="center")
+ax.set_xlabel("energy above the ground state (kJ/mol)"); ax.set_ylabel(r"Boltzmann factor, $e^{-\Delta E/RT}$")
+ax.set_xlim(0, 60); ax.set_ylim(1e-11, 6)
 
-left, right = x < 0, x > 0                        # macrostates A and B, on either side of the barrier
-F_A, F_B = F_x[left].min(), F_x[right].min()
-
-P_x = np.exp(-F_x)                                # p(X) is proportional to exp(-F(X)/kT)
-P_x /= np.trapezoid(P_x, x)
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), sharex=True)
-
-axes[0].plot(x, F_x, color='b', linewidth=2)
-axes[0].fill_between(x[left], F_x[left], 5, color='red', alpha=0.3, label="macrostate A")
-axes[0].fill_between(x[right], F_x[right], 5, color='green', alpha=0.3, label="macrostate B")
-axes[0].axhline(F_A, color='red', linestyle='--', label=r'$F_A$')
-axes[0].axhline(F_B, color='green', linestyle='--', label=r'$F_B$')
-axes[0].annotate("", xy=(1.1, F_B), xytext=(1.1, F_A), arrowprops=dict(arrowstyle="<->", color='black', linewidth=1.5))
-axes[0].text(1.15, (F_A + F_B) / 2, r'$\Delta F$', va='center', fontsize=12)
-axes[0].set_xlabel("reaction coordinate $X$"); axes[0].set_ylabel(r"free energy $F(X)/k_BT$")
-axes[0].set_title("Free energy profile of macrostates A and B")
-axes[0].legend(frameon=False, loc='upper center')
-axes[0].grid(True, linestyle="--", alpha=0.5)
-axes[0].set_xlim([-1.5, 1.5]); axes[0].set_ylim([0, 5])
-
-axes[1].plot(x, P_x, color='black', linewidth=2, label=r'$p(X) \propto e^{-F(X)/k_BT}$')
-axes[1].fill_between(x[left], P_x[left], 0, color='red', alpha=0.3, label="macrostate A")
-axes[1].fill_between(x[right], P_x[right], 0, color='green', alpha=0.3, label="macrostate B")
-axes[1].set_xlabel("reaction coordinate $X$"); axes[1].set_ylabel("probability $p(X)$")
-axes[1].set_title("Probability distribution of macrostates A and B")
-axes[1].legend(frameon=False)
-axes[1].grid(True, linestyle="--", alpha=0.5)
-
-plt.tight_layout()
+T = np.linspace(20, 1000, 400)
+for gap, col, (tx, ty) in zip([1, 5, 20], [TEAL, ORANGE, PURPLE], [(160, 0.44), (390, 0.31), (630, 0.095)]):
+    bx.plot(T, 1 / (1 + np.exp(gap * 1000 / (8.314 * T))), color=col)
+    bx.text(tx, ty, f"{gap} kJ/mol", color=col, fontsize=13)
+bx.axhline(0.5, color=GRAY, lw=1.2, ls="--", zorder=0); bx.axvline(298, color=GRAY, lw=1.2, ls=":", zorder=0)
+bx.text(308, 0.02, "298 K", fontsize=12)
+bx.set_xlabel("temperature (K)"); bx.set_ylabel("population of the upper state"); bx.set_xlim(0, 1000); bx.set_ylim(0, 0.54)
 plt.show()
 ```
 
-:::{admonition} **Exercise**
-:class: note
+Fig. Left: the Boltzmann factor at 298 K against the energy of a state above the ground state, with four energies from chemistry marked. Right: the population of the upper state of a two-state molecule against temperature, for three energy gaps.
 
-- Consider that state A has three energy levels, $0, \epsilon, 2\epsilon$, and state B has four energy levels, $0,  2\epsilon, 3\epsilon, 4\epsilon$.
-- For state B all excited levels have a degeneracy of 10.
-- Compute how the probability of state A vs B changes with temperature.
+- **The scale of energy is $RT$, 2.5 kJ/mol at room temperature.** States within a few $RT$ of the ground state are populated. The rest are not.
+- **Each additional 5.7 kJ/mol costs a factor of ten.** A state 20 kJ/mol up, the energy of a hydrogen bond, has a Boltzmann factor of $3\times 10^{-4}$. One that lies 50 kJ/mol up has $2\times 10^{-9}$.
+- **Raising the temperature populates the upper state, never beyond one half.** A small gap saturates early, a large gap stays empty.
 
+:::{note} **Example: the conformers of butane**
+
+Rotation about the central bond of butane gives one *anti* conformer and two *gauche* conformers that lie 3.8 kJ/mol higher. What fraction of butane molecules is gauche at 298 K?
+
+**Solution.** There are three states, with energies 0, $\varepsilon$ and $\varepsilon$. With $\varepsilon/RT = 3.8/2.48 = 1.53$ the Boltzmann factor of each gauche state is $e^{-1.53} = 0.216$, and
+
+$$
+Z = 1 + 2\,e^{-\varepsilon/RT} = 1.432, \qquad p_{\rm gauche} = \frac{2\,e^{-\varepsilon/RT}}{Z} = \frac{0.432}{1.432} = 0.30
+$$
+
+Thirty percent of the molecules are gauche, although each gauche state is five times less likely than the anti state. There are two of them. The number of states at an energy matters as much as the energy, which is the subject of the next section.
 :::
 
-## Energy fluctuations
+:::{tip} **Going further: the same distribution from maximum entropy**
+:class: dropdown
 
-- The log of the canonical partition function, $\log Z$, has some interesting mathematical properties: its first and second derivatives yield the average and the fluctuations of the energy.
-
-$$p_i = \frac{e^{-\beta E_i}}{Z}, \quad Z = \sum_i e^{-\beta E_i}$$
-
-- The ensemble average energy is the first derivative of the log of the partition function:
+Lecture 1.4 asked for the distribution of largest entropy $-\sum_i p_i\ln p_i$ among all those with a given average energy $\langle E\rangle$. With one Lagrange multiplier for normalization and one, $\beta$, for the energy, the maximum is at
 
 $$
-\langle E \rangle = \sum_i p_i E_i = \frac{1}{Z} \sum_i E_i e^{-\beta E_i} = -\frac{1}{Z} \frac{\partial Z}{\partial \beta} = -\frac{\partial \log Z}{\partial \beta}
+-\ln p_i - 1 - \alpha - \beta E_i = 0 \qquad\Longrightarrow\qquad p_i = \frac{e^{-\beta E_i}}{Z}
 $$
 
-- To quantify fluctuations we define the variance of the energy, $\langle (\Delta E)^2 \rangle = \langle E^2 \rangle - \langle E \rangle^2$, and show that it is equal to the second derivative of $\log Z$:
+The two derivations describe one situation in two ways. In the bath derivation the system is part of a larger isolated whole, and the exponential is a count of the bath's microstates. In the maximum entropy derivation the bath is never mentioned: all that is known about the system is its average energy, and the exponential is the least biased guess. They agree because the average energy is all that a large bath fixes.
+
+The multiplier is identified by putting the distribution back into the entropy:
 
 $$
-\frac{\partial^2 \log Z}{\partial \beta^2} = \frac{1}{Z} \sum_i E_i^2 e^{-\beta E_i} - \left(\frac{1}{Z} \sum_i E_i e^{-\beta E_i} \right)^2 = \langle E^2 \rangle - \langle E \rangle^2
+S = -k_B\sum_i p_i\ln p_i = k_B\sum_i p_i\,(\beta E_i + \ln Z) = k_B\beta\,\langle E\rangle + k_B\ln Z
 $$
 
-- Since $\beta = \frac{1}{k_B T}$, we can use the chain rule to express this in terms of temperature, where in the last step we use the definition of the heat capacity, $C_V = \frac{d\langle E\rangle}{dT}$:
-
-$$
-\langle (\Delta E)^2 \rangle = -\frac{\partial \langle E \rangle}{\partial \beta} = k_B T^2 \frac{\partial \langle E \rangle}{\partial T} = k_B T^2C_V
-$$
-
-:::{important} **Moments of Energy in the NVT ensemble**
-
-$$
-\langle E\rangle  = -\frac{\partial \log Z}{\partial \beta}
-$$
-
-$$
-  \sigma_E^2 = \langle E^2 \rangle - \langle E \rangle^2 = \frac{\partial^2 \log Z}{\partial \beta^2}
-$$
-
+Changing $\langle E\rangle$ at fixed volume, the two changes of $\beta$ cancel because $\partial\ln Z/\partial\beta = -\langle E\rangle$, and $dS = k_B\beta\,d\langle E\rangle$. Comparing with $dS = dE/T$ from Lecture 2.1 gives $\beta = 1/k_BT$.
 :::
 
-:::{important} **Fluctuation-Response Theorem**
+### Energy against entropy
 
-$$\langle (\Delta E)^2 \rangle = k_B T^2 C_V $$
+The sum over microstates can be taken in a different order: first over all microstates that share an energy $E$, of which there are $\Omega(E)$, and then over the energies. Each microstate in a group has the same Boltzmann factor.
 
+:::{important} **Distribution of the energy**
+
+$$
+p(E) = \frac{\Omega(E)\,e^{-\beta E}}{Z}, \qquad Z = \sum_E \Omega(E)\,e^{-\beta E}
+$$
+
+- $p(E)$: the probability that the system has the energy $E$, whatever its microstate. $E$ now labels a **macrostate**.
+- $\Omega(E)$: the number of microstates of the system with energy $E$, also called the **degeneracy** of the level.
+- $e^{-\beta E}$: the Boltzmann factor shared by all of them.
+- The two factors pull in opposite directions: $\Omega(E)$ rises with energy and $e^{-\beta E}$ falls.
 :::
 
-Both identities are easy to check numerically. For the three spins of the example above, compare the moments computed from the microstate probabilities with finite-difference derivatives of $\log Z$:
+A single microstate is most probable when its energy is lowest. A macrostate is most probable where the product of the count and the Boltzmann factor is largest, and that is not at the lowest energy. This competition between **energy** and **entropy** is the content of every equilibrium in chemistry: a bond lowers the energy, breaking it raises the number of arrangements, and the temperature decides which wins.
 
 ```{code-cell} python
 :tags: [hide-input]
-eps = 1.0
-E_i = eps * np.array([0, 1, 1, 1, 2, 2, 2, 3])        # energies of the 8 microstates of three spins
+# fig: nve_energy_dist
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.28})
+N = 100; n = np.arange(N + 1); x = n / N                   # 100 two-state molecules in a bath with k_B T = epsilon
+lnO = gammaln(N + 1) - gammaln(n + 1) - gammaln(N - n + 1)
+ax.plot(x, lnO, color=TEAL); ax.plot(x, -n, color=ORANGE); ax.plot(x, lnO - n, color=CARDINAL)
+peak = 1 / (1 + np.e)
+ax.axvline(peak, color=GRAY, lw=1.2, ls="--", zorder=0)
+ax.text(0.74, 64, r"$\ln\Omega(E)$", color=TEAL, fontsize=14); ax.text(0.42, -72, r"$-\beta E$", color=ORANGE, fontsize=14)
+ax.text(0.52, 28, r"$\ln\Omega - \beta E$", color=CARDINAL, fontsize=14)
+ax.set_xlabel(r"energy per molecule, $E/N\varepsilon$"); ax.set_ylabel("logarithm"); ax.set_xlim(0, 1); ax.set_ylim(-105, 78)
 
-def logZ(beta):
-    return np.log(np.sum(np.exp(-beta * E_i)))
-
-beta, h = 1.0, 1e-4
-p_i = np.exp(-beta * E_i) / np.exp(logZ(beta))        # Boltzmann probabilities of the microstates
-
-E_avg = np.sum(p_i * E_i)
-E_var = np.sum(p_i * E_i**2) - E_avg**2
-dlogZ  = (logZ(beta + h) - logZ(beta - h)) / (2 * h)
-d2logZ = (logZ(beta + h) - 2 * logZ(beta) + logZ(beta - h)) / h**2
-
-print(f"<E>    from the ensemble: {E_avg:.5f}    from -dlogZ/dbeta:    {-dlogZ:.5f}")
-print(f"var(E) from the ensemble: {E_var:.5f}    from d2logZ/dbeta2:   {d2logZ:.5f}")
+for N_, col, (tx, ty) in zip([20, 200, 2000], [ORANGE, PURPLE, TEAL], [(0.47, 0.42), (0.345, 0.75), (0.30, 0.97)]):
+    n_ = np.arange(N_ + 1)
+    lp = gammaln(N_ + 1) - gammaln(n_ + 1) - gammaln(N_ - n_ + 1) - n_
+    bx.plot(n_ / N_, np.exp(lp - lp.max()), color=col)
+    bx.text(tx, ty, f"$N = {N_}$", color=col, fontsize=13)
+bx.axvline(peak, color=GRAY, lw=1.2, ls="--", zorder=0)
+bx.set_xlabel(r"energy per molecule, $E/N\varepsilon$"); bx.set_ylabel("$p(E)$ (peak = 1)"); bx.set_xlim(0, 0.7); bx.set_ylim(0, 1.08)
+plt.show()
 ```
 
-- The probability distribution of the energy, $p(E)$, follows a **Gaussian distribution** in equilibrium:
+Fig. Two-state molecules in a bath with $k_BT = \varepsilon$. Left: the logarithm of the count (teal), of the Boltzmann factor (orange) and of their product (red) for 100 molecules. Right: the distribution of the energy for 20, 200 and 2000 molecules. The dashed line is the mean energy.
 
-  $$
-  p(E) \propto \exp\left(-\frac{(E - \langle E \rangle)^2}{2 k_B T^2 C_V} \right)
-  $$
+- **The product peaks where the two slopes cancel**: $\partial\ln\Omega/\partial E = \beta$. The system takes the energy at which its own temperature equals that of the bath.
+- **The peak is not at the lowest energy.** At $k_BT = \varepsilon$ it sits where 27% of the molecules are excited.
+- **The distribution narrows as the system grows.** A large system in a bath has, for all practical purposes, a definite energy.
 
-- Relative energy fluctuations decrease with $N$. In the thermodynamic limit $N\rightarrow \infty$, fluctuations become negligible, justifying **ensemble equivalence**.
+### The free energy
 
-  $$
-  \frac{\sigma_E}{\langle E \rangle} \sim \frac{C_V^{1/2}}{\langle E \rangle} \sim O(N^{-1/2})
-  $$
-
-## Statistical nature of irreversibility
-
-- From the perspective of the **NVE ensemble**, we can state that if the number of accessible microstates increases upon the removal of a constraint, then reinstating the constraint will not spontaneously reduce it. This reflects the fundamental irreversibility of spontaneous processes in an isolated system:
+The partition function is a sum over energies of terms that are exponential in the size of the system. Write each term with the entropy $S(E) = k_B\ln\Omega(E)$:
 
 $$
-\Delta S =  k_B\log \frac{\Omega_{B}}{\Omega_{A}} \geq 0.
+Z = \sum_E \Omega(E)\,e^{-\beta E} = \sum_E e^{-\beta\,[E - TS(E)]}
 $$
 
-- A similar conclusion holds in the **NVT ensemble**: under constant temperature, the number of thermally accessible microstates, represented by the partition function $Z$, increases during a spontaneous process when a system is in contact with a heat bath.
+For a large system the sum is its largest term, the one that minimizes $E - TS(E)$. Lecture 2.2 gave that minimum a name: it is the Helmholtz free energy $F$, the quantity that is smallest at equilibrium when the temperature and the volume are fixed. So $Z \approx e^{-\beta F}$.
 
-  $$
-  -\beta \Delta F = \log \frac{Z_{B}}{Z_{A}} \geq 0.
-  $$
+:::{important} **Free energy from the partition function**
 
-- This formulation underscores the irreversibility of thermodynamic processes and highlights the natural tendency of a system to evolve towards configurations with higher entropy (in the microcanonical ensemble) or lower free energy (in the canonical ensemble).
+$$
+F(T, V, N) = -k_BT\ln Z(T, V, N)
+$$
 
-## Takeaways
+- $F = E - TS$: the Helmholtz free energy of Lecture 2.2, with $E = \langle E\rangle$ the mean energy.
+- $Z$: the partition function. It depends on the volume and on $N$ through the energies $E_i$ of the microstates.
+- The pressure, the entropy and the chemical potential follow by differentiation, as in Lecture 2.2: $S = -(\partial F/\partial T)_{V,N}$, $p = -(\partial F/\partial V)_{T,N}$, $\mu = (\partial F/\partial N)_{T,V}$.
+- $-k_BT\ln Z$ plays for a system in a bath the role that $-TS = -k_BT\ln\Omega$ plays for an isolated one.
+:::
 
-- In an isolated system every microstate of a given energy is equally likely, $p_i = 1/\Omega$, and the entropy counts them: $S = k_B \log \Omega$. The count grows exponentially with system size.
-- Two systems that exchange energy settle at the partitioning with the most microstates, which is where $\frac{d\log\Omega}{dE}$ is the same in both. That common slope is $\beta = 1/k_BT$: temperature is what is equal at equilibrium.
-- A small system in contact with a large reservoir has microstate probabilities $p_i = e^{-\beta E_i}/Z$. The reservoir enters only through its temperature.
-- The partition function carries the thermodynamics: $F = -k_BT\log Z$, $\langle E \rangle = -\partial_\beta \log Z$, $\sigma_E^2 = \partial^2_\beta \log Z = k_BT^2C_V$, and for a macrostate or coordinate $F(X) = -k_BT\log p(X)$.
-- Relative energy fluctuations vanish as $N^{-1/2}$, so for large systems the NVE and NVT ensembles give the same thermodynamics.
+This is the working recipe of statistical mechanics. Write down the energies of the microstates, sum their Boltzmann factors, take the logarithm, differentiate. Compare it with the example above, where the count had to be found for every energy before a temperature could be assigned. Lecture 3.2 runs the recipe on molecules.
 
-## Problems
+:::{tip} **Going further: $\Omega$, $Z$ and $F$ as one large deviation problem**
+:class: dropdown
 
-### Problem 1 Schottky defects
+The steps from $\Omega$ to $Z$ to $F$ are the mathematics of Lectures 1.1 and 1.3 with new names.
 
-Schottky defects are vacancies in a lattice of atoms. Creating a single vacancy costs an energy $\epsilon$. Consider a lattice with $N$ atoms and $n$ vacancies. In this model the total energy is solely a function of defects: $E=n\epsilon$
+**$Z$ is a Laplace transform of $\Omega$.** With closely spaced energies the sum is an integral,
 
-- Write down the number of states and compute the entropy via the Boltzmann formula. Plot the number of states as a function of energy. You can use the log of the number of states for plotting.
+$$
+Z(\beta) = \int \Omega(E)\,e^{-\beta E}\,dE
+$$
 
-- Compute how the temperature would affect the fraction of vacancies on the lattice. Plot the fraction of vacancies as a function of temperature.
+It trades the variable $E$ for the variable $\beta$ and loses no information: $\Omega(E)$ can be recovered from $Z(\beta)$.
 
-- How would the total energy depend on temperature $T$? Derive an expression for the high temperature limit ($\frac{\epsilon}{k_B T} \gg 1$).
+**For large $N$ the integral is done by Laplace's method.** Write $\Omega(E) = e^{N s(e)/k_B}$ with $e = E/N$ (Lecture 1.4). The exponent of the integrand is proportional to $N$, so the integral is dominated by its highest point (Lecture 1.1):
 
-- Plot the total energy as a function of temperature, $E(T)$
+$$
+Z = \int e^{N\,[\,s(e)/k_B - \beta e\,]}\,N\,de \quad\Longrightarrow\quad \frac{\ln Z}{N} \to \max_e\left[\frac{s(e)}{k_B} - \beta e\right]
+$$
 
-### Problem 2 Lattice gas
+The corrections are of order $\ln N$, nothing next to $N$. With the free energy per molecule $f = -k_BT\ln Z/N$ this reads
 
-Consider $N$ particles distributed among $V$ cells (with $N\ll V$). This is a lattice model of a dilute gas. Suppose that each cell may be either empty or occupied by a single particle. The number of microscopic states of this system will be given by:
+$$
+f(T) = \min_e\big[\,e - T\,s(e)\,\big]
+$$
 
-$$\Omega (N, V) = \frac{V!}{N! (V-N)!}$$
+**The Laplace transform has become a Legendre transform**, the one that Lecture 2.2 used to pass from $E(S)$ to $F(T)$. The minimum is where $ds/de = 1/T$: the bath selects the energy at which the system's own temperature matches.
 
-- Obtain an expression for the entropy per particle $s(v)=\frac{1}{N} \cdot S(N,V)$ where $v=\frac{V}{N}$.
-- From this simple fundamental equation, obtain an expression for the equation of state $p/T$.
-- Write an expansion of $p/T$ in terms of the density $1/v$. Show that the first term gives the Boyle law of ideal gases.
-- Sketch a graph of $\mu/T$, where $\mu(\rho)$ is the chemical potential as a function of density. Comment on the $\rho\rightarrow 0$ and $\rho\rightarrow 1$ limits.
+**It is Cramér's theorem.** Lecture 1.3 found that the average of $N$ independent variables has $P(\bar{x} \approx a) \approx e^{-NI(a)}$ with $I(a) = \max_k[\,ka - \ln M(k)\,]$ and $M(k) = \langle e^{kx}\rangle$. Take $N$ independent molecules, each with $g$ states of energies $\varepsilon_j$, and pick a microstate of the whole system at random, all equally likely. The energy per molecule is then an average of $N$ independent variables, and with $k = -\beta$
 
-### Problem 3 Polymer Elasticity
+$$
+M(-\beta) = \frac{1}{g}\sum_{j} e^{-\beta\varepsilon_j} = \frac{z(\beta)}{g}
+$$
 
-> Solve problem 2.7 from the book.
+is the partition function of one molecule, up to the constant $g$. The fraction of all $g^N$ microstates that have the energy $Ne$ is $\Omega/g^N \approx e^{-NI(e)}$, so
 
-### Problem 4
+$$
+\frac{s(e)}{k_B} = \ln g - I(e) = \min_\beta\big[\,\beta e + \ln z(\beta)\,\big]
+$$
 
-Consider a system of $N$ classical and non-interacting particles in contact with a thermal reservoir at a temperature $T$. Each particle can be in three states with energy $0$, $\epsilon$ or $3\epsilon$, where $\epsilon>0$.
+**The entropy is a rate function**, measured down from its largest possible value $\ln g$, and $\ln z$ is the cumulant generating function it is paired with. For the two-state molecule, $z = 1 + e^{-\beta\varepsilon}$, and carrying out the minimum returns $s/k_B = -f\ln f - (1 - f)\ln(1 - f)$ with $f = e/\varepsilon$, the count of the example.
 
-- Obtain an expression for $Z$, then compute the average and the fluctuation of the energy.
+| probability (Lecture 1.3) | statistical mechanics |
+| :-- | :-- |
+| number of samples $N$ | number of molecules $N$ |
+| sample mean $\bar{x}$ | energy per molecule $e$ |
+| $\ln M(k)$, generates the cumulants | $\ln z(\beta)$, which is $-\beta f$ |
+| rate function $I$ | entropy deficit, $\ln g - s(e)/k_B$ |
+| law of large numbers | the system has a definite energy $\langle E\rangle$ |
+| central limit theorem | Gaussian fluctuations, $\sigma_E^2 = k_BT^2C_V$ |
+| large deviations | $p(E) = e^{-\beta[E - TS(E) - F]}$, exponentially small away from the minimum |
 
-- Plot the heat capacity as a function of temperature, $C_v(T)$
+The last row is the distribution of the energy in a bath written with the free energy. Its exponent is $N$ times a function that vanishes at the equilibrium energy and is positive everywhere else: a rate function. Thermodynamics is the statement that only its minimum matters.
+:::
 
-- Plot the average energy as a function of temperature, $U(T)$
+### Averages and fluctuations from $\ln Z$
 
-- Plot the entropy as a function of temperature, $S(T)$.
+The trick of Lecture 1.2 applies: when probabilities are the terms of a sum, derivatives of the sum with respect to a parameter give the averages. Differentiating $Z = \sum_i e^{-\beta E_i}$ with respect to $\beta$ brings down a factor $-E_i$ in every term:
 
-### Problem 5
+$$
+-\frac{\partial\ln Z}{\partial\beta} = \frac{1}{Z}\sum_i E_i\,e^{-\beta E_i} = \langle E\rangle
+$$
 
-Consider $N$ lattice sites which have quantum spins $s=1$ (not to be confused with entropy) with a magnetic moment $\mu$. The spins are subject to a uniform magnetic field in the z direction, $B=B_z$, making the energy of each spin $-\mu B m$, where $m$ is the magnetic quantum number that takes on three possible values $m=0, \pm 1$.
+A second derivative gives $\langle E^2\rangle - \langle E\rangle^2$, the variance. It is also $-\partial\langle E\rangle/\partial\beta$, and since $d\beta = -dT/k_BT^2$ this is $k_BT^2$ times the heat capacity $C_V = \partial\langle E\rangle/\partial T$.
 
-- Compute the entropy $S$ and the magnetization of the system $M$
+:::{important} **Mean energy and its fluctuations**
 
-- Plot the entropy as a function of temperature and study the limit of low temperatures, $S(T\rightarrow 0)$
+$$
+\langle E\rangle = -\frac{\partial\ln Z}{\partial\beta}, \qquad \sigma_E^2 = \langle E^2\rangle - \langle E\rangle^2 = \frac{\partial^2\ln Z}{\partial\beta^2} = k_BT^2\,C_V
+$$
+
+- $\langle E\rangle$: the mean energy of the system in the bath. It is the energy $E$ of thermodynamics.
+- $\sigma_E^2$: the variance of the energy, the size of its spontaneous fluctuations.
+- $C_V$: the heat capacity at constant volume, the response of the energy to a change of temperature.
+- **A response equals a fluctuation.** How much energy the system absorbs when it is heated is fixed by how much its energy wanders when it is left alone.
+- A variance cannot be negative, so $C_V \ge 0$: the stability condition of Lecture 2.2.
+:::
+
+:::{note} **Example: the two-state system again, in three lines**
+
+Find the fraction excited and the heat capacity of $N$ independent two-state molecules at temperature $T$.
+
+**Solution.** Group the microstates by the number excited, $n$, and use the binomial theorem:
+
+$$
+Z = \sum_{n=0}^{N}\frac{N!}{n!\,(N - n)!}\,e^{-\beta n\varepsilon} = \left(1 + e^{-\beta\varepsilon}\right)^{N}
+$$
+
+$$
+\langle E\rangle = -\frac{\partial\ln Z}{\partial\beta} = \frac{N\varepsilon}{1 + e^{\beta\varepsilon}}, \qquad
+\sigma_E^2 = -\frac{\partial\langle E\rangle}{\partial\beta} = \frac{N\varepsilon^2\,e^{\beta\varepsilon}}{\left(1 + e^{\beta\varepsilon}\right)^2}
+$$
+
+The fraction excited, $\langle E\rangle/N\varepsilon = 1/(1 + e^{\beta\varepsilon})$, is the result of the counting example, with no Stirling approximation and no derivative of a count. The variance is $N\varepsilon^2 f(1 - f)$, the binomial variance of Lecture 1.2, and the heat capacity is $C_V = \sigma_E^2/k_BT^2$. At $k_BT = \varepsilon$: $f = 0.27$ and $C_V = 0.20\,Nk_B$.
+:::
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: nve_fluct
+rng = np.random.default_rng(7)
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+t = np.linspace(0.05, 3, 400); xx = 1 / t
+ax.plot(t, xx**2 * np.exp(xx) / (1 + np.exp(xx))**2, color=CARDINAL)
+ts = np.linspace(0.15, 2.9, 15); M, reps = 1000, 3000        # 3000 samples of 1000 molecules at each temperature
+for tt in ts:
+    E = rng.binomial(M, 1 / (1 + np.exp(1 / tt)), reps)      # energy of each sample, in units of epsilon
+    ax.plot(tt, E.var() / tt**2 / M, "o", color=TEAL, ms=6)
+ax.text(1.25, 0.37, r"$C_V = d\langle E\rangle/dT$", color=CARDINAL, fontsize=13.5)
+ax.text(1.25, 0.31, r"$\sigma_E^2/k_BT^2$, sampled", color=TEAL, fontsize=13.5)
+ax.set_xlabel(r"temperature, $k_BT/\varepsilon$"); ax.set_ylabel(r"heat capacity per molecule ($k_B$)"); ax.set_xlim(0, 3); ax.set_ylim(0, 0.48)
+
+Ns = np.logspace(0, 24, 100)
+bx.loglog(Ns, np.sqrt(2 / (3 * Ns)), color=CARDINAL)
+for N_, lab, ha, dx in [(10, "10 atoms: 26%", "left", 6), (1e4, "$10^4$ atoms: 0.8%", "left", 6), (6e23, "1 mol: $10^{-12}$", "right", 0.02)]:
+    bx.plot(N_, np.sqrt(2 / (3 * N_)), "o", color=TEAL, ms=8)
+    bx.text(N_ * dx, np.sqrt(2 / (3 * N_)) * (2.2 if dx > 1 else 0.8), lab, fontsize=12.5, ha=ha)
+bx.text(1e13, 3e-4, r"$\sqrt{2/3N}$", color=CARDINAL, fontsize=14)
+bx.set_xlabel("number of atoms, $N$"); bx.set_ylabel(r"relative fluctuation, $\sigma_E/\langle E\rangle$")
+bx.set_xlim(1, 1e25); bx.set_ylim(1e-13, 30)
+plt.show()
+```
+
+Fig. Left: the heat capacity of the two-state molecule from the derivative of the mean energy (red) and from the variance of the energy in sampled systems of 1000 molecules (points). Right: the relative fluctuation of the energy of an ideal gas of $N$ atoms, with three sizes marked.
+
+- **The fluctuations give the heat capacity** without any change of temperature. Simulations measure heat capacities this way.
+- **The heat capacity has a peak near $k_BT = 0.4\,\varepsilon$** and vanishes at both ends: at low temperature nothing can be excited, at high temperature the populations have stopped changing.
+- **Relative fluctuations fall as $1/\sqrt{N}$.** For ten atoms the energy wanders by a quarter of its mean. For a mole the wandering is in the twelfth decimal.
+
+The right panel settles a question left open so far: which ensemble describes a real sample? An isolated system has a fixed energy and a system in a bath does not, but for a large system the difference is one part in $10^{12}$. The microcanonical and the canonical ensemble give the same thermodynamics, and the choice between them is one of convenience. The canonical one is almost always more convenient. For a single molecule, or a simulation of a few thousand atoms, the fluctuations are the physics, and the canonical ensemble is the one that describes them.
+
+:::{tip} **Going further: why the energy of a large system is Gaussian**
+:class: dropdown
+
+The distribution of the energy is $p(E) \propto \Omega(E)\,e^{-\beta E} = e^{[S(E) - E/T]/k_B}$. Expand the exponent around the energy $E^*$ where it is largest. The first derivative vanishes there, which is the condition $\partial S/\partial E = 1/T$. The second derivative of the entropy is
+
+$$
+\frac{\partial^2 S}{\partial E^2} = \frac{\partial}{\partial E}\left(\frac{1}{T}\right) = -\frac{1}{T^2}\frac{\partial T}{\partial E} = -\frac{1}{T^2C_V}
+$$
+
+It is negative because the entropy is concave (Lecture 2.2). To second order,
+
+$$
+p(E) \;\propto\; \exp\!\left[-\frac{(E - E^*)^2}{2k_BT^2C_V}\right]
+$$
+
+a Gaussian with the variance $k_BT^2C_V$ of the box, now obtained from the curvature of the entropy and not from $\ln Z$. Both $E^*$ and $C_V$ are proportional to $N$, so the relative width is of order $1/\sqrt{N}$.
+
+This is the central limit theorem at work. The energy of a large system is a sum over many nearly independent parts, and the Gaussian is what a sum of many independent terms always gives (Lecture 1.3). The cumulants of that lecture are here too: $\ln Z(\beta)$ is the logarithm of a sum of exponentials of the energy, and its successive derivatives with respect to $-\beta$ are the mean, the variance and the higher cumulants of the energy, each proportional to $N$.
+:::
+
+### Summary
+
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
+
+* - idea
+  - key equation
+  - what it says
+* - microcanonical ensemble
+  - $p_i = \dfrac{1}{\Omega}, \quad S = k_B\ln\Omega$
+  - isolated system: equal probabilities, entropy is a count
+* - temperature
+  - $\beta = \dfrac{1}{k_BT} = \dfrac{\partial\ln\Omega}{\partial E}$
+  - the rate at which microstates are gained with energy
+* - Boltzmann distribution
+  - $p_i = \dfrac{e^{-\beta E_i}}{Z}, \quad Z = \sum_i e^{-\beta E_i}$
+  - system in a bath: the bath enters only through $T$
+* - distribution of the energy
+  - $p(E) = \dfrac{\Omega(E)\,e^{-\beta E}}{Z}$
+  - a rising count against a falling weight
+* - free energy
+  - $F = -k_BT\ln Z$
+  - thermodynamics from the partition function
+* - fluctuations
+  - $\langle E\rangle = -\dfrac{\partial\ln Z}{\partial\beta}, \quad \sigma_E^2 = k_BT^2C_V$
+  - a response equals a fluctuation; relative size $1/\sqrt{N}$
+:::
+
+Lecture 3.2 puts the partition function to work: independent molecules, energy levels, and the free energy of a state that is many microstates.
+
+### Problems
+
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: The Einstein solid by counting
+
+A solid is modeled as $N$ oscillators that share $q$ quanta of energy $\varepsilon$, so $E = q\varepsilon$. The number of ways to distribute the quanta is $\Omega = (q + N - 1)!/[q!\,(N - 1)!]$. (a) Use Stirling's approximation for large $N$ and $q$ to find $\ln\Omega$. (b) Find the temperature from its slope. (c) Solve for the mean number of quanta per oscillator, $q/N$, as a function of $T$. (d) Find the limits $k_BT \ll \varepsilon$ and $k_BT \gg \varepsilon$.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Dropping the 1 next to $N$: $\ln\Omega \approx (q + N)\ln(q + N) - q\ln q - N\ln N$.
+
+(b) $\beta = \dfrac{\partial\ln\Omega}{\partial E} = \dfrac{1}{\varepsilon}\dfrac{\partial\ln\Omega}{\partial q} = \dfrac{1}{\varepsilon}\ln\dfrac{q + N}{q}$. The widget of this lecture displays this temperature for each solid.
+
+(c) $e^{\beta\varepsilon} = 1 + N/q$, so
+
+$$
+\frac{q}{N} = \frac{1}{e^{\varepsilon/k_BT} - 1}
+$$
+
+This is Planck's formula for the mean number of quanta in an oscillator.
+
+(d) For $k_BT \ll \varepsilon$: $q/N \approx e^{-\varepsilon/k_BT}$, the oscillators are frozen in their ground state. For $k_BT \gg \varepsilon$: $e^{\varepsilon/k_BT} - 1 \approx \varepsilon/k_BT$, so $q/N \approx k_BT/\varepsilon$ and the energy per oscillator is $k_BT$, independent of $\varepsilon$. Lecture 3.2 finds both limits again from the partition function.
+:::
+
+#### Problem 2: Why NMR is insensitive
+
+A proton in the 14.1 T magnet of a 600 MHz NMR spectrometer has two states, separated by $\Delta E = h\nu$ with $\nu = 600$ MHz. (a) Find $\Delta E/k_BT$ at 298 K. (b) Find the difference between the populations of the lower and the upper state. (c) The NMR signal is proportional to this difference. By what factor does it grow at 4 K? At 1.2 GHz and 298 K?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $\Delta E = 6.626\times 10^{-34}\times 6.00\times 10^{8} = 3.98\times 10^{-25}$ J and $k_BT = 4.12\times 10^{-21}$ J, so $\Delta E/k_BT = 9.7\times 10^{-5}$.
+
+(b) With $x = \Delta E/k_BT$ the populations are $1/(1 + e^{-x})$ and $e^{-x}/(1 + e^{-x})$. Their difference is $\tanh(x/2) \approx x/2 = 4.8\times 10^{-5}$. Of a million protons, only 48 more are in the lower state than in the upper one, and only these contribute to the signal.
+
+(c) The difference is proportional to $\nu/T$ as long as $x \ll 1$. Cooling to 4 K gains a factor $298/4 = 75$. Doubling the frequency gains a factor of 2 in the population difference. This is why NMR needs concentrated samples and strong magnets, and why methods that create larger population differences than the Boltzmann distribution allows are worth their complexity.
+:::
+
+#### Problem 3: From $Z$ to the entropy
+
+A molecule has two states, of energies 0 and $\varepsilon$, and is in a bath with $k_BT = \varepsilon$. (a) Find $Z$ and the two populations. (b) Find $\langle E\rangle$ and $F$ in units of $\varepsilon$. (c) Find the entropy from $S = (\langle E\rangle - F)/T$ and check it against $S = -k_B\sum_i p_i\ln p_i$. (d) What is the entropy as $T \to \infty$ and as $T \to 0$?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $Z = 1 + e^{-1} = 1.368$. The populations are $1/1.368 = 0.731$ and $0.368/1.368 = 0.269$.
+
+(b) $\langle E\rangle = 0.269\,\varepsilon$ and $F = -k_BT\ln Z = -0.313\,\varepsilon$. The free energy is below the energy of the ground state: the system gains more from the entropy of having two states than it pays in energy.
+
+(c) $S/k_B = (0.269 + 0.313)\,\varepsilon/k_BT = 0.582$. From the populations: $-0.731\ln 0.731 - 0.269\ln 0.269 = 0.229 + 0.353 = 0.582$.
+
+(d) As $T \to \infty$ both populations approach $1/2$ and $S \to k_B\ln 2$, the entropy of two equally likely states. As $T \to 0$ only the ground state is populated and $S \to 0$.
+:::
+
+#### Problem 4: The energy fluctuations of a protein
+
+A small protein in water has a heat capacity of about 15 kJ/(mol K). (a) Find the root mean square fluctuation of its energy at 298 K, in kJ/mol. (b) The folded state of such a protein is typically more stable than the unfolded one by about 40 kJ/mol. Compare. (c) Find the relative fluctuation of the energy of one mole of argon gas, for which $E = \tfrac{3}{2}Nk_BT$.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Per mole of molecules, $\sigma_E = \sqrt{RT^2C_V} = \sqrt{8.314\times 298^2\times 1.5\times 10^{4}} = 1.05\times 10^{5}$ J/mol, or 105 kJ/mol. This is the fluctuation of the energy of a single molecule, expressed per mole.
+
+(b) The energy of one protein molecule wanders by more than twice its stability. This does not unfold it: stability is a free energy difference, and most of the fluctuating energy is exchanged with soft motions of the chain and of the nearby water. But a single protein is far from the thermodynamic limit, and its energy is not a sharp quantity.
+
+(c) $C_V = \tfrac{3}{2}Nk_B$, so $\sigma_E^2 = \tfrac{3}{2}N(k_BT)^2$ and $\sigma_E/\langle E\rangle = \sqrt{2/3N} = 1.1\times 10^{-12}$ for $N = 6.0\times 10^{23}$.
+:::
+
+#### Problem 5: Energy against entropy in folding
+
+A toy protein has one folded state of energy 0 and $g$ unfolded states, all of energy $\varepsilon = 200$ kJ/mol. (a) Write the probability of being unfolded. (b) Find the temperature $T_m$ at which half of the molecules are unfolded, in terms of $\varepsilon$ and $g$. (c) What must $g$ be for $T_m = 330$ K? Express it per residue for a chain of 100 residues. (d) Find the free energy of unfolding at 310 K and at 350 K.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $Z = 1 + g\,e^{-\beta\varepsilon}$ and $p_U = g\,e^{-\beta\varepsilon}/(1 + g\,e^{-\beta\varepsilon})$.
+
+(b) Half are unfolded when $g\,e^{-\varepsilon/k_BT_m} = 1$, so $T_m = \varepsilon/(k_B\ln g)$: the energy divided by the entropy of unfolding.
+
+(c) $\ln g = \varepsilon/RT_m = 2.00\times 10^{5}/(8.314\times 330) = 72.9$, so $g = 5\times 10^{31}$. Per residue this is $e^{0.729} = 2.1$ conformations: a doubling of the number of states of each residue is enough to balance 200 kJ/mol.
+
+(d) The unfolded macrostate has the free energy $F_U = \varepsilon - k_BT\ln g$ and the folded one $F_F = 0$, so $\Delta F = \varepsilon - RT\ln g = 200 - 0.606\,T$ kJ/mol with $T$ in kelvin. At 310 K, $\Delta F = +12.1$ kJ/mol and $p_U = 0.009$. At 350 K, $\Delta F = -12.1$ kJ/mol and $p_U = 0.985$. A change of 40 K takes the protein from 99% folded to 98% unfolded, because the two large terms nearly cancel.
+:::
+
+#### Problem 6: An ideal gas by counting
+
+For $N$ atoms of an ideal gas in a volume $V$ the number of microstates grows as $\Omega \propto V^N E^{3N/2}$. (a) Explain the factor $V^N$ with the counting of Lecture 1.1. (b) Use the slope of $\ln\Omega$ with respect to $E$ to find the energy as a function of temperature. (c) In Lecture 2.1 the pressure is $p/T = (\partial S/\partial V)_{E,N}$. Find the equation of state. (d) Two such gases with $N_1$ and $N_2$ atoms share a total energy. Find the most probable split and the width of the distribution around it. How does the relative width depend on the size?
+
+#### Problem 7: A molecule with three levels
+
+A molecule has three states with energies 0, $\varepsilon$ and $3\varepsilon$. (a) Write $Z$ for one molecule and for $N$ independent molecules. (b) Find the mean energy and the variance of the energy. (c) Plot the populations of the three states, the mean energy, and the heat capacity against $k_BT/\varepsilon$. (d) Find the entropy in the limits of low and of high temperature, and explain both values by counting.
+
+#### Problem 8: Project: a small solid becomes Boltzmann
+
+Simulate two Einstein solids that exchange quanta, as in the widget: a small one with $N_A = 3$ oscillators and a large one with $N_B = 300$, sharing $q = 300$ quanta. At each step move one quantum from a randomly chosen oscillator that has one to another randomly chosen oscillator. (a) Record the number of quanta $q_A$ in the small solid over $10^6$ steps and plot its histogram. (b) The number of microstates of the small solid with $q_A$ quanta is $\Omega_A(q_A) = (q_A + 2)(q_A + 1)/2$. Divide the histogram by it and plot the logarithm of the result against $q_A$. What is the shape, and what does its slope measure? (c) Compare the slope with the temperature of the large solid from Problem 1. (d) Repeat with $N_B = 30$ and $q = 30$. Where does the Boltzmann distribution fail, and which step of its derivation is no longer valid?
