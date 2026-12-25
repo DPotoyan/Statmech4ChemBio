@@ -16,7 +16,7 @@ src = Path("scripts/course_style.py").read_text(encoding="utf-8")
 block = re.search(r"# ---8<--- synced block starts\n(.*?)# ---8<--- synced block ends", src, re.S).group(1)
 
 pages = [Path(p) for p in sys.argv[1:]] or sorted(Path(".").glob("[0-9]_*/*.md"))
-pat = re.compile(r"(```\{code-cell\} python\n(?::[\w-]+:.*\n)*# synced: style\n)(.*?)(```)", re.S)
+pat = re.compile(r"(```\{code-cell\} python\n(?::[\w-]+:[^\n]*\n)*# synced: style\n)(.*?)(```)", re.S)
 for page in pages:
     text = page.read_text(encoding="utf-8")
     new, n = pat.subn(lambda m: m.group(1) + block + m.group(3), text)
