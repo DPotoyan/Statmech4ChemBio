@@ -1,5 +1,5 @@
 ---
-title: "Ensembles in Phase Space"
+title: "Using the Partition Function"
 subtitle: "Chem 5630 · Lecture 3.2"
 author: "Davit Potoyan"
 format:
@@ -21,184 +21,72 @@ resources:
   - ../../3_ensembles/figs
 ---
 
-## Where are the microstates of a classical system?
+## A law that fails for diamond
 
-:::: {.columns}
-::: {.column width="38%"}
-![](../../3_ensembles/figs/1d-pspace.png){width="100%"}
-:::
-::: {.column width="62%"}
+![](../../3_ensembles/figs/nvt_dulong_petit.png){.nostretch width="62%" fig-align="center"}
 
-- **Quantum** or lattice systems: discrete states, so we count them
-- **Classical**: a state is a point $(x, p)$, and there are infinitely many
-- Uncertainty principle: $\Delta x\,\Delta p \sim h$
-- **One state per cell of size $h$**, for each degree of freedom
-:::
-::::
+- **Dulong and Petit, 1819:** every solid element has a molar heat capacity of $3R = 24.9$ J/(mol K)
+- Classical mechanics agrees: $k_BT$ in each of $3N$ vibrations. **Why does diamond hold a quarter?**
 
-## One state per cell of area h
+## Predict: heating two levels
 
-:::: {.columns}
-::: {.column width="40%"}
-![](../../3_ensembles/figs/nvt_phase_space.png){width="100%"}
-:::
-::: {.column width="60%"}
+A crystal holds $N$ molecules with two states each, a ground state and an excited state. As the temperature rises without limit, the fraction of molecules in the excited state approaches
 
-Harmonic oscillator at energy $E$: an ellipse in the $(x, p)$ plane
+- **A.** 100%
+- **B.** 50%
+- **C.** $1/e = 37\%$
+- **D.** It depends on the gap
 
-$$\text{area} = \oint p\,dx = \frac{2\pi E}{\omega} = \left(n + \tfrac{1}{2}\right)h$$
-
-- Successive levels enclose areas that differ by exactly $h$
-- $f$ degrees of freedom: cells of volume $h^f$
-:::
-::::
-
-## Counting in phase space
-
-Number of states = phase-space volume / volume of one cell
-
-::: {.keyeq}
-$$\Omega(E) = \frac{1}{N!\,h^{3N}}\int dp^N dx^N\;\delta\big(H(p^N, x^N) - E\big)$$
+::: {.fragment}
+**B.** The Boltzmann factor $e^{-\varepsilon/k_BT}$ approaches 1, never more. Two states become equally likely, whatever the gap
 :::
 
-- $h^{3N}$: one factor of $h$ for each of the $3N$ degrees of freedom
-- $N!$: identical particles, put in by hand because classical mechanics does not know about it
-- The delta function keeps only the points with energy $E$
-
-## The classical partition function
-
-Quantum: a sum over states. Classical: the same sum, written as an integral
-
-$$Z = \sum_i e^{-\beta E_i} \qquad\qquad \sum_i \;\longrightarrow\; \int\frac{dx\,dp}{h}$$
-
-::: {.keyeq}
-$$Z(\beta) = \frac{1}{N!\,h^{3N}}\int e^{-\beta H(x^N, p^N)}\,dx^N dp^N$$
-:::
-
-## Independent particles: Z factorizes
+## Independent parts: $Z$ factorizes
 
 Energies add, so Boltzmann factors multiply
 
-$$E = \epsilon_1 + \epsilon_2 + \dots + \epsilon_N \qquad\Longrightarrow\qquad e^{-\beta(\epsilon_1 + \epsilon_2)} = e^{-\beta\epsilon_1}\,e^{-\beta\epsilon_2}$$
-
 ::: {.keyeq}
-$$Z = z^N \quad\text{distinguishable} \qquad\qquad Z = \frac{z^N}{N!} \quad\text{indistinguishable}$$
+$$Z = z^N, \qquad z = \sum_j e^{-\beta\varepsilon_j} \qquad\Longrightarrow\qquad F = -Nk_BT\ln z$$
 :::
 
-- An $N$-body problem reduced to a **one-body** sum: $z = \sum_i e^{-\beta\epsilon_i}$
+- $z$: the partition function of **one** unit, a sum over its own states
+- $N$ identical, independent units, each at its own place: spins, atoms in a crystal, binding sites
+- Gas molecules swap places, and the count needs a correction: Lecture 3.3
 
-## The recipe
+## The two-level system
 
-1. **Single-particle** partition function: $z = e^{-\beta\epsilon_1} + e^{-\beta\epsilon_2} + \dots$
-2. **Full** partition function: $Z = z^N$, or $z^N/N!$ if indistinguishable
-3. **Free energy**: $F = -k_BT\log Z$
-4. **Derivatives** of $F$: $\mu(T)$, $U(T)$, $S(T)$, $p$
-
-- Every example today is this recipe with a different $z$
-
-## Momenta never see the potential
-
-$$H = U(r^N) + \sum_{i=1}^{N}\frac{p_i^2}{2m} \qquad\Longrightarrow\qquad P(r^N, p^N) \propto e^{-\beta U(r^N)}\cdot e^{-\beta\sum_i p_i^2/2m}$$
-
-- **Positions**: $\int dr^N e^{-\beta U}$ is hard, and is what simulations are for
-- **Momenta**: $3N$ identical Gaussian integrals, $\left(2\pi m k_BT\right)^{3N/2}$
-- So the velocity distribution is the same in a gas, a liquid and a protein
-
-## Predict: three speeds
-
-N$_2$ at 300 K. Three numbers summarize the distribution of molecular speeds:
-
-- the **most probable** speed $v_{mp}$
-- the **mean** speed $\langle v\rangle$
-- the **root-mean-square** speed $v_{rms} = \sqrt{\langle v^2\rangle}$
-
-Put them in order, and guess the size: tens, hundreds or thousands of m/s?
-
-## Maxwell-Boltzmann distribution
-
-**1. Boltzmann factor** of the kinetic energy, one Gaussian per component
-
-$$f(v_x) = \sqrt{\frac{m}{2\pi k_BT}}\;e^{-mv_x^2/2k_BT}$$
-
-**2. Speed**: all directions with the same $|v|$, a shell of area $4\pi v^2$
+Ground state at 0, excited state at $\varepsilon$. Characteristic temperature $\theta = \varepsilon/k_B$
 
 ::: {.keyeq}
-$$f(v) = 4\pi v^2\left(\frac{m}{2\pi k_BT}\right)^{3/2} e^{-mv^2/2k_BT}$$
+$$z = 1 + e^{-\theta/T}, \qquad p_1 = \frac{1}{e^{\theta/T} + 1}, \qquad c = k_B\left(\frac{\theta}{T}\right)^{2}\frac{e^{\theta/T}}{\left(e^{\theta/T} + 1\right)^{2}}$$
 :::
 
-## The three speeds of nitrogen
+- $p_1$: the population of the upper state. $c$: the heat capacity of one unit
+- $c$ is the variance of the energy over $k_BT^2$, as in Lecture 3.1
+- Gaps in wavenumbers: 1 cm$^{-1}$ is 1.439 K, or 11.96 J/mol
 
-![](../../3_ensembles/figs/nvt_maxwell_boltzmann.png){.nostretch width="58%" fig-align="center"}
+## Frozen, active, saturated
 
-- $v_{mp} < \langle v\rangle < v_{rms}$, in the ratio $\sqrt{2} : \sqrt{8/\pi} : \sqrt{3}$
-- The long tail pulls the averages above the peak
+![](../../3_ensembles/figs/nvt_two_level.png){.nostretch width="74%" fig-align="center"}
 
-## Ideal gas: one atom
+- **Below $\theta/5$:** frozen in the ground state. **Near $0.42\,\theta$:** a heat capacity peak of $0.44\,k_B$, the Schottky anomaly
+- **Far above $\theta$:** half and half, entropy $k_B\ln 2$, and no more energy to absorb
 
-No interactions, $U = 0$. One atom in a box of volume $V = L^3$:
-
-$$z = \left[\frac{1}{h}\int_0^L dx\int_{-\infty}^{\infty} dp\;e^{-p^2/2mk_BT}\right]^3$$
-
-::: {.keyeq}
-$$z = \frac{V}{\lambda_T^3} = V\,n_Q \qquad\qquad \lambda_T = \frac{h}{\sqrt{2\pi m k_BT}}$$
-:::
-
-- $\lambda_T$: the thermal de Broglie wavelength. $\ n_Q = 1/\lambda_T^3$: the quantum concentration
-
-## Example: is nitrogen classical?
+## Example: the two levels of NO
 
 ::: {.worked}
-The classical treatment needs $n\lambda_T^3 \ll 1$. Check it for N$_2$ ($m = 4.65\times10^{-26}$ kg) at 300 K and 1 atm.
+The electronic ground state of NO is split into two levels 121 cm$^{-1}$ apart, with equal degeneracies. What fraction of the molecules is in the upper level at 298 K, and where does the gap show in the heat capacity?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\lambda_T = \frac{h}{\sqrt{2\pi m k_BT}} = 0.019\ \text{nm} \qquad\qquad n = \frac{p}{k_BT} = 2.4\times10^{25}\ \text{m}^{-3}$$
-
-$$n\lambda_T^3 \approx 1.7\times10^{-7}$$
+$$\theta = 121\times 1.439 = 174\ \text{K}, \qquad p_1 = \frac{1}{e^{174/298} + 1} = 0.36$$
 :::
 
-- Molecules are 3.4 nm apart, almost 200 wavelengths: no overlap, no quantum statistics
+- The heat capacity peaks at $0.42\,\theta = 73$ K. At 298 K the levels still add $0.08\,R$, and it is measured
 
 ::::
-
-## Ideal gas thermodynamics
-
-$Z = (Vn_Q)^N/N!$, with $n = N/V$ and Stirling's approximation:
-
-::: {.keyeq}
-$$F = -Nk_BT\left[\log\frac{n_Q}{n} + 1\right]$$
-:::
-
-$$\mu = k_BT\log\frac{n}{n_Q} \qquad\qquad U = \tfrac{3}{2}Nk_BT \qquad\qquad p = \frac{Nk_BT}{V}$$
-
-- The ideal gas law and the Sackur–Tetrode entropy, both from one integral
-
-## Equipartition
-
-**1. One quadratic term**: $E(x) = \tfrac{1}{2}ax^2$, so $Z = \int e^{-\beta ax^2/2}dx = \sqrt{2\pi/\beta a}$
-
-**2. Average energy**: $\langle E\rangle = -\partial\log Z/\partial\beta = \tfrac{1}{2}k_BT$, whatever $a$ is
-
-::: {.keyeq}
-$$\langle E\rangle = \frac{f}{2}\,k_BT \qquad f\ \text{quadratic degrees of freedom}$$
-:::
-
-- Monatomic gas: $\tfrac{3}{2}k_BT$. Diatomic at high $T$: $\left(\tfrac{5}{2} + n_{vib}\right)k_BT$
-- Only for modes with $k_BT \gg$ level spacing
-
-## A molecule: add energies, multiply partition functions
-
-::: {.keyeq}
-$$Z = Z_{\text{transl}}\cdot Z_{\text{vib}}\cdot Z_{\text{rot}}\cdot Z_{\text{elec}}$$
-:::
-
-| motion | levels | $z$ |
-|:--|:--|:--|
-| translation | $\dfrac{\hbar^2\pi^2}{2mL^2}\,(n_x^2 + n_y^2 + n_z^2)$ | $V n_Q$ |
-| vibration | $\hbar\omega\,(n + \tfrac{1}{2})$ | $\dfrac{e^{-\beta\hbar\omega/2}}{1 - e^{-\beta\hbar\omega}}$ |
-| rotation | $\dfrac{\hbar^2}{2I}\,J(J+1)$, degeneracy $2J+1$ | $\dfrac{T}{\theta_{\text{rot}}}$ at high $T$ |
 
 ## Live: populations of the levels
 
@@ -206,26 +94,108 @@ $$Z = Z_{\text{transl}}\cdot Z_{\text{vib}}\cdot Z_{\text{rot}}\cdot Z_{\text{el
 <div id="bl-live" style="width: 1100px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/boltzmann_levels.mjs";
-  const opts = { fontSize: "19px", system: "ho", T: 1, note: false };
+  const opts = { fontSize: "19px", system: "two", T: 1, note: false };
   widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bl-live") });
 </script>
 ```
 
+## The harmonic oscillator
+
+Levels $\varepsilon_n = \hbar\omega\,(n + \tfrac{1}{2})$: the sum is a geometric series. $\theta = \hbar\omega/k_B$
+
+::: {.keyeq}
+$$z = \frac{e^{-\theta/2T}}{1 - e^{-\theta/T}}, \qquad \langle\varepsilon\rangle = \frac{\hbar\omega}{2} + \frac{\hbar\omega}{e^{\theta/T} - 1}$$
+:::
+
+- $\hbar\omega/2$: the zero-point energy. $1/(e^{\theta/T} - 1)$: the mean number of quanta, Planck's formula
+- $T \ll \theta$: frozen in the ground state, $c \to 0$
+- $T \gg \theta$: $\langle\varepsilon\rangle \to k_BT$ and $c \to k_B$, with no trace of $\hbar$
+
 ## An oscillator freezes out
 
-![](../../3_ensembles/figs/nvt_cv_oscillator.png){.nostretch width="44%" fig-align="center"}
+![](../../3_ensembles/figs/nvt_oscillator.png){.nostretch width="74%" fig-align="center"}
 
-- $k_BT \ll \hbar\omega$: stuck in the ground state, $C_V \to 0$
-- $k_BT \gg \hbar\omega$: equipartition, $C_V \to k_B$
-- **Einstein's solid**: $3N$ such oscillators, all with one frequency
+- Warm: every kelvin adds $k_B$ of energy. Cold: the first level is out of reach
+- At 298 K the stiff bond of N$_2$ is frozen. So $C_V = \tfrac{5}{2}R$ for air, with nothing from vibration
 
-## Einstein vs Debye
+## Example: which molecules vibrate?
 
-![](../../3_ensembles/figs/nvt_einstein_debye.png){.nostretch width="78%" fig-align="center"}
+::: {.worked}
+The vibrations of I$_2$ and N$_2$ have $\theta = 308$ K and 3374 K. What fraction of each is vibrationally excited at 298 K?
+:::
 
-- Both reach the Dulong–Petit value $3k_B$ per atom
-- **Debye**: a spectrum of phonons up to $\omega_D$. Soft modes survive, so $C_V \propto T^3$ at low $T$
+:::: {.fragment}
 
-# Takeaway {.center}
+::: {.soln}
+$$1 - p_0 = e^{-\theta/T}: \qquad \text{I}_2\ \ e^{-1.03} = 0.36, \qquad \text{N}_2\ \ e^{-11.3} = 1.2\times 10^{-5}$$
+:::
 
-> A classical microstate is a cell of phase space of size $h$ per degree of freedom, and identical particles divide the count by $N!$. For independent particles $Z = z^N/N!$, so one single-particle integral gives $F$, $\mu$, $S$ and the ideal gas law. Momenta are Gaussian whatever the interactions, which is the Maxwell-Boltzmann distribution. Each quadratic term in the energy carries $\tfrac{1}{2}k_BT$, but only while $k_BT$ exceeds the level spacing: below it the mode freezes out, as the heat capacities of oscillators and solids show.
+- One iodine molecule in three. One nitrogen molecule in eighty thousand
+
+::::
+
+## The Einstein solid
+
+$N$ atoms, three directions each, one frequency: $3N$ independent oscillators, $Z = z^{3N}$
+
+::: {.keyeq}
+$$C_V = 3Nk_B\left(\frac{\theta_E}{T}\right)^{2}\frac{e^{\theta_E/T}}{\left(e^{\theta_E/T} - 1\right)^{2}}$$
+:::
+
+- $\theta_E = \hbar\omega/k_B$: the Einstein temperature, the one parameter of the solid
+- $T \gg \theta_E$: $C_V \to 3R$ per mole, Dulong and Petit. $T \ll \theta_E$: $C_V \to 0$
+- Stiff bonds, light atoms: high $\theta_E$. Diamond 1320 K, copper 240 K, lead 70 K
+
+## One curve for all solids
+
+![](../../3_ensembles/figs/nvt_einstein.png){.nostretch width="74%" fig-align="center"}
+
+- Solids differ only in where room temperature falls on the curve. **Diamond is still cold at 298 K**
+- Too simple at very low $T$, where real solids go as $T^3$: the Debye model, Lecture 3.6
+
+## The free energy of a state
+
+A conformer, a folded protein, a phase: each is many microstates. Sum their Boltzmann factors
+
+::: {.keyeq}
+$$Z_A = \sum_{i\,\in A} e^{-\beta E_i}, \qquad F_A = -k_BT\ln Z_A, \qquad \frac{p_B}{p_A} = e^{-\beta\,(F_B - F_A)}$$
+:::
+
+- **Microstates are weighted by energy, states by free energy**, $F_A = E_A - TS_A$
+- This is $K = e^{-\Delta G^\circ/RT}$ of Lecture 2.3, now with a recipe
+- Along a coordinate $x$: $F(x) = -k_BT\ln p(x)$, the free energy profile
+
+## Deep against broad
+
+![](../../3_ensembles/figs/nvt_free_energy.png){.nostretch width="72%" fig-align="center"}
+
+- Cold: the deep well $A$ wins. Hot: the broad well $B$ wins, by its entropy
+- The populations cross where the **free energies** are equal. The lowest energy is always in $A$
+
+## Example: a broad state against a deep one
+
+::: {.worked}
+Conformer $B$ lies 5.0 kJ/mol above $A$, and its well is four times as wide. Find $p_B/p_A$ at 298 K, and the temperature at which the two are equally populated.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{p_B}{p_A} = 4\,e^{-5.0/2.48} = 0.53, \qquad T_{\rm equal} = \frac{\Delta E}{R\ln 4} = 434\ \text{K}$$
+:::
+
+- $\Delta F = 5.0 - RT\ln 4 = +1.6$ kJ/mol: the entropy recovers two thirds of the energy penalty
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| independent units | $Z = z^N$ | one unit's partition function is enough |
+| two levels | $p_1 = \dfrac{1}{e^{\theta/T} + 1}$ | frozen below $\theta$, half and half above |
+| oscillator | $\langle\varepsilon\rangle = \dfrac{\hbar\omega}{2} + \dfrac{\hbar\omega}{e^{\theta/T} - 1}$ | frozen when cold, $k_BT$ when warm |
+| Einstein solid | $C_V \to 3Nk_B$ for $T \gg \theta_E$ | Dulong and Petit, and its failure |
+| free energy of a state | $\dfrac{p_B}{p_A} = e^{-\beta(F_B - F_A)}$ | states are weighted by free energy |
+
+Next: molecules that move. Gases, phase space and the molecular partition function
