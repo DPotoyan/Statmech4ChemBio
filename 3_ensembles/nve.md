@@ -94,7 +94,7 @@ The answers come from counting once more, this time the microstates of the bath.
 
 Start where Modules 1 and 2 ended. An isolated system has a fixed energy $E$, volume $V$ and number of molecules $N$. Its **microstates** are all the ways the molecules can be arranged, in position and in motion, with that energy. Nothing in the constraints favors one of them, so all are taken to be equally likely. This is the one postulate of equilibrium statistical mechanics, and the collection of these equally likely microstates is called the **microcanonical ensemble**.
 
-Module 1 wrote $W$ for a number of microstates. From here on it is $\Omega$, the usual symbol in statistical mechanics, and it is always a function of the constraints.
+The number of these microstates is the **multiplicity** $\Omega$, counted as in Lectures 1.1 and 1.4. Here it is always a function of the constraints.
 
 :::{important} **Microcanonical ensemble**
 

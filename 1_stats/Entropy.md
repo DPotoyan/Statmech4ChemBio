@@ -34,9 +34,9 @@ except Exception:
 :::{note} **What you need to know**
 
 - The **surprise** of an event of probability $p$ is $-\ln p$. It is the only measure of information that adds up for independent events. In base 2 it counts yes/no questions, in **bits**.
-- The **Shannon entropy** $S = -\sum_i p_i \ln p_i$ is the average surprise of a distribution: the information that is missing before the outcome is known. It is zero for a certain outcome and largest, $\ln W$, for $W$ equally likely ones.
-- For $W$ equally likely microstates the entropy is **Boltzmann's** $S = k_B \ln W$. The constant $k_B$ only converts the units to J/K.
-- The number of microstates of a **macrostate** grows as $W(f) \approx e^{N s(f)}$, where $s(f)$ is the entropy per unit. The most probable macrostate is the one of largest entropy, and the rate function of Lecture 1.3 is the entropy that a macrostate lacks.
+- The **Shannon entropy** $S = -\sum_i p_i \ln p_i$ is the average surprise of a distribution: the information that is missing before the outcome is known. It is zero for a certain outcome and largest, $\ln \Omega$, for $\Omega$ equally likely ones.
+- For $\Omega$ equally likely microstates the entropy is **Boltzmann's** $S = k_B \ln \Omega$. The constant $k_B$ only converts the units to J/K.
+- The number of microstates of a **macrostate** grows as $\Omega(f) \approx e^{N s(f)}$, where $s(f)$ is the entropy per unit. The most probable macrostate is the one of largest entropy, and the rate function of Lecture 1.3 is the entropy that a macrostate lacks.
 - The **maximum entropy principle** picks the least biased distribution that agrees with what is known. A known average always gives an exponential distribution, $p_k = e^{-\lambda x_k}/Z$. With the energy as the known average this is the Boltzmann distribution.
 - The **relative entropy** $D(P\|Q) = \sum_x P \ln (P/Q)$ measures how far a distribution $P$ is from a reference $Q$. It is never negative, it is not symmetric, and measured from the equilibrium distribution it can only decrease with time.
 
@@ -111,7 +111,7 @@ $$
 
 - $p_i$: the probability of outcome $i$. The sum runs over all outcomes, and terms with $p_i = 0$ contribute nothing.
 - $S$ is the **average surprise**: the information gained, on average, when the outcome is learned. Before the outcome is known, it is the information that is **missing**.
-- $S = 0$ when one outcome is certain. $S$ is largest, $\ln W$, when all $W$ outcomes are equally likely.
+- $S = 0$ when one outcome is certain. $S$ is largest, $\ln \Omega$, when all $\Omega$ outcomes are equally likely.
 - For independent variables the entropies add: $S_{xy} = S_x + S_y$.
 :::
 
@@ -159,22 +159,22 @@ A position with no preference has $\log_2 4 = 2$ bits. The difference, $2 - 0.58
 
 ### Equally likely microstates: Boltzmann's entropy
 
-Lecture 1.1 counted the microstates of a system and assigned them equal probabilities. With $p_i = 1/W$ for each of the $W$ microstates, every term of the Shannon entropy is the same:
+Lecture 1.1 counted the microstates of a system and assigned them equal probabilities. With $p_i = 1/\Omega$ for each of the $\Omega$ microstates, every term of the Shannon entropy is the same:
 
 $$
-S = -\sum_{i=1}^{W}\frac{1}{W}\ln\frac{1}{W} = \ln W
+S = -\sum_{i=1}^{\Omega}\frac{1}{\Omega}\ln\frac{1}{\Omega} = \ln \Omega
 $$
 
 :::{important} **Boltzmann's entropy**
 
 $$
-S = k_B \ln W
+S = k_B \ln \Omega
 $$
 
-- $W$: the number of equally likely microstates.
+- $\Omega$: the number of equally likely microstates.
 - $k_B = 1.381\times 10^{-23}$ J/K: Boltzmann's constant. It converts nats into J/K, the units in which entropy was first measured. Per mole, $N_A k_B = R$.
 - $S/(k_B\ln 2)$ is the number of yes/no questions needed to find out which microstate the system is in.
-- Two independent systems have $W = W_1 W_2$ microstates, so their entropies add. This is why entropy, and not $W$, is the extensive quantity.
+- Two independent systems have $\Omega = \Omega_1 \Omega_2$ microstates, so their entropies add. This is why entropy, and not $\Omega$, is the extensive quantity.
 :::
 
 For microstates that are not equally likely the general form is $S = -k_B\sum_i p_i\ln p_i$, the Shannon entropy in thermodynamic units. Module 3 uses it for a system at a fixed temperature.
@@ -183,10 +183,10 @@ For microstates that are not equally likely the general form is $S = -k_B\sum_i 
 
 A gas of $N$ atoms expands freely from a volume $V$ to $2V$. By how much does its entropy rise? Evaluate for one mole.
 
-**Solution.** Each atom has twice as many positions available, and the velocities are unaffected, so the number of microstates is multiplied by $2$ for every atom: $W \to 2^N W$.
+**Solution.** Each atom has twice as many positions available, and the velocities are unaffected, so the number of microstates is multiplied by $2$ for every atom: $\Omega \to 2^N \Omega$.
 
 $$
-\Delta S = k_B\ln\left(2^N W\right) - k_B\ln W = N k_B\ln 2
+\Delta S = k_B\ln\left(2^N \Omega\right) - k_B\ln \Omega = N k_B\ln 2
 $$
 
 For one mole, $\Delta S = R\ln 2 = 5.76$ J/K, the value that Lecture 2.1 obtains from heat and temperature alone. In the language of this lecture, after the expansion one more yes/no question per atom is needed to locate it: left half or right half? The entropy rose by one bit per molecule.
@@ -194,21 +194,21 @@ For one mole, $\Delta S = R\ln 2 = 5.76$ J/K, the value that Lecture 2.1 obtains
 
 ### The entropy of a macrostate
 
-A macrostate is a set of microstates, and the entropy of a macrostate is the logarithm of how many it holds. Take $N$ two-state units, such as atoms in the left or right half of a box, and let the macrostate be the fraction $f$ that is in the first state. Lecture 1.1 counted $W = N!/[n!\,(N - n)!]$ microstates with $n = fN$, and Stirling's approximation gave its logarithm.
+A macrostate is a set of microstates, and the entropy of a macrostate is the logarithm of how many it holds. Take $N$ two-state units, such as atoms in the left or right half of a box, and let the macrostate be the fraction $f$ that is in the first state. Lecture 1.1 counted $\Omega = N!/[n!\,(N - n)!]$ microstates with $n = fN$, and Stirling's approximation gave its logarithm.
 
 :::{important} **Entropy of a macrostate**
 
 $$
-W(f) \approx e^{N s(f)}, \qquad s(f) = -f\ln f - (1 - f)\ln(1 - f)
+\Omega(f) \approx e^{N s(f)}, \qquad s(f) = -f\ln f - (1 - f)\ln(1 - f)
 $$
 
-- $f$: the fraction of the $N$ units in the first state. $W(f)$: the number of microstates with that fraction.
+- $f$: the fraction of the $N$ units in the first state. $\Omega(f)$: the number of microstates with that fraction.
 - $s(f)$: the entropy per unit, in units of $k_B$. It is the Shannon entropy of one unit that is in the first state with probability $f$.
-- $S(f) = k_B\ln W(f) = N k_B\,s(f)$: the entropy of the macrostate, proportional to $N$.
-- The number of microstates is exponential in $N$, so a small difference in $s$ is an enormous ratio of $W$.
+- $S(f) = k_B\ln \Omega(f) = N k_B\,s(f)$: the entropy of the macrostate, proportional to $N$.
+- The number of microstates is exponential in $N$, so a small difference in $s$ is an enormous ratio of $\Omega$.
 :::
 
-When the microstates are equally likely, the probability of a macrostate is its share of them: $P(f) = W(f)/2^N$. This is the large deviation form of Lecture 1.3, and it identifies the rate function:
+When the microstates are equally likely, the probability of a macrostate is its share of them: $P(f) = \Omega(f)/2^N$. This is the large deviation form of Lecture 1.3, and it identifies the rate function:
 
 $$
 P(f) \approx e^{-N\left[\ln 2 - s(f)\right]} \qquad\Longrightarrow\qquad I(f) = \ln 2 - s(f)
@@ -249,11 +249,11 @@ ax = axes[2]
 ax.plot(np.arange(n_steps) * dt, lnW, color=TEAL, lw=1.3)
 ax.axhline(N * np.log(2), color=CARDINAL, ls="--", lw=2)
 ax.text(29.5, N * np.log(2) - 12, r"$N\ln 2$", color=CARDINAL, fontsize=14, ha="right", va="top")
-ax.set_xlabel("time"); ax.set_ylabel(r"entropy, $\ln W(n_L)$"); ax.set_xlim(0, 30); ax.set_ylim(0, 300)
+ax.set_xlabel("time"); ax.set_ylabel(r"entropy, $\ln \Omega(n_L)$"); ax.set_xlim(0, 30); ax.set_ylim(0, 300)
 plt.show()
 ```
 
-Fig. A gas of 400 atoms that do not interact, released in the left fifth of a box. Left and middle: the atoms at the start and later. Right: the entropy $\ln W(n_L)$ of the macrostate "$n_L$ atoms in the left half" against time, with its largest possible value (red, dashed).
+Fig. A gas of 400 atoms that do not interact, released in the left fifth of a box. Left and middle: the atoms at the start and later. Right: the entropy $\ln \Omega(n_L)$ of the macrostate "$n_L$ atoms in the left half" against time, with its largest possible value (red, dashed).
 
 - **The entropy rises from zero and stays at the top.** Nothing pushes the atoms apart. There are simply far more microstates with an even split.
 - **The fluctuations that remain are small.** Once the gas has spread, the entropy stays within a few percent of its largest value: the gas visits only macrostates near the even split.
@@ -344,7 +344,7 @@ The distributions of Lecture 1.2 are all of this kind. Each is the least biased 
 
 | what is known | maximum entropy distribution |
 | :-- | :-- |
-| nothing but the list of states | uniform, $p_k = 1/W$ |
+| nothing but the list of states | uniform, $p_k = 1/\Omega$ |
 | the mean of a positive variable, $\langle t\rangle$ | exponential, $p(t) = k\,e^{-kt}$ with $k = 1/\langle t\rangle$ |
 | the mean and the variance | Gaussian |
 | the mean energy, $\langle E\rangle$ | Boltzmann, $p_k = e^{-\beta E_k}/Z$ |
@@ -382,7 +382,7 @@ $$
 
 Equality needs $u = 1$ in every term, that is $Q(x) = P(x)$ for every outcome. The result is known as **Gibbs' inequality**, and two statements made earlier in this lecture follow from it.
 
-- **No distribution over $W$ outcomes has an entropy above $\ln W$.** With the uniform reference $Q = 1/W$, $D(P\|Q) = \ln W - S(P) \ge 0$.
+- **No distribution over $\Omega$ outcomes has an entropy above $\ln \Omega$.** With the uniform reference $Q = 1/\Omega$, $D(P\|Q) = \ln \Omega - S(P) \ge 0$.
 - **The maximum entropy distribution is a maximum**, not only a stationary point. Let $q_k = e^{-\lambda x_k}/Z$ and let $P$ be any other distribution with the same average $\langle x\rangle$. Then $\ln q_k = -\lambda x_k - \ln Z$ has the same average over $P$ as over $q$, namely $-S(q)$, and
 
 $$
@@ -395,7 +395,7 @@ Every other distribution with the same average has less entropy than $q$, and th
 The relative entropy has already appeared twice in this module without its name.
 
 - **It is the rate function of Lecture 1.3.** For a two-state unit with probabilities $(p, 1 - p)$ and observed fractions $(f, 1 - f)$, $I(f) = f\ln(f/p) + (1 - f)\ln[(1 - f)/(1 - p)] = D(f\|p)$. The probability that $N$ samples drawn from $Q$ look as if they came from $P$ is $e^{-N D(P\|Q)}$: the relative entropy is the rate at which data tell two distributions apart.
-- **Measured from the uniform distribution, it is the entropy deficit.** With $Q = 1/W$, $D(P\|Q) = \ln W - S(P)$. Maximizing the entropy is the same as minimizing the relative entropy to the uniform distribution.
+- **Measured from the uniform distribution, it is the entropy deficit.** With $Q = 1/\Omega$, $D(P\|Q) = \ln \Omega - S(P)$. Maximizing the entropy is the same as minimizing the relative entropy to the uniform distribution.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -489,7 +489,7 @@ plt.show()
 Fig. A random walker in a box of 50 sites with reflecting walls. Left: the distribution of its position 20, 200, 1000 and 5000 steps after release at site 9. Right: the relative entropy to the uniform equilibrium distribution against time, for three different starting distributions.
 
 - **Every starting distribution relaxes to the same uniform one**, and its relative entropy to equilibrium falls at every step, whatever the start.
-- **Here the equilibrium is uniform, so $D = \ln W - S$**: the fall of the relative entropy is the rise of the entropy.
+- **Here the equilibrium is uniform, so $D = \ln \Omega - S$**: the fall of the relative entropy is the rise of the entropy.
 - **With forces the equilibrium is not uniform**, and the entropy of the system alone can fall, as when a gas condenses. The relative entropy to equilibrium still decreases. Lecture 6.1 proves this and shows that $k_BT\,D(p_t\|p_{\text{eq}})$ is the free energy of the system above its equilibrium value.
 
 The irreversibility of the macroscopic world is this one-way decrease. No microscopic step is forbidden from running backward. A distribution far from equilibrium is one of very few, and relaxation carries it toward the one that all the others approach.
@@ -532,10 +532,10 @@ is called the **mutual information**. It is zero for independent positions. Larg
   - $S = -\sum_i p_i\ln p_i$
   - average surprise, the information missing from a distribution
 * - Boltzmann's entropy
-  - $S = k_B\ln W$
-  - entropy of $W$ equally likely microstates, in J/K
+  - $S = k_B\ln \Omega$
+  - entropy of $\Omega$ equally likely microstates, in J/K
 * - entropy of a macrostate
-  - $W(f) \approx e^{N s(f)}$
+  - $\Omega(f) \approx e^{N s(f)}$
   - the most probable macrostate has the largest entropy
 * - maximum entropy
   - $p_k = \dfrac{e^{-\lambda x_k}}{Z}$
@@ -574,14 +574,14 @@ The genome of *E. coli* has $4.6\times 10^{6}$ base pairs. A regulatory protein 
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) Two orientations for each of $N$ molecules give $W = 2^N$ and $S = N k_B\ln 2$. Per mole, $R\ln 2 = 5.76$ J/(mol K). The measured 4.6 J/(mol K) is smaller: the two orientations are not quite equally likely, and the crystal orders partly before it freezes.
+(a) Two orientations for each of $N$ molecules give $\Omega = 2^N$ and $S = N k_B\ln 2$. Per mole, $R\ln 2 = 5.76$ J/(mol K). The measured 4.6 J/(mol K) is smaller: the two orientations are not quite equally likely, and the crystal orders partly before it freezes.
 
 (b) Two bonds out of four: $\binom{4}{2} = 6$ orientations.
 
 (c) Without the bond rule there are $6^N$ configurations. A bond is shared by two molecules, and each of them puts a hydrogen on it with probability $1/2$. Of the four combinations, two give exactly one hydrogen, so a bond is acceptable with probability $1/2$:
 
 $$
-W \approx 6^N\left(\frac{1}{2}\right)^{2N} = \left(\frac{3}{2}\right)^N \quad\Longrightarrow\quad S = R\ln\frac{3}{2} = 3.37\ \text{J/(mol K)}
+\Omega \approx 6^N\left(\frac{1}{2}\right)^{2N} = \left(\frac{3}{2}\right)^N \quad\Longrightarrow\quad S = R\ln\frac{3}{2} = 3.37\ \text{J/(mol K)}
 $$
 
 Pauling's estimate agrees with the measured 3.4 J/(mol K). An entropy measured with a calorimeter confirms a count of microstates.
@@ -594,9 +594,9 @@ In the unfolded state each residue of a protein can take about 6 backbone confor
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) $W = 6^{100} = 6.5\times 10^{77}$ conformations, and $100\log_2 6 = 258$ bits.
+(a) $\Omega = 6^{100} = 6.5\times 10^{77}$ conformations, and $100\log_2 6 = 258$ bits.
 
-(b) $\Delta S = R\ln W = 100\,R\ln 6 = 1490$ J/(mol K) is lost.
+(b) $\Delta S = R\ln \Omega = 100\,R\ln 6 = 1490$ J/(mol K) is lost.
 
 (c) $T\Delta S = 298\times 1490 = 444$ kJ/mol. The stability of the folded state is ten times smaller. Folding is therefore a small difference of two large terms: the entropy lost by the chain is almost exactly paid for by the interactions in the folded state and by the entropy gained by the water that is released from nonpolar side chains. This near cancellation is why proteins unfold with a small change of temperature or of solvent.
 

@@ -34,8 +34,8 @@ except Exception:
 :::{note} **What you need to know**
 
 - A system of $10^{23}$ molecules cannot be followed one molecule at a time. Statistical mechanics asks instead **how likely** each arrangement is, and the tools for that are probability and counting.
-- The **sample space** $\Omega$ is the set of all elementary outcomes of a trial. In statistical mechanics an elementary outcome is a **microstate**, and an event that collects many microstates is a **macrostate**.
-- When all microstates are equally likely, a probability is a fraction: $P(A) = n(A)/n(\Omega)$. Four rules (positivity, normalization, addition, product) build every other probability from simple ones.
+- The **sample space** $\mathcal{S}$ is the set of all elementary outcomes of a trial. In statistical mechanics an elementary outcome is a **microstate**, and an event that collects many microstates is a **macrostate**.
+- When all microstates are equally likely, a probability is a fraction: $P(A) = n(A)/n(\mathcal{S})$. Four rules (positivity, normalization, addition, product) build every other probability from simple ones.
 - **Bayes' theorem**, $P(A|B)\,P(B) = P(B|A)\,P(A)$, turns one conditional probability into the other. It is how data update a belief, and it explains why a positive result from a good test can still mean the disease is unlikely.
 - **Binomial and multinomial coefficients** count the microstates of a macrostate. For large $N$ the most even macrostate has overwhelmingly more microstates than any other: this is why a gas fills its box.
 - **Stirling's approximation**, $\ln N! \approx N\ln N - N$, turns the factorials of large systems into smooth functions that can be differentiated and maximized.
@@ -61,9 +61,9 @@ Following every atom cannot answer these questions, and does not need to. Each o
 
 ### Sample space, microstates and macrostates
 
-A **trial** is anything with an uncertain result: an experiment, a simulation, a snapshot of the gas. The **sample space** $\Omega$ is the set of all its elementary outcomes, the ones that cannot be broken into simpler outcomes. An **event** is any subset of $\Omega$.
+A **trial** is anything with an uncertain result: an experiment, a simulation, a snapshot of the gas. The **sample space** $\mathcal{S}$ is the set of all its elementary outcomes, the ones that cannot be broken into simpler outcomes. An **event** is any subset of $\mathcal{S}$.
 
-| trial | sample space $\Omega$ | size $n(\Omega)$ | an event |
+| trial | sample space $\mathcal{S}$ | size $n(\mathcal{S})$ | an event |
 | :-- | :-- | :-- | :-- |
 | roll a die | $\{1, 2, 3, 4, 5, 6\}$ | 6 | even: $\{2, 4, 6\}$ |
 | toss a coin | $\{H, T\}$ | 2 | heads: $\{H\}$ |
@@ -84,11 +84,11 @@ If every elementary outcome is equally likely, the probability of an event is th
 :::{important} **Probability as a fraction of the sample space**
 
 $$
-P(A) = \frac{n(A)}{n(\Omega)}
+P(A) = \frac{n(A)}{n(\mathcal{S})}
 $$
 
 - $n(A)$: the number of elementary outcomes in the event $A$. Rolling an even number: $n(A) = 3$.
-- $n(\Omega)$: the size of the sample space. One die: $n(\Omega) = 6$, so $P(\text{even}) = 1/2$.
+- $n(\mathcal{S})$: the size of the sample space. One die: $n(\mathcal{S}) = 6$, so $P(\text{even}) = 1/2$.
 - Valid only when all elementary outcomes are **equally likely**. For a gas in equilibrium this is the assumption on which the course is built (Lecture 3.1).
 :::
 
@@ -96,11 +96,11 @@ Events are sets, so they combine like sets. The **intersection** $A \cap B$ is "
 
 ```{code-cell} python
 :tags: [hide-input]
-Omega = {1, 2, 3, 4, 5, 6}      # one roll of a die
+space = {1, 2, 3, 4, 5, 6}      # one roll of a die
 A = {1, 2, 3, 4, 5}             # not a six
 B = {4, 5, 6}                   # more than three
 
-P = lambda event: len(event) / len(Omega)
+P = lambda event: len(event) / len(space)
 print(f"P(A) = {P(A):.3f}   P(B) = {P(B):.3f}   P(A and B) = {P(A & B):.3f}   P(A or B) = {P(A | B):.3f}")
 ```
 
@@ -117,7 +117,7 @@ ax.add_patch(Circle((3.75, 1.7), 1.05, fc=ORANGE, ec=ORANGE, alpha=0.18, lw=0))
 ax.add_patch(Circle((3.75, 1.7), 1.05, fc="none", ec=ORANGE, lw=2.2))
 for (x, y), face in zip([(1.6, 2.25), (1.5, 1.35), (2.2, 0.75), (3.15, 2.1), (3.15, 1.3), (4.3, 1.7)], "123456"):
     ax.text(x, y, face, ha="center", va="center", fontsize=17, weight="bold")
-ax.text(0.3, 0.35, r"$\Omega$", fontsize=16, color=GRAY, va="center")
+ax.text(0.3, 0.35, r"$\mathcal{S}$", fontsize=16, color=GRAY, va="center")
 ax.text(0.35, 3.12, r"$A$: not a six", fontsize=13, color=TEAL, va="center")
 ax.text(3.45, 3.12, r"$B$: more than three", fontsize=13, color=ORANGE, va="center")
 ax.text(3.15, 0.35, r"$A \cap B$", fontsize=13, ha="center", va="center")
@@ -126,7 +126,7 @@ ax.set_xlim(0, 6); ax.set_ylim(0, 3.4); ax.set_aspect("equal"); ax.axis("off")
 plt.show()
 ```
 
-Fig. One roll of a die. The six outcomes (black) fill the sample space $\Omega$; the event $A$ (teal) holds five of them, the event $B$ (orange) three, and two outcomes lie in both.
+Fig. One roll of a die. The six outcomes (black) fill the sample space $\mathcal{S}$; the event $A$ (teal) holds five of them, the event $B$ (orange) three, and two outcomes lie in both.
 
 - **Probabilities are areas counted in outcomes.** $P(A) = 5/6$, $P(B) = 3/6$, $P(A \cap B) = 2/6$.
 - **Overlapping events do not simply add.** The overlap would be counted twice: $P(A \cup B) = P(A) + P(B) - P(A \cap B) = 5/6 + 3/6 - 2/6 = 1$.
@@ -140,13 +140,13 @@ Counting works for dice, but most probabilities in physics are not found by list
 | rule | formula | for a die |
 | :-- | :-- | :-- |
 | positivity | $P(A) \ge 0$ | no event is less likely than impossible |
-| normalization | $P(\Omega) = 1$ | some face always comes up |
+| normalization | $P(\mathcal{S}) = 1$ | some face always comes up |
 | addition, for mutually exclusive events ($A_i \cap A_j = \emptyset$) | $P(A_1 \cup A_2 \cup \dots) = P(A_1) + P(A_2) + \dots$ | an even face: $\frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{1}{2}$ |
 | product, for independent events | $P(A_1 \cap A_2 \cap \dots) = P(A_1)\,P(A_2)\cdots$ | a 3 and then a 5: $\frac{1}{6}\cdot\frac{1}{6} = \frac{1}{36}$ |
 
 - **Mutually exclusive**: the events cannot happen together, so their probabilities add.
 - **Independent**: one event says nothing about the other, so their probabilities multiply.
-- **Complement** follows from the first three: $A$ and "not $A$" are exclusive and fill $\Omega$, so $P(\bar{A}) = 1 - P(A)$.
+- **Complement** follows from the first three: $A$ and "not $A$" are exclusive and fill $\mathcal{S}$, so $P(\bar{A}) = 1 - P(A)$.
 :::
 
 The product rule already answers the first question about the gas. Each atom is in the left half with probability $1/2$, independently of the others, so
@@ -263,13 +263,13 @@ $N$ molecules each sit in one of two states: the left or right half of a box, sp
 :::{important} **Microstates of a two-state system**
 
 $$
-W(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}
+\Omega(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}
 $$
 
-- $W(N, n)$: the number of ways to choose **which** $n$ of the $N$ molecules are in the first state.
+- $\Omega(N, n)$: the number of ways to choose **which** $n$ of the $N$ molecules are in the first state.
 - $N!$ counts all orderings of the molecules; dividing by $n!$ and $(N - n)!$ removes the reorderings inside each group, which give the same microstate.
-- Summed over all macrostates, $\sum_n W(N, n) = 2^N$: each molecule has two choices.
-- With equal odds for the two states, $P(n) = W(N, n)/2^N$.
+- Summed over all macrostates, $\sum_n \Omega(N, n) = 2^N$: each molecule has two choices.
+- With equal odds for the two states, $P(n) = \Omega(N, n)/2^N$.
 :::
 
 :::{note} **Example: 1000 argon atoms**
@@ -294,7 +294,7 @@ from scipy.special import comb
 
 N = 1000
 for n in [500, 450, 400, 1000]:
-    print(f"n = {n:4d} on the left:  P = W(N, n) / 2^N = {comb(N, n, exact=True) / 2**N:.2e}")
+    print(f"n = {n:4d} on the left:  P = Ω(N, n) / 2^N = {comb(N, n, exact=True) / 2**N:.2e}")
 ```
 
 The widget places atoms at random again and again and counts the left half each time. Each snapshot is one microstate; the histogram collects the macrostates.
@@ -303,7 +303,7 @@ The widget places atoms at random again and again and counts the left half each 
 {"N": 10}
 ```
 
-- **The snapshots follow the count.** After a few thousand snapshots the histogram sits on $W(N, n)/2^N$: equally likely microstates and counting are all it takes.
+- **The snapshots follow the count.** After a few thousand snapshots the histogram sits on $\Omega(N, n)/2^N$: equally likely microstates and counting are all it takes.
 - **"All on the left" is common for 4 atoms and never seen for 100.** It happens once in 16 snapshots for $N = 4$ and once in $10^{30}$ for $N = 100$.
 - **The peak narrows as $N$ grows.** On the axis $n/N$ the spread is $1/(2\sqrt{N})$: 16% of the box for 10 atoms, 1.6% for 1000.
 
@@ -319,7 +319,7 @@ for N, col in zip([10, 100, 1000, 10000], [GRAY, PURPLE, TEAL, CARDINAL]):
     ax.plot(n / N, np.exp(lnW - lnW.max()), color=col, lw=2.2, marker="o" if N == 10 else None, ms=5, label=f"N = {N:,}")
 ax.legend(loc="upper right")
 ax.set_xlim(0, 1); ax.set_ylim(0, 1.06)
-ax.set_xlabel("fraction in the left half, $n/N$"); ax.set_ylabel(r"$W(N, n)\,/\,W_{\max}$")
+ax.set_xlabel("fraction in the left half, $n/N$"); ax.set_ylabel(r"$\Omega(N, n)\,/\,\Omega_{\max}$")
 
 Ns = np.logspace(0.5, 4.2, 40)
 bx.loglog(Ns, 0.5 / np.sqrt(Ns), color=CARDINAL, lw=2.2)
@@ -344,7 +344,7 @@ With $m$ states instead of two, a macrostate lists the occupation of each, $n_1,
 :::{important} **Microstates of a many-state system**
 
 $$
-W(n_1, n_2, \dots, n_m) = \frac{N!}{n_1!\,n_2!\cdots n_m!}, \qquad \sum_{i=1}^{m} n_i = N
+\Omega(n_1, n_2, \dots, n_m) = \frac{N!}{n_1!\,n_2!\cdots n_m!}, \qquad \sum_{i=1}^{m} n_i = N
 $$
 
 - $n_i$: the number of molecules in state $i$, for example in energy level $i$ or in region $i$ of a box.
@@ -353,7 +353,7 @@ $$
 
 For 100 molecules in three equal regions of a box, the more even the partition, the more microstates it has:
 
-| partition $(n_1, n_2, n_3)$ | microstates $W$ |
+| partition $(n_1, n_2, n_3)$ | microstates $\Omega$ |
 | :-- | :-- |
 | 50, 50, 0 | $1.0\times 10^{29}$ |
 | 50, 25, 25 | $1.3\times 10^{43}$ |
@@ -404,22 +404,22 @@ plt.show()
 Fig. Left: $\ln N!$ (gray points) and its two Stirling approximations. Right: their relative errors, which shrink as $N$ grows.
 
 - **The simple form is better than 1% from $N = 100$ on.** At $N = 10^{23}$ its relative error is about $5\times 10^{-24}$.
-- **What matters in this course is $\ln W$, not $W$.** Logarithms turn the products of factorials into sums, and Stirling turns the sums into smooth functions that can be differentiated. Entropy (Lecture 1.4) is exactly this logarithm.
+- **What matters in this course is $\ln \Omega$, not $\Omega$.** Logarithms turn the products of factorials into sums, and Stirling turns the sums into smooth functions that can be differentiated. Entropy (Lecture 1.4) is exactly this logarithm.
 
 :::{note} **Example: how many microstates does the even split have?**
 
-Use Stirling's approximation to estimate $\ln W(N, N/2)$ for large $N$.
+Use Stirling's approximation to estimate $\ln \Omega(N, N/2)$ for large $N$.
 
 **Solution.** Apply $\ln N! \approx N\ln N - N$ to each factorial:
 
 $$
 \begin{aligned}
-\ln W\!\left(N, \tfrac{N}{2}\right) &= \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \\
+\ln \Omega\!\left(N, \tfrac{N}{2}\right) &= \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \\
 &\approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2
 \end{aligned}
 $$
 
-So $W(N, N/2) \approx 2^N$: the even split alone has nearly as many microstates as all macrostates together. For $N = 1000$ the exact value is $\ln W = 689.5$ against $N\ln 2 = 693.1$; the difference, $\frac{1}{2}\ln(\pi N/2)$, is what the $\sqrt{2\pi N}$ term recovers.
+So $\Omega(N, N/2) \approx 2^N$: the even split alone has nearly as many microstates as all macrostates together. For $N = 1000$ the exact value is $\ln \Omega = 689.5$ against $N\ln 2 = 693.1$; the difference, $\frac{1}{2}\ln(\pi N/2)$, is what the $\sqrt{2\pi N}$ term recovers.
 :::
 
 :::{tip} **Going further: where the $\sqrt{2\pi N}$ comes from**
@@ -456,7 +456,7 @@ This way of doing an integral, by its highest point and the Gaussian around it, 
   - key equation
   - what it says
 * - probability by counting
-  - $P(A) = \dfrac{n(A)}{n(\Omega)}$
+  - $P(A) = \dfrac{n(A)}{n(\mathcal{S})}$
   - for equally likely microstates, a probability is a fraction of the sample space
 * - addition rule
   - $P(A_1 \cup A_2) = P(A_1) + P(A_2)$
@@ -468,14 +468,14 @@ This way of doing an integral, by its highest point and the Gaussian around it, 
   - $P(A|B) = \dfrac{P(B|A)\,P(A)}{P(B)}$
   - turns one conditional probability into the other; the prior matters
 * - two-state counting
-  - $W(N, n) = \dfrac{N!}{n!\,(N - n)!}$
+  - $\Omega(N, n) = \dfrac{N!}{n!\,(N - n)!}$
   - microstates of a macrostate; the even split dominates, with spread $1/(2\sqrt{N})$
 * - many-state counting
-  - $W = \dfrac{N!}{n_1!\,n_2!\cdots n_m!}$
+  - $\Omega = \dfrac{N!}{n_1!\,n_2!\cdots n_m!}$
   - the more even the occupations, the more microstates
 * - Stirling
   - $\ln N! \approx N\ln N - N$
-  - makes $\ln W$ a smooth function of the occupations
+  - makes $\ln \Omega$ a smooth function of the occupations
 :::
 
 The next lecture turns outcomes into numbers, **random variables**, and asks for their averages and spreads.
@@ -491,7 +491,7 @@ Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and ho
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) Each of the $2^{10} = 1024$ sequences is equally likely, and $W(10, 4) = 210$ of them have 4 heads: $P = 210/1024 = 0.205$.
+(a) Each of the $2^{10} = 1024$ sequences is equally likely, and $\Omega(10, 4) = 210$ of them have 4 heads: $P = 210/1024 = 0.205$.
 
 (b) One sequence out of 1024: $P = 2^{-10} = 9.8\times 10^{-4}$. Any particular sequence, even HTHTHTHTHT, is this unlikely. "4 heads" is a macrostate; a sequence is a microstate.
 
@@ -507,7 +507,7 @@ A small magnetic cluster has 100 atoms, 10 of them with spin down. Ten atoms are
 :::{admonition} **Solution**
 :class: dropdown solution
 
-All choices of 10 atoms out of 100 are equally likely: $n(\Omega) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
+All choices of 10 atoms out of 100 are equally likely: $n(\mathcal{S}) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
 
 $$
 P = \frac{\binom{90}{10}}{\binom{100}{10}} = \frac{90!\,90!}{80!\,100!} = 0.33
@@ -523,9 +523,9 @@ A protein has 6 identical binding sites. (a) In how many ways can 2 ligand molec
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) Choose 2 of the 6 sites: $W = \binom{6}{2} = 15$.
+(a) Choose 2 of the 6 sites: $\Omega = \binom{6}{2} = 15$.
 
-(b) Three groups: 3 sites with A, 2 with B, 5 empty. $W = \dfrac{10!}{3!\,2!\,5!} = 2520$.
+(b) Three groups: 3 sites with A, 2 with B, 5 empty. $\Omega = \dfrac{10!}{3!\,2!\,5!} = 2520$.
 
 (c) With A on sites 1 to 3, the two B molecules go on 2 of the 7 remaining sites: $\binom{7}{2} = 21$ microstates. $P = 21/2520 = 1/120$, which is also $1/\binom{10}{3}$: the B molecules do not affect where the A molecules are.
 :::
@@ -563,7 +563,7 @@ $$
 P(N_1) = \frac{N!}{N_1!\,N_2!}\,p^{N_1}(1 - p)^{N_2}
 $$
 
-For $p = 1/2$ this is $W(N, N_1)/2^N$, the result of the lecture.
+For $p = 1/2$ this is $\Omega(N, N_1)/2^N$, the result of the lecture.
 
 (c) Each molecule contributes $p$ on average, so $\langle N_1\rangle = Np$.
 
@@ -581,10 +581,10 @@ Air at 1 atm and 298 K has $P/k_BT = 2.5\times 10^{25}$ molecules per m$^3$, so 
 (a) Use $\ln N! \approx N\ln N - N$ to show that for large $N$
 
 $$
-\ln W(N, n) \approx -N\left[x\ln x + (1 - x)\ln(1 - x)\right], \qquad x = \frac{n}{N}
+\ln \Omega(N, n) \approx -N\left[x\ln x + (1 - x)\ln(1 - x)\right], \qquad x = \frac{n}{N}
 $$
 
-(b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $W$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.4 as the entropy of a two-state system.
+(b) Plot the bracket as a function of $x$. Where is its maximum, and what is its value there? (c) Use the result to compare $\Omega$ for $x = 0.5$ and $x = 0.4$ when $N = 1000$, and check against the exact ratio from the Example on argon. The bracket returns in Lecture 1.4 as the entropy of a two-state system.
 
 #### Problem 7: Restriction sites in a genome
 

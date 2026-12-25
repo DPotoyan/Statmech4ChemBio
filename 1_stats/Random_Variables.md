@@ -275,7 +275,7 @@ $$
 \langle n\rangle = N p, \qquad \sigma_n^2 = N p\,(1 - p)
 $$
 
-The full distribution is a count. A particular set of $n$ bound and $N - n$ free receptors has the probability $p^n(1 - p)^{N - n}$ by the product rule, and there are $W(N, n)$ such sets (Lecture 1.1).
+The full distribution is a count. A particular set of $n$ bound and $N - n$ free receptors has the probability $p^n(1 - p)^{N - n}$ by the product rule, and there are $\Omega(N, n)$ such sets (Lecture 1.1).
 
 :::{important} **Binomial distribution**
 
@@ -289,7 +289,7 @@ $$
 
 - $N$: the number of independent units. $p$: the probability that one unit is in the state being counted.
 - $n$: the number of units found in that state, from 0 to $N$.
-- For $p = 1/2$ it is $W(N, n)/2^N$, the gas in two halves of a box.
+- For $p = 1/2$ it is $\Omega(N, n)/2^N$, the gas in two halves of a box.
 - The relative fluctuation, $\sigma_n/\langle n\rangle = \sqrt{(1 - p)/(N p)}$, falls as $1/\sqrt{N}$.
 :::
 

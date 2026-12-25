@@ -180,10 +180,10 @@ The widget below puts $N$ particles on a ladder of equally spaced levels and fin
 The distributions can also be found the way Lecture 3.1 found the Boltzmann distribution, by counting. Group together $g$ levels of nearly the same energy $\varepsilon$, holding $ng$ particles, so that $n$ is the mean occupation of a level in the group. The number of ways to place the particles is
 
 $$
-W_{\rm B} = \frac{(ng + g - 1)!}{(ng)!\,(g - 1)!}, \qquad W_{\rm F} = \frac{g!}{(ng)!\,(g - ng)!}
+\Omega_{\rm B} = \frac{(ng + g - 1)!}{(ng)!\,(g - 1)!}, \qquad \Omega_{\rm F} = \frac{g!}{(ng)!\,(g - ng)!}
 $$
 
-for bosons and for fermions. With Stirling's approximation the entropy $S = k_B\ln W$ of the group is $k_B\,g\,s(n)$, with
+for bosons and for fermions. With Stirling's approximation the entropy $S = k_B\ln\Omega$ of the group is $k_B\,g\,s(n)$, with
 
 $$
 \begin{aligned}
@@ -197,7 +197,7 @@ The fermion entropy is the mixing entropy of full and empty levels. For $n \ll 1
 **A large deviation principle for the occupation.** In contact with a reservoir, the probability that the group has occupation $n$ is its number of microstates times the grand canonical weight:
 
 $$
-p(n) \propto W\,e^{-\beta(\varepsilon - \mu)ng} = e^{\,g\,[\,s(n) - \beta(\varepsilon - \mu)n\,]}
+p(n) \propto \Omega\,e^{-\beta(\varepsilon - \mu)ng} = e^{\,g\,[\,s(n) - \beta(\varepsilon - \mu)n\,]}
 $$
 
 For large $g$ this is sharply peaked at the occupation that maximizes the exponent. Setting the derivative to zero gives $\ln[(1 + n)/n] = \beta(\varepsilon - \mu)$ for bosons and $\ln[(1 - n)/n] = \beta(\varepsilon - \mu)$ for fermions, which are the two distributions of the box.

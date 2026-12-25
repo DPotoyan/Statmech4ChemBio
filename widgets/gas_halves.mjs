@@ -3,7 +3,7 @@
 // Each snapshot is one microstate: every atom independently lands anywhere in the box, so it is on the left with
 // probability 1/2. The macrostate is the number n of atoms on the left. Left: the latest snapshot (teal atoms on the
 // left, orange on the right). Right: the histogram of the fraction n/N over all snapshots so far, against the
-// prediction from counting, P(n) = W(N, n) / 2^N with W(N, n) = N! / (n! (N - n)!) (red). The x axis is the fraction
+// prediction from counting, P(n) = Ω(N, n) / 2^N with Ω(N, n) = N! / (n! (N - n)!) (red). The x axis is the fraction
 // n/N, so changing N shows the peak sharpen as 1 / (2 sqrt(N)).
 // The readout compares the sample mean and spread of n/N with 1/2 and 1 / (2 sqrt(N)), and counts how often all the
 // atoms were on the left against P = 2^-N.
@@ -26,7 +26,7 @@ function lnGamma(x) {
   for (let i = 1; i < 9; i++) a += LG[i] / (x + i);
   return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
 }
-// probability of n atoms on the left out of N: W(N, n) / 2^N, computed in logs so N = 1000 does not overflow
+// probability of n atoms on the left out of N: Ω(N, n) / 2^N, computed in logs so N = 1000 does not overflow
 const binomialP = (N, n) => Math.exp(lnGamma(N + 1) - lnGamma(n + 1) - lnGamma(N - n + 1) - N * Math.LN2);
 
 // bins over n = 0..N: one per value of n while there are few, merged in equal groups when there are many
@@ -130,7 +130,7 @@ function render({ model, el }) {
   });
   svg("text", { x: PR, y: H - 4, "font-size": 19, "text-anchor": "end", style: "fill: var(--gh-muted)" }, plot).textContent = "fraction on the left, n/N →";
   const legend = svg("text", { x: PL + 6, y: PT + 8, "font-size": 19, style: "fill: var(--gh-red)", "font-weight": 600 }, plot);
-  legend.textContent = "counting: W(N, n) / 2ᴺ";
+  legend.textContent = "counting: Ω(N, n) / 2ᴺ";
   const legend2 = svg("text", { x: PL + 6, y: PT + 34, "font-size": 19, style: "fill: var(--gh-teal)", "font-weight": 600 }, plot);
   legend2.textContent = "snapshots";
 

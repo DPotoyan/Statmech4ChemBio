@@ -53,9 +53,9 @@ $$P(\text{all left}) = \underbrace{\tfrac{1}{2}\cdot\tfrac{1}{2}\cdots\tfrac{1}{
 
 ## Microstates and macrostates
 
-The **sample space** $\Omega$: all elementary outcomes of a trial. An **event**: a subset of $\Omega$
+The **sample space** $\mathcal{S}$: all elementary outcomes of a trial. An **event**: a subset of $\mathcal{S}$
 
-| trial | $\Omega$ | $n(\Omega)$ | an event |
+| trial | $\mathcal{S}$ | $n(\mathcal{S})$ | an event |
 |:--|:--|:--|:--|
 | roll a die | $\{1, \dots, 6\}$ | 6 | even: $\{2, 4, 6\}$ |
 | toss three coins | $\{HHH, \dots, TTT\}$ | 8 | two heads: $\{HHT, HTH, THH\}$ |
@@ -70,7 +70,7 @@ The **sample space** $\Omega$: all elementary outcomes of a trial. An **event**:
 ::: {.column width="48%"}
 
 ::: {.keyeq}
-$$P(A) = \frac{n(A)}{n(\Omega)}$$
+$$P(A) = \frac{n(A)}{n(\mathcal{S})}$$
 :::
 
 - Valid when all microstates are **equally likely**
@@ -88,7 +88,7 @@ $$P(A) = \tfrac{5}{6}, \qquad P(B) = \tfrac{3}{6}, \qquad P(A\cap B) = \tfrac{2}
 | rule | formula | for a die |
 |:--|:--|:--|
 | positivity | $P(A) \ge 0$ | |
-| normalization | $P(\Omega) = 1$ | some face comes up |
+| normalization | $P(\mathcal{S}) = 1$ | some face comes up |
 | addition, exclusive events | $P(A_1 \cup A_2) = P(A_1) + P(A_2)$ | even: $\frac{1}{6} + \frac{1}{6} + \frac{1}{6}$ |
 | product, independent events | $P(A_1 \cap A_2) = P(A_1)\,P(A_2)$ | a 3, then a 5: $\frac{1}{6}\cdot\frac{1}{6}$ |
 
@@ -142,12 +142,12 @@ $$P(X|+) = \frac{0.9\times 0.01}{0.9\times 0.01 + 0.1\times 0.99} = 0.083$$
 $N$ molecules, $n$ in the first state: left half, spin up, ligand bound
 
 ::: {.keyeq}
-$$W(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}$$
+$$\Omega(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}$$
 :::
 
 - All orderings, divided by the reorderings **inside** each group
-- $\sum_n W(N, n) = 2^N$: each molecule has two choices
-- Equal odds: $\;P(n) = W(N, n)/2^N$
+- $\sum_n \Omega(N, n) = 2^N$: each molecule has two choices
+- Equal odds: $\;P(n) = \Omega(N, n)/2^N$
 
 ## Example: 1000 argon atoms
 
@@ -158,7 +158,7 @@ $$W(N, n) = \binom{N}{n} = \frac{N!}{n!\,(N - n)!}$$
 :::: {.fragment}
 
 ::: {.soln}
-$$P(500) = \frac{1}{2^{1000}}\frac{1000!}{500!\,500!} = 0.025, \qquad P(400) = \frac{1}{2^{1000}}\frac{1000!}{400!\,600!} = 4.6\times 10^{-11}$$
+$$P(500) = \frac{\Omega(1000, 500)}{2^{1000}} = 0.025, \quad\ P(400) = \frac{\Omega(1000, 400)}{2^{1000}} = 4.6\times 10^{-11}$$
 :::
 
 - The even split is the most likely macrostate, yet only 1 in 40: its neighbors are nearly as likely
@@ -188,12 +188,12 @@ $$P(500) = \frac{1}{2^{1000}}\frac{1000!}{500!\,500!} = 0.025, \qquad P(400) = \
 $N$ molecules over $m$ states with occupations $n_1, \dots, n_m$
 
 ::: {.keyeq}
-$$W(n_1, \dots, n_m) = \frac{N!}{n_1!\,n_2!\cdots n_m!}, \qquad \sum_i n_i = N$$
+$$\Omega(n_1, \dots, n_m) = \frac{N!}{n_1!\,n_2!\cdots n_m!}, \qquad \sum_i n_i = N$$
 :::
 
 100 molecules in three regions:
 
-| partition | $W$ |
+| partition | $\Omega$ |
 |:--|:--|
 | 50, 50, 0 | $1.0\times 10^{29}$ |
 | 50, 25, 25 | $1.3\times 10^{43}$ |
@@ -214,21 +214,21 @@ $$\ln N! \approx N\ln N - N$$
 
 ![](../../1_stats/figs/prob_stirling.png){.nostretch width="58%" fig-align="center"}
 
-- Better: $\;N! \approx N^N e^{-N}\sqrt{2\pi N}$. We need $\ln W$, never $W$ itself
+- Better: $\;N! \approx N^N e^{-N}\sqrt{2\pi N}$. We need $\ln \Omega$, never $\Omega$ itself
 
 ## Example: the even split
 
 ::: {.worked}
-Estimate $\ln W(N, N/2)$ for large $N$ with Stirling's approximation.
+Estimate $\ln \Omega(N, N/2)$ for large $N$ with Stirling's approximation.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\ln W = \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2$$
+$$\ln \Omega = \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2$$
 :::
 
-- $W(N, N/2) \approx 2^N$: one macrostate holds nearly **all** the microstates
+- $\Omega(N, N/2) \approx 2^N$: one macrostate holds nearly **all** the microstates
 
 ::::
 
@@ -236,10 +236,10 @@ $$\ln W = \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \approx N\ln N - N - 2\left[
 
 | idea | key equation | what it says |
 |:------------------|:------------------------------|:------------------------------------------|
-| probability by counting | $P(A) = \dfrac{n(A)}{n(\Omega)}$ | a fraction of equally likely microstates |
+| probability by counting | $P(A) = \dfrac{n(A)}{n(\mathcal{S})}$ | a fraction of equally likely microstates |
 | addition | $P(A_1 \cup A_2) = P(A_1) + P(A_2)$ | exclusive events: probabilities add |
 | product | $P(A_1 \cap A_2) = P(A_1)\,P(A_2)$ | independent events multiply: $2^{-N}$ for all on the left |
 | Bayes' theorem | $P(A\vert B) = \dfrac{P(B\vert A)\,P(A)}{P(B)}$ | inverts a conditional; the prior matters |
-| two-state counting | $W(N, n) = \dfrac{N!}{n!\,(N - n)!}$ | the even split dominates, spread $1/(2\sqrt{N})$ |
-| many-state counting | $W = \dfrac{N!}{n_1!\cdots n_m!}$ | even occupations have the most microstates |
-| Stirling | $\ln N! \approx N\ln N - N$ | makes $\ln W$ a smooth function |
+| two-state counting | $\Omega(N, n) = \dfrac{N!}{n!\,(N - n)!}$ | the even split dominates, spread $1/(2\sqrt{N})$ |
+| many-state counting | $\Omega = \dfrac{N!}{n_1!\cdots n_m!}$ | even occupations have the most microstates |
+| Stirling | $\ln N! \approx N\ln N - N$ | makes $\ln \Omega$ a smooth function |
