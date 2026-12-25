@@ -897,7 +897,7 @@ This lecture used something from every module, which is a fair summary of the co
 | [1. Probability](../1_stats/Random_Variables.md) | change of variables; the Gaussian as the limit of many small kicks | the density of a flow; noise as the universal starting point |
 | [1. Entropy](../1_stats/Entropy.md) | relative entropy and its asymmetry | training by energy against training by example |
 | [2. Thermodynamics](../2_thermo/02_FreeEnergies.md) | free energy is minimised at equilibrium | the training objective $F[q]$ |
-| [3. Ensembles](../3_ensembles/nvt.md) | $p = e^{-\beta U}/Z$; $Z$ is the hard part | the target; the score never needs $Z$; $\langle w \rangle$ gives it |
+| [3. Ensembles](../3_ensembles/nve.md) | $p = e^{-\beta U}/Z$; $Z$ is the hard part | the target; the score never needs $Z$; $\langle w \rangle$ gives it |
 | [4. Monte Carlo](../4_ising/01_MC.md) | importance sampling; the curse of dimensionality | reweighting a generator; why bumps on a grid do not scale |
 | [4. Mean field](../4_ising/03_MF.md) | a tractable trial distribution | a flow is a far more flexible one |
 | [5. Fluids](../5_fluids/Intro2Fluids.md) | potential of mean force | the score is its force |

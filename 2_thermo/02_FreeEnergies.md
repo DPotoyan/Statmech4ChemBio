@@ -766,7 +766,7 @@ $$
 F(T, V) = E - TS = aVT^4 - \tfrac{4}{3}aVT^4 = -\tfrac{1}{3}aVT^4, \qquad p = -\left(\frac{\partial F}{\partial V}\right)_T = \tfrac{1}{3}aT^4 = \frac{E}{3V}
 $$
 
-Light pushes on the walls with one third of its energy density. Check: $-\partial F/\partial T = \tfrac{4}{3}aVT^3 = S$. Lecture 3.4 derives $E = aVT^4$ from the Planck distribution.
+Light pushes on the walls with one third of its energy density. Check: $-\partial F/\partial T = \tfrac{4}{3}aVT^3 = S$. Lecture 3.6 derives $E = aVT^4$ from the Planck distribution.
 :::
 
 :::{tip} **Going further: ten questions to test yourself**
@@ -931,6 +931,6 @@ The numerical transform $g(p) = \max_x[px - f(x)]$ works for any $f$, convex or 
 4. Use `legendre_tangent.mjs` as inspiration: draw the tangent lines of $f$ and show which ones never touch $f^{**}$.
 
 :::{seealso}
-- Lecture 3.1 derives the Helmholtz free energy from the canonical partition function, $F = -k_BT\ln Z$, and recovers the photon gas in Lecture 3.4.
+- Lecture 3.1 derives the Helmholtz free energy from the canonical partition function, $F = -k_BT\ln Z$, and Lecture 3.6 recovers the photon gas.
 - Lecture 6.4 sharpens the reversible work theorem into the Jarzynski equality, $\langle e^{-W/k_BT}\rangle = e^{-\Delta F/k_BT}$, and uses the same trap widget.
 :::

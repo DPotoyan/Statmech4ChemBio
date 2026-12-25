@@ -1,0 +1,226 @@
+---
+title: "Gases and Molecules"
+subtitle: "Chem 5630 · Lecture 3.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../3_ensembles/figs
+---
+
+## An entropy from a formula
+
+![](../../3_ensembles/figs/gas_noble_entropy.png){.nostretch width="56%" fig-align="center"}
+
+- Circles: weeks of calorimetry from a few kelvin up. Line: a formula with the atomic mass and $h$
+- **Where are the microstates of a gas**, and why is Planck's constant in its entropy?
+
+## Predict: helium and nitrogen
+
+Helium and nitrogen are at the same temperature. Which gas has the larger mean kinetic energy of translation per molecule?
+
+- **A.** Helium, because its atoms move faster
+- **B.** Nitrogen, because its molecules are heavier
+- **C.** They are equal
+- **D.** It depends on the pressure
+
+::: {.fragment}
+**C.** Every molecule has $\tfrac{3}{2}k_BT$ of translational kinetic energy. Helium is faster by exactly the factor that makes up for its mass
+:::
+
+## Microstates in phase space
+
+![](../../3_ensembles/figs/gas_phase_space.png){.nostretch width="60%" fig-align="center"}
+
+- A classical state is a point $(x, p)$. **Each quantum level adds an area $h$**
+- Area divided by $h$ counts states, and agrees with the sum over levels once $T > \theta$
+
+## The classical partition function
+
+The sum over states becomes an integral over positions and momenta
+
+::: {.keyeq}
+$$Z = \frac{1}{N!\,h^{3N}}\int e^{-\beta H(p, x)}\;d^{3N}p\;d^{3N}x$$
+:::
+
+- $H = \sum_i p_i^2/2m + U(x)$: kinetic plus potential energy
+- $h^{3N}$: one factor of $h$ for each pair of a coordinate and its momentum
+- $N!$: identical particles that can swap places are counted once
+
+## Momenta: Maxwell-Boltzmann
+
+The kinetic part factors out of $e^{-\beta H}$, whatever the forces. Each velocity component is Gaussian
+
+::: {.keyeq}
+$$f(v) = 4\pi v^2\left(\frac{m}{2\pi k_BT}\right)^{3/2}e^{-mv^2/2k_BT}$$
+:::
+
+- $f(v)\,dv$: the probability of a speed between $v$ and $v + dv$
+- $4\pi v^2$: the number of directions with that speed. $e^{-mv^2/2k_BT}$: the Boltzmann factor
+- True in a gas, a liquid or a solid, wherever the motion is classical
+
+## Speeds of molecules
+
+![](../../3_ensembles/figs/gas_maxwell.png){.nostretch width="74%" fig-align="center"}
+
+- Broad: some molecules nearly at rest, some at several times the typical speed
+- Width and position grow as $\sqrt{T}$ and fall as $1/\sqrt{m}$
+
+## Example: how fast is air?
+
+::: {.worked}
+Find the most probable, the mean and the root mean square speed of N$_2$ at 298 K.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$v_{\rm mp} = \sqrt{\tfrac{2k_BT}{m}} = 421, \quad\ \langle v\rangle = \sqrt{\tfrac{8k_BT}{\pi m}} = 475, \quad\ v_{\rm rms} = \sqrt{\tfrac{3k_BT}{m}} = 515\ \text{m/s}$$
+:::
+
+- A little faster than sound, 346 m/s, which the molecules carry
+
+::::
+
+## Equipartition
+
+::: {.keyeq}
+$$\Big\langle a\,q^2\Big\rangle = \frac{1}{2}k_BT \qquad\Longrightarrow\qquad C_V = \frac{f}{2}Nk_B$$
+:::
+
+- Every term of the energy that is quadratic in a momentum or a coordinate, with any constant $a$
+- **Ar:** $f = 3$, $\tfrac{3}{2}R$. **N$_2$:** $3 + 2$ rotations, $\tfrac{5}{2}R$. **Cu:** 6 per atom, $3R$. All as measured
+- Only for classical motions. The vibration of N$_2$ is frozen and holds nothing
+
+## One atom in a box
+
+::: {.keyeq}
+$$z = \frac{V}{\lambda^3}, \qquad \lambda = \frac{h}{\sqrt{2\pi mk_BT}}$$
+:::
+
+- $\lambda$: the **thermal wavelength**, the de Broglie wavelength at a thermal momentum
+- $z$: the number of translational states within reach
+- N$_2$ at 298 K and 1 bar: $\lambda = 19$ pm, molecules 3.5 nm apart, $n\lambda^3 = 1.7\times 10^{-7}$
+- $n\lambda^3 \ll 1$: classical. $n\lambda^3 \gtrsim 1$: quantum statistics, Lecture 3.6
+
+## $N$ atoms: the factor $N!$
+
+Atoms of a gas are identical and free to swap places. $z^N$ counts each microstate $N!$ times
+
+::: {.keyeq}
+$$Z = \frac{z^N}{N!} = \frac{1}{N!}\left(\frac{V}{\lambda^3}\right)^{N}$$
+:::
+
+- Valid when there are far more states than atoms, $n\lambda^3 \ll 1$
+- $p = Nk_BT/V$ and $E = \tfrac{3}{2}Nk_BT$ follow from $F = -k_BT\ln Z$
+- Atoms in a crystal are told apart by their sites: no $N!$
+
+## Entropy and chemical potential
+
+::: {.keyeq}
+$$S = Nk_B\left[\ln\frac{V}{N\lambda^3} + \frac{5}{2}\right], \qquad \mu = k_BT\ln\left(n\lambda^3\right)$$
+:::
+
+- The **Sackur-Tetrode equation**. $V/N\lambda^3$: translational states per atom
+- $\mu$ is negative and rises as $\ln n$: the $\mu^\circ + RT\ln(p/p^\circ)$ of Lecture 2.3, with $\mu^\circ$ known
+- Both contain $h$. Absolute entropies are beyond classical physics
+
+## Example: the entropy of argon
+
+::: {.worked}
+Evaluate the Sackur-Tetrode equation for argon at 298 K and 1 bar. Its thermal wavelength is 16.0 pm.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{V}{N\lambda^3} = \frac{4.12\times 10^{-26}}{4.10\times 10^{-33}} = 1.0\times 10^{7}, \qquad \frac{S}{R} = 16.12 + 2.5 = 18.62$$
+:::
+
+- $S = 154.8$ J/(mol K). Calorimetry: 154.8 J/(mol K)
+
+::::
+
+## Molecules
+
+Energies of the motions add, so partition functions multiply
+
+::: {.keyeq}
+$$z = \frac{V}{\lambda^3}\cdot\frac{T}{\sigma\,\theta_{\rm rot}}\cdot\frac{1}{1 - e^{-\theta_{\rm vib}/T}}\cdot g_0$$
+:::
+
+- $\theta_{\rm rot} = \hbar^2/2Ik_B$: a few kelvin. $\theta_{\rm vib} = \hbar\omega/k_B$: thousands of kelvin
+- $\sigma$: the symmetry number, 2 for N$_2$, 1 for CO. $g_0$: the electronic degeneracy
+- N$_2$: $S = 150.4 + 41.1 + 0.0 = 191.5$ J/(mol K). Calorimetry: 191.6
+
+## Heat capacity in steps
+
+![](../../3_ensembles/figs/gas_cv_steps.png){.nostretch width="66%" fig-align="center"}
+
+- $\tfrac{3}{2}R$, $\tfrac{5}{2}R$, $\tfrac{7}{2}R$: a step at each characteristic temperature
+- Room temperature is on the middle plateau: rotation classical, vibration frozen
+
+## Live: the rotational ladder
+
+```{=html}
+<div id="bl-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/boltzmann_levels.mjs";
+  const opts = { fontSize: "19px", system: "rotor", T: 5, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bl-live") });
+</script>
+```
+
+## Chemical equilibrium
+
+$\mu_i = -k_BT\ln(z_i/N_i)$ for each species, and $\sum_i\nu_i\mu_i = 0$ at equilibrium
+
+::: {.keyeq}
+$$K_c = \prod_i n_i^{\nu_i} = \prod_i\left(\frac{z_i}{V}\right)^{\nu_i}e^{-\Delta E_0/k_BT}$$
+:::
+
+- $z_i/V$: one molecule's partition function per volume, from its own ground state
+- $\Delta E_0$: products minus reactants, in their ground states
+- Energy favors one side through the Boltzmann factor, entropy through the $z_i$
+
+## Example: scrambling H and D
+
+::: {.worked}
+Find $K$ of H$_2$ + D$_2$ $\rightleftharpoons$ 2 HD at 298 K. $\theta_{\rm rot}$ = 85.3, 42.7, 64.0 K and $\theta_{\rm vib}$ = 6332, 4477, 5484 K for H$_2$, D$_2$, HD.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$K = \underbrace{\left(\tfrac{9}{8}\right)^{3/2}}_{\text{translation}}\times\underbrace{4\times\tfrac{85.3\times 42.7}{64.0^2}}_{\text{rotation}}\times\underbrace{e^{-79/298}}_{\text{zero-point}} = 1.19\times 3.56\times 0.77 = 3.26$$
+:::
+
+- Mostly the 4 from symmetry numbers: HD can be made two ways. Measured: about 3.3
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| classical $Z$ | $\dfrac{1}{N!\,h^{3N}}\displaystyle\int e^{-\beta H}\,d^{3N}p\,d^{3N}x$ | one state per $h$ of phase space |
+| equipartition | $\langle a\,q^2\rangle = \tfrac{1}{2}k_BT$ | momenta are Gaussian, always |
+| ideal gas | $Z = \dfrac{1}{N!}\left(\dfrac{V}{\lambda^3}\right)^{N}$ | classical when $n\lambda^3 \ll 1$ |
+| entropy, $\mu$ | $\mu = k_BT\ln(n\lambda^3)$ | absolute entropy from $m$ and $h$ |
+| molecule | $z = z_{\rm trans}\,z_{\rm rot}\,z_{\rm vib}\,z_{\rm elec}$ | each motion has its own $\theta$ |
+| equilibrium | $K_c = \prod_i (z_i/V)^{\nu_i}e^{-\Delta E_0/k_BT}$ | constants from spectroscopy |
+
+Next: open systems. Molecules come and go, and $\mu$ plays the role of $T$

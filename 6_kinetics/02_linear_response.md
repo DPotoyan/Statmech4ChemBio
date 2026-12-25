@@ -20,7 +20,7 @@ kernelspec:
 
 ## From static averages to dynamics
 
-Equilibrium statistical mechanics gave us two kinds of numbers: averages, and the variances around them. The variances turned out to be response coefficients. In the [canonical ensemble](../3_ensembles/nvt.md) the energy fluctuations give the heat capacity, $\langle \delta E^2 \rangle = k_B T^2 C_V$, and for the [Ising magnet](../4_ising/00_phase_transitions.md) the magnetization fluctuations give the susceptibility, $\langle \delta M^2 \rangle = k_B T \chi$. A system that fluctuates strongly responds strongly.
+Equilibrium statistical mechanics gave us two kinds of numbers: averages, and the variances around them. The variances turned out to be response coefficients. In the [canonical ensemble](../3_ensembles/nve.md) the energy fluctuations give the heat capacity, $\langle \delta E^2 \rangle = k_B T^2 C_V$, and for the [Ising magnet](../4_ising/00_phase_transitions.md) the magnetization fluctuations give the susceptibility, $\langle \delta M^2 \rangle = k_B T \chi$. A system that fluctuates strongly responds strongly.
 
 A variance says how large a fluctuation is. It does not say how long the fluctuation lasts. Most experiments, however, ask a question about time: how fast a molecule diffuses, how quickly a solution relaxes after a temperature jump, which frequencies of light a liquid absorbs. This page extends the link between fluctuations and response from statics to dynamics, and the result has the same form: **the response of a system to a weak perturbation is determined by the fluctuations it already has at equilibrium.**
 

@@ -605,7 +605,7 @@ $$
 dS = \frac{3Nk_B}{2}\,\frac{dE}{E} + Nk_B\,\frac{dV}{V} \qquad\Longrightarrow\qquad S(E, V, N) = Nk_B\left[\frac{3}{2}\ln\frac{E}{N} + \ln\frac{V}{N} + s_0\right]
 $$
 
-The integration constant may depend on $N$. Extensivity, $S(\lambda E, \lambda V, \lambda N) = \lambda S$, fixes how: the logarithms must contain the energy and the volume per molecule, and the remaining constant $s_0$ is per molecule. Statistical mechanics computes $s_0$ (the Sackur–Tetrode equation, Module 3).
+The integration constant may depend on $N$. Extensivity, $S(\lambda E, \lambda V, \lambda N) = \lambda S$, fixes how: the logarithms must contain the energy and the volume per molecule, and the remaining constant $s_0$ is per molecule. Statistical mechanics computes $s_0$ (the Sackur-Tetrode equation, Lecture 3.3).
 :::
 
 :::{note} **Example: the entropy of free expansion**

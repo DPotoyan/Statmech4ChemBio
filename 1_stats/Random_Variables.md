@@ -510,7 +510,7 @@ $$
 It appears in this course for two reasons:
 
 - **Sums of many independent contributions are Gaussian**, whatever the contributions are. This is the central limit theorem of Lecture 1.3, and it is why the binomial and Poisson distributions turn into bells when their means are large.
-- **A quadratic energy gives a Gaussian.** In Lecture 3.2 the probability of a state at temperature $T$ will be found to be proportional to $e^{-E/k_BT}$. A kinetic energy $\frac{1}{2}mv_x^2$ or a spring energy $\frac{1}{2}\kappa x^2$ in the exponent is a Gaussian in $v_x$ or in $x$.
+- **A quadratic energy gives a Gaussian.** In Lecture 3.1 the probability of a state at temperature $T$ will be found to be proportional to $e^{-E/k_BT}$. A kinetic energy $\frac{1}{2}mv_x^2$ or a spring energy $\frac{1}{2}\kappa x^2$ in the exponent is a Gaussian in $v_x$ or in $x$.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -577,7 +577,7 @@ $$
 \left\langle \tfrac{1}{2} m v_x^2\right\rangle = \tfrac{1}{2} m\,\frac{k_BT}{m} = \tfrac{1}{2} k_BT
 $$
 
-The mass has dropped out: every molecule carries $\frac{1}{2}k_BT$ per direction of motion, whatever it weighs. This is the equipartition theorem, which returns in Lecture 3.2.
+The mass has dropped out: every molecule carries $\frac{1}{2}k_BT$ per direction of motion, whatever it weighs. This is the equipartition theorem, which returns in Lecture 3.3.
 :::
 
 :::{tip} **Going further: where the $\sqrt{\pi}$ comes from**

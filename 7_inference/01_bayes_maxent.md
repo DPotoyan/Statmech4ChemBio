@@ -420,7 +420,7 @@ where the parameters $\theta_a$ are minus the Lagrange multipliers. A distributi
 
 ### The ensembles are inferences
 
-Every ensemble of [module 3](../3_ensembles/nvt.md) is a member.
+Every ensemble of [module 3](../3_ensembles/nve.md) is a member.
 
 | Constrained average | Conjugate parameter $\theta$ | Distribution |
 |:--|:--|:--|

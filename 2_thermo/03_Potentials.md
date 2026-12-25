@@ -493,6 +493,6 @@ Extend the code of the van der Waals figure.
 4. Use the lever rule to compute what fraction of a sample at $v = 1.5\,v_c$ and $T = 0.9\,T_c$ is liquid.
 
 :::{seealso}
-- Lecture 3.3 derives the equilibrium constant as a ratio of molecular partition functions, $K = \prod_i(q_i/V)^{\nu_i}$, and Lecture 3.5 applies chemical potentials to ligand binding.
+- Lecture 3.3 derives the equilibrium constant as a ratio of molecular partition functions, $K_c = \prod_i(z_i/V)^{\nu_i}e^{-\Delta E_0/k_BT}$, and Lecture 3.5 applies chemical potentials to ligand binding.
 - Lecture 4.6 uses the common tangent construction for biomolecular condensates, with the Flory–Huggins widget.
 :::
