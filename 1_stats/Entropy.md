@@ -445,6 +445,64 @@ $$
 For $\sigma_1 = 1$ and a model with $\sigma_2 = 2$: $D = \ln 2 + 1/8 - 1/2 = 0.32$. For $\sigma_2 = 1/2$: $D = -\ln 2 + 2 - 1/2 = 0.81$. For equal widths and means that differ by $\Delta\mu$, $D = \Delta\mu^2/2\sigma^2$: half the squared distance between the means, in units of the width.
 :::
 
+:::{tip} **Going further: joint, conditional and mutual information**
+:class: dropdown
+
+Relative entropy also measures how much two random variables know about each other. Take two variables with the joint distribution $p(x, y)$ and the marginals $p(x)$ and $p(y)$ of Lecture 1.2. Three quantities describe the pair.
+
+- **Joint entropy**, $S(x, y) = -\sum_{x, y} p(x, y)\ln p(x, y)$: the information missing about the pair.
+- **Conditional entropy**, $S(x|y) = -\sum_{x, y} p(x, y)\ln p(x|y)$: what is still missing about $x$ once $y$ is known, averaged over $y$.
+- **Mutual information**, the relative entropy between the joint distribution and the product of the marginals:
+
+$$
+I(x; y) = \sum_{x, y} p(x, y)\ln\frac{p(x, y)}{p(x)\,p(y)} \;\ge\; 0
+$$
+
+It is zero only for independent variables, and it does not change when $x$ and $y$ are exchanged. The product rule $p(x, y) = p(x|y)\,p(y)$, put inside the logarithms, ties the three together:
+
+$$
+S(x, y) = S(y) + S(x|y)
+$$
+
+$$
+I(x; y) = S(x) - S(x|y) = S(x) + S(y) - S(x, y)
+$$
+
+Three statements follow from $I \ge 0$.
+
+- **Knowing more never adds uncertainty on average**: $S(x|y) \le S(x)$.
+- **Correlations lower the entropy**: $S(x, y) \le S(x) + S(y)$, with equality only for independent variables. Entropies add for independent systems and for no others. The entropy of a liquid lies below that of an ideal gas of the same density partly for this reason: the positions of its molecules are correlated.
+- **A variable cannot tell more about another than it holds itself**: $I(x; y)$ is at most the smaller of $S(x)$ and $S(y)$, because a conditional entropy of a discrete variable is never negative.
+
+As an example, let a receptor be bound or free with equal odds, and let a readout inside the cell report its state correctly 90% of the time. Then $S(x) = S(y) = \ln 2 = 0.693$, the conditional entropy is $S(y|x) = -0.9\ln 0.9 - 0.1\ln 0.1 = 0.325$, and $I = 0.693 - 0.325 = 0.368$ nats, or 0.53 bits. One look at the readout gives about half a bit about the receptor.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: ent_mutual
+h2 = lambda q: -q * np.log(q) - (1 - q) * np.log(1 - q)
+Sx = Sy = np.log(2); Scond = h2(0.1); Imut = Sx - Scond; Sxy = Sx + Scond
+fig, ax = plt.subplots(figsize=(8.5, 3.0))
+bars = [(3, 0, Sxy, PURPLE, r"joint, $S(x, y)$ = 1.02"),
+        (2, 0, Sx, TEAL, r"$S(x)$ = 0.69"), (2, Sx, Scond, ORANGE, r"$S(y|x)$ = 0.33"),
+        (1, 0, Scond, TEAL, r"$S(x|y)$ = 0.33"), (1, Scond, Sy, ORANGE, r"$S(y)$ = 0.69"),
+        (0, Scond, Imut, CARDINAL, r"mutual, $I(x; y)$ = 0.37")]
+for row, x0, w, col, lab in bars:
+    ax.barh(row, w, left=x0, height=0.74, color=col, alpha=0.28, edgecolor="none")
+    ax.barh(row, w, left=x0, height=0.74, color="none", edgecolor=col, lw=1.8)
+    ax.text(x0 + w / 2, row, lab, ha="center", va="center", fontsize=12)
+ax.set_yticks([]); ax.spines["left"].set_visible(False)
+ax.set_xlabel("entropy (nats)"); ax.set_xlim(0, 1.04); ax.set_ylim(-0.6, 3.6)
+plt.show()
+```
+
+Fig. The entropies of the receptor ($x$) and its readout ($y$), drawn as lengths.
+
+- **The joint entropy splits in two ways**: into $S(x)$ and $S(y|x)$, or into $S(x|y)$ and $S(y)$.
+- **The mutual information is the overlap** of $S(x)$ and $S(y)$, the part that is counted twice when the two are added.
+
+The decomposition follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
+:::
+
 #### Relative entropy and the approach to equilibrium
 
 The third appearance of the relative entropy is the most important for this course. Let $p_t$ be the distribution of a system at time $t$ and $p_{\text{eq}}$ the distribution that it reaches after a long time. For any process without memory that leaves $p_{\text{eq}}$ unchanged, **$D(p_t\|p_{\text{eq}})$ can only decrease**.
@@ -513,7 +571,7 @@ $$
 I(i, j) = \sum_{a, b} p_{ij}(a, b)\ln\frac{p_{ij}(a, b)}{p_i(a)\,p_j(b)}
 $$
 
-is called the **mutual information**. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. Lecture 7.2 builds the maximum entropy model of a protein family from these single-site and pair frequencies.
+is the **mutual information** of the two positions, the quantity of the dropdown on joint and conditional entropies. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. Lecture 7.2 builds the maximum entropy model of a protein family from these single-site and pair frequencies.
 :::
 
 ### Summary

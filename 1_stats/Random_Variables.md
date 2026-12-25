@@ -34,7 +34,7 @@ except Exception:
 :::{note} **What you need to know**
 
 - A **random variable** is a number attached to the outcome of a trial: the number of bound receptors, the time a ligand stays bound, the velocity of a molecule. Its **distribution** says how likely each value is.
-- A discrete variable has **probabilities** $P(n)$ that sum to one. A continuous variable has a **probability density** $p(x)$: only $p(x)\,dx$ is a probability, and the density integrates to one.
+- A discrete variable has **probabilities** $P(n)$ that sum to one. A continuous variable has a **probability density** $p(x)$: only $p(x)\,dx$ is a probability, and the density integrates to one. The **cumulative distribution** $F(x)$ is the probability of a value up to $x$.
 - Two numbers summarize a distribution: the **mean** $\langle x\rangle$, where it is centered, and the **variance** $\sigma^2 = \langle x^2\rangle - \langle x\rangle^2$, how far it scatters. Means always add. Variances add for **independent** variables; otherwise the **covariance** enters.
 - Four distributions cover most of this course. **Binomial**: how many of $N$ independent two-state molecules are in one state. **Poisson**: how many rare, independent events are counted. **Exponential**: how long until an event with a constant rate happens. **Gaussian**: a quantity built from many small contributions, or one with a quadratic energy.
 - **Gaussian integrals**, $\int e^{-ax^2}dx = \sqrt{\pi/a}$ and the moments that follow from it, are the integrals of statistical mechanics. Every partition function of a classical gas or a harmonic spring is one of them.
@@ -127,9 +127,14 @@ $$
 \text{continuous:}\quad \int p(x)\,dx = 1, \qquad P(a \le x \le b) = \int_a^b p(x)\,dx
 $$
 
+$$
+\text{cumulative:}\quad F(x) = P(X \le x) = \int_{-\infty}^{x} p(x')\,dx', \qquad p(x) = \frac{dF}{dx}
+$$
+
 - $P(x)$: the probability that the variable takes the value $x$. It is a pure number between 0 and 1.
 - $p(x)$: the probability density. $p(x)\,dx$ is the probability of finding the variable between $x$ and $x + dx$.
 - A density has the units of $1/x$, and it can be larger than 1. For the time bound, $p(t)$ is in s$^{-1}$.
+- $F(x)$: the **cumulative distribution**, the probability of a value no larger than $x$. It rises from 0 to 1, and the density is its slope. For a discrete variable it is the running sum of $P(x)$.
 :::
 
 ```{code-cell} python
@@ -159,6 +164,7 @@ Fig. Left: the distribution of a discrete variable, the number bound among 20 re
 
 - **For a discrete variable, read the heights.** The bar at $n = 5$ says that 5 receptors are bound 20% of the time. All the bars together add up to 1.
 - **For a continuous variable, read the areas.** The height at $t = 1$ s is not a probability. The shaded area is: 23% of the stays last between 1 and 2 s.
+- **The area up to $x$ is the cumulative distribution.** In the right panel the area to the left of $t = 1$ s is $F(1\ \text{s}) = 0.63$, and the shaded area is $F(2\ \text{s}) - F(1\ \text{s})$. The value of $x$ where $F = 1/2$ is the **median**.
 - **A density is a probability per unit of $x$.** If the ligand left five times faster, the density at $t = 0$ would be 5 s$^{-1}$, with the same total area of 1.
 
 ### Mean and variance
@@ -434,7 +440,7 @@ $$
 
 - $k$: the rate of the event, in s$^{-1}$. Its inverse $\tau = 1/k$ is the mean waiting time, the **lifetime**.
 - **The spread equals the mean.** Waiting times scatter as widely as they are long.
-- $S(t) = e^{-kt}$: the probability that the event has not happened by time $t$. Half of the waits are shorter than the **half-life** $t_{1/2} = \ln 2/k$.
+- $S(t) = e^{-kt}$: the probability that the event has not happened by time $t$. This **survival probability** is $1 - F(t)$. Half of the waits are shorter than the **half-life** $t_{1/2} = \ln 2/k$.
 - **No memory**: the probability of waiting a further time $u$ is $e^{-ku}$, whatever the time already waited.
 :::
 
@@ -662,8 +668,8 @@ The mass has cancelled again. The Boltzmann factor $e^{-\varepsilon/k_BT}$ is mu
   - key equation
   - what it says
 * - distribution
-  - $\sum_x P(x) = 1$, $\;\int p(x)\,dx = 1$
-  - probabilities for a discrete variable, a density for a continuous one: only $p(x)\,dx$ is a probability
+  - $\sum_x P(x) = 1$, $\;\int p(x)\,dx = 1$, $\;p = dF/dx$
+  - probabilities for a discrete variable, a density for a continuous one: only $p(x)\,dx$ is a probability, and $F(x)$ is the running total
 * - mean and variance
   - $\sigma^2 = \langle x^2\rangle - \langle x\rangle^2$
   - where a distribution is centered and how widely it scatters

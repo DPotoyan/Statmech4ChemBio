@@ -234,6 +234,13 @@ The widget repeats the count with your own numbers. Lower the prevalence and the
 
 - **The prior matters as much as the test.** At a prevalence of 50% the same test gives a posterior of 90%.
 - **A second positive test helps a lot.** The prior is now 8.3%, and the posterior climbs to 45% (Problem 4).
+- **The posterior saturates with the prevalence.** Write $x = P(X)$ for the prevalence and $c$ for the ratio of the false positive rate to the true positive rate. Bayes' theorem becomes
+
+$$
+P(X|+) = \frac{x}{x + c\,(1 - x)} \;\approx\; \frac{x}{x + c} \quad (x \ll 1), \qquad c = \frac{P(+|\bar{X})}{P(+|X)}
+$$
+
+Here $c = 0.1/0.9 = 0.11$. The posterior grows in proportion to $x$ while $x \ll c$, passes one half near $x = c$, and levels off at 1. A test is informative only where the condition is more common than its false positives. The same curve returns as the Langmuir isotherm of Lecture 3.4 and the binding curve of Lecture 3.5, with a pressure or a concentration in the place of $x$.
 
 :::{tip} **Going further: prior, likelihood and posterior**
 :class: dropdown
@@ -304,6 +311,7 @@ The widget places atoms at random again and again and counts the left half each 
 ```
 
 - **The snapshots follow the count.** After a few thousand snapshots the histogram sits on $\Omega(N, n)/2^N$: equally likely microstates and counting are all it takes.
+- **One box many times, or many boxes once.** The widget follows a single box through time. A thousand boxes prepared in the same way and looked at once would give the same histogram. Statistical mechanics computes the second kind of average, over an **ensemble** of copies, and takes it to equal the first, the average over time. That assumption is the ergodic hypothesis, and Lecture 5.2 comes back to it.
 - **"All on the left" is common for 4 atoms and never seen for 100.** It happens once in 16 snapshots for $N = 4$ and once in $10^{30}$ for $N = 100$.
 - **The peak narrows as $N$ grows.** On the axis $n/N$ the spread is $1/(2\sqrt{N})$: 16% of the box for 10 atoms, 1.6% for 1000.
 

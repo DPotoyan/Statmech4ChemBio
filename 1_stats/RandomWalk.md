@@ -33,7 +33,7 @@ except Exception:
 
 :::{note} **What you need to know**
 
-- The **sum of $N$ independent random variables** has a mean that grows as $N$ and a spread that grows only as $\sqrt{N}$. Relative to the mean, the fluctuations of a sum shrink as $1/\sqrt{N}$. This is why macroscopic quantities have sharp values.
+- The **sum of $N$ independent random variables** has a mean that grows as $N$ and a spread that grows only as $\sqrt{N}$. Relative to the mean, the fluctuations of a sum shrink as $1/\sqrt{N}$. This is why macroscopic quantities have sharp values. The mean and the variance are the first two **cumulants**, and every cumulant of independent variables adds.
 - **Law of large numbers**: the average of $N$ independent measurements converges to the mean $\mu$, and its error bar is the **standard error** $\sigma/\sqrt{N}$. One more digit costs a hundred times more data.
 - **Central limit theorem**: the sum of many independent variables is Gaussian, whatever the distribution of the terms, as long as their variance is finite. Only the mean and the variance of a term survive.
 - A **random walk** is such a sum: after $N$ steps of length $\ell$ the mean displacement is zero and the root mean square displacement is $\ell\sqrt{N}$. With one step every $\tau$ this is **diffusion**, $\langle x^2\rangle = 2Dt$ with $D = \ell^2/2\tau$, and the positions are Gaussian with variance $2Dt$.
@@ -77,6 +77,45 @@ $$
 :::
 
 The number of bound receptors in Lecture 1.2 was a sum of this kind, with $\mu = p$ and $\sigma^2 = p(1 - p)$. So is the energy of a dilute gas, a sum over molecules. For $N = 10^{20}$ molecules the relative fluctuation of the energy is of order $10^{-10}$: the energy of a macroscopic sample is, for every practical purpose, a fixed number. Thermodynamics works with such numbers.
+
+#### Cumulants: everything that adds
+
+The mean and the variance are the first two members of a family of numbers that all add when independent variables are summed. One function generates the whole family.
+
+:::{important} **Cumulants**
+
+$$
+\ln M(k) = \ln\big\langle e^{kx}\big\rangle = \mu\,k + \frac{\sigma^2}{2!}\,k^2 + \frac{\kappa_3}{3!}\,k^3 + \dots
+$$
+
+$$
+\ln M_S(k) = N\ln M(k) \qquad\Longrightarrow\qquad \kappa_n(S_N) = N\,\kappa_n
+$$
+
+- $M(k) = \langle e^{kx}\rangle$: the **generating function** of one term. The variable $k$ only keeps the books.
+- $\kappa_n$: the $n$th **cumulant**, the $n$th derivative of $\ln M$ at $k = 0$. $\kappa_1 = \mu$ and $\kappa_2 = \sigma^2$. The third, $\kappa_3$, measures how lopsided the distribution is.
+- The exponential of a sum is a product, and the average of a product of independent variables factorizes. So $M_S = M^N$: the logarithms add, and every cumulant with them.
+- A Gaussian has $\ln M(k) = \mu k + \tfrac{1}{2}\sigma^2k^2$ and nothing more. All its cumulants beyond the second are zero.
+:::
+
+The box on the mean and the variance of a sum is the first two terms of this statement. The rest of the lecture follows the others. Measured against the spread, the higher cumulants of a sum die out as $N$ grows, which is the central limit theorem. The function $\ln M$ itself gives the probability of the rare events, which is the theory of large deviations. In Module 3 the logarithm of the partition function is a generating function of this kind: its first derivative is the mean energy and its second is the variance of the energy.
+
+:::{note} **Example: every cumulant of a Poisson count**
+
+Find the cumulants of a Poisson variable of mean $\lambda$. What is the distribution of the sum of two independent Poisson counts?
+
+**Solution.** Average $e^{kn}$ over the Poisson distribution of Lecture 1.2. The sum is the series of an exponential:
+
+$$
+M(k) = \sum_{n=0}^{\infty} e^{kn}\,\frac{\lambda^n}{n!}\,e^{-\lambda} = e^{-\lambda}\exp\!\big(\lambda e^{k}\big)
+$$
+
+$$
+\ln M(k) = \lambda\,(e^{k} - 1) = \lambda\Big(k + \frac{k^2}{2!} + \frac{k^3}{3!} + \dots\Big)
+$$
+
+Every cumulant equals $\lambda$. The first two are the mean and the variance of Lecture 1.2, found there with more work. For two counts with means $\lambda_1$ and $\lambda_2$ the logarithms add, $\ln M = (\lambda_1 + \lambda_2)(e^k - 1)$, which is again the function of a Poisson variable. The number of molecules in two neighboring volumes is Poisson with the sum of the means.
+:::
 
 ### The law of large numbers
 
@@ -239,7 +278,7 @@ $$
 
 The two characteristic functions agree, so the densities agree: $z$ is a standard Gaussian. Every property of one term except $\mu$ and $\sigma$ was in the terms that step 2 left out.
 
-**How fast? Cumulants.** Take the logarithm of step 1 for the unscaled sum: $\ln G_S(k) = N\ln G(k)$. The Taylor coefficients of $\ln G$ are called **cumulants**. The first is the mean and the second the variance:
+**How fast? Cumulants.** Take the logarithm of step 1 for the unscaled sum: $\ln G_S(k) = N\ln G(k)$. The Taylor coefficients of $\ln G$ are the cumulants of the box on cumulants, with $k$ replaced by $ik$:
 
 $$
 \ln G(k) = i k\,\mu - \frac{k^2}{2}\,\sigma^2 + \frac{(ik)^3}{3!}\,\kappa_3 + \frac{(ik)^4}{4!}\,\kappa_4 + \dots
@@ -366,7 +405,62 @@ Fig. A small protein in a cell, $D = 10\ \mu$m$^2$/s. Left: the density of its p
 - **Diffusion is fast over small distances and hopeless over large ones.** The same protein that crosses a bacterium in 50 ms would need 1600 years to travel down a one-meter nerve. Large cells move their cargo with motors and flows.
 - **This answers the opening question.** The protein moves at 10 m/s, but it reverses so often that only $\sqrt{N}$ of its $N$ steps add up.
 
-The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. Lecture 6.1 derives it from the random walk and adds forces.
+The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. The first dropdown below gets it from the walk in three lines, and Lecture 6.1 starts from it and adds forces. The second dropdown uses the same argument to find how long a walker takes to reach a boundary.
+
+:::{tip} **Going further: the diffusion equation from the jump rule**
+:class: dropdown
+
+The spreading Gaussian describes the walk as a whole. The same result follows from asking how the density at one point changes in one step. Let the walker step $+\ell$ with probability $p_+$ and $-\ell$ with probability $p_- = 1 - p_+$, once every $\tau$. To be at $x$ after the step it was at $x - \ell$ and stepped right, or at $x + \ell$ and stepped left:
+
+$$
+p(x, t + \tau) = p_+\,p(x - \ell, t) + p_-\,p(x + \ell, t)
+$$
+
+Expand both sides for small $\tau$ and small $\ell$, with all derivatives taken at $(x, t)$:
+
+$$
+p + \tau\,\frac{\partial p}{\partial t} = p - (p_+ - p_-)\,\ell\,\frac{\partial p}{\partial x} + \frac{\ell^2}{2}\,\frac{\partial^2 p}{\partial x^2}
+$$
+
+The first terms cancel. Dividing by $\tau$ gives
+
+$$
+\frac{\partial p}{\partial t} = -v\,\frac{\partial p}{\partial x} + D\,\frac{\partial^2 p}{\partial x^2}, \qquad v = (p_+ - p_-)\,\frac{\ell}{\tau}, \qquad D = \frac{\ell^2}{2\tau}
+$$
+
+- **Without bias**, $p_+ = p_-$, this is the diffusion equation. Its solution for a walker released at $x = 0$ is the Gaussian of the box, as substitution shows.
+- **With bias** the density also drifts at the velocity $v$ of Problem 4, and the solution is the same Gaussian centered at $vt$.
+- **It is a conservation law.** Written as $\partial p/\partial t = -\partial J/\partial x$ with the current $J = v\,p - D\,\partial p/\partial x$, it says that probability is moved and never created or lost. The second part of $J$ is Fick's law: diffusion carries probability from where there is more to where there is less.
+
+The limit is taken with $\ell$ and $\tau$ going to zero at fixed $D$ and $v$, which requires a small bias, $p_+ - p_- = v\ell/2D$. Lecture 6.1 lets the drift velocity depend on position through a force and obtains the Smoluchowski equation, of which this is the simplest case. The derivation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
+:::
+
+:::{tip} **Going further: how long until a walker reaches a boundary?**
+:class: dropdown
+
+A molecule diffuses on a segment between $x = 0$ and $x = b$ and is absorbed when it touches either end. How long does that take on average? Call the answer $T(x)$ for a walker that starts at $x$. It is the **mean first-passage time**.
+
+One step takes a time $\tau$ and leaves the walker at $x + \ell$ or at $x - \ell$ with equal odds. From there the mean time still to go is $T$ at the new position:
+
+$$
+T(x) = \tau + \tfrac{1}{2}\big[\,T(x + \ell) + T(x - \ell)\,\big]
+$$
+
+Expand to second order in $\ell$. The terms $T(x)$ cancel, the first derivatives cancel, and what is left is
+
+$$
+D\,\frac{d^2T}{dx^2} = -1, \qquad D = \frac{\ell^2}{2\tau}
+$$
+
+This is an ordinary differential equation, and the boundary conditions say what the ends do. A walker that starts on an absorbing end is there already, so $T = 0$ at that end. At a reflecting end the slope vanishes, $dT/dx = 0$.
+
+- **Two absorbing ends**, $T(0) = T(b) = 0$: $T(x) = x\,(b - x)/2D$. The wait is longest from the middle, $b^2/8D$. Averaged over a uniform choice of the starting point it is $b^2/12D$.
+- **One reflecting end at $x = 0$ and one absorbing end at $x = b$**: $T(x) = (b^2 - x^2)/2D$. From the reflecting end the time is $b^2/2D$, which is the estimate $L^2/2D$ of the box, now exact.
+
+Every answer is a number times $b^2/D$. The scaling follows from the units alone, and the number takes the calculation. For the protein of the figure, $D = 10\ \mu$m$^2$/s, in a bacterium with $b = 1\ \mu$m: 8 ms from a random start to either pole, and 50 ms from one pole to the other.
+
+Lecture 6.3 adds a force to the same equation. The mean first-passage time over an energy barrier is then the inverse of the rate of a chemical reaction. The calculation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
+:::
 
 :::{tip} **Going further: the random walk by Fourier transform**
 :class: dropdown
@@ -478,7 +572,7 @@ The bound is also the right exponent, $-\ln P/N \to I(a)$ for large $N$. This is
 - **A two-state unit** has $M(k) = 1 - p + p\,e^{k}$. The maximum is at $e^{k} = a(1 - p)/[p(1 - a)]$, and substituting gives $I(a) = a\ln(a/p) + (1 - a)\ln[(1 - a)/(1 - p)]$, the rate function of the box.
 - **A Gaussian variable** has $\ln M(k) = \mu k + \tfrac{1}{2}\sigma^2k^2$. The maximum is at $k = (a - \mu)/\sigma^2$ and $I(a) = (a - \mu)^2/2\sigma^2$, a parabola everywhere. Only for Gaussian terms is the central limit theorem right for deviations of every size.
 
-$M(k)$ is the characteristic function at an imaginary argument, $M(k) = G(-ik)$, so $\ln M(k)$ generates the cumulants. The rate function is its **Legendre transform**, the operation that Lecture 2.2 uses to pass from the energy to the free energies. In Module 3 the same pair returns under other names: $\ln Z$, a function of the temperature, and the entropy, a function of the energy.
+$\ln M(k)$ is the cumulant generating function of this lecture, and $M(k) = G(-ik)$ is the characteristic function at an imaginary argument. The rate function is its **Legendre transform**, the operation that Lecture 2.2 uses to pass from the energy to the free energies. In Module 3 the same pair returns under other names: $\ln Z$, a function of the temperature, and the entropy, a function of the energy.
 :::
 
 ```{code-cell} python
@@ -558,6 +652,9 @@ The rate function is the first appearance of a pattern that organizes the rest o
 * - sum of $N$ variables
   - $\langle S_N\rangle = N\mu$, $\;\sigma_S^2 = N\sigma^2$
   - the mean grows as $N$, the spread as $\sqrt{N}$: relative fluctuations fall as $1/\sqrt{N}$
+* - cumulants
+  - $\ln\langle e^{kx}\rangle = \mu k + \tfrac{1}{2}\sigma^2k^2 + \dots$
+  - every cumulant of independent variables adds; a Gaussian has only the first two
 * - law of large numbers
   - $\sigma_{\bar{x}} = \dfrac{\sigma}{\sqrt{N}}$
   - an average converges to the mean; its error bar halves for four times the data
