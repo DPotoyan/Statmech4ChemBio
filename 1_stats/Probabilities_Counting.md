@@ -198,7 +198,11 @@ Fig. A unit square cut by two questions: is a person sick ($X$, red, columns) an
 :::{important} **Bayes' theorem**
 
 $$
-P(A, B) = P(A|B)\,P(B) = P(B|A)\,P(A) \qquad\Longrightarrow\qquad P(A|B) = \frac{P(B|A)\,P(A)}{P(B)}
+P(A, B) = P(A|B)\,P(B) = P(B|A)\,P(A)
+$$
+
+$$
+P(A|B) = \frac{P(B|A)\,P(A)}{P(B)}
 $$
 
 - $P(A|B)$ and $P(B|A)$ are different numbers. Bayes' theorem converts one into the other.
@@ -213,7 +217,10 @@ A test for a cancer is 90% accurate: it is positive in 90% of patients who have 
 **Solution.** Write $X$ for having the cancer. The data are $P(+|X) = 0.9$, $P(+|\bar{X}) = 0.1$ and $P(X) = 0.01$. Bayes' theorem, with the denominator written out:
 
 $$
-P(X|+) = \frac{P(+|X)\,P(X)}{P(+|X)\,P(X) + P(+|\bar{X})\,P(\bar{X})} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.1 \times 0.99} = 0.083
+\begin{aligned}
+P(X|+) &= \frac{P(+|X)\,P(X)}{P(+|X)\,P(X) + P(+|\bar{X})\,P(\bar{X})} \\[4pt]
+&= \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.1 \times 0.99} = 0.083
+\end{aligned}
 $$
 
 About 8%, not 90%. In a thousand people, 10 are sick and 9 of them test positive; 990 are healthy and 99 of them test positive too. The healthy are so many that their few errors outnumber the true positives.
@@ -272,7 +279,10 @@ A container holds 1000 argon atoms, each equally likely to be in either half. Wh
 **Solution.**
 
 $$
-P(500) = \frac{1}{2^{1000}}\,\frac{1000!}{500!\,500!} = 0.025, \qquad P(400) = \frac{1}{2^{1000}}\,\frac{1000!}{400!\,600!} = 4.6\times 10^{-11}
+\begin{aligned}
+P(500) &= \frac{1}{2^{1000}}\,\frac{1000!}{500!\,500!} = 0.025 \\[4pt]
+P(400) &= \frac{1}{2^{1000}}\,\frac{1000!}{400!\,600!} = 4.6\times 10^{-11}
+\end{aligned}
 $$
 
 The even split is the most likely single macrostate, yet it happens only one time in 40: macrostates close to it are nearly as likely. A 40/60 split is already half a billion times rarer than the even one.
@@ -403,7 +413,10 @@ Use Stirling's approximation to estimate $\ln W(N, N/2)$ for large $N$.
 **Solution.** Apply $\ln N! \approx N\ln N - N$ to each factorial:
 
 $$
-\ln W\!\left(N, \tfrac{N}{2}\right) = \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2
+\begin{aligned}
+\ln W\!\left(N, \tfrac{N}{2}\right) &= \ln N! - 2\ln\!\left(\tfrac{N}{2}\right)! \\
+&\approx N\ln N - N - 2\left[\tfrac{N}{2}\ln\tfrac{N}{2} - \tfrac{N}{2}\right] = N\ln 2
+\end{aligned}
 $$
 
 So $W(N, N/2) \approx 2^N$: the even split alone has nearly as many microstates as all macrostates together. For $N = 1000$ the exact value is $\ln W = 689.5$ against $N\ln 2 = 693.1$; the difference, $\frac{1}{2}\ln(\pi N/2)$, is what the $\sqrt{2\pi N}$ term recovers.
