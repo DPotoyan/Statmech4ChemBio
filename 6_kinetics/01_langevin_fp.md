@@ -105,7 +105,7 @@ $$
 m \ddot{x} = -\frac{dU}{dx} - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t').
 $$
 
-The friction rate $\gamma$ has units of 1/time, and the strength of the random force $R(t)$ is tied to it by the fluctuation–dissipation theorem. A molecule or a colloidal bead in water forgets its velocity within a time $1/\gamma$ that is far shorter than anything we observe (picoseconds for a small molecule, tens of nanoseconds for a micron-sized bead). On longer time scales the inertial term can be dropped.
+The friction rate $\gamma$ has units of 1/time, and the strength of the random force $R(t)$ is tied to it by the fluctuation–dissipation theorem. The delta function says that the force at one time is independent of the force at any other ([Appendix A3](../appendix/a3_delta_fourier.md)). A molecule or a colloidal bead in water forgets its velocity within a time $1/\gamma$ that is far shorter than anything we observe (picoseconds for a small molecule, tens of nanoseconds for a micron-sized bead). On longer time scales the inertial term can be dropped.
 
 :::{important} **Overdamped Langevin equation (Brownian dynamics)**
 

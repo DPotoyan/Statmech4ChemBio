@@ -246,7 +246,7 @@ $$
 G(k) = \big\langle e^{ikx}\big\rangle = \int p(x)\,e^{ikx}\,dx
 $$
 
-It is the Fourier transform of the density and holds the same information: knowing $G(k)$ for every $k$ fixes $p(x)$. Expanding the exponential shows that its Taylor coefficients are the moments, $G(k) = 1 + ik\langle x\rangle - \tfrac{1}{2}k^2\langle x^2\rangle + \dots$
+It is the Fourier transform of the density ([Appendix A3](../appendix/a3_delta_fourier.md)) and holds the same information: knowing $G(k)$ for every $k$ fixes $p(x)$. Expanding the exponential shows that its Taylor coefficients are the moments, $G(k) = 1 + ik\langle x\rangle - \tfrac{1}{2}k^2\langle x^2\rangle + \dots$
 
 To keep the algebra short, measure every term from its mean in units of its spread, $y_i = (x_i - \mu)/\sigma$, so that $\langle y\rangle = 0$ and $\langle y^2\rangle = 1$. The scaled sum of the theorem is then $z = (y_1 + \dots + y_N)/\sqrt{N}$.
 
@@ -270,7 +270,7 @@ $$
 G_z(k) = \left[1 - \frac{k^2}{2N} + \dots\right]^{N} \;\xrightarrow[\;N \to \infty\;]{}\; e^{-k^2/2}
 $$
 
-**Step 4: recognize the answer.** The characteristic function of a standard Gaussian follows by completing the square, $-\tfrac{1}{2}z^2 + ikz = -\tfrac{1}{2}(z - ik)^2 - \tfrac{1}{2}k^2$:
+**Step 4: recognize the answer.** The characteristic function of a standard Gaussian follows by completing the square ([Appendix A1](../appendix/a1_gaussian.md)), $-\tfrac{1}{2}z^2 + ikz = -\tfrac{1}{2}(z - ik)^2 - \tfrac{1}{2}k^2$:
 
 $$
 \int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}\,e^{ikz}\,dz = e^{-k^2/2}
@@ -467,7 +467,7 @@ Lecture 6.3 adds a force to the same equation. The mean first-passage time over 
 
 The distribution of the position can be computed directly, for steps of any kind. Let every step be drawn from a density $w(s)$ with mean zero and variance $\ell^2$.
 
-**Step 1: a delta function selects the walks that end at $x$.** The Dirac delta function $\delta(y)$ is zero everywhere except at $y = 0$ and integrates to one, so that $\int f(y)\,\delta(y - a)\,dy = f(a)$. The density of the position after $N$ steps is the sum over all sequences of steps, each weighted by its probability, that keeps only the sequences adding up to $x$:
+**Step 1: a delta function selects the walks that end at $x$.** The Dirac delta function $\delta(y)$ ([Appendix A3](../appendix/a3_delta_fourier.md)) is zero everywhere except at $y = 0$ and integrates to one, so that $\int f(y)\,\delta(y - a)\,dy = f(a)$. The density of the position after $N$ steps is the sum over all sequences of steps, each weighted by its probability, that keeps only the sequences adding up to $x$:
 
 $$
 P_N(x) = \int ds_1 \cdots \int ds_N\, w(s_1)\cdots w(s_N)\,\delta\big(x - s_1 - \dots - s_N\big)
@@ -548,7 +548,7 @@ $$
 - A deviation that is a fixed fraction of $N$ has a probability that falls **exponentially** with $N$.
 :::
 
-The same form holds for the average of $N$ independent variables of any kind, $P(\bar{x}) \approx e^{-N I(\bar{x})}$, with a rate function that depends on the distribution of one term.
+The same form holds for the average of $N$ independent variables of any kind, $P(\bar{x}) \approx e^{-N I(\bar{x})}$, with a rate function that depends on the distribution of one term. [Appendix A6](../appendix/a6_large_deviations.md) has the general theory and the rate functions of the common distributions.
 
 :::{tip} **Going further: the rate function of any variable**
 :class: dropdown
@@ -572,7 +572,7 @@ The bound is also the right exponent, $-\ln P/N \to I(a)$ for large $N$. This is
 - **A two-state unit** has $M(k) = 1 - p + p\,e^{k}$. The maximum is at $e^{k} = a(1 - p)/[p(1 - a)]$, and substituting gives $I(a) = a\ln(a/p) + (1 - a)\ln[(1 - a)/(1 - p)]$, the rate function of the box.
 - **A Gaussian variable** has $\ln M(k) = \mu k + \tfrac{1}{2}\sigma^2k^2$. The maximum is at $k = (a - \mu)/\sigma^2$ and $I(a) = (a - \mu)^2/2\sigma^2$, a parabola everywhere. Only for Gaussian terms is the central limit theorem right for deviations of every size.
 
-$\ln M(k)$ is the cumulant generating function of this lecture, and $M(k) = G(-ik)$ is the characteristic function at an imaginary argument. The rate function is its **Legendre transform**, the operation that Lecture 2.2 uses to pass from the energy to the free energies. In Module 3 the same pair returns under other names: $\ln Z$, a function of the temperature, and the entropy, a function of the energy.
+$\ln M(k)$ is the cumulant generating function of this lecture, and $M(k) = G(-ik)$ is the characteristic function at an imaginary argument. The rate function is its **Legendre transform** ([Appendix A5](../appendix/a5_legendre.md)), the operation that Lecture 2.2 uses to pass from the energy to the free energies. In Module 3 the same pair returns under other names: $\ln Z$, a function of the temperature, and the entropy, a function of the energy.
 :::
 
 ```{code-cell} python

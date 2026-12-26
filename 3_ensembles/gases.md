@@ -278,7 +278,7 @@ For a quadratic term $q\,\partial H/\partial q = 2aq^2$, which recovers the theo
 
 #### One atom in a box
 
-For one atom in a volume $V$, with no potential energy, the phase space integral is the volume times three Gaussian integrals over the momentum components:
+For one atom in a volume $V$, with no potential energy, the phase space integral is the volume times three Gaussian integrals ([Appendix A1](../appendix/a1_gaussian.md)) over the momentum components:
 
 $$
 z = \frac{1}{h^3}\int d^3x\int e^{-\beta p^2/2m}\,d^3p = \frac{V}{h^3}\left(2\pi mk_BT\right)^{3/2}
@@ -294,6 +294,7 @@ $$
 - $z$: the number of translational states within thermal reach, the volume measured in units of $\lambda^3$.
 - $n\lambda^3 \ll 1$, with $n = N/V$ the number density: far more states than atoms. The gas is classical.
 - $n\lambda^3 \gtrsim 1$: the wave packets of neighboring atoms overlap, and quantum statistics takes over (Lecture 3.6).
+- The factor $h$ is what is left of quantum mechanics in the classical limit ([Appendix A7](../appendix/a7_quantum.md)).
 :::
 
 :::{note} **Example: is nitrogen a classical gas?**

@@ -327,7 +327,7 @@ The statistical error at each $\lambda$ was the same on both paths. What differe
 
 ### Alchemical paths and thermodynamic cycles
 
-The coupling parameter does not have to describe anything that can happen in a laboratory. Because $F$ is a state function, any path between the end states gives the same $\Delta F$, including one along which atoms change their identity, lose their charges or disappear. Such a path is called **alchemical**, and it is what makes binding and solvation free energies computable.
+The coupling parameter does not have to describe anything that can happen in a laboratory. Because $F$ is a state function ([Appendix A4](../appendix/a4_differentials.md)), any path between the end states gives the same $\Delta F$, including one along which atoms change their identity, lose their charges or disappear. Such a path is called **alchemical**, and it is what makes binding and solvation free energies computable.
 
 Consider two ligands, A and B, that bind the same protein. The physical binding process, a ligand finding its way from solution into a pocket, is slow and hard to sample. The alchemical transformation of A into B is a small local change, and it can be done twice: once for the ligand free in water and once for the ligand in the binding site.
 

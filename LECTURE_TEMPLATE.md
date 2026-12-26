@@ -138,4 +138,5 @@ points to, so they carry no quiz, no widget and no open problems.
 - **Width of equations**: a display equation in a `.keyeq` or `.soln` card has about 1200 px at 1280x720. One that is
   wider is cut off at the right with no warning, and the footer check does not see it. Compare `scrollWidth` with
   `clientWidth` of every `.katex-display` in the rendered deck, and split a wide equation into two display lines.
+- **Links from lectures**: where a lecture first names a tool, add `([Appendix A1](../appendix/a1_gaussian.md))` after the name, once per tool per lecture, and list the lecture in that appendix page's "Where it is used" table.
 - The main page lists the appendix in its own table under a dashed rule, and the sidebar has it as its own group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).

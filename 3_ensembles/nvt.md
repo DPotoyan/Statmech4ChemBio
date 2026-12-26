@@ -237,7 +237,7 @@ One iodine molecule in three is vibrationally excited. In nitrogen it is one in 
 :::{tip} **Going further: the classical limit and its first correction**
 :class: dropdown
 
-For $T \gg \theta$ the levels are closely spaced compared with $k_BT$, many are populated, and the sum over $n$ can be replaced by an integral:
+For $T \gg \theta$ the levels are closely spaced compared with $k_BT$, many are populated, and the sum over $n$ can be replaced by an integral ([Appendix A7](../appendix/a7_quantum.md) does this for any Hamiltonian):
 
 $$
 z \approx \int_0^\infty e^{-\beta\hbar\omega n}\,dn = \frac{k_BT}{\hbar\omega} = \frac{T}{\theta}
@@ -421,7 +421,7 @@ $$
 p(x) \approx e^{-N\beta\,[\,f(x) - f_{\min}\,]}
 $$
 
-This is a large deviation principle, with the rate function $I(x) = \beta[f(x) - f_{\min}]$.
+This is a large deviation principle ([Appendix A6](../appendix/a6_large_deviations.md)), with the rate function $I(x) = \beta[f(x) - f_{\min}]$.
 
 - **Its minimum is the equilibrium state**, the law of large numbers. A macroscopic system is found at the minimum of the free energy because every other value of $x$ is exponentially unlikely in $N$.
 - **Its curvature at the minimum gives the Gaussian fluctuations** of $x$, the central limit theorem, and with them a response function, as for the energy in Lecture 3.1.

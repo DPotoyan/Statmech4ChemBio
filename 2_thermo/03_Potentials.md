@@ -83,7 +83,7 @@ The stability curve uses three results of this lecture, and the questions it rai
 
 #### Maxwell relations
 
-Each potential is a function of its natural variables, and its first derivatives are thermodynamic quantities: from $dF = -S\,dT - p\,dV$, $S = -(\partial F/\partial T)_V$ and $p = -(\partial F/\partial V)_T$. Second derivatives do not depend on the order of differentiation, so the cross derivatives of $S$ and $p$ must agree.
+Each potential is a function of its natural variables, and its first derivatives are thermodynamic quantities: from $dF = -S\,dT - p\,dV$, $S = -(\partial F/\partial T)_V$ and $p = -(\partial F/\partial V)_T$. Second derivatives do not depend on the order of differentiation, so the cross derivatives of $S$ and $p$ must agree. The rules for moving partial derivatives around are collected in [Appendix A4](../appendix/a4_differentials.md).
 
 :::{important} **Maxwell relations**
 
@@ -286,7 +286,7 @@ The measured value is 3.17 kPa. The estimate is high because $\Delta H_{vap}$ gr
 
 #### When the free energy is not convex
 
-Lecture 2.2 showed that a stable free energy is convex in its extensive variables. Approximate theories do not always respect this. The van der Waals equation, $p = RT/(v - b) - a/v^2$, gives a Helmholtz free energy per mole $f(v)$ with a concave stretch below the critical temperature, where the isotherm $p(v)$ rises with volume and $\kappa_T < 0$. A uniform fluid there is unstable: it lowers its free energy by splitting into a dense liquid and a dilute gas.
+Lecture 2.2 showed that a stable free energy is convex in its extensive variables ([Appendix A5](../appendix/a5_legendre.md)). Approximate theories do not always respect this. The van der Waals equation, $p = RT/(v - b) - a/v^2$, gives a Helmholtz free energy per mole $f(v)$ with a concave stretch below the critical temperature, where the isotherm $p(v)$ rises with volume and $\kappa_T < 0$. A uniform fluid there is unstable: it lowers its free energy by splitting into a dense liquid and a dilute gas.
 
 ```{code-cell} python
 :tags: [hide-input]

@@ -185,13 +185,13 @@ $$
 
 So $K(t) = \ln\Xi(xe^t) - \ln\Xi(x)$ is the **cumulant generating function** of the number bound. Its derivatives at $t = 0$ are the mean, the variance, the third cumulant, and so on, and each is one more derivative of $\ln\Xi$ with respect to $\ln x$. The binding curve contains the whole distribution of $N$, not only its mean. This is the role that $\ln Z$ played for the energy in Lecture 3.1, with $-\beta$ as the variable, and that $\ln\Xi$ played for the number of molecules in Lecture 3.4, with $\beta\mu$.
 
-**The saturation of a sample.** Take $M$ independent molecules, with $\Xi^M$. The total number bound is a sum of $M$ independent terms, so by Cramér's theorem of Lecture 1.3 the probability that the sample holds $\nu$ ligands per molecule is
+**The saturation of a sample.** Take $M$ independent molecules, with $\Xi^M$. The total number bound is a sum of $M$ independent terms, so by Cramér's theorem of Lecture 1.3 ([Appendix A6](../appendix/a6_large_deviations.md)) the probability that the sample holds $\nu$ ligands per molecule is
 
 $$
 p(\nu) \approx e^{-M I(\nu)}, \qquad I(\nu) = \max_t\,[\,t\nu - K(t)\,] = \nu\ln\frac{x^*}{x} - \ln\frac{\Xi(x^*)}{\Xi(x)}
 $$
 
-where $x^*$ is the concentration at which $\nu$ would be the equilibrium value. The rate function is a Legendre transform of $\ln\Xi$, the same step that turns the grand potential into the Helmholtz free energy, and $k_BT\,I(\nu)$ is the free energy per molecule of holding the saturation away from equilibrium. Near its minimum $I(\nu) \approx (\nu - \langle N\rangle)^2/2\sigma_N^2$. A molecule with a large variance has a shallow rate function, so a steep binding curve and a sample whose saturation fluctuates strongly are the same fact.
+where $x^*$ is the concentration at which $\nu$ would be the equilibrium value. The rate function is a Legendre transform ([Appendix A5](../appendix/a5_legendre.md)) of $\ln\Xi$, the same step that turns the grand potential into the Helmholtz free energy, and $k_BT\,I(\nu)$ is the free energy per molecule of holding the saturation away from equilibrium. Near its minimum $I(\nu) \approx (\nu - \langle N\rangle)^2/2\sigma_N^2$. A molecule with a large variance has a shallow rate function, so a steep binding curve and a sample whose saturation fluctuates strongly are the same fact.
 
 **One molecule.** For a single molecule the same information is in the probabilities themselves. $F_N = -k_BT\ln(w_N x^N)$ is the free energy of the ligation state $N$, in the sense of Lecture 3.2, and $p_N = e^{-\beta F_N}/\Xi$. For independent sites $F_N$ has one minimum, near $N = nY$. For a strongly cooperative molecule at half saturation it has two, at $N = 0$ and $N = n$, with the half-filled states on a barrier between them. Two minima of a free energy at equal depth is what coexistence of two phases looked like in the density fluctuations of Lecture 3.4. A cooperative protein is that picture with four sites in place of $10^{23}$ molecules, and Module 4 follows it to the limit of a true phase transition.
 :::

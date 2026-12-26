@@ -173,11 +173,11 @@ $$
 
 The statement is general. For any model, $-\tfrac{1}{N} \ln L(\theta)$ is the average of $-\ln p(x \mid \theta)$ over the data, and its excess over the best fit, $\big\langle \ln [\, p(x \mid \hat\theta) / p(x \mid \theta) ]\big\rangle_{\rm data}$, measures how much worse $\theta$ describes the data than $\hat\theta$ does. A parameter value is suppressed exponentially in $N$ times that distance.
 
-This is the [large deviation](../1_stats/RandomWalk.md) form $e^{-N I}$ with the roles exchanged. There the model was fixed and we asked how unlikely an atypical data set is. Here the data are fixed and we ask how unlikely a model is. The rate function is a relative entropy in both cases.
+This is the [large deviation](../1_stats/RandomWalk.md) form $e^{-N I}$ ([Appendix A6](../appendix/a6_large_deviations.md)) with the roles exchanged. There the model was fixed and we asked how unlikely an atypical data set is. Here the data are fixed and we ask how unlikely a model is. The rate function is a relative entropy in both cases.
 
 ### Saddle point: the Laplace approximation
 
-Near its minimum any smooth energy is a parabola. Expanding to second order,
+Near its minimum any smooth energy is a parabola, the starting point of Laplace's method ([Appendix A2](../appendix/a2_laplace.md)). Expanding to second order,
 
 $$
 E(\theta) \approx E(\hat\theta) + \frac{N}{2}\, I(\hat\theta)\, (\theta - \hat\theta)^2,
@@ -416,7 +416,7 @@ p(x \mid \theta) = \frac{1}{Z(\theta)} \exp\Big[ \sum_a \theta_a f_a(x) \Big],
 Z(\theta) = \sum_x \exp\Big[ \sum_a \theta_a f_a(x) \Big],
 $$
 
-where the parameters $\theta_a$ are minus the Lagrange multipliers. A distribution of this form is called an **exponential family**. It is a Boltzmann distribution with the energy $E(x) = -\sum_a \theta_a f_a(x)$: a sum of the constrained quantities, each multiplied by its own conjugate field.
+where the parameters $\theta_a$ are minus the Lagrange multipliers ([Appendix A5](../appendix/a5_legendre.md)). A distribution of this form is called an **exponential family**. It is a Boltzmann distribution with the energy $E(x) = -\sum_a \theta_a f_a(x)$: a sum of the constrained quantities, each multiplied by its own conjugate field.
 
 ### The ensembles are inferences
 

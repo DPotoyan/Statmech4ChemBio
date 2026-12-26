@@ -208,7 +208,7 @@ $$
 - The number of microstates is exponential in $N$, so a small difference in $s$ is an enormous ratio of $\Omega$.
 :::
 
-When the microstates are equally likely, the probability of a macrostate is its share of them: $P(f) = \Omega(f)/2^N$. This is the large deviation form of Lecture 1.3, and it identifies the rate function:
+When the microstates are equally likely, the probability of a macrostate is its share of them: $P(f) = \Omega(f)/2^N$. This is the large deviation form of Lecture 1.3 ([Appendix A6](../appendix/a6_large_deviations.md)), and it identifies the rate function:
 
 $$
 P(f) \approx e^{-N\left[\ln 2 - s(f)\right]} \qquad\Longrightarrow\qquad I(f) = \ln 2 - s(f)
@@ -284,7 +284,7 @@ Probabilities so far came from symmetry: equally likely microstates. Often somet
 
 The **maximum entropy principle** answers: of all the distributions that agree with what is known, take the one with the largest entropy. Any other choice has less missing information, and so claims knowledge that nobody has. The counting argument of the last section supports it: the maximum entropy distribution is the one that can be realized in the largest number of ways.
 
-Let the variable take the values $x_k$ with unknown probabilities $p_k$, and let its average $\langle x\rangle$ be known. Maximize the entropy subject to the two constraints, normalization and the average, with a Lagrange multiplier for each:
+Let the variable take the values $x_k$ with unknown probabilities $p_k$, and let its average $\langle x\rangle$ be known. Maximize the entropy subject to the two constraints, normalization and the average, with a Lagrange multiplier for each ([Appendix A5](../appendix/a5_legendre.md)):
 
 $$
 \begin{aligned}

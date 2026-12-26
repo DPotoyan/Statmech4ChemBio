@@ -146,7 +146,7 @@ $$
 \end{aligned}
 $$
 
-Setting the derivative with respect to $p_i$ to zero gives $p_i \propto e^{-\beta E_i - \gamma N_i}$. Each constraint brings one Lagrange multiplier, and each multiplier is an intensive variable of thermodynamics: $\beta = 1/k_BT$ and $\gamma = -\mu/k_BT$.
+Setting the derivative with respect to $p_i$ to zero gives $p_i \propto e^{-\beta E_i - \gamma N_i}$. Each constraint brings one Lagrange multiplier ([Appendix A5](../appendix/a5_legendre.md)), and each multiplier is an intensive variable of thermodynamics: $\beta = 1/k_BT$ and $\gamma = -\mu/k_BT$.
 
 The pattern continues. Fixing the mean volume brings a multiplier $\beta p$ and the constant pressure ensemble at the end of this lecture. Fixing the mean magnetization of a magnet brings the magnetic field. An ensemble is a statement of what is known on average.
 :::
@@ -178,7 +178,7 @@ $$
 Z(\beta) = \sum_E\Omega(E)\,e^{-\beta E}, \qquad \Xi(\mu) = \sum_N Z_N\,e^{\beta\mu N}
 $$
 
-These are Laplace transforms, or generating functions. For a large system each sum is dominated by its largest term, and taking the logarithm gives a Legendre transform (Lecture 2.2):
+These are Laplace transforms, or generating functions. For a large system each sum is dominated by its largest term ([Appendix A2](../appendix/a2_laplace.md)), and taking the logarithm gives a Legendre transform (Lecture 2.2):
 
 $$
 F = \min_E\left[E - TS(E)\right], \qquad \Psi = \min_N\left[F(N) - \mu N\right]
@@ -190,7 +190,7 @@ $$
 p(n) \approx e^{-V\,I(n)}, \qquad I(n) = \beta\left[f(n) - \mu n + p\right]
 $$
 
-This is a large deviation principle (Lecture 1.3), with the volume in the role of the number of trials.
+This is a large deviation principle (Lecture 1.3, [Appendix A6](../appendix/a6_large_deviations.md)), with the volume in the role of the number of trials.
 
 - **The minimum** is where $f'(n) = \mu$: the density at which the chemical potential of the system equals that of the reservoir. There $I = 0$.
 - **The curvature** at the minimum is $\beta f''(n) = \beta/(n^2\kappa_T)$, which gives Gaussian fluctuations with $\sigma_N^2 = \langle N\rangle\,nk_BT\kappa_T$, the formula of the next section.

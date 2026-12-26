@@ -217,7 +217,7 @@ For a magnetic system in an external field $B$, the fundamental thermodynamic re
 
 $$dU = T\,dS + B\,dM$$
 
-The Ising model is solved at fixed temperature and field, so we Legendre transform in both variables to the free energy $F(T, B) = U - TS - BM$:
+The Ising model is solved at fixed temperature and field, so we Legendre transform ([Appendix A5](../appendix/a5_legendre.md)) in both variables to the free energy $F(T, B) = U - TS - BM$:
 
 $$dF = -S\,dT - M\,dB$$
 

@@ -247,7 +247,7 @@ Fig. The relative error of the two forms of Stirling's formula for $\ln N!$.
 | [1.2 Random variables](../1_stats/Random_Variables.md) | normalization and moments of the Gaussian distribution |
 | [1.3 Random walks](../1_stats/RandomWalk.md) | the central limit theorem and the spreading Gaussian of diffusion |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | momentum integrals, the thermal wavelength, equipartition, Maxwell-Boltzmann |
-| [3.1 Counting](../3_ensembles/nve.md), [1.1 Probability](../1_stats/Probabilities_Counting.md) | Stirling's formula for multiplicities and entropies |
+| [3.1 Counting](../3_ensembles/nve.md), [1.1 Probability](../1_stats/Probabilities_Counting.md), [4.4 Mean field](../4_ising/03_MF.md) | Stirling's formula for multiplicities and entropies |
 | [5.4 Free energy calculations](../5_fluids/free_energy.md), [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | averages of exponentials of Gaussian variables |
 
 ### Summary

@@ -16,11 +16,11 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 
 | tool | first needed in | returns in |
 |:--|:--|:--|
-| Gaussian integrals, Stirling | Lectures 1.1 and 1.2 | 1.3, 3.1, 3.3, 5.4, 6.4 |
+| Gaussian integrals, Stirling | Lectures 1.1 and 1.2 | 1.3, 3.1, 3.3, 4.4, 5.4, 6.4 |
 | Laplace's method | Lecture 1.1 | 1.3, 3.1, 3.2, 6.3, 7.1 |
 | delta function, Fourier transforms | Lectures 1.2 and 1.3 | 3.1, 5.1, 6.1, 6.2, 6.3 |
 | partial derivatives, differentials | Lecture 2.1 | 2.2, 2.3, 5.4, 6.4 |
-| Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 7.1 |
+| Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, 7.1 |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.4 |
 | quantum statistical mechanics | Lecture 3.2 | 3.3, 3.6, 5.2 |
 | path integrals | Lecture 3.6 | 5.2, Module 6, 7.4 |

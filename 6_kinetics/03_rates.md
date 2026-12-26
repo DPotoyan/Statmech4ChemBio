@@ -274,7 +274,7 @@ $$
 k_{\rm TST} = \frac{\big\langle \delta(x - x^\ddagger)\; \dot{x}\; \theta(\dot{x}) \big\rangle}{\big\langle \theta(x^\ddagger - x) \big\rangle},
 $$
 
-where the averages are over the Boltzmann distribution. The delta function picks out the configurations on the dividing surface, $\dot{x}\,\theta(\dot{x})$ counts the flux of those moving forward, and the denominator is the population of the reactant. Both averages factorize into a momentum part and a position part:
+where the averages are over the Boltzmann distribution. The delta function ([Appendix A3](../appendix/a3_delta_fourier.md)) picks out the configurations on the dividing surface, $\dot{x}\,\theta(\dot{x})$ counts the flux of those moving forward, and the denominator is the population of the reactant. Both averages factorize into a momentum part and a position part:
 
 $$
 k_{\rm TST} = \underbrace{\sqrt{\frac{k_B T}{2 \pi m}}}_{\text{mean forward speed}\ \langle \dot{x}\,\theta(\dot{x}) \rangle}
@@ -444,6 +444,8 @@ The outer integrand $e^{\beta U(y)}$ is largest at the barrier top. The inner in
 
 :::{admonition} **Saddle-point evaluation of the double integral**
 :class: dropdown
+
+Both integrals are done by Laplace's method ([Appendix A2](../appendix/a2_laplace.md)).
 
 *Inner integral.* For any $y$ near the barrier top the integral over $z$ covers the whole left well, where $U(z) \approx U(-a) + \tfrac{1}{2} m \omega_0^2 (z + a)^2$:
 

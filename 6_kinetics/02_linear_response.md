@@ -86,7 +86,7 @@ $$
 C(k\,\Delta t) \approx \frac{1}{n - k} \sum_{i=0}^{n-k-1} a_i\, a_{i+k} .
 $$
 
-Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n \log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms (the Wiener–Khinchin theorem, which returns below as a statement about spectra).
+Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n \log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms ([Appendix A3](../appendix/a3_delta_fourier.md); the Wiener–Khinchin theorem, which returns below as a statement about spectra).
 
 ```{code-cell} python
 :tags: [hide-input]

@@ -385,7 +385,7 @@ Work values below $\Delta F$ by a few $k_B T$ are common. Values below it by man
 
 ### Check: a Gaussian work distribution
 
-For a Gaussian work distribution the exponential average is $\langle e^{-\beta W} \rangle = e^{-\beta \langle W \rangle + \beta^2 \sigma_W^2/2}$, so the Jarzynski equality reads
+For a Gaussian work distribution the exponential average ([Appendix A1](../appendix/a1_gaussian.md)) is $\langle e^{-\beta W} \rangle = e^{-\beta \langle W \rangle + \beta^2 \sigma_W^2/2}$, so the Jarzynski equality reads
 
 $$
 \Delta F = \langle W \rangle - \frac{\beta\, \sigma_W^2}{2} .
@@ -628,7 +628,7 @@ $$
 \frac{\mathcal{P}_F[\,x(t) \mid x(0)\,]}{\mathcal{P}_R[\,\tilde{x}(t) \mid \tilde{x}(0)\,]} = e^{-\beta Q[x(t)]}
 $$
 
-The probability of a path, relative to the probability of the same path run backwards, is set by the heat it exchanges with the bath.
+The probability of a path, relative to the probability of the same path run backwards, is set by the heat it exchanges with the bath. The probability of a single Brownian path is written out in [Appendix A8](../appendix/a8_path_integrals.md).
 :::
 
 :::{admonition} **From microscopic reversibility to Crooks**
@@ -659,7 +659,7 @@ $$
 \beta \big( \langle W \rangle_F - \Delta F \big) = \int P_F(W) \ln \frac{P_F(W)}{P_R(-W)}\, dW .
 $$
 
-The right side is a relative entropy, the Kullback–Leibler divergence of the [entropy lecture](../1_stats/Entropy.md). The same holds, with equality, at the level of whole paths.
+The right side is a relative entropy, the Kullback–Leibler divergence of the [entropy lecture](../1_stats/Entropy.md) ([Appendix A6](../appendix/a6_large_deviations.md)). The same holds, with equality, at the level of whole paths.
 
 :::{important} **Dissipation is relative entropy**
 

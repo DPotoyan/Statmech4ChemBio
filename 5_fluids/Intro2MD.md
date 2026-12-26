@@ -535,7 +535,7 @@ $$
 + \frac{1}{m^2} \int_0^t \!\! \int_0^t e^{-\gamma (2t - s - s')} \langle R(s) R(s') \rangle \, ds \, ds'
 $$
 
-The middle term vanishes because $\langle R(s) \rangle = 0$. In the last term the delta function removes one integral:
+The middle term vanishes because $\langle R(s) \rangle = 0$. In the last term the delta function ([Appendix A3](../appendix/a3_delta_fourier.md)) removes one integral:
 
 $$
 \int_0^t \!\! \int_0^t e^{-\gamma (2t - s - s')}\, C\, \delta(s - s') \, ds \, ds'

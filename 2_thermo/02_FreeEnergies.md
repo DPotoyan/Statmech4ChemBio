@@ -277,7 +277,7 @@ $$
 
 ### Euler and Gibbs–Duhem relations
 
-Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone.
+Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone. Euler's theorem for any extensive function is in [Appendix A4](../appendix/a4_differentials.md).
 
 :::{important} **Euler and Gibbs–Duhem relations**
 
@@ -631,6 +631,7 @@ $$
 - Start from $dE = \sum_k f_k\,dX_k$, with the conjugate pairs $(f, X) = (T, S), (-p, V), (\mu, N)$, and pick the pairs to swap.
 - The terms $f_i\,dX_i$ cancel, so $\Phi$ depends on the swapped variables only through the intensive $f_i$.
 - Each potential is minimized at equilibrium when its own natural variables are held fixed.
+- The transform of a general function, with its geometry, is in [Appendix A5](../appendix/a5_legendre.md).
 :::
 
 Swapping one, two or three pairs gives the potentials in use:

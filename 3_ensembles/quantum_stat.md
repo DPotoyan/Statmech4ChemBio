@@ -46,7 +46,7 @@ This lecture is optional. The rest of the course uses only the classical limit t
 
 ### Where the classical gas fails
 
-Lecture 3.3 found that a gas is classical when $n\lambda^3 \ll 1$: the thermal wavelength $\lambda = h/\sqrt{2\pi mk_BT}$ is much shorter than the distance between molecules. For nitrogen in air the number is $2\times 10^{-7}$. The conduction electrons of copper are more than a thousand times lighter than any atom and as dense as a solid, and for them $n\lambda^3 = 6800$ at room temperature.
+Lecture 3.3 found that a gas is classical when $n\lambda^3 \ll 1$: the thermal wavelength $\lambda = h/\sqrt{2\pi mk_BT}$ is much shorter than the distance between molecules. For nitrogen in air the number is $2\times 10^{-7}$. The conduction electrons of copper are more than a thousand times lighter than any atom and as dense as a solid, and for them $n\lambda^3 = 6800$ at room temperature. [Appendix A7](../appendix/a7_quantum.md) derives the classical limit and the first effect of exchange from the trace over quantum states.
 
 The classical prediction for those electrons fails by a wide margin. Equipartition gives each one $\tfrac32 k_B$ of heat capacity, which would add $\tfrac32 R = 12.5$ J/(mol K) to the $3R$ of the lattice. The measured electronic heat capacity of copper at 300 K is 0.2 J/(mol K), sixty times smaller.
 
@@ -245,7 +245,7 @@ so $\lambda^3 = 8.0\times 10^{-26}$ m$^3$. For copper $n\lambda^3 = 6800$, deep 
 
 ### The density of states
 
-For a macroscopic system the levels are closely spaced, and sums over levels become integrals. The **density of states** $g(\varepsilon)$ counts the levels per unit energy, so that $g(\varepsilon)\,d\varepsilon$ levels lie between $\varepsilon$ and $\varepsilon + d\varepsilon$.
+For a macroscopic system the levels are closely spaced, and sums over levels become integrals. The **density of states** $g(\varepsilon)$ counts the levels per unit energy, so that $g(\varepsilon)\,d\varepsilon$ levels lie between $\varepsilon$ and $\varepsilon + d\varepsilon$. As a formula, $g(\varepsilon) = \sum_k\delta(\varepsilon - \varepsilon_k)$ ([Appendix A3](../appendix/a3_delta_fourier.md)).
 
 :::{important} **Density of states**
 
@@ -582,7 +582,7 @@ Find the thermal wavelength and $n\lambda^3$ for (a) water molecules in liquid w
 
 (b) $n = 71/0.002016\times 6.022\times 10^{23} = 2.12\times 10^{28}$ m$^{-3}$. For $m = 2.016$ u at 20 K, $\lambda = 275$ pm, and $n\lambda^3 = 0.44$.
 
-(c) Water is classical by a factor of two thousand: the wavelength of a molecule is a tenth of the distance to its neighbors, and the translation of the molecules follows Maxwell-Boltzmann statistics. Liquid hydrogen is at the edge. Its wavelength is comparable to the spacing between molecules, so quantum effects in the motion of the molecules are large. Simulations of liquid hydrogen and helium need quantum methods such as path integrals, where classical molecular dynamics is enough for water.
+(c) Water is classical by a factor of two thousand: the wavelength of a molecule is a tenth of the distance to its neighbors, and the translation of the molecules follows Maxwell-Boltzmann statistics. Liquid hydrogen is at the edge. Its wavelength is comparable to the spacing between molecules, so quantum effects in the motion of the molecules are large. Simulations of liquid hydrogen and helium need quantum methods such as path integrals ([Appendix A8](../appendix/a8_path_integrals.md)), where classical molecular dynamics is enough for water.
 :::
 
 #### Problem 2: The approach to the classical limit

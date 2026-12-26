@@ -64,7 +64,7 @@ $$
 
 :::
 
-Read this as: $\rho\, g(r)$ is the *local* density at distance $r$ from a tagged particle. For an ideal gas $g(r) = 1$ everywhere; for a real fluid $g(r)$ is small at small $r$ (excluded volume), oscillates around $1$ at intermediate $r$ (coordination shells), and approaches $1$ at large $r$ (uncorrelated). Experimentally $g(r)$ comes from X-ray or neutron scattering, which measures its Fourier transform, the structure factor.
+Read this as: $\rho\, g(r)$ is the *local* density at distance $r$ from a tagged particle. For an ideal gas $g(r) = 1$ everywhere; for a real fluid $g(r)$ is small at small $r$ (excluded volume), oscillates around $1$ at intermediate $r$ (coordination shells), and approaches $1$ at large $r$ (uncorrelated). Experimentally $g(r)$ comes from X-ray or neutron scattering, which measures its Fourier transform, the structure factor ([Appendix A3](../appendix/a3_delta_fourier.md)).
 
 ## Measuring $g(r)$: a 2D Lennard-Jones simulation
 

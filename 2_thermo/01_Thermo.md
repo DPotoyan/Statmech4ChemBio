@@ -203,7 +203,7 @@ dE = \delta Q + \delta W
 $$
 
 - $dE$: an **exact differential**. The change of $E$ between two states is the same along every path.
-- $\delta Q$, $\delta W$: **inexact differentials**, the heat and the work received along a particular path. Neither is the change of any function of state.
+- $\delta Q$, $\delta W$: **inexact differentials**, the heat and the work received along a particular path. Neither is the change of any function of state. [Appendix A4](../appendix/a4_differentials.md) has the test that tells the two kinds apart.
 - Signs: positive when energy enters the system. Along a quasistatic path the work is $\delta W = -p\,dV + \mu\,dN + \dots$, one force times the change of its coordinate, so an expanding gas, $dV > 0$, has $\delta W < 0$.
 - **Adiabatic** means $\delta Q = 0$: a thermally insulating wall. Then $dE = \delta W$, and the energy of any state can be measured as the adiabatic work needed to reach it.
 :::

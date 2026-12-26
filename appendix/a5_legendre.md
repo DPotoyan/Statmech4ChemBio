@@ -303,6 +303,7 @@ The pair of relations $\dot{q} = \partial H/\partial p$ and $p = \partial L/\par
 | [3.1 Counting to Boltzmann](../3_ensembles/nve.md) | from $\Omega$ to $Z$ to $F$ |
 | [3.4 Open systems](../3_ensembles/npt.md) | a second multiplier, the chemical potential |
 | [3.5 Binding](../3_ensembles/binding.md) | the binding polynomial and the rate function of the saturation |
+| [4.1 Phase transitions](../4_ising/00_phase_transitions.md), [4.4 Mean field](../4_ising/03_MF.md) | the free energy at fixed field, and the loss of convexity at the spinodal |
 | [7.1 Bayesian inference](../7_inference/01_bayes_maxent.md) | maximum entropy models of data |
 
 ### Summary

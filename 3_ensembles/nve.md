@@ -186,7 +186,7 @@ Fig. Two solids, $B$ twice the size of $A$, share their energy. Left: the logari
 
 $N$ molecules each have two states, a ground state of energy 0 and an excited state of energy $\varepsilon$. The system is isolated with total energy $E = n\varepsilon$. What fraction of the molecules is excited at temperature $T$?
 
-**Solution.** The energy fixes the number excited, $n$, and the number of ways to choose them is the binomial coefficient of Lecture 1.1. With Stirling's approximation and $f = n/N$:
+**Solution.** The energy fixes the number excited, $n$, and the number of ways to choose them is the binomial coefficient of Lecture 1.1. With Stirling's approximation ([Appendix A1](../appendix/a1_gaussian.md)) and $f = n/N$:
 
 $$
 \ln\Omega = \ln\frac{N!}{n!\,(N - n)!} \approx -N\big[f\ln f + (1 - f)\ln(1 - f)\big]
@@ -415,7 +415,7 @@ $$
 
 It trades the variable $E$ for the variable $\beta$ and loses no information: $\Omega(E)$ can be recovered from $Z(\beta)$.
 
-**For large $N$ the integral is done by Laplace's method.** Write $\Omega(E) = e^{N s(e)/k_B}$ with $e = E/N$ (Lecture 1.4). The exponent of the integrand is proportional to $N$, so the integral is dominated by its highest point (Lecture 1.1):
+**For large $N$ the integral is done by Laplace's method.** Write $\Omega(E) = e^{N s(e)/k_B}$ with $e = E/N$ (Lecture 1.4). The exponent of the integrand is proportional to $N$, so the integral is dominated by its highest point (Lecture 1.1, [Appendix A2](../appendix/a2_laplace.md)):
 
 $$
 Z = \int e^{N\,[\,s(e)/k_B - \beta e\,]}\,N\,de \quad\Longrightarrow\quad \frac{\ln Z}{N} \to \max_e\left[\frac{s(e)}{k_B} - \beta e\right]
@@ -427,9 +427,9 @@ $$
 f(T) = \min_e\big[\,e - T\,s(e)\,\big]
 $$
 
-**The Laplace transform has become a Legendre transform**, the one that Lecture 2.2 used to pass from $E(S)$ to $F(T)$. The minimum is where $ds/de = 1/T$: the bath selects the energy at which the system's own temperature matches.
+**The Laplace transform has become a Legendre transform**, the one that Lecture 2.2 used to pass from $E(S)$ to $F(T)$ ([Appendix A5](../appendix/a5_legendre.md)). The minimum is where $ds/de = 1/T$: the bath selects the energy at which the system's own temperature matches.
 
-**It is Cramér's theorem.** Lecture 1.3 found that the average of $N$ independent variables has $P(\bar{x} \approx a) \approx e^{-NI(a)}$ with $I(a) = \max_k[\,ka - \ln M(k)\,]$ and $M(k) = \langle e^{kx}\rangle$. Take $N$ independent molecules, each with $g$ states of energies $\varepsilon_j$, and pick a microstate of the whole system at random, all equally likely. The energy per molecule is then an average of $N$ independent variables, and with $k = -\beta$
+**It is Cramér's theorem.** Lecture 1.3 ([Appendix A6](../appendix/a6_large_deviations.md)) found that the average of $N$ independent variables has $P(\bar{x} \approx a) \approx e^{-NI(a)}$ with $I(a) = \max_k[\,ka - \ln M(k)\,]$ and $M(k) = \langle e^{kx}\rangle$. Take $N$ independent molecules, each with $g$ states of energies $\varepsilon_j$, and pick a microstate of the whole system at random, all equally likely. The energy per molecule is then an average of $N$ independent variables, and with $k = -\beta$
 
 $$
 M(-\beta) = \frac{1}{g}\sum_{j} e^{-\beta\varepsilon_j} = \frac{z(\beta)}{g}

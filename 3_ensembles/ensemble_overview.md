@@ -151,7 +151,7 @@ $$
 Z = \int \Omega(E)\,e^{-\beta E}\,dE, \quad\ \Xi = \sum_{N} Z_N\,e^{\beta\mu N}, \quad\ \Delta = \int Z(V)\,e^{-\beta pV}\,\frac{dV}{V_0}
 $$
 
-Each is a **Laplace transform**. No information is lost: $\Omega(E)$ can be recovered from $Z(\beta)$. For a large system the integrand is the exponential of something proportional to $N$, so the sum is dominated by its largest term (Lecture 1.1), and the logarithm of the sum equals the logarithm of that term up to corrections of order $\ln N$.
+Each is a **Laplace transform**. No information is lost: $\Omega(E)$ can be recovered from $Z(\beta)$. For a large system the integrand is the exponential of something proportional to $N$, so the sum is dominated by its largest term (Lecture 1.1, [Appendix A2](../appendix/a2_laplace.md)), and the logarithm of the sum equals the logarithm of that term up to corrections of order $\ln N$.
 
 :::{important} **Laplace transform becomes Legendre transform**
 
@@ -165,7 +165,7 @@ $$
 
 - The minimum is over the quantity that fluctuates. It is reached at its most probable value.
 - The condition for the minimum is the equality of an intensive variable with the reservoir: $\partial S/\partial E = 1/T$, $\partial F/\partial N = \mu$, $-\partial F/\partial V = p$.
-- These are the Legendre transforms of Lecture 2.2. Statistical mechanics derives them, with a correction of order $\ln N$ that thermodynamics ignores.
+- These are the Legendre transforms of Lecture 2.2 ([Appendix A5](../appendix/a5_legendre.md)). Statistical mechanics derives them, with a correction of order $\ln N$ that thermodynamics ignores.
 :::
 
 The figure checks both statements for $N$ two-state units of energy $\varepsilon$, the system of Lectures 3.1 and 3.2.
@@ -275,7 +275,7 @@ The equivalence has limits. In a small system, such as one macromolecule or a na
 
 ### Large deviations: the common structure
 
-Lecture 1.3 found that the average of $N$ independent variables has the distribution $P(\bar{x}\approx a) \approx e^{-NI(a)}$, with a **rate function** $I(a)$ that is the Legendre transform of the logarithm of a generating function. Statistical mechanics has the same structure, and each object of the module has a name in it.
+Lecture 1.3 found that the average of $N$ independent variables has the distribution $P(\bar{x}\approx a) \approx e^{-NI(a)}$, with a **rate function** $I(a)$ that is the Legendre transform of the logarithm of a generating function. Statistical mechanics has the same structure, and each object of the module has a name in it. [Appendix A6](../appendix/a6_large_deviations.md) has the same dictionary with its derivations.
 
 ```{list-table} A dictionary between probability and statistical mechanics.
 :header-rows: 1

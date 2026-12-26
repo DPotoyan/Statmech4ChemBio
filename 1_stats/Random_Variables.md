@@ -548,7 +548,7 @@ Fig. Left: the Gaussian density in standardized form, with the probability withi
 
 ### Gaussian integrals
 
-Averages over a Gaussian are integrals of $e^{-ax^2}$ times a power of $x$. Two of them are used so often that they are worth knowing by heart.
+Averages over a Gaussian are integrals of $e^{-ax^2}$ times a power of $x$. Two of them are used so often that they are worth knowing by heart. The rest are in [Appendix A1](../appendix/a1_gaussian.md).
 
 :::{important} **Gaussian integrals**
 
@@ -655,7 +655,7 @@ $$
 p(\varepsilon) = 2\,\sqrt{\frac{m}{2\pi k_BT}}\;e^{-\varepsilon/k_BT}\,\frac{1}{\sqrt{2m\varepsilon}} = \frac{1}{\sqrt{\pi k_BT\,\varepsilon}}\;e^{-\varepsilon/k_BT}, \qquad \varepsilon \ge 0
 $$
 
-The mass has cancelled again. The Boltzmann factor $e^{-\varepsilon/k_BT}$ is multiplied by $1/\sqrt{\varepsilon}$, which comes entirely from the change of variables: it counts how many velocities share an energy. Factors of this kind are called densities of states, and they return with the ensembles of Module 3.
+The mass has cancelled again. The Boltzmann factor $e^{-\varepsilon/k_BT}$ is multiplied by $1/\sqrt{\varepsilon}$, which comes entirely from the change of variables: it counts how many velocities share an energy. Factors of this kind are called densities of states, and they return with the ensembles of Module 3. The same change of variables can be written in one line with a delta function, $p(\varepsilon) = \int p(v_x)\,\delta\big(\varepsilon - \tfrac{1}{2}mv_x^2\big)\,dv_x$ ([Appendix A3](../appendix/a3_delta_fourier.md)).
 :::
 
 ### Summary
