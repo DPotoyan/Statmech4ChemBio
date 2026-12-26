@@ -45,6 +45,27 @@ $$s(p) = -\ln p = \ln\frac{1}{p} \qquad\qquad s(p_1 p_2) = s(p_1) + s(p_2)$$
 - One of 4 bases: 2 bits. One of 20 amino acids: 4.3 bits
 - All $N$ atoms in the left half: $p = 2^{-N}$, a surprise of **$N$ bits**
 
+## Derivation: why only the logarithm? {.derive}
+
+The requirement: surprise adds for independent events, $\;s(p_1 p_2) = s(p_1) + s(p_2)$
+
+. . .
+
+**1. Differentiate with respect to $p_1$**, then set $p_1 = 1$
+
+$$p_2\,s'(p_1 p_2) = s'(p_1) \qquad\Longrightarrow\qquad p_2\,s'(p_2) = s'(1) \equiv -c$$
+
+. . .
+
+**2. Integrate**
+
+$$s'(p) = -\frac{c}{p} \qquad\Longrightarrow\qquad s(p) = -c\ln p + \text{constant}$$
+
+. . .
+
+- A certain event carries no surprise, $s(1) = 0$: no constant. Rarer is more surprising: $c > 0$
+- $c$ only sets the unit: 1 for nats, $1/\ln 2$ for bits, $k_B$ for J/K
+
 ## Shannon entropy: the average surprise
 
 ::: {.keyeq}
@@ -188,6 +209,27 @@ $$D(P\,\|\,Q) = \sum_x P(x)\ln\frac{P(x)}{Q(x)} \;\ge\; 0$$
 - Zero only when $P = Q$. **Not symmetric**: not a distance
 - The rate function of Lecture 1.3: $\;I(f) = D(f\,\|\,p)$. Data tell $P$ from $Q$ as $e^{-N D}$
 - From the uniform distribution: $\;D = \ln \Omega - S$, the entropy deficit
+
+## Derivation: relative entropy is never negative {.derive}
+
+**1. One inequality.** $\ln u \le u - 1$, with equality only at $u = 1$: the logarithm lies below its tangent
+
+. . .
+
+**2. Apply it with $u = Q(x)/P(x)$** and average over $P$
+
+$$-D(P\,\|\,Q) = \sum_x P(x)\ln\frac{Q(x)}{P(x)} \;\le\; \sum_x P(x)\left[\frac{Q(x)}{P(x)} - 1\right] = 0$$
+
+. . .
+
+**3. Use it** with the uniform reference $Q = 1/\Omega$
+
+$$D(P\,\|\,Q) = \ln\Omega - S(P) \;\ge\; 0$$
+
+. . .
+
+- **Gibbs' inequality.** Equality only when $Q = P$. No distribution over $\Omega$ outcomes has an entropy above $\ln\Omega$
+- The same step shows that the maximum entropy distribution is a maximum, not only a stationary point
 
 ## Missing what happens costs more
 

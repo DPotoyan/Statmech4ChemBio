@@ -122,6 +122,41 @@ $$z = \frac{S_N - N\mu}{\sigma\sqrt{N}} \quad\xrightarrow[\;N \to \infty\;]{}\qu
 </script>
 ```
 
+## Derivation: the central limit theorem {.derive}
+
+**Tool.** The **characteristic function** $G(k) = \langle e^{ikx}\rangle = 1 + ik\langle x\rangle - \tfrac{1}{2}k^2\langle x^2\rangle + \dots$ fixes $p(x)$
+
+Scale each term, $y_i = (x_i - \mu)/\sigma$, so that $\langle y\rangle = 0$ and $\langle y^2\rangle = 1$. Then $z = (y_1 + \dots + y_N)/\sqrt{N}$
+
+. . .
+
+**1. The average factorizes** for independent terms
+
+$$G_z(k) = \Big\langle e^{ik(y_1 + \dots + y_N)/\sqrt{N}}\Big\rangle = \left[G\!\left(\frac{k}{\sqrt{N}}\right)\right]^{N}$$
+
+. . .
+
+**2. For large $N$ only two moments are left**
+
+$$G\!\left(\frac{k}{\sqrt{N}}\right) = 1 - \frac{k^2}{2N} + \dots$$
+
+## Derivation: the central limit theorem, continued {.derive}
+
+**3. Take the limit**, with $(1 + a/N)^N \to e^{a}$
+
+$$G_z(k) = \left[1 - \frac{k^2}{2N} + \dots\right]^{N} \;\xrightarrow[\;N \to \infty\;]{}\; e^{-k^2/2}$$
+
+. . .
+
+**4. Recognize the answer**: the characteristic function of a standard Gaussian
+
+$$\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}\,e^{ikz}\,dz = e^{-k^2/2}$$
+
+. . .
+
+- Same characteristic function, same density: $z$ is a standard Gaussian
+- All of a term except $\mu$ and $\sigma$ was in what step 2 dropped. The $n$th cumulant of $z$ falls as $N^{1 - n/2}$
+
 ## Example: more than 2600 bound
 
 ::: {.worked}
@@ -213,6 +248,27 @@ $$P_N(f) \approx e^{-N I(f)}, \qquad I(f) = f\ln\frac{f}{p} + (1 - f)\ln\frac{1 
 
 - **The minimum** is the law of large numbers. **The parabola** is the central limit theorem
 - Far from the minimum the parabola is too low: the Gaussian overestimates rare events
+
+## Derivation: the rate function of any variable {.derive}
+
+**1. One inequality.** For a positive variable $Y$: $\;P(Y \ge c) \le \langle Y\rangle/c$
+
+. . .
+
+**2. Apply it to $Y = e^{kS_N}$** for any $k > 0$. Its mean factorizes into $M(k)^N$, with $M(k) = \langle e^{kx}\rangle$
+
+$$P(\bar{x}_N \ge a) \;\le\; e^{-kNa}\,M(k)^{N} = e^{-N[\,ka - \ln M(k)\,]}$$
+
+. . .
+
+**3. Take the best bound**, the largest exponent
+
+$$I(a) = \max_k\big[\,k\,a - \ln M(k)\,\big]$$
+
+. . .
+
+- **Cramér's theorem**: the rate function is the **Legendre transform** of $\ln M(k)$, which generates the cumulants
+- In Module 3 the same pair is $\ln Z$, a function of temperature, and the entropy, a function of energy
 
 ## Example: the gas that stays to one side
 

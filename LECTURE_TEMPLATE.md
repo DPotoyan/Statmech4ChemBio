@@ -93,6 +93,13 @@ A deck is a distillation of the page, in the page's order, not the page pasted o
   `html-math-method: katex`, `footer: "Chem 5630 · Statistical Mechanics"`, `resources: ../../<module>/figs`.
 - 12 to 18 slides, one idea each: a title, a figure or one equation, at most four short bullets. Nothing touches
   the footer; if a slide overflows, split it or cut.
+- On top of those, one to three `## Derivation: ... {.derive}` slides. A meeting is about 90 minutes and the 12 to
+  18 slides leave 10 to 20 of them free, so each deck takes one or two derivations from the page's `Going further`
+  boxes to do on the board. A derivation slide follows the slide that states the result. It has three or four
+  numbered steps (`**1. What is done.**` and one display equation each) with `. . .` between them, so that each
+  step is revealed after it is done on the board, and it ends with one or two bullets on what the result means.
+  Two slides (`..., continued`) at most for one derivation. Prefer the derivations that tie a partition function to
+  a generating function, a Legendre transform or a rate function.
 - Equations go in a `.keyeq` card (only those from `important` boxes) or on their own display line, never inside a
   bullet.
 - Worked examples: `## Example: ...`, a `.worked` card with a one-line question, then one outer

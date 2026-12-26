@@ -132,6 +132,32 @@ $$p_i = \frac{e^{-\beta E_i}}{Z} \qquad\qquad Z = \sum_i e^{-\beta E_i} \qquad\q
 
 - The **canonical ensemble**. The bath enters only through $T$
 
+## Derivation: the same distribution from maximum entropy {.derive}
+
+Suppose only the average energy is known. Take the distribution of largest entropy (Lecture 1.4)
+
+. . .
+
+**1. Maximize** $-\sum_i p_i\ln p_i$, with multipliers $\alpha$ for normalization and $\beta$ for $\langle E\rangle$
+
+$$-\ln p_i - 1 - \alpha - \beta E_i = 0 \qquad\Longrightarrow\qquad p_i = \frac{e^{-\beta E_i}}{Z}$$
+
+. . .
+
+**2. Put it back into the entropy**
+
+$$S = -k_B\sum_i p_i\ln p_i = k_B\beta\,\langle E\rangle + k_B\ln Z$$
+
+. . .
+
+**3. Identify $\beta$.** Since $\partial\ln Z/\partial\beta = -\langle E\rangle$, the two changes of $\beta$ cancel. Compare with $dS = dE/T$
+
+$$dS = k_B\beta\,d\langle E\rangle \qquad\Longrightarrow\qquad \beta = \frac{1}{k_BT}$$
+
+. . .
+
+- No bath is mentioned. The two derivations agree because the average energy is all that a large bath fixes
+
 ## Example: the conformers of butane
 
 ::: {.worked}
@@ -202,6 +228,48 @@ $$Z = \left(1 + e^{-\beta\varepsilon}\right)^{N} \qquad \langle E\rangle = \frac
 
 - Left: the variance of the energy **is** the heat capacity
 - Right: relative size $1/\sqrt{N}$. For a mole the two ensembles are the same
+
+## Derivation: from $\Omega$ to $Z$ to $F$ {.derive}
+
+**1. $Z$ is a Laplace transform of $\Omega$**
+
+$$Z(\beta) = \int \Omega(E)\,e^{-\beta E}\,dE$$
+
+. . .
+
+**2. Laplace's method** (Lecture 1.1). With $\Omega = e^{N s(e)/k_B}$ and $e = E/N$ the exponent grows as $N$
+
+$$Z = \int e^{N\,[\,s(e)/k_B - \beta e\,]}\,N\,de \qquad\Longrightarrow\qquad \frac{\ln Z}{N} \to \max_e\left[\frac{s(e)}{k_B} - \beta e\right]$$
+
+. . .
+
+**3. Name the result**: the free energy per molecule, $f = -k_BT\ln Z/N$
+
+$$f(T) = \min_e\big[\,e - T\,s(e)\,\big]$$
+
+. . .
+
+- **The Laplace transform has become a Legendre transform** (Lecture 2.2). The minimum is where $ds/de = 1/T$
+
+## Derivation: the entropy is a rate function {.derive}
+
+$N$ independent molecules, each with $g$ states of energies $\varepsilon_j$. Pick a microstate at random: $e$ is an average of $N$ independent variables
+
+. . .
+
+**1. Its generating function** at $k = -\beta$ is the partition function of one molecule
+
+$$M(-\beta) = \frac{1}{g}\sum_{j} e^{-\beta\varepsilon_j} = \frac{z(\beta)}{g}$$
+
+. . .
+
+**2. Cramér's theorem** (Lecture 1.3). A fraction $\Omega/g^N \approx e^{-NI(e)}$ of all microstates has the energy $Ne$
+
+$$\frac{s(e)}{k_B} = \ln g - I(e) = \min_\beta\big[\,\beta e + \ln z(\beta)\,\big]$$
+
+. . .
+
+- **The entropy is a rate function**, measured down from $\ln g$. $\ln z$ is the cumulant generating function paired with it
 
 ## Probability, again
 
