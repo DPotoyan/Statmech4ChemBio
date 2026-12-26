@@ -6,14 +6,6 @@ site:
   hide_title_block: false
 ---
 
-<div style="text-align: center">
-
-```{figure} logo.jpg
-:width: 35%
-:align: center
-```
-
-
 ### Spring 2027 schedule
 
 Each row is one module: the lecture notes and the slide deck for each lecture. Assignments will be added here.
@@ -64,7 +56,4 @@ Reminders of the mathematics the lectures lean on, one page and one slide deck f
 
 <div style="text-align: center", font-size: 1.2em>
 Davit Potoyan
-</div>
-
-
 </div>
