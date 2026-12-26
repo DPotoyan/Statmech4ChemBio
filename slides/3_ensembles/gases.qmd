@@ -48,6 +48,29 @@ Helium and nitrogen are at the same temperature. Which gas has the larger mean k
 - A classical state is a point $(x, p)$. **Each quantum level adds an area $h$**
 - Area divided by $h$ counts states, and agrees with the sum over levels once $T > \theta$
 
+## Derivation: one state takes an area $h$ {.derive}
+
+**1. The oscillator** of energy $E$ moves on an ellipse in the $(x, p)$ plane. Level $n$ has $E_n = \hbar\omega\,(n + \tfrac{1}{2})$
+
+$$\text{area} = \pi\sqrt{2mE}\,\sqrt{\frac{2E}{m\omega^2}} = \frac{2\pi E}{\omega} \qquad\Longrightarrow\qquad \text{area}_n = h\,(n + \tfrac{1}{2})$$
+
+. . .
+
+**2. The particle in a box** has $p_n = \pm nh/2L$. The states up to level $n$ fill a rectangle of length $L$
+
+$$\text{area}_n = 2p_nL = nh$$
+
+. . .
+
+**3. The check**: the classical recipe for the oscillator
+
+$$z = \frac{1}{h}\int e^{-\beta p^2/2m}\,dp\int e^{-\beta m\omega^2x^2/2}\,dx = \frac{1}{h}\sqrt{\frac{2\pi m}{\beta}}\sqrt{\frac{2\pi}{\beta m\omega^2}} = \frac{k_BT}{\hbar\omega}$$
+
+. . .
+
+- Each new level adds exactly $h$, in both systems
+- The check is the high temperature limit of the exact $z$ of Lecture 3.2. No other constant would match
+
 ## The classical partition function
 
 The sum over states becomes an integral over positions and momenta
@@ -78,6 +101,29 @@ $$f(v) = 4\pi v^2\left(\frac{m}{2\pi k_BT}\right)^{3/2}e^{-mv^2/2k_BT}$$
 
 - Broad: some molecules nearly at rest, some at several times the typical speed
 - Width and position grow as $\sqrt{T}$ and fall as $1/\sqrt{m}$
+
+## Derivation: from velocity components to speeds {.derive}
+
+**1. One component.** The Boltzmann factor of $\tfrac{1}{2}m(v_x^2 + v_y^2 + v_z^2)$ is a product of three Gaussians
+
+$$g(v_x) = \sqrt{\frac{m}{2\pi k_BT}}\;e^{-mv_x^2/2k_BT}$$
+
+. . .
+
+**2. The speed.** Velocities with a speed between $v$ and $v + dv$ fill a shell of volume $4\pi v^2\,dv$
+
+$$f(v)\,dv = 4\pi v^2\,dv\left(\frac{m}{2\pi k_BT}\right)^{3/2}e^{-mv^2/2k_BT}$$
+
+. . .
+
+**3. Three speeds**, from $df/dv = 0$ and two Gaussian integrals
+
+$$v_{\rm mp} = \sqrt{\frac{2k_BT}{m}} \qquad\qquad \langle v\rangle = \sqrt{\frac{8k_BT}{\pi m}} \qquad\qquad \sqrt{\langle v^2\rangle} = \sqrt{\frac{3k_BT}{m}}$$
+
+. . .
+
+- The factor $v^2$ counts directions: **an entropy of the speed**
+- The most probable velocity is zero. The most probable speed is not
 
 ## Example: how fast is air?
 
@@ -160,6 +206,29 @@ $$S = Nk_B\left[\ln\frac{V}{N\lambda^3} + \frac{5}{2}\right], \qquad \mu = k_BT\
 - $\mu$ is negative and rises as $\ln n$: the $\mu^\circ + RT\ln(p/p^\circ)$ of Lecture 2.3, with $\mu^\circ$ known
 - Both contain $h$. Absolute entropies are beyond classical physics
 
+## Derivation: why $N!$, and the Gibbs paradox {.derive}
+
+**1. Without the $N!$**, $Z = z^N$, and the logarithm holds $V$ in place of $V/N$
+
+$$S = Nk_B\left[\ln\frac{V}{\lambda^3} + \frac{3}{2}\right]$$
+
+. . .
+
+**2. Remove the wall** between two equal containers of the same gas. Each atom has twice the volume
+
+$$\Delta S = 2Nk_B\ln 2 \qquad \text{yet nothing has happened: put the wall back}$$
+
+. . .
+
+**3. With the $N!$** the logarithm holds $V/N$, which the wall does not change
+
+$$\Delta S = 0 \;\;\text{for one gas}, \qquad\qquad \Delta S = 2Nk_B\ln 2 \;\;\text{for two different gases}$$
+
+. . .
+
+- Without $N!$ the entropy is not extensive. With it only **different** gases mix: the entropy of mixing of Lecture 2.1
+- Classical mechanics adds the $N!$ by hand. A quantum state of identical particles never records which is which
+
 ## Derivation: the entropy of a gas as a rate function {.derive}
 
 **1. The entropy is a Legendre transform of $\ln z$** (Lecture 3.1)
@@ -211,6 +280,29 @@ $$z = \frac{V}{\lambda^3}\cdot\frac{T}{\sigma\,\theta_{\rm rot}}\cdot\frac{1}{1 
 - $\sigma$: the symmetry number, 2 for N$_2$, 1 for CO. $g_0$: the electronic degeneracy
 - N$_2$: $S = 150.4 + 41.1 + 0.0 = 191.5$ J/(mol K). Calorimetry: 191.6
 
+## Derivation: the rotational sum and the symmetry number {.derive}
+
+**1. The sum over the levels** of a linear rotor, $\varepsilon_J = J(J + 1)\,k_B\theta_{\rm rot}$ with degeneracy $2J + 1$
+
+$$z_{\rm rot} = \sum_{J=0}^{\infty}(2J + 1)\,e^{-J(J+1)\theta_{\rm rot}/T}$$
+
+. . .
+
+**2. For $T \gg \theta_{\rm rot}$ an integral**, with $u = J(J + 1)$ and $du = (2J + 1)\,dJ$
+
+$$z_{\rm rot} \approx \int_0^\infty e^{-u\theta_{\rm rot}/T}\,du = \frac{T}{\theta_{\rm rot}}$$
+
+. . .
+
+**3. Identical nuclei**: an orientation and its opposite are one configuration, counted twice. Divide by $\sigma$
+
+$$z_{\rm rot} = \frac{T}{\sigma\,\theta_{\rm rot}}$$
+
+. . .
+
+- $\sigma$ is the $N!$ again, inside one molecule: 2 for N$_2$ and water, 3 for ammonia, 12 for methane and benzene
+- Quantum mechanics allows only even or only odd $J$ for a given nuclear spin state: para and ortho hydrogen
+
 ## Heat capacity in steps
 
 ![](../../3_ensembles/figs/gas_cv_steps.png){.nostretch width="66%" fig-align="center"}
@@ -240,6 +332,29 @@ $$K_c = \prod_i n_i^{\nu_i} = \prod_i\left(\frac{z_i}{V}\right)^{\nu_i}e^{-\Delt
 - $z_i/V$: one molecule's partition function per volume, from its own ground state
 - $\Delta E_0$: products minus reactants, in their ground states
 - Energy favors one side through the Boltzmann factor, entropy through the $z_i$
+
+## Derivation: equilibrium is the most probable composition {.derive}
+
+**1. One composition** of A $\rightleftharpoons$ B: $N_B$ of the $N$ molecules are B
+
+$$Z(N_B) = \frac{z_A^{N - N_B}}{(N - N_B)!}\,\frac{z_B^{N_B}}{N_B!}$$
+
+. . .
+
+**2. Sum over the compositions** with the binomial theorem. $Z(N_B)/Z$ is the **binomial** distribution
+
+$$Z = \sum_{N_B = 0}^{N}Z(N_B) = \frac{(z_A + z_B)^N}{N!}, \qquad\qquad p = \frac{z_B}{z_A + z_B}$$
+
+. . .
+
+**3. Large $N$**: the fraction $x = N_B/N$ has $p(x) \approx e^{-NI(x)}$, with the relative entropy of Lecture 1.4
+
+$$I(x) = x\ln\frac{x}{p} + (1 - x)\ln\frac{1 - x}{1 - p} \qquad\Longrightarrow\qquad F(x) = F_{\min} + Nk_BT\,I(x)$$
+
+. . .
+
+- **A molecule at equilibrium is a biased coin**, and $\langle N_B\rangle/\langle N_A\rangle = z_B/z_A$ is the equilibrium constant
+- Fluctuations $\sqrt{Np(1 - p)}$: invisible in a flask, large in a bacterium with a few dozen copies
 
 ## Example: scrambling H and D
 

@@ -125,6 +125,29 @@ $$n_H = \frac{d \ln [Y/(1-Y)]}{d \ln x} = \frac{\sigma_N^2}{n\,Y(1-Y)}$$
 - $n_H < 1$: negative cooperativity, or simply different sites
 - $n_H \le n$, reached only if every molecule is empty or full: the **Hill equation**, $Y = x^n/(K^n + x^n)$
 
+## Derivation: why $n_H$ cannot exceed the number of sites {.derive}
+
+**1. The number bound lies between 0 and $n$**, so $N(n - N) \ge 0$ for every molecule
+
+$$\langle N^2\rangle \;\le\; n\,\langle N\rangle$$
+
+. . .
+
+**2. Bound the variance**, with $\langle N\rangle = nY$
+
+$$\sigma_N^2 = \langle N^2\rangle - \langle N\rangle^2 \;\le\; n\langle N\rangle - \langle N\rangle^2 = n^2\,Y(1 - Y)$$
+
+. . .
+
+**3. Divide by $n\,Y(1 - Y)$**
+
+$$n_H = \frac{\sigma_N^2}{n\,Y(1 - Y)} \;\le\; n$$
+
+. . .
+
+- Equality needs $N(n - N) = 0$ always: **every molecule empty or full**. Partly filled ones lower $n_H$
+- The steepness of a transition counts how much of the molecule switches at once
+
 ## Example: two sites with $\omega = 100$
 
 ::: {.worked}
@@ -214,12 +237,59 @@ $$\mathbf{M} = \begin{pmatrix} s & 1 \\ \sigma s & 1 \end{pmatrix}, \qquad Z_N =
 - $2^N$ sequences summed by $N$ multiplications of a $2 \times 2$ matrix
 - Long chain: $Z_N \approx \lambda_+^N$ and $\theta = \partial \ln \lambda_+ / \partial \ln s$
 
+## Derivation: the transfer matrix {.derive}
+
+**1. Build the chain one residue at a time.** $(a_h, a_c)$: the weight of all chains that end in h and in c
+
+$$\begin{pmatrix} a_h' & a_c' \end{pmatrix} = \begin{pmatrix} a_h & a_c \end{pmatrix}\begin{pmatrix} s & 1 \\ \sigma s & 1 \end{pmatrix} \qquad\Longrightarrow\qquad Z_N = \begin{pmatrix} 0 & 1 \end{pmatrix}\mathbf{M}^N\begin{pmatrix} 1 \\ 1 \end{pmatrix}$$
+
+. . .
+
+**2. Check with two residues**: cc, hc, ch and hh
+
+$$Z_2 = 1 + \sigma s + \sigma s + \sigma s^2$$
+
+. . .
+
+**3. Diagonalize.** The eigenvalues solve $\lambda^2 - (1 + s)\lambda + s(1 - \sigma) = 0$, and the larger one takes over
+
+$$\lambda_\pm = \tfrac12\left[1 + s \pm \sqrt{(1 - s)^2 + 4\sigma s}\,\right] \qquad\Longrightarrow\qquad \ln Z_N \approx N\ln\lambda_+$$
+
+. . .
+
+- At the midpoint $s = 1$: $\lambda_\pm = 1 \pm\sqrt{\sigma}$, and the slope of $\theta$ against $\ln s$ is $1/(4\sqrt{\sigma})$
+- A helical stretch is then $1 + 1/\sqrt{\sigma}$ residues long on average
+
 ## A small $\sigma$ sharpens the transition
 
 ![](../../3_ensembles/figs/bd_helix.png){.nostretch width="90%" fig-align="center"}
 
 - Midpoint slope $1/(4\sqrt{\sigma})$: blocks of $1/\sqrt{\sigma}$ residues switch together
 - Short chains cannot pay for nucleation. Smooth for any $\sigma > 0$: no phase transition in 1D
+
+## Derivation: the largest eigenvalue is a rate function {.derive}
+
+**1. A free energy per residue.** For a long chain $Z_N \approx \lambda_+^N$
+
+$$F = -Nk_BT\ln\lambda_+$$
+
+. . .
+
+**2. A generating function** for the number of helical residues $n_h$: multiply $s$ by $e^t$
+
+$$\langle e^{t n_h}\rangle = \frac{Z_N(se^t)}{Z_N(s)} \approx e^{N\Lambda(t)}, \qquad \Lambda(t) = \ln\lambda_+(se^t) - \ln\lambda_+(s)$$
+
+. . .
+
+**3. Legendre transform.** Gärtner-Ellis: Cramér's theorem for units that are not independent
+
+$$p(\theta) \approx e^{-N I(\theta)}, \qquad I(\theta) = \max_t\,[\,t\theta - \Lambda(t)\,]$$
+
+. . .
+
+- $\ln\lambda_+$ plays the part of $\ln\Xi$. The curvature of $I$ at its minimum is $4\sqrt{\sigma}$: small $\sigma$, large fluctuations
+- **No phase transition**: the largest eigenvalue of a positive matrix is never degenerate, so $\ln\lambda_+$ is smooth
+- Correlations decay as $(\lambda_-/\lambda_+)^r$: about $1/(2\sqrt{\sigma})$ residues at the midpoint
 
 ## Two-state folding: the all-or-none limit
 

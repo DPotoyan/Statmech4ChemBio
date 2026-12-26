@@ -254,6 +254,30 @@ $$D(P\,\|\,Q) = \ln\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2
 
 ::::
 
+## Derivation: mutual information {.derive}
+
+**1. Compare the joint distribution with independence.** A relative entropy, so never negative
+
+$$I(x; y) = \sum_{x, y} p(x, y)\ln\frac{p(x, y)}{p(x)\,p(y)} \;\ge\; 0$$
+
+. . .
+
+**2. Split the logarithm.** Each marginal averages to its own entropy
+
+$$I(x; y) = S(x) + S(y) - S(x, y)$$
+
+. . .
+
+**3. Use the product rule**, $p(x, y) = p(x|y)\,p(y)$, with $S(x|y) = -\sum p(x, y)\ln p(x|y)$
+
+$$S(x, y) = S(y) + S(x|y) \qquad\Longrightarrow\qquad I(x; y) = S(x) - S(x|y)$$
+
+. . .
+
+- **Knowing more never adds uncertainty on average**: $S(x|y) \le S(x)$
+- **Correlations lower the entropy**: $S(x, y) \le S(x) + S(y)$, equal only for independent variables
+- A readout that is right 90% of the time tells 0.53 bits about a two-state receptor
+
 ## The approach to equilibrium
 
 ![](../../1_stats/figs/ent_relax.png){.nostretch width="70%" fig-align="center"}

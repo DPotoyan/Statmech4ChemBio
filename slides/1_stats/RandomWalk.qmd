@@ -223,12 +223,105 @@ $$\langle x^2\rangle = 2Dt, \qquad D = \frac{\ell^2}{2\tau} \qquad\qquad p(x, t)
 - Distance grows as $\sqrt{t}$. **A distance $L$ takes a time $L^2/2D$**
 - $p(x, t)$ solves the diffusion equation (Lecture 6.1)
 
+## Derivation: the diffusion equation from the jump rule {.derive}
+
+**1. One step every $\tau$**: $+\ell$ with probability $p_+$, $-\ell$ with $p_-$. To be at $x$ the walker came from a neighbor
+
+$$p(x, t + \tau) = p_+\,p(x - \ell, t) + p_-\,p(x + \ell, t)$$
+
+. . .
+
+**2. Expand** for small $\tau$ and small $\ell$
+
+$$p + \tau\,\frac{\partial p}{\partial t} = p - (p_+ - p_-)\,\ell\,\frac{\partial p}{\partial x} + \frac{\ell^2}{2}\,\frac{\partial^2 p}{\partial x^2}$$
+
+. . .
+
+**3. Divide by $\tau$**
+
+$$\frac{\partial p}{\partial t} = -v\,\frac{\partial p}{\partial x} + D\,\frac{\partial^2 p}{\partial x^2}, \qquad v = (p_+ - p_-)\,\frac{\ell}{\tau}, \qquad D = \frac{\ell^2}{2\tau}$$
+
+. . .
+
+- **No bias**: the diffusion equation, solved by the spreading Gaussian. **With bias** it also drifts at $v$
+- A conservation law, $\partial p/\partial t = -\partial J/\partial x$ with $J = vp - D\,\partial p/\partial x$: drift plus **Fick's law**
+
 ## Fast over small distances, hopeless over large
 
 ![](../../1_stats/figs/rw_spreading.png){.nostretch width="74%" fig-align="center"}
 
 - A small protein, $D = 10\ \mu$m$^2$/s. Four times the time, twice the width
 - **50 ms across a bacterium, 1600 years down a nerve.** Large cells need motors and flows
+
+## Derivation: the time to reach a boundary {.derive}
+
+**1. One step from $x$.** $T(x)$ is the mean time to absorption. A step takes $\tau$ and lands at $x \pm \ell$
+
+$$T(x) = \tau + \tfrac{1}{2}\big[\,T(x + \ell) + T(x - \ell)\,\big]$$
+
+. . .
+
+**2. Expand to second order in $\ell$.** $T(x)$ and the first derivatives cancel
+
+$$D\,\frac{d^2T}{dx^2} = -1, \qquad D = \frac{\ell^2}{2\tau}$$
+
+. . .
+
+**3. The ends set the boundary conditions**: $T = 0$ at an absorbing end, $dT/dx = 0$ at a reflecting one
+
+$$\text{absorbing at } 0 \text{ and } b:\;\; T(x) = \frac{x\,(b - x)}{2D} \qquad\qquad \text{reflecting at } 0:\;\; T(x) = \frac{b^2 - x^2}{2D}$$
+
+. . .
+
+- Every answer is a number times $b^2/D$. From the reflecting end: the estimate $L^2/2D$, now exact
+- A protein in a bacterium, $b = 1\ \mu$m: 8 ms from a random start to a pole, 50 ms pole to pole
+- With a force added, this time is the inverse of the rate of a reaction over a barrier (Lecture 6.3)
+
+## Derivation: the random walk by Fourier transform {.derive}
+
+**1. A delta function keeps the walks that end at $x$.** Steps of any density $w(s)$, mean 0, variance $\ell^2$
+
+$$P_N(x) = \int ds_1 \cdots \int ds_N\; w(s_1)\cdots w(s_N)\;\delta\big(x - s_1 - \dots - s_N\big)$$
+
+. . .
+
+**2. Write the delta function as a sum of waves.** The exponential is a product, one factor for each step
+
+$$\delta(y) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-iky}, \qquad e^{-ik(x - s_1 - \dots - s_N)} = e^{-ikx}\,e^{iks_1}\cdots e^{iks_N}$$
+
+. . .
+
+**3. The $N$ integrals separate**, and they are identical
+
+$$P_N(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}\,\big[G(k)\big]^{N}, \qquad G(k) = \int w(s)\,e^{iks}\,ds = \langle e^{iks}\rangle$$
+
+. . .
+
+- Exact for every $N$: **the Fourier transform of $P_N$ is the $N$th power of that of one step**
+- For the coin-flip walker $G(k) = \cos k\ell$, and $\cos^N k\ell$ returns the binomial distribution
+
+## Derivation: the random walk by Fourier transform, continued {.derive}
+
+**4. Many steps.** $|G| \le 1$ and $G(0) = 1$: only small $k$ survives the $N$th power
+
+$$G(k) = 1 - \tfrac{1}{2}k^2\ell^2 + \dots \qquad\Longrightarrow\qquad \big[G(k)\big]^{N} \approx e^{-N\ell^2k^2/2}$$
+
+. . .
+
+**5. Transform back**: a Gaussian integral, done by completing the square
+
+$$P_N(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}\,e^{-N\ell^2k^2/2} = \frac{1}{\sqrt{2\pi N\ell^2}}\,\exp\!\left[-\frac{x^2}{2N\ell^2}\right]$$
+
+. . .
+
+**6. In time**, $N\ell^2/2 = Dt$: a ripple of wavelength $2\pi/k$ decays at the rate $Dk^2$
+
+$$\tilde{p}(k, t) = e^{-Dk^2t} \qquad\Longrightarrow\qquad \frac{\partial p}{\partial t} = D\,\frac{\partial^2 p}{\partial x^2}$$
+
+. . .
+
+- Only the variance of a step entered. No step rule was chosen
+- **Fine ripples die first**: that is how diffusion smooths a profile
 
 ## Large deviations: the rare walkers
 
