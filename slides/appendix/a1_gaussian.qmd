@@ -1,0 +1,201 @@
+---
+title: "Gaussian Integrals and Stirling's Formula"
+subtitle: "Chem 5630 · Appendix A1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## One integral behind the course
+
+![](../../appendix/figs/a1_gauss.png){.nostretch width="78%" fig-align="center"}
+
+- **Every quadratic energy gives a Gaussian:** kinetic energies, harmonic bonds, small fluctuations
+- **Four times the stiffness, half the area.** High moments come from far out in the tail
+
+## The Gaussian integral
+
+::: {.keyeq}
+$$\int_{-\infty}^{\infty}e^{-ax^2}\,dx = \sqrt{\frac{\pi}{a}}, \qquad a > 0$$
+:::
+
+- $a$: the stiffness. A large $a$ gives a narrow peak and a small area
+- **Normalized form:** $p(x) = \dfrac{1}{\sqrt{2\pi\sigma^2}}\,e^{-(x - \mu)^2/2\sigma^2}$, with variance $\sigma^2 = 1/2a$
+- **Half range:** the integrand is even, so $\int_0^\infty e^{-ax^2}dx = \tfrac{1}{2}\sqrt{\pi/a}$
+
+## Derivation: where the $\sqrt{\pi}$ comes from {.derive}
+
+**1. Square the integral** and read the product as an integral over the plane
+
+$$I^2 = \int_{-\infty}^{\infty}e^{-ax^2}dx\int_{-\infty}^{\infty}e^{-ay^2}dy = \iint e^{-a(x^2 + y^2)}\,dx\,dy$$
+
+. . .
+
+**2. Change to polar coordinates.** The area element $r\,dr\,d\theta$ supplies the factor that makes the integral elementary
+
+$$I^2 = \int_0^{2\pi}d\theta\int_0^\infty e^{-ar^2}\,r\,dr = 2\pi\cdot\frac{1}{2a} = \frac{\pi}{a}$$
+
+. . .
+
+- The $\pi$ is the angle around the origin. A Gaussian in two dimensions has circular symmetry
+
+## Moments by differentiation
+
+Each derivative with respect to $a$ brings down a factor $-x^2$
+
+::: {.keyeq}
+$$\int_{-\infty}^{\infty}x^2e^{-ax^2}dx = -\frac{d}{da}\sqrt{\frac{\pi}{a}} \qquad\Longrightarrow\qquad \langle x^{2n}\rangle = (2n - 1)!!\,\sigma^{2n}$$
+:::
+
+- $\langle x^2\rangle = \sigma^2$, $\langle x^4\rangle = 3\sigma^4$. $(2n - 1)!!$ counts the ways to group $2n$ objects in pairs
+- **Odd moments vanish** by symmetry, and all cumulants beyond the second are zero
+
+## Half-range integrals
+
+Speeds and energies start at zero: $I_n = \displaystyle\int_0^\infty x^ne^{-ax^2}dx$
+
+| $n$ | 0 | 1 | 2 | 3 | 4 | 5 |
+|:--|:--|:--|:--|:--|:--|:--|
+| $I_n$ | $\dfrac{1}{2}\sqrt{\dfrac{\pi}{a}}$ | $\dfrac{1}{2a}$ | $\dfrac{1}{4}\sqrt{\dfrac{\pi}{a^3}}$ | $\dfrac{1}{2a^2}$ | $\dfrac{3}{8}\sqrt{\dfrac{\pi}{a^5}}$ | $\dfrac{1}{a^3}$ |
+
+- **One recursion builds the table** from its first two entries: $I_{n+2} = \dfrac{n + 1}{2a}\,I_n$
+
+## Example: the mean speed of a molecule
+
+::: {.worked}
+The Maxwell-Boltzmann distribution is $f(v) = 4\pi v^2(a/\pi)^{3/2}e^{-av^2}$ with $a = m/2k_BT$. Find the mean speed, and its value for N$_2$ at 298 K.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle v\rangle = 4\pi\left(\frac{a}{\pi}\right)^{3/2}I_3 = \frac{2}{\sqrt{\pi a}} = \sqrt{\frac{8k_BT}{\pi m}} = \sqrt{\frac{8(8.314)(298)}{\pi(0.0280)}} = 475\ \text{m/s}$$
+:::
+
+- The table does the integral. Only the bookkeeping of $a$ is left
+
+::::
+
+## Completing the square
+
+$-ax^2 + bx = -a\left(x - \dfrac{b}{2a}\right)^2 + \dfrac{b^2}{4a}$: a linear term only shifts the peak
+
+::: {.keyeq}
+$$\int_{-\infty}^{\infty}e^{-ax^2 + bx}\,dx = \sqrt{\frac{\pi}{a}}\;e^{b^2/4a}$$
+:::
+
+- **Generating function** of a Gaussian variable: $M(k) = \langle e^{kx}\rangle = e^{\mu k + \sigma^2k^2/2}$
+- **Characteristic function**, $b = ik$: $G(k) = e^{i\mu k - \sigma^2k^2/2}$. The Fourier transform of a Gaussian is a Gaussian
+
+## Example: the average of an exponential
+
+::: {.worked}
+The work of pulling a molecule apart is Gaussian with mean $\langle W\rangle$ and variance $\sigma_W^2$. Find $\Delta F$ from $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle e^{-\beta W}\rangle = M(-\beta) = e^{-\beta\langle W\rangle + \beta^2\sigma_W^2/2} \qquad\Longrightarrow\qquad \Delta F = \langle W\rangle - \frac{\sigma_W^2}{2k_BT}$$
+:::
+
+- The average is set by rare pulls near $W \approx \langle W\rangle - \beta\sigma_W^2$, far in the tail
+
+::::
+
+## Several variables
+
+The energy of coupled coordinates is a quadratic form, $\tfrac{1}{2}\sum_{ij}A_{ij}x_ix_j$
+
+::: {.keyeq}
+$$\int e^{-\frac{1}{2}\mathbf{x}^{\mathsf T}\mathbf{A}\,\mathbf{x} + \mathbf{b}^{\mathsf T}\mathbf{x}}\,d^nx = \frac{(2\pi)^{n/2}}{\sqrt{\det\mathbf{A}}}\;e^{\frac{1}{2}\mathbf{b}^{\mathsf T}\mathbf{A}^{-1}\mathbf{b}}, \qquad \langle x_ix_j\rangle = \big(\mathbf{A}^{-1}\big)_{ij}$$
+:::
+
+- Rotate to the axes where $\mathbf{A}$ is diagonal: one Gaussian integral for each eigenvalue
+- **The covariance matrix is the inverse of the stiffness matrix.** A soft direction fluctuates widely
+
+## Example: two coupled coordinates
+
+::: {.worked}
+Two coordinates have the energy $\beta U = \tfrac{1}{2}a(x_1^2 + x_2^2) - c\,x_1x_2$ with $0 < c < a$. Find their variances and their correlation coefficient.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\mathbf{A}^{-1} = \frac{1}{a^2 - c^2}\begin{pmatrix} a & c \\ c & a\end{pmatrix}: \qquad \langle x_1^2\rangle = \frac{a}{a^2 - c^2}, \qquad \frac{\langle x_1x_2\rangle}{\langle x_1^2\rangle} = \frac{c}{a}$$
+:::
+
+- As $c \to a$ the direction $x_1 = x_2$ becomes soft and both variances diverge
+
+::::
+
+## Derivation: the volume of a sphere in $n$ dimensions {.derive}
+
+**1. Compute one integral in two ways.** In Cartesian coordinates it is a product of $n$ Gaussian integrals
+
+$$\int e^{-r^2}d^nx = \left(\int_{-\infty}^{\infty}e^{-x^2}dx\right)^{n} = \pi^{n/2}$$
+
+. . .
+
+**2. In spherical coordinates** a shell of radius $r$ has the area $S_nr^{n-1}$
+
+$$\pi^{n/2} = S_n\int_0^\infty r^{n-1}e^{-r^2}dr = \tfrac{1}{2}\,S_n\,\Gamma(n/2) \qquad\Longrightarrow\qquad S_n = \frac{2\pi^{n/2}}{\Gamma(n/2)}$$
+
+. . .
+
+**3. Integrate the shells** out to the radius $R$
+
+$$V_n(R) = \frac{\pi^{n/2}}{\Gamma(n/2 + 1)}\,R^n$$
+
+. . .
+
+- $n = 2$ and 3 return $\pi R^2$ and $\tfrac{4}{3}\pi R^3$. With $n = 3N$ momenta this counts the states of an ideal gas
+
+## Gamma function and Stirling's formula
+
+Counting produces factorials. An integral turns them into smooth functions
+
+::: {.keyeq}
+$$\Gamma(n + 1) = \int_0^\infty x^ne^{-x}\,dx = n!$$
+
+$$\ln N! \approx N\ln N - N + \tfrac{1}{2}\ln(2\pi N)$$
+:::
+
+- $\Gamma(x + 1) = x\,\Gamma(x)$ and $\Gamma(\tfrac{1}{2}) = \sqrt{\pi}$: half-integer values are Gaussian integrals
+- $N\ln N - N$ grows with $N$. It is all that an entropy per particle needs
+- $\tfrac{1}{2}\ln(2\pi N)$: the Gaussian correction, from the width of the peak of $x^Ne^{-x}$ (A2)
+
+## How good is Stirling's formula?
+
+![](../../appendix/figs/a1_stirling.png){.nostretch width="42%" fig-align="center"}
+
+- **The short form is enough for thermodynamics:** 1% error at $N = 100$, falling as $\ln N/N$
+- **Probabilities need the correction.** It gives the $1/\sqrt{N}$ prefactors of the binomial and the Gaussian
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| Gaussian integral | $\int e^{-ax^2}dx = \sqrt{\pi/a}$ | the area falls as the stiffness rises |
+| moments | $\langle x^{2n}\rangle = (2n - 1)!!\,\sigma^{2n}$ | differentiate with respect to $a$ |
+| linear term | $\int e^{-ax^2 + bx}dx = \sqrt{\pi/a}\,e^{b^2/4a}$ | complete the square |
+| several variables | $\langle x_ix_j\rangle = (\mathbf{A}^{-1})_{ij}$ | covariance is the inverse stiffness |
+| Stirling | $\ln N! \approx N\ln N - N$ | factorials become smooth functions |
+
+Used in Lectures 1.2, 1.3, 3.1 and 3.3. Next: A2, Laplace's method

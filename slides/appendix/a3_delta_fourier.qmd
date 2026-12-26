@@ -1,0 +1,210 @@
+---
+title: "The Delta Function and Fourier Transforms"
+subtitle: "Chem 5630 · Appendix A3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## A peak of unit area
+
+![](../../appendix/figs/a3_delta.png){.nostretch width="80%" fig-align="center"}
+
+- **The peaks tend to a delta function.** The area stays one while the height grows as $1/\sigma$
+- **The transforms flatten.** In the limit the delta function contains all wavelengths equally
+
+## The delta function
+
+::: {.keyeq}
+$$\int_{-\infty}^{\infty}f(x)\,\delta(x - a)\,dx = f(a), \qquad\qquad \delta(x) = \lim_{\sigma\to 0}\frac{1}{\sqrt{2\pi\sigma^2}}\,e^{-x^2/2\sigma^2}$$
+:::
+
+- $\delta(x - a)$ is zero for $x \ne a$ and has unit area. It has the units of $1/x$
+- **Sifting:** under an integral it returns the value of $f$ at $a$
+- It is the derivative of the step function, $d\theta(x)/dx = \delta(x)$
+- In three dimensions $\delta(\mathbf{r}) = \delta(x)\,\delta(y)\,\delta(z)$, with units of 1/volume
+
+## Rules for the delta function
+
+::: {.keyeq}
+$$\delta(ax) = \frac{\delta(x)}{|a|}, \qquad\qquad \delta\big(g(x)\big) = \sum_i\frac{\delta(x - x_i)}{|g'(x_i)|}$$
+
+$$\int f(x)\,\delta'(x - a)\,dx = -f'(a)$$
+:::
+
+- $x_i$: the roots of $g$, where $g(x_i) = 0$. Each root contributes, weighted by the inverse slope
+- The first two rules are changes of variable. The third is an integration by parts
+
+## The delta function as a constraint
+
+::: {.keyeq}
+$$p_Y(y) = \int p_X(x)\,\delta\big(y - g(x)\big)\,dx$$
+
+$$\Omega(E) = \int\delta\big(E - H(\mathbf{p}, \mathbf{x})\big)\,\frac{d^{3N}p\,d^{3N}x}{N!\,h^{3N}}$$
+:::
+
+- **Top:** the density of $y = g(x)$. The second rule turns it into $p_X(x)/|g'(x)|$, summed over the roots
+- **Bottom:** the **density of states**, the number of microstates per unit energy at $E$
+- A sum $y = x_1 + x_2$ gives the **convolution** $p_Y(y) = \int p_1(x)\,p_2(y - x)\,dx$
+
+## Example: the energy in one velocity component
+
+::: {.worked}
+A velocity component has the density $g(v) = \sqrt{m/2\pi k_BT}\,e^{-mv^2/2k_BT}$. Find the density of its kinetic energy $\varepsilon = \tfrac{1}{2}mv^2$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p(\varepsilon) = \int g(v)\,\delta\big(\varepsilon - \tfrac{1}{2}mv^2\big)\,dv = \frac{2\,g\big(\sqrt{2\varepsilon/m}\big)}{\sqrt{2m\varepsilon}} = \frac{1}{\sqrt{\pi k_BT\,\varepsilon}}\;e^{-\varepsilon/k_BT}$$
+:::
+
+- Two roots $v = \pm\sqrt{2\varepsilon/m}$, each with slope $m|v|$. The factor $1/\sqrt{\varepsilon}$ is a density of states
+
+::::
+
+## Fourier transforms
+
+::: {.keyeq}
+$$\tilde{f}(k) = \int_{-\infty}^{\infty}f(x)\,e^{ikx}\,dx, \qquad\qquad f(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,\tilde{f}(k)\,e^{-ikx}$$
+
+$$\delta(x) = \int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx}$$
+:::
+
+- $\tilde{f}(k)$: the amplitude of the wave $e^{-ikx}$. For a probability density it is $\langle e^{ikx}\rangle$, and $\tilde{f}(0) = 1$
+- The last equation is the inverse transform of $\tilde{f} = 1$: **all waves with equal weight add up to a point**
+- Other texts place the $2\pi$ and the sign of $i$ differently. Only the pair has a meaning
+
+## What the transform does
+
+| in $x$ | in $k$ | used for |
+|:--|:--|:--|
+| derivative $df/dx$ | multiplication, $-ik\,\tilde{f}(k)$ | differential equations become algebra |
+| convolution $\int f(x')\,g(x - x')\,dx'$ | product $\tilde{f}(k)\,\tilde{g}(k)$ | sums of independent variables |
+| shift $f(x - a)$ | phase $e^{ika}\tilde{f}(k)$ | the mean of a distribution |
+| Gaussian of width $\sigma$ | Gaussian of width $1/\sigma$ | narrow in $x$, wide in $k$ |
+
+- **Linear equations and sums of independent variables are solved in Fourier space**
+
+## Derivation: why the waves add up to a delta function {.derive}
+
+**1. Damp the short waves** by $e^{-\epsilon k^2}$. The integral is a Gaussian with a linear term, $a = \epsilon$, $b = -ix$
+
+$$\int_{-\infty}^{\infty}\frac{dk}{2\pi}\,e^{-ikx - \epsilon k^2} = \frac{1}{2\pi}\sqrt{\frac{\pi}{\epsilon}}\,e^{-x^2/4\epsilon} = \frac{1}{\sqrt{4\pi\epsilon}}\,e^{-x^2/4\epsilon}$$
+
+. . .
+
+**2. Let $\epsilon \to 0$.** This is a Gaussian of unit area and variance $2\epsilon$: the delta function
+
+. . .
+
+**3. The inversion formula follows.** Insert the definition of $\tilde{f}$ and exchange the order of the integrals
+
+$$\int\frac{dk}{2\pi}\,e^{-ikx}\int f(x')\,e^{ikx'}dx' = \int f(x')\,\delta(x - x')\,dx' = f(x)$$
+
+. . .
+
+- At any $x \ne 0$ the waves cancel one another. At $x = 0$ they all add
+
+## Example: the diffusion equation
+
+::: {.worked}
+Solve $\partial p/\partial t = D\,\partial^2p/\partial x^2$ for a particle released at the origin, $p(x, 0) = \delta(x)$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\tilde{p}(k, t) = e^{-Dk^2t} \quad\Longrightarrow\quad p(x, t) = \int\frac{dk}{2\pi}\,e^{-ikx - Dk^2t} = \frac{1}{\sqrt{4\pi Dt}}\,e^{-x^2/4Dt}$$
+:::
+
+- Every wave obeys its own equation, $\partial\tilde{p}/\partial t = -Dk^2\tilde{p}$ with $\tilde{p}(k, 0) = 1$. Short waves decay fastest
+
+::::
+
+## Sums of independent variables
+
+![](../../appendix/figs/a3_convolve.png){.nostretch width="46%" fig-align="center"}
+
+- **The density of a sum is a convolution.** One turns a box into a triangle, three come close to a Gaussian
+- **In Fourier space each convolution is a product,** and its logarithm is a sum: cumulants add
+
+## Example: a reaction with two hidden steps
+
+::: {.worked}
+An enzyme completes a cycle in two steps, each with an exponential waiting time of rate $k$. Find the density of the total time.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p(t) = \int_0^t k\,e^{-kt_1}\;k\,e^{-k(t - t_1)}\,dt_1 = k^2\,t\,e^{-kt}$$
+:::
+
+- The density starts from zero and peaks at $1/k$. A rise at short dwell times reveals a hidden step
+
+::::
+
+## Integers and noise
+
+**Integer constraints** use the Kronecker delta
+
+$$\delta_{n,m} = \int_0^{2\pi}\frac{d\theta}{2\pi}\,e^{i(n - m)\theta}$$
+
+- A sum at fixed total $N$ is hard. Lifting the constraint with $e^{\beta\mu N}$ is the step to the grand canonical ensemble
+
+**White noise** has no memory from one instant to the next
+
+$$\langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$$
+
+- Its Fourier transform is flat: equal power at every frequency
+
+## Derivation: the density of a fluid {.derive}
+
+**1. The microscopic density** of $N$ particles at $\mathbf{r}_i$ is a sum of delta functions. Its integral over a region counts the particles inside
+
+$$\hat{\rho}(\mathbf{r}) = \sum_{i=1}^{N}\delta(\mathbf{r} - \mathbf{r}_i)$$
+
+. . .
+
+**2. Its Fourier transform** is a sum of waves, one from each particle
+
+$$\tilde{\rho}(\mathbf{k}) = \int\hat{\rho}(\mathbf{r})\,e^{i\mathbf{k}\cdot\mathbf{r}}\,d^3r = \sum_{i=1}^{N}e^{i\mathbf{k}\cdot\mathbf{r}_i}$$
+
+. . .
+
+**3. Scattering measures its mean square**, the structure factor
+
+$$S(k) = \frac{1}{N}\big\langle|\tilde{\rho}(\mathbf{k})|^2\big\rangle$$
+
+. . .
+
+- $\langle\hat{\rho}\rangle = \rho$, and $\langle\hat{\rho}(\mathbf{r})\hat{\rho}(\mathbf{r}')\rangle$ defines the pair distribution $g(r)$ of Lecture 5.1
+- A crystal gives sharp peaks. A liquid gives broad ones at $k \approx 2\pi/d$
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| delta function | $\int f(x)\,\delta(x - a)\,dx = f(a)$ | a peak of unit area picks out one value |
+| rules | $\delta(g(x)) = \sum_i\delta(x - x_i)/\lvert g'(x_i)\rvert$ | each root counts, weighted by the inverse slope |
+| constraint | $p_Y(y) = \int p_X(x)\,\delta(y - g(x))\,dx$ | keep only the states with the given value |
+| Fourier transform | $\delta(x) = \int\frac{dk}{2\pi}e^{-ikx}$ | all waves with equal weight add up to a point |
+| convolution | $\widetilde{f * g} = \tilde{f}\,\tilde{g}$ | sums of independent variables multiply in $k$ |
+
+Used in Lectures 1.2, 1.3, 3.1, 5.1, 6.1 and 6.2. Next: A4, partial derivatives and differentials

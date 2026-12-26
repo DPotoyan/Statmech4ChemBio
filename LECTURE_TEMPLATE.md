@@ -121,3 +121,21 @@ quarto render slides/1_stats/Probabilities_Counting.qmd --to revealjs
 
 Preview decks from a local server at the repo root (`python -m http.server`) so the widget imports resolve, and look
 at every slide at 1280 x 720.
+
+## Appendix pages
+
+The math toolbox in `appendix/` (A1 to A8) uses a lighter form of the same template. Pages are reminders that a lecture
+points to, so they carry no quiz, no widget and no open problems.
+
+- **Page**: title `# A<n>. Name`, the line `[Slides for this page](...)`, the style cell, `What you need to know`, sections
+  with one `important` box each and a worked example for the box, `Going further` dropdowns for derivations, a
+  `### Where it is used` table (lecture, what the tool does there), `### Summary`, and four problems that all have solutions.
+- **Deck**: `slides/appendix/a<n>_name.qmd`, subtitle `Chem 5630 · Appendix A<n>`, `resources: - ../../appendix/figs`.
+  It opens on a figure, has no `Predict` or `Live` slide, and carries a derivation slide for every `Going further`
+  derivation, as the lecture decks do.
+- **Figures** are saved to `appendix/figs/` by `python scripts/make_slide_figures.py appendix/<page>.md`, and
+  `python scripts/sync_style.py` covers `appendix/*.md`.
+- **Width of equations**: a display equation in a `.keyeq` or `.soln` card has about 1200 px at 1280x720. One that is
+  wider is cut off at the right with no warning, and the footer check does not see it. Compare `scrollWidth` with
+  `clientWidth` of every `.katex-display` in the rendered deck, and split a wide equation into two display lines.
+- The main page lists the appendix in its own table under a dashed rule, and the sidebar has it as its own group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).

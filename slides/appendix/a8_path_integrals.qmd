@@ -1,0 +1,213 @@
+---
+title: "Path Integrals"
+subtitle: "Chem 5630 · Appendix A8"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## A quantum particle is a ring of beads
+
+![](../../appendix/figs/a8_rings.png){.nostretch width="80%" fig-align="center"}
+
+- **The ring is as large as the thermal wavelength.** An oxygen atom at 300 K is a point: classical
+- **A proton is spread out,** and more so when cold. It feels the potential averaged over the ring
+
+## Slicing the Boltzmann operator
+
+$K$ and $U$ do not commute, but at high temperature that can be ignored (A7). So cut $\beta$ into $P$ slices
+
+$$e^{-\beta H} = \Big(e^{-\beta H/P}\Big)^P$$
+
+Insert position states between the factors. Each link is a free-particle Gaussian times a Boltzmann factor
+
+$$\langle x_j|\,e^{-\beta H/P}\,|x_{j+1}\rangle \approx \frac{1}{\lambda_P}\,e^{-\pi(x_j - x_{j+1})^2/\lambda_P^2}\;e^{-\beta U(x_j)/P}, \qquad \lambda_P = \frac{\lambda}{\sqrt{P}}$$
+
+- Each slice is at the temperature $PT$, where the classical limit holds
+- The trace closes the chain: $x_{P+1} = x_1$
+
+## Derivation: why the slicing is allowed {.derive}
+
+**1. Split one short factor.** For operators that do not commute the error is of second order in $\epsilon = \beta/P$
+
+$$e^{-\epsilon(K + U)} = e^{-\epsilon K}\,e^{-\epsilon U} + O\big(\epsilon^2[K, U]\big)$$
+
+. . .
+
+**2. Multiply $P$ factors.** Each has an error of order $1/P^2$, so the product has an error of order $1/P$
+
+$$e^{-\beta(K + U)} = \lim_{P\to\infty}\Big(e^{-\beta K/P}\,e^{-\beta U/P}\Big)^P$$
+
+. . .
+
+**3. Evaluate one link.** The kinetic factor is the Gaussian of A7, and the potential factor is diagonal in $x$
+
+$$\langle x|e^{-\epsilon K}|x'\rangle = \frac{1}{\lambda_P}\,e^{-\pi(x - x')^2/\lambda_P^2}, \qquad \lambda_P^2 = \frac{2\pi\hbar^2\epsilon}{m}$$
+
+. . .
+
+- This is the **Trotter product formula**. Inside a trace the leading error cancels, and $Z_P$ converges as $1/P^2$
+
+## The discretized path integral
+
+::: {.keyeq}
+$$Z \approx \frac{1}{\lambda_P^{\,P}}\int d^Px\;\exp\left\{-\beta\sum_{j=1}^{P}\left[\frac{1}{2}\,k_P\,(x_j - x_{j+1})^2 + \frac{U(x_j)}{P}\right]\right\}$$
+:::
+
+- $x_1, \dots, x_P$: the **beads**, $P$ copies of the particle, with $x_{P+1} = x_1$
+- $k_P = mP/\beta^2\hbar^2$: the stiffness of a **spring** between neighbors. It grows with the mass and with $T^2$
+- **$P = 1$** is the classical partition function. **$P \to \infty$** is exact
+- **The classical isomorphism:** a closed chain of beads in $U/P$ at temperature $T$. Simulate it like any polymer
+
+## Reading the ring
+
+- **The classical limit.** Hot or heavy: the springs are stiff, the ring shrinks to a point, and $Z$ is the classical integral
+- **Zero-point motion.** Cold: the springs soften as $T^2$ and the ring swells. It cannot collapse into the bottom of a well
+- **Tunneling.** A swollen ring can have beads on both sides of a barrier
+- **Averages.** The density of the particle is the density of the beads
+
+## Example: the harmonic oscillator with $P$ beads
+
+::: {.worked}
+For $U = \tfrac{1}{2}m\omega^2x^2$ the beads give $Z_P = 1/[2\sinh(P\theta_P/2)]$ and $\cosh\theta_P = 1 + \tfrac{1}{2}(\beta\hbar\omega/P)^2$. Check the limits.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$P = 1: \qquad 2\sinh\frac{\theta_1}{2} = \sqrt{2\cosh\theta_1 - 2} = \beta\hbar\omega, \qquad Z_1 = \frac{k_BT}{\hbar\omega}$$
+
+$$P \to \infty: \qquad \theta_P = \frac{\beta\hbar\omega}{P}, \qquad Z_P \to \frac{1}{2\sinh(\beta\hbar\omega/2)}$$
+:::
+
+- One bead is the classical oscillator. Infinitely many give the exact quantum result
+
+::::
+
+## Derivation: the oscillator with $P$ beads {.derive}
+
+**1. The exponent is a quadratic form,** the same along the whole ring. With $R = \beta\hbar\omega/P$
+
+$$\beta\sum_j\left[\frac{k_P}{2}(x_j - x_{j+1})^2 + \frac{m\omega^2}{2P}x_j^2\right] = \frac{mP}{2\beta\hbar^2}\sum_j\Big[(x_j - x_{j+1})^2 + R^2x_j^2\Big]$$
+
+. . .
+
+**2. Its normal modes are Fourier modes** $e^{2\pi ijk/P}$, with $k = 0, \dots, P - 1$ and the eigenvalues
+
+$$a_k = \frac{mP}{\beta\hbar^2}\Big[R^2 + 4\sin^2(\pi k/P)\Big]$$
+
+. . .
+
+**3. Each mode is a Gaussian integral,** $\sqrt{2\pi/a_k}$. The prefactor $\lambda_P^{-P}$ cancels all but the brackets
+
+$$Z_P = \prod_{k=0}^{P-1}\Big[R^2 + 4\sin^2(\pi k/P)\Big]^{-1/2}$$
+
+## Derivation: the oscillator with $P$ beads, continued {.derive}
+
+**4. Rewrite each bracket** with $\cosh\theta = 1 + R^2/2$
+
+$$R^2 + 4\sin^2(\pi k/P) = 2\cosh\theta - 2\cos(2\pi k/P)$$
+
+. . .
+
+**5. Use the product identity**
+
+$$\prod_{k=0}^{P-1}\Big[2\cosh\theta - 2\cos(2\pi k/P)\Big] = 2\cosh P\theta - 2 = 4\sinh^2(P\theta/2)$$
+
+. . .
+
+**6. Take the inverse square root**
+
+$$Z_P = \frac{1}{2\sinh(P\theta/2)}$$
+
+. . .
+
+- The mode $k = 0$ is the center of the ring. It moves in the potential like a classical particle
+- The other modes are the internal vibrations of the ring. They hold the quantum corrections
+
+## How many beads?
+
+![](../../appendix/figs/a8_converge.png){.nostretch width="46%" fig-align="center"}
+
+- **The error falls as $1/P^2$** once $P$ is larger than $\beta\hbar\omega$
+- **Stiff modes and low temperatures need more beads.** The O-H stretch has $\beta\hbar\omega = 17$ at 300 K: about 32 beads
+
+## Infinitely many beads: paths in imaginary time
+
+Label the beads by $\tau_j = j\,\beta\hbar/P$. As $P \to \infty$ they trace a closed curve $x(\tau)$
+
+::: {.keyeq}
+$$Z = \oint\mathcal{D}x(\tau)\;e^{-S[x]/\hbar}, \quad\ \ S[x] = \int_0^{\beta\hbar}\left[\frac{m}{2}\left(\frac{dx}{d\tau}\right)^2 + U\big(x(\tau)\big)\right]d\tau$$
+:::
+
+- $\oint\mathcal{D}x(\tau)$: the sum over all closed paths, $x(\beta\hbar) = x(0)$
+- $\tau$: **imaginary time**, of length $\beta\hbar = \hbar/k_BT$, which is 25 fs at 300 K
+- $S$: the **action** of the path. Paths that move a lot cost kinetic action
+- **Equilibrium at temperature $T$ is quantum evolution for an imaginary time $\hbar/k_BT$**
+
+## The same integral for a Brownian particle
+
+A Brownian path is a sequence of independent Gaussian steps, each of variance $2D\,\Delta t$
+
+$$P[x(t)] \;\propto\; \prod_j e^{-(x_{j+1} - x_j)^2/4D\Delta t} \;\longrightarrow\; \exp\left[-\frac{1}{4D}\int_0^t\dot{x}^2\,dt'\right]$$
+
+::: {.keyeq}
+$$\text{quantum:}\quad e^{-\frac{m}{2\hbar}\int\dot{x}^2d\tau} \qquad\qquad \text{Brownian:}\quad e^{-\frac{1}{4D}\int\dot{x}^2dt}$$
+:::
+
+- $D \leftrightarrow \hbar/2m$ and $t \leftrightarrow \tau$: **a thermal quantum particle is a diffusing path that returns to its start after $\beta\hbar$**
+- With a force, the weight is $\exp\left[-\frac{1}{4D}\int(\dot{x} - \beta DF)^2dt\right]$: paths that follow the drift are the most probable
+
+## Derivation: identical particles, and rings that link {.derive}
+
+**1. Bosons: the trace runs over symmetric states.** In the position basis, a sum over permutations $\pi$
+
+$$Z = \frac{1}{N!}\sum_{\pi}\int\prod_{i,j}dx_{i,j}\;e^{-\beta U_{\text{ring}}}, \qquad x_{i,P+1} = x_{\pi(i),1}$$
+
+. . .
+
+**2. Read it.** The chain of particle $i$ may close on particle $\pi(i)$. Two rings that exchange merge into one ring of $2P$ beads
+
+. . .
+
+**3. Linking costs spring energy** unless the atoms are within $\lambda$. When hot, only the identity counts
+
+$$Z \;\longrightarrow\; \frac{1}{N!}\int\prod_{i,j}dx_{i,j}\;e^{-\beta U_{\text{ring}}}, \qquad x_{i,P+1} = x_{i,1}$$
+
+. . .
+
+- When $n\lambda^3$ reaches order one, long cycles appear. Cycles that span the sample are the superfluid
+- For fermions each permutation carries a sign and the terms nearly cancel: the **sign problem**
+
+## What it is used for
+
+- **Nuclear quantum effects in simulations.** Path integral molecular dynamics runs classical dynamics on the rings of all nuclei. Heavy water melts 3.8 K above ordinary water
+- **Proton and hydride transfer.** The ring of the proton straddles the barrier, and rates show large isotope effects
+- **Quantum liquids.** In liquid helium below 2.2 K linked rings span the sample: Feynman's picture of superfluidity
+- **A test of classical simulations.** One bead is the classical simulation. If more beads change the answer, it was not adequate
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| slicing | $e^{-\beta H} = (e^{-\beta H/P})^P$ | $P$ steps at a temperature $P$ times higher |
+| ring polymer | $k_P = mP/\beta^2\hbar^2$, each bead in $U/P$ | a quantum particle is a classical ring of beads |
+| path integral | $Z = \oint\mathcal{D}x\,e^{-S[x]/\hbar}$ | a sum over closed paths in imaginary time |
+| Brownian paths | $P[x(t)] \propto e^{-\frac{1}{4D}\int\dot{x}^2dt}$ | the same integral, with $D$ for $\hbar/2m$ |
+
+Used in Lectures 3.6, 5.2, 6.1, 6.3 and 6.4

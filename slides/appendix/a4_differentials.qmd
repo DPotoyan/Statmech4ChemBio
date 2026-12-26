@@ -1,0 +1,253 @@
+---
+title: "Partial Derivatives and Differentials"
+subtitle: "Chem 5630 · Appendix A4"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## Two paths between the same states
+
+![](../../appendix/figs/a4_paths.png){.nostretch width="84%" fig-align="center"}
+
+- **Heat and work depend on the path:** 1.73 kJ of heat along the isotherm, 2.49 kJ along the other
+- **Energy and entropy do not:** $\Delta E = 0$ and $\Delta S = R\ln 2 = 5.76$ J/K along both
+
+## What is held fixed?
+
+A state function of two variables changes by
+
+$$df = \left(\frac{\partial f}{\partial x}\right)_y dx + \left(\frac{\partial f}{\partial y}\right)_x dy$$
+
+In thermodynamics the same quantity is a function of different sets of variables, $E(S, V)$ or $E(T, V)$
+
+$$\left(\frac{\partial E}{\partial V}\right)_S = -p \qquad\text{but}\qquad \left(\frac{\partial E}{\partial V}\right)_T = T\left(\frac{\partial p}{\partial T}\right)_V - p$$
+
+- The first is the work of a slow insulated compression
+- The second is what a thermostat sees, and it vanishes for an ideal gas
+
+## Exact and inexact differentials
+
+::: {.keyeq}
+$$M\,dx + N\,dy = df \quad\Longleftrightarrow\quad \left(\frac{\partial M}{\partial y}\right)_x = \left(\frac{\partial N}{\partial x}\right)_y$$
+:::
+
+- **Exact:** the integral from A to B is $f(B) - f(A)$ along every path, and zero around a closed loop. $dE$, $dS$, $dV$
+- **Inexact:** the integral depends on the path. Heat and work, $\delta Q$ and $\delta W$. Only their sum $dE$ is exact
+- **Integrating factor:** a function that makes an inexact differential exact. For the reversible heat it is $1/T$
+
+## Example: is the reversible heat a state function?
+
+::: {.worked}
+For an ideal gas with constant heat capacity, $\delta Q_{rev} = C_V\,dT + \dfrac{Nk_BT}{V}\,dV$. Test it, and then test $\delta Q_{rev}/T$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\delta Q_{rev}: \quad \left(\frac{\partial C_V}{\partial V}\right)_T = 0 \;\ne\; \left(\frac{\partial}{\partial T}\frac{Nk_BT}{V}\right)_V = \frac{Nk_B}{V}$$
+
+$$\frac{\delta Q_{rev}}{T}: \quad \left(\frac{\partial}{\partial V}\frac{C_V}{T}\right)_T = 0 = \left(\frac{\partial}{\partial T}\frac{Nk_B}{V}\right)_V$$
+:::
+
+- The heat is not exact. Divided by $T$ it is: $S = C_V\ln T + Nk_B\ln V + \text{constant}$
+
+::::
+
+## Example: heat along two paths
+
+::: {.worked}
+One mole of a monatomic ideal gas goes from 10 L to 20 L, both at 300 K. Path 1 is an isotherm. Path 2 expands at constant pressure, then cools at constant volume. Find $Q$ and $\Delta S$ for each.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$Q_1 = RT\ln 2 = 1.73\ \text{kJ}, \qquad Q_2 = \tfrac{5}{2}R(300) - \tfrac{3}{2}R(300) = 2.49\ \text{kJ}$$
+
+$$\Delta S_1 = \frac{Q_1}{T} = R\ln 2, \qquad \Delta S_2 = \tfrac{5}{2}R\ln 2 - \tfrac{3}{2}R\ln 2 = R\ln 2 = 5.76\ \text{J/K}$$
+:::
+
+- On path 2 more heat enters, at higher temperatures. $\int\delta Q/T$ comes out the same
+
+::::
+
+## Four rules
+
+::: {.keyeq}
+$$\left(\frac{\partial x}{\partial y}\right)_z\left(\frac{\partial y}{\partial z}\right)_x\left(\frac{\partial z}{\partial x}\right)_y = -1 \qquad \left(\frac{\partial f}{\partial x}\right)_z = \left(\frac{\partial f}{\partial y}\right)_z\left(\frac{\partial y}{\partial x}\right)_z$$
+
+$$\left(\frac{\partial x}{\partial y}\right)_z = \frac{1}{(\partial y/\partial x)_z} \qquad \left(\frac{\partial f}{\partial x}\right)_z = \left(\frac{\partial f}{\partial x}\right)_y + \left(\frac{\partial f}{\partial y}\right)_x\left(\frac{\partial y}{\partial x}\right)_z$$
+:::
+
+- **Cyclic rule** and **chain rule** (top). The cyclic product is $-1$: partial derivatives are not fractions
+- **Inversion** and the **change of the fixed variable** (bottom): the price of holding $z$ in place of $y$
+
+## Derivation: the cyclic rule {.derive}
+
+**1. Write the total differential** of $z(x, y)$ and move along a path of constant $z$
+
+$$0 = dz = \left(\frac{\partial z}{\partial x}\right)_y dx + \left(\frac{\partial z}{\partial y}\right)_x dy$$
+
+. . .
+
+**2. Solve for the slope** $dy/dx$ along that path
+
+$$\left(\frac{\partial y}{\partial x}\right)_z = -\frac{(\partial z/\partial x)_y}{(\partial z/\partial y)_x}$$
+
+. . .
+
+**3. Invert the two derivatives on the right** and collect
+
+$$\left(\frac{\partial x}{\partial y}\right)_z\left(\frac{\partial y}{\partial z}\right)_x\left(\frac{\partial z}{\partial x}\right)_y = -1$$
+
+. . .
+
+- The minus sign: $x$ and $y$ must change in compensating ways to keep $z$ fixed
+- Dividing $df$ by $dx$ at constant $z$ in the same way gives the change of the fixed variable
+
+## Example: heating water in a sealed vessel
+
+::: {.worked}
+Water at 25 °C has $\alpha = 2.57\times 10^{-4}$ K$^{-1}$ and $\kappa_T = 4.52\times 10^{-10}$ Pa$^{-1}$. A rigid vessel is filled with water and warmed by one kelvin. By how much does the pressure rise?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\left(\frac{\partial p}{\partial T}\right)_V = -\frac{(\partial V/\partial T)_p}{(\partial V/\partial p)_T} = \frac{\alpha}{\kappa_T} = \frac{2.57\times 10^{-4}}{4.52\times 10^{-10}} = 5.7\times 10^{5}\ \text{Pa/K}$$
+:::
+
+- Almost 6 bar for one kelvin. A liquid has to be given room to expand
+
+::::
+
+## Maxwell relations
+
+The differential of a potential is exact, so the test holds for it
+
+::: {.keyeq}
+$$dF = -S\,dT - p\,dV \quad\Longrightarrow\quad \left(\frac{\partial S}{\partial V}\right)_T = \left(\frac{\partial p}{\partial T}\right)_V$$
+
+$$dG = -S\,dT + V\,dp \quad\Longrightarrow\quad \left(\frac{\partial S}{\partial p}\right)_T = -\left(\frac{\partial V}{\partial T}\right)_p$$
+:::
+
+- Left sides: how the entropy responds to volume or pressure, which no instrument reads
+- Right sides: the equation of state, measured with a thermometer and a pressure gauge
+
+## Example: the energy of a gas at constant temperature
+
+::: {.worked}
+Derive $(\partial E/\partial V)_T$ from $dE = T\,dS - p\,dV$ and evaluate it for an ideal gas, a van der Waals gas and water.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\left(\frac{\partial E}{\partial V}\right)_T = T\left(\frac{\partial S}{\partial V}\right)_T - p = T\left(\frac{\partial p}{\partial T}\right)_V - p$$
+:::
+
+- **Ideal gas:** zero. **Van der Waals gas:** $aN^2/V^2$, the cost of pulling attracting molecules apart
+- **Water:** $T\alpha/\kappa_T - p = 1.7\times 10^8$ Pa. The cohesion of the liquid is a pressure of 1700 bar
+
+::::
+
+## A recipe for any derivative
+
+Three measured quantities are enough: $\alpha$, $\kappa_T$ and $C_p$
+
+1. **A potential in the derivative** ($E$, $H$, $F$, $G$): bring it to the numerator and replace it with its differential
+2. **The entropy:** bring it to the numerator. Use a Maxwell relation, or insert $T$ to get $(\partial S/\partial T)_p = C_p/T$
+3. **The volume:** bring it to the numerator. What is left is $\alpha$ or $\kappa_T$
+4. **$C_V$:** replace it with $C_p - TV\alpha^2/\kappa_T$
+
+## Example: cooling a gas through a valve
+
+::: {.worked}
+A gas that expands through a valve keeps its enthalpy. Find the Joule-Thomson coefficient $(\partial T/\partial p)_H$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\left(\frac{\partial T}{\partial p}\right)_H = -\frac{(\partial H/\partial p)_T}{(\partial H/\partial T)_p} = -\frac{T(\partial S/\partial p)_T + V}{C_p} = \frac{V}{C_p}\,(T\alpha - 1)$$
+:::
+
+- Cyclic rule, then $dH = T\,dS + V\,dp$, then the Maxwell relation from $G$
+- Zero for an ideal gas, $\alpha = 1/T$. A real gas cools when $T\alpha > 1$: how gases are liquefied
+
+::::
+
+## Extensive functions
+
+Double $S$, $V$ and $N$, and the energy doubles
+
+::: {.keyeq}
+$$f(\lambda x_1, \lambda x_2, \dots) = \lambda\,f(x_1, x_2, \dots) \qquad\Longrightarrow\qquad f = \sum_i x_i\,\frac{\partial f}{\partial x_i}$$
+:::
+
+- **Proof:** differentiate the left equation with respect to $\lambda$ and set $\lambda = 1$
+- For $E(S, V, N)$: $E = TS - pV + \mu N$, and with it $G = \mu N$ and $\Psi = -pV$
+- With the Gibbs relation it gives **Gibbs-Duhem**, $S\,dT - V\,dp + N\,d\mu = 0$
+
+## Derivation: Jacobians, the rules in one line {.derive}
+
+**1. One object holds all four rules,** the Jacobian determinant
+
+$$\frac{\partial(u, v)}{\partial(x, y)} = \left(\frac{\partial u}{\partial x}\right)_y\left(\frac{\partial v}{\partial y}\right)_x - \left(\frac{\partial u}{\partial y}\right)_x\left(\frac{\partial v}{\partial x}\right)_y$$
+
+. . .
+
+**2. Three properties.** A partial derivative is a Jacobian, an exchange changes the sign, and Jacobians divide like fractions
+
+$$\left(\frac{\partial u}{\partial x}\right)_y = \frac{\partial(u, y)}{\partial(x, y)}, \qquad \partial(u, v) = -\partial(v, u), \qquad \frac{\partial(u, v)}{\partial(x, y)} = \frac{\partial(u, v)}{\partial(s, t)}\,\frac{\partial(s, t)}{\partial(x, y)}$$
+
+. . .
+
+**3. The cyclic rule** is then two steps
+
+$$\left(\frac{\partial x}{\partial y}\right)_z = \frac{\partial(x, z)}{\partial(y, z)} = \frac{\partial(x, z)/\partial(x, y)}{\partial(y, z)/\partial(x, y)} = -\frac{(\partial z/\partial y)_x}{(\partial z/\partial x)_y}$$
+
+## Derivation: $C_p/C_V$ from Jacobians {.derive}
+
+**1. Write both heat capacities as Jacobians**
+
+$$\frac{C_p}{C_V} = \frac{(\partial S/\partial T)_p}{(\partial S/\partial T)_V} = \frac{\partial(S, p)}{\partial(T, p)}\,\frac{\partial(T, V)}{\partial(S, V)}$$
+
+. . .
+
+**2. Exchange the denominators,** as with fractions
+
+$$\frac{C_p}{C_V} = \frac{\partial(S, p)}{\partial(S, V)}\,\frac{\partial(T, V)}{\partial(T, p)} = \left(\frac{\partial p}{\partial V}\right)_S\left(\frac{\partial V}{\partial p}\right)_T = \frac{\kappa_T}{\kappa_S}$$
+
+. . .
+
+- The ratio of the heat capacities is the ratio of the compressibilities: measured from the speed of sound
+- All four Maxwell relations are one statement, $\partial(T, S) = \partial(p, V)$: heat and work enclose equal areas
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| exact differential | $(\partial M/\partial y)_x = (\partial N/\partial x)_y$ | the integral does not depend on the path |
+| integrating factor | $dS = \delta Q_{rev}/T$ | heat divided by temperature is a state function |
+| cyclic rule | $(\partial x/\partial y)_z(\partial y/\partial z)_x(\partial z/\partial x)_y = -1$ | three linked variables, with a minus sign |
+| Maxwell relation | $(\partial S/\partial V)_T = (\partial p/\partial T)_V$ | entropy changes from the equation of state |
+| Euler's theorem | $E = TS - pV + \mu N$ | an extensive function is fixed by its slopes |
+
+Used throughout Module 2 and in Lectures 5.4 and 6.4. Next: A5, Legendre transforms and Lagrange multipliers

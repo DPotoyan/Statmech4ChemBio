@@ -1,0 +1,195 @@
+---
+title: "Large Deviations"
+subtitle: "Chem 5630 · Appendix A6"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## Three statements about an average
+
+![](../../appendix/figs/a6_three.png){.nostretch width="78%" fig-align="center"}
+
+- **Law of large numbers:** where the average ends up. **Central limit theorem:** its typical fluctuations
+- **Large deviations:** the rare ones. The Gaussian is wrong in the tails, by five orders of magnitude at $f = 0.6$
+
+## The large deviation principle
+
+::: {.keyeq}
+$$P(\bar{x}_N \approx a) \;\approx\; e^{-N\,I(a)}$$
+
+$$I(a) = -\lim_{N\to\infty}\frac{1}{N}\ln P(\bar{x}_N \approx a)$$
+:::
+
+- $I(a)$: the **rate function**. It is never negative, and it is zero only at the mean, $a = \mu$
+- The second line is what the first means: the approximation is in the exponent. Factors such as $1/\sqrt{N}$ are dropped
+- Near the mean, $I(a) \approx (a - \mu)^2/2\sigma^2$: the Gaussian of the central limit theorem
+
+## Cramér's theorem
+
+The rate function follows from the generating function of a single variable
+
+::: {.keyeq}
+$$I(a) = \max_k\,\big[\,k\,a - \lambda(k)\,\big], \qquad \lambda(k) = \ln M(k) = \ln\langle e^{kx}\rangle$$
+:::
+
+- $\lambda(k)$: the **cumulant generating function** of one variable. $\lambda'(0) = \mu$ and $\lambda''(0) = \sigma^2$
+- The maximum is at the $k$ for which $\lambda'(k) = a$
+- $I$ and $\lambda$ are a Legendre pair (A5), so $\lambda(k) = \max_a\,[ka - I(a)]$ as well
+
+## Four rate functions
+
+| variable | $\lambda(k)$ | $I(a)$ |
+|:--|:--|:--|
+| Gaussian, $\mu$ and $\sigma^2$ | $\mu k + \tfrac{1}{2}\sigma^2k^2$ | $\dfrac{(a - \mu)^2}{2\sigma^2}$ |
+| coin, heads with probability $p$ | $\ln(1 - p + pe^k)$ | $a\ln\dfrac{a}{p} + (1 - a)\ln\dfrac{1 - a}{1 - p}$ |
+| Poisson, mean $\nu$ | $\nu(e^k - 1)$ | $a\ln\dfrac{a}{\nu} - a + \nu$ |
+| exponential, mean $\tau$ | $-\ln(1 - k\tau)$ | $\dfrac{a}{\tau} - 1 - \ln\dfrac{a}{\tau}$ |
+
+- Only the Gaussian has a parabola. The coin's rate function is a relative entropy
+
+## Same bottom, different tails
+
+![](../../appendix/figs/a6_rates.png){.nostretch width="42%" fig-align="center"}
+
+- **Same mean and variance, same bottom.** Typical fluctuations do not tell the variables apart
+- **The tails keep the identity of the variable.** A large average is far more likely for exponential variables
+
+## Example: a rare excess of bound receptors
+
+::: {.worked}
+A cell has 1000 receptors, each bound with probability 0.2. What is the probability that 30% or more are bound? Compare with the Gaussian estimate.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$I(0.3) = 0.3\ln\frac{0.3}{0.2} + 0.7\ln\frac{0.7}{0.8} = 0.0282 \quad\Longrightarrow\quad P \approx e^{-28.2} = 6\times 10^{-13}$$
+:::
+
+- The Gaussian exponent is $1000\,(0.1)^2/(2\times 0.16) = 31.3$, which gives $3\times 10^{-14}$: wrong by a factor of 20
+
+::::
+
+## The least unlikely way
+
+A rare average is not made by a few extreme values. Every variable shifts a little
+
+::: {.keyeq}
+$$p_k(x) = \frac{p(x)\,e^{kx}}{M(k)}, \qquad \langle x\rangle_k = \lambda'(k) = a, \qquad I(a) = D(p_k\,\|\,p)$$
+:::
+
+- $p_k$: the **tilted distribution** of one variable, given that the average is $a$
+- $D(p_k\|p)$: the relative entropy. The rate function is the cost of pretending the variables come from $p_k$
+- Among all distributions with mean $a$, the tilted one is closest to $p$. **The Boltzmann distribution is one**
+
+## Derivation: why tilting works {.derive}
+
+**1. Multiply and divide** every factor of the probability by $e^{kx_i}/M(k)$. $R$ is the region where $\bar{x}_N \approx a$
+
+$$P(\bar{x}_N \approx a) = \int_R\prod_i p(x_i)\,dx_i = M(k)^N\int_R e^{-k\sum_ix_i}\prod_i p_k(x_i)\,dx_i$$
+
+. . .
+
+**2. In $R$ the sum is $Na$.** What is left is the probability of the same event under the tilted distribution
+
+$$P(\bar{x}_N \approx a) \approx e^{-N[ka - \lambda(k)]}\;P_k(\bar{x}_N \approx a)$$
+
+. . .
+
+**3. Choose $k$ so that the tilted mean is $a$.** The event is then typical, and $P_k$ does not fall exponentially
+
+$$P(\bar{x}_N \approx a) \approx e^{-N[ka - \lambda(k)]} \quad\text{with}\quad \lambda'(k) = a$$
+
+. . .
+
+- This is the maximum of Cramér's theorem
+- **Importance sampling** is the same idea: simulate the tilted system, where the rare event is common, and reweight
+
+## Averages of exponentials
+
+::: {.keyeq}
+$$\big\langle e^{N g(\bar{x}_N)}\big\rangle \;\approx\; e^{N\max_a\,[\,g(a) - I(a)\,]}$$
+:::
+
+- **Varadhan's lemma:** Laplace's method (A2) applied to $\int e^{Ng(a)}e^{-NI(a)}da$
+- **The average is not set by the typical value.** It is set where the growth of $e^{Ng}$ and rarity balance
+- $e^{-\beta\Delta F} = \langle e^{-\beta\Delta U}\rangle$ and $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ are set by rare configurations and rare trajectories
+- Umbrella sampling tilts on purpose and corrects for the tilt afterwards
+
+## The dictionary
+
+| large deviations | statistical mechanics |
+|:--|:--|
+| number of variables $N$ | number of molecules |
+| rate function $I$ | entropy deficit in units of $k_B$, free energy excess in units of $k_BT$ |
+| cumulant generating function $\lambda(k)$ | $\ln Z$ per molecule |
+| tilting parameter $k$ | $-\beta$, $\beta\mu$, $-\beta p$ |
+| tilted distribution | canonical, grand canonical, constant pressure |
+| Legendre transform | change of ensemble |
+| zero of $I$, and its curvature | equilibrium state, and the inverse of $C_V$ or $\kappa_T$ |
+| kink of $\lambda$, flat part of $I$ | first order phase transition |
+
+## Entropy and free energy are rate functions
+
+::: {.keyeq}
+$$\Omega(E) \approx e^{N s(e)/k_B}, \quad p(e) \approx e^{-N\beta\,[\,e - Ts(e) - f\,]}, \quad p(x) = e^{-\beta\,[F(x) - F]}$$
+:::
+
+- $e$, $s$, $f$: energy, entropy and free energy per molecule
+- **Left:** the number of microstates at a given energy. The entropy is the exponent
+- **Middle:** the energy at fixed temperature. Its rate function is a free energy difference, zero at equilibrium
+- **Right:** a **free energy profile** is $-k_BT$ times the logarithm of a probability
+
+## Correlated variables, and time
+
+- **Gärtner-Ellis theorem.** If $\lambda(k) = \lim\frac{1}{N}\ln\langle e^{kN\bar{x}_N}\rangle$ exists and is smooth, $I$ is its Legendre transform. For a chain, $\lambda$ is the logarithm of the largest eigenvalue of a transfer matrix
+- **Phase transitions.** Where $\lambda$ has a kink, the transform returns the convex envelope of $I$: a flat part, along which two phases coexist
+- **Time as the large parameter.** A current averaged over a long time obeys $P(j) \approx e^{-tI(j)}$. Fluctuation theorems are symmetries of such rate functions
+
+## Derivation: Sanov's theorem and contraction {.derive}
+
+**1. Count the sequences** of $N$ samples whose histogram is $q$, with the multinomial coefficient and Stirling's formula
+
+$$P(\text{histogram} \approx q) = \frac{N!}{\prod_i(Nq_i)!}\prod_i p_i^{Nq_i} \approx e^{-N D(q\|p)}, \qquad D(q\,\|\,p) = \sum_i q_i\ln\frac{q_i}{p_i}$$
+
+. . .
+
+**2. Contract to the average.** A rare value happens through the least unlikely histogram that produces it
+
+$$I(a) = \min_{q\,:\,\sum_ix_iq_i = a} D(q\,\|\,p)$$
+
+. . .
+
+**3. Minimize with a Lagrange multiplier.** The minimizer is the tilted distribution, $q_i = p_i\,e^{kx_i}/M(k)$
+
+. . .
+
+- Cramér's theorem, maximum entropy and the Boltzmann distribution are three readings of this one line
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| large deviation principle | $P(\bar{x}_N \approx a) \approx e^{-NI(a)}$ | rare averages are exponentially rare |
+| Cramér's theorem | $I(a) = \max_k\,[ka - \ln M(k)]$ | the rate function from one variable |
+| tilted distribution | $p_k(x) = p(x)\,e^{kx}/M(k)$ | how a rare average comes about |
+| Varadhan's lemma | $\langle e^{Ng}\rangle \approx e^{N\max[g - I]}$ | exponential averages are set by rare values |
+| statistical mechanics | $p(x) = e^{-\beta[F(x) - F]}$ | a free energy profile is a rate function |
+
+Used in Lectures 1.3, 1.4, 3.1 to 3.5, 5.4 and 6.4. Next: A7, quantum statistical mechanics

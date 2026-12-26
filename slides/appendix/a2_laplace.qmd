@@ -1,0 +1,192 @@
+---
+title: "Laplace's Method and Saddle Points"
+subtitle: "Chem 5630 · Appendix A2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## A peak that sharpens
+
+![](../../appendix/figs/a2_peak.png){.nostretch width="80%" fig-align="center"}
+
+- **The integrand $e^{Nf(x)}$ is a peak** at the maximum of $f$. It narrows as $1/\sqrt{N}$ and becomes a Gaussian
+- **The error falls as $1/N$.** For a mole it is beyond any measurement
+
+## Laplace's method
+
+::: {.keyeq}
+$$\int e^{Nf(x)}\,dx \;\approx\; e^{Nf(x^*)}\,\sqrt{\frac{2\pi}{N\,|f''(x^*)|}}$$
+:::
+
+- $x^*$: the maximum of $f$ inside the range of integration
+- $e^{Nf(x^*)}$: the height of the peak. $\sqrt{2\pi/N|f''|}$: its width
+- The relative error is of order $1/N$
+- In $n$ variables the width is $(2\pi/N)^{n/2}/\sqrt{\det(-\mathbf{H})}$, with $\mathbf{H}$ the matrix of second derivatives
+
+## Derivation: Laplace's method {.derive}
+
+**1. Expand around the maximum**, where $f'(x^*) = 0$ and $f''(x^*) < 0$
+
+$$f(x) \approx f(x^*) - \tfrac{1}{2}\,|f''(x^*)|\,(x - x^*)^2$$
+
+. . .
+
+**2. Extend the limits to infinity.** The integrand is negligible a few widths $1/\sqrt{N|f''|}$ from the peak
+
+$$\int e^{Nf(x)}dx \approx e^{Nf(x^*)}\int_{-\infty}^{\infty}e^{-\frac{1}{2}N|f''(x^*)|\,(x - x^*)^2}dx$$
+
+. . .
+
+**3. Do the Gaussian integral** with $a = \tfrac{1}{2}N|f''|$
+
+$$\int e^{Nf(x)}dx \approx e^{Nf(x^*)}\sqrt{\frac{2\pi}{N|f''(x^*)|}}$$
+
+. . .
+
+- Cubic and quartic terms change the result by a factor $1 + O(1/N)$
+
+## Example: Stirling's formula
+
+::: {.worked}
+Find $N!$ for large $N$ from $N! = \displaystyle\int_0^\infty x^Ne^{-x}dx$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$N! = N^{N+1}\int_0^\infty e^{N(\ln y - y)}dy \approx N^{N+1}e^{-N}\sqrt{\frac{2\pi}{N}} = \sqrt{2\pi N}\;N^Ne^{-N}$$
+:::
+
+- With $x = Ny$ the exponent is $f(y) = \ln y - y$. Its maximum is at $y^* = 1$, with $f(1) = -1$ and $f''(1) = -1$
+
+::::
+
+## Example: a power of the sine
+
+::: {.worked}
+Estimate $\displaystyle\int_0^\pi\sin^Nx\,dx$ and compare with the exact value 0.7731 for $N = 10$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$f = \ln\sin x, \quad x^* = \tfrac{\pi}{2}, \quad f'' = -1: \qquad \int_0^\pi\sin^Nx\,dx \approx \sqrt{\frac{2\pi}{N}} = 0.7927$$
+:::
+
+- High by 2.5% at $N = 10$, and by 0.25% at $N = 100$
+
+::::
+
+## A sum equals its largest term
+
+Thermodynamics needs the logarithm, divided by $N$. Then the width of the peak drops out too
+
+::: {.keyeq}
+$$\frac{1}{N}\ln\int e^{Nf(x)}\,dx \;\longrightarrow\; \max_x f(x) \qquad (N \to \infty)$$
+:::
+
+- The prefactor $\sqrt{2\pi/N|f''|}$ adds only $\ln N/N$, which vanishes
+- The same holds for a sum of terms $e^{Nf_i}$, if their number grows no faster than a power of $N$
+- **Extensive quantities are found by maximizing, not by integrating**
+
+## Example: all sequences against the largest group
+
+::: {.worked}
+$N$ coins have $2^N$ sequences. Of these, $\binom{N}{N/2} \approx 2^N\sqrt{2/\pi N}$ have equal numbers of heads and tails. Compare the logarithms for $N = 10^{20}$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\ln 2^N = 6.9\times 10^{19}, \qquad \ln\binom{N}{N/2} = N\ln 2 - \tfrac{1}{2}\ln\frac{\pi N}{2} = 6.9\times 10^{19} - 23$$
+:::
+
+- The two agree to 18 digits. All microstates and the most probable macrostate give the same entropy
+
+::::
+
+## From Laplace to Legendre
+
+$Z$ is a Laplace transform of $\Omega(E) = e^{S(E)/k_B}$, and its exponent is extensive
+
+::: {.keyeq}
+$$Z = \int e^{[S(E) - E/T]/k_B}\,dE \qquad\Longrightarrow\qquad F = \min_E\,\big[\,E - TS(E)\,\big]$$
+:::
+
+- The maximum of the exponent is where $\partial S/\partial E = 1/T$: the bath sets the energy
+- **The Laplace transform of $\Omega$ became the Legendre transform of $S$** (A5)
+- The Gaussian around the peak is the distribution of the energy, with variance $k_BT^2C_V$
+
+## When the method fails
+
+![](../../appendix/figs/a2_fails.png){.nostretch width="74%" fig-align="center"}
+
+- **Two equal maxima** contribute equally: the coexistence of two phases
+- **A flat maximum**, $f'' = 0$, narrows only as $N^{-1/4}$: the large fluctuations of a critical point
+- **A small $N$**: the peak is broad, the ensembles differ, and fluctuations are the observable
+
+## Derivation: the first correction {.derive}
+
+**1. Keep the cubic and quartic terms** of $f$ around the maximum, with $g_n = -f^{(n)}(x^*)$
+
+$$\int e^{Nf(x)}dx \approx e^{Nf(x^*)}\sqrt{\frac{2\pi}{Ng_2}}\left[1 + \frac{1}{N}\left(\frac{5g_3^2}{24g_2^3} - \frac{g_4}{8g_2^2}\right) + \dots\right]$$
+
+. . .
+
+**2. Stirling's integral** has $f = \ln y - y$, so $g_2 = 1$, $g_3 = -2$ and $g_4 = 6$
+
+$$1 + \frac{1}{N}\left(\frac{20}{24} - \frac{6}{8}\right) = 1 + \frac{1}{12N} \qquad\Longrightarrow\qquad N! \approx \sqrt{2\pi N}\,N^Ne^{-N}\left(1 + \frac{1}{12N}\right)$$
+
+. . .
+
+- The cubic term is the skewness of the peak, the quartic term its excess weight in the tails
+- Both are down by $1/N$: the central limit theorem
+
+## Derivation: $\Omega(E)$ from $Z(\beta)$ by a saddle point {.derive}
+
+**1. Invert the Laplace transform** along a line parallel to the imaginary axis of the complex $\beta$ plane
+
+$$\Omega(E) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty}e^{\ln Z(\beta) + \beta E}\,d\beta$$
+
+. . .
+
+**2. The exponent is extensive.** It is stationary at the $\beta^*$ whose mean energy is $E$: $-\partial\ln Z/\partial\beta = E$
+
+. . .
+
+**3. The point is a saddle:** a minimum along the real axis, a maximum along the path. Integrate across it
+
+$$\Omega(E) \approx \frac{e^{\ln Z(\beta^*) + \beta^*E}}{\sqrt{2\pi\,\sigma_E^2}} \qquad\Longrightarrow\qquad \frac{S(E)}{k_B} = \min_\beta\,\big[\,\beta E + \ln Z(\beta)\,\big]$$
+
+. . .
+
+- The entropy is the Legendre transform of $\ln Z$, as $\ln Z$ was the Legendre transform of the entropy
+- This is why the canonical route, which is far easier, gives the microcanonical answers
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| Laplace's method | $\int e^{Nf}dx \approx e^{Nf(x^*)}\sqrt{2\pi/N\lvert f''\rvert}$ | a sharp peak is a Gaussian |
+| largest term | $\frac{1}{N}\ln\int e^{Nf}dx \to \max f$ | maximize in place of integrating |
+| Laplace to Legendre | $F = \min_E\,[E - TS(E)]$ | a change of ensemble is a Legendre transform |
+| failures | equal maxima, $f'' = 0$ | coexistence and critical points |
+| saddle point | $S/k_B = \min_\beta\,[\beta E + \ln Z]$ | $\Omega(E)$ follows from $Z(\beta)$ |
+
+Used in Lectures 1.1, 1.3, 3.1, 3.2, 6.3 and 7.1. Next: A3, the delta function and Fourier transforms

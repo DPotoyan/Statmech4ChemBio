@@ -28,6 +28,23 @@ Each row is one module: the lecture notes and the slide deck for each lecture. A
 | **6. Dynamics and non-equilibrium** | [Langevin and Fokker–Planck equations](6_kinetics/01_langevin_fp.md) · [Time correlation functions and linear response](6_kinetics/02_linear_response.md) · [Reaction rates](6_kinetics/03_rates.md) · [Fluctuation theorems and entropy production](6_kinetics/04_fluctuation_theorems.md) | [6.1](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/01_langevin_fp.html) · [6.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/02_linear_response.html) · [6.3](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/03_rates.html) · [6.4](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/04_fluctuation_theorems.html) | |
 | **7. Inference and machine learning** | [Bayesian inference and maximum entropy](7_inference/01_bayes_maxent.md) · [Hopfield networks and Boltzmann machines](7_inference/02_energy_models.md) · [Variational free energy and variational inference](7_inference/03_variational.md) · [Diffusion models and Boltzmann generators](7_inference/04_generative.md) | [7.1](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/01_bayes_maxent.html) · [7.2](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/02_energy_models.html) · [7.3](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/03_variational.html) · [7.4](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/04_generative.html) | |
 
+---
+
+### Appendix: math toolbox
+
+Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix/math_toolbox.md).
+
+| Appendix | Notes | Slides | First needed in lecture |
+|---|---|---|---|
+| **A1** | [Gaussian integrals and Stirling's formula](appendix/a1_gaussian.md) | [A1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a1_gaussian.html) | 1.1, 1.2 |
+| **A2** | [Laplace's method and saddle points](appendix/a2_laplace.md) | [A2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a2_laplace.html) | 1.1 |
+| **A3** | [The delta function and Fourier transforms](appendix/a3_delta_fourier.md) | [A3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a3_delta_fourier.html) | 1.2, 1.3 |
+| **A4** | [Partial derivatives and differentials](appendix/a4_differentials.md) | [A4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a4_differentials.html) | 2.1 |
+| **A5** | [Legendre transforms and Lagrange multipliers](appendix/a5_legendre.md) | [A5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a5_legendre.html) | 1.4, 2.2 |
+| **A6** | [Large deviations](appendix/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a6_large_deviations.html) | 1.3 |
+| **A7** | [Quantum statistical mechanics](appendix/a7_quantum.md) | [A7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a7_quantum.html) | 3.2 |
+| **A8** | [Path integrals](appendix/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a8_path_integrals.html) | 3.6 |
+
 ### Description
 
 * This website hosts the course materials for **“Chem 5630: Statistical Mechanics for Chemistry and Biology,”** taught during the Spring semester in the Department of Chemistry at Iowa State University.

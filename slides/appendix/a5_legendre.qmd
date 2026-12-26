@@ -1,0 +1,227 @@
+---
+title: "Legendre Transforms and Lagrange Multipliers"
+subtitle: "Chem 5630 · Appendix A5"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## A curve described by its slopes
+
+![](../../appendix/figs/a5_legendre.png){.nostretch width="80%" fig-align="center"}
+
+- **A slope and an intercept fix a line.** $g(p)$ is the list of intercepts, one for each slope
+- **The curve is the envelope of its tangents,** so nothing is lost. Substituting $x(p)$ into $f$ would lose the curve
+
+## The Legendre transform
+
+::: {.keyeq}
+$$g(p) = p\,x - f(x), \qquad p = \frac{df}{dx}$$
+
+$$dg = x\,dp, \qquad x = \frac{dg}{dp}, \qquad f''(x)\,g''(p) = 1$$
+:::
+
+- $f$: a convex function, so that each slope $p$ occurs at one point $x$
+- $-g(p)$: the intercept of the tangent line of slope $p$ with the vertical axis
+- **Symmetric:** $f(x) + g(p) = xp$. Transforming $g$ returns $f$
+- **The curvatures are inverse to each other.** A stiff direction of $f$ is a soft direction of $g$
+
+## Example: a spring
+
+::: {.worked}
+Find the Legendre transform of $f(x) = \tfrac{1}{2}kx^2$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p = kx, \quad x = \frac{p}{k}: \qquad g(p) = p\,\frac{p}{k} - \frac{1}{2}k\left(\frac{p}{k}\right)^2 = \frac{p^2}{2k}$$
+:::
+
+- Stiffness $k$ in the extension, compliance $1/k$ in the force
+- In thermodynamics: $(\partial^2E/\partial S^2)_V = T/C_V$ and $(\partial^2F/\partial T^2)_V = -C_V/T$
+
+::::
+
+## The Legendre transform as a maximum
+
+A function with a dent has the same slope at several points. A maximum covers this case too
+
+::: {.keyeq}
+$$g(p) = \max_x\,\big[\,p\,x - f(x)\,\big]$$
+:::
+
+- For a smooth convex $f$ the maximum is where $p = f'(x)$: the first definition
+- $g$ is **always convex**, whatever $f$ is
+- Transforming twice gives the **convex envelope** of $f$: the dent is bridged by the common tangent
+- **A straight segment of $f$ is a kink of $g$**, and the other way around
+
+## A dent becomes a kink
+
+![](../../appendix/figs/a5_hull.png){.nostretch width="80%" fig-align="center"}
+
+- **The second transform bridges the dent.** Between the minima the system does better as a mixture of the two
+- **The kink of $g$ at $p = 0$** is the jump of $x$ from one minimum to the other: a first order transition
+
+## Example: from mixing entropy to a partition function
+
+::: {.worked}
+Find the Legendre transform of $f(x) = x\ln x + (1 - x)\ln(1 - x)$ for $0 < x < 1$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p = \frac{df}{dx} = \ln\frac{x}{1 - x} \qquad\Longrightarrow\qquad x = \frac{e^p}{1 + e^p}$$
+
+$$g(p) = x\,(p - \ln x) - (1 - x)\ln(1 - x) = -\ln(1 - x) = \ln\big(1 + e^{p}\big)$$
+:::
+
+- The logarithm of the partition function of a two-state unit with the weights 1 and $e^p$
+- Its derivative $x(p)$ is the Langmuir isotherm and the Fermi function
+
+::::
+
+## The thermodynamic potentials
+
+$F = \min_S\,[E - TS]$: each potential trades extensive variables for their conjugates
+
+| potential | definition | variables | differential |
+|:-------|:----------|:------|:-------------------|
+| energy | $E$ | $S, V, N$ | $dE = T\,dS - p\,dV + \mu\,dN$ |
+| Helmholtz | $F = E - TS$ | $T, V, N$ | $dF = -S\,dT - p\,dV + \mu\,dN$ |
+| enthalpy | $H = E + pV$ | $S, p, N$ | $dH = T\,dS + V\,dp + \mu\,dN$ |
+| Gibbs | $G = E - TS + pV$ | $T, p, N$ | $dG = -S\,dT + V\,dp + \mu\,dN$ |
+| grand potential | $\Psi = E - TS - \mu N$ | $T, V, \mu$ | $d\Psi = -S\,dT - p\,dV - N\,d\mu$ |
+
+## The same transform in statistical mechanics
+
+The partition function is a sum over energies, dominated by its largest term (A2)
+
+::: {.keyeq}
+$$\ln Z(\beta) = \max_E\,\left[\frac{S(E)}{k_B} - \beta E\right]$$
+:::
+
+- $\ln Z$ is the Legendre transform of the entropy
+- **Every change of ensemble is one more transform:** $\ln\Xi$ from a sum over $N$, the Gibbs ensemble from an integral over $V$
+- The rate function of Lecture 1.3 is the Legendre transform of $\ln M(k)$: the same step
+
+## Lagrange multipliers
+
+Maximize $f$ along a constraint: at the best point the contour of $f$ touches it
+
+::: {.keyeq}
+$$\text{maximize } f(\mathbf{x}) \text{ with } g(\mathbf{x}) = c: \qquad \nabla f = \lambda\,\nabla g, \qquad \lambda = \frac{df_{\max}}{dc}$$
+:::
+
+- **In practice:** set the derivatives of $f(\mathbf{x}) - \lambda\,[g(\mathbf{x}) - c]$ to zero, and fix $\lambda$ at the end from $g = c$
+- $\lambda$: how much the maximum would rise if the constraint were relaxed by one unit
+- One multiplier for each constraint
+
+## The contour touches the constraint
+
+![](../../appendix/figs/a5_lagrange.png){.nostretch width="40%" fig-align="center"}
+
+- **Three levels, 0, $\varepsilon$, $2\varepsilon$.** Along the red line of fixed $\langle E\rangle$ the entropy is largest at the dot
+- **The dot is the Boltzmann distribution,** $p = (0.55, 0.29, 0.15)$, with the multiplier $\beta\varepsilon = 0.64$
+
+## Example: the largest rectangle
+
+::: {.worked}
+Find the rectangle of largest area for a given perimeter $L$, and the meaning of the multiplier.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$x = y = 2\lambda = \frac{L}{4}, \qquad A_{\max} = \frac{L^2}{16}, \qquad \frac{dA_{\max}}{dL} = \frac{L}{8} = \lambda$$
+:::
+
+- Set the derivatives of $xy - \lambda\,[2(x + y) - L]$ to zero: a square
+- The multiplier is the area gained for each unit of perimeter added
+
+::::
+
+## Derivation: the multiplier is the derivative of the maximum {.derive}
+
+**1. Follow the maximum** as the constraint value changes: $\mathbf{x}^*(c)$ and $f_{\max}(c) = f(\mathbf{x}^*(c))$
+
+$$\frac{df_{\max}}{dc} = \nabla f\cdot\frac{d\mathbf{x}^*}{dc}$$
+
+. . .
+
+**2. Use the condition** $\nabla f = \lambda\nabla g$ at the maximum
+
+$$\frac{df_{\max}}{dc} = \lambda\,\nabla g\cdot\frac{d\mathbf{x}^*}{dc} = \lambda\,\frac{d}{dc}\,g\big(\mathbf{x}^*(c)\big)$$
+
+. . .
+
+**3. The constraint holds for every $c$,** so $g(\mathbf{x}^*(c)) = c$ and its derivative is one
+
+$$\frac{df_{\max}}{dc} = \lambda$$
+
+. . .
+
+- In economics $\lambda$ is a shadow price. In thermodynamics $1/T$ is the entropy that one more unit of energy buys
+
+## One tool, not two
+
+Maximize $-\sum_ip_i\ln p_i$ at fixed mean energy. The multiplier is $\beta$
+
+::: {.keyeq}
+$$p_i = \frac{e^{-\beta E_i}}{Z}, \qquad \frac{S_{\max}}{k_B} = \ln Z + \beta\langle E\rangle, \qquad \beta = \frac{1}{k_B}\frac{\partial S_{\max}}{\partial\langle E\rangle} = \frac{1}{k_BT}$$
+:::
+
+- **Middle:** a Legendre transform. The entropy and $\ln Z$ add up to the product $\beta\langle E\rangle$
+- **Right:** the rule $\lambda = df_{\max}/dc$. It is the thermodynamic definition of the temperature
+- **A constraint on an extensive quantity brings in its conjugate:** energy and $1/T$, number and $-\mu/T$, volume and $p/T$
+
+## Derivation: the Hamiltonian is a Legendre transform {.derive}
+
+**1. The Lagrangian** is a function of the velocity
+
+$$L(q, \dot{q}) = \tfrac{1}{2}m\dot{q}^2 - U(q)$$
+
+. . .
+
+**2. Its slope with respect to the velocity** is the momentum
+
+$$p = \frac{\partial L}{\partial\dot{q}} = m\dot{q}$$
+
+. . .
+
+**3. Transform in that variable**
+
+$$H(q, p) = p\,\dot{q} - L = \frac{p^2}{2m} + U(q), \qquad \dot{q} = \frac{\partial H}{\partial p}$$
+
+. . .
+
+- The pair $\dot{q} = \partial H/\partial p$, $p = \partial L/\partial\dot{q}$ is the pair $x = dg/dp$, $p = df/dx$
+- Statistical mechanics uses $H$: volume in the space of $q$ and $p$ is conserved by the motion
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| Legendre transform | $g(p) = px - f(x)$, $p = df/dx$ | a curve described by its tangents |
+| general form | $g(p) = \max_x\,[px - f(x)]$ | always convex; twice gives the convex envelope |
+| potentials | $F = \min_S\,[E - TS]$ | trade an extensive variable for its conjugate |
+| Lagrange multiplier | $\nabla f = \lambda\nabla g$, $\lambda = df_{\max}/dc$ | the price of a constraint |
+| the two together | $S/k_B = \ln Z + \beta\langle E\rangle$ | the multiplier is the conjugate variable |
+
+Used in Lectures 1.3, 1.4, 2.2, 2.3, 3.1 and 3.4. Next: A6, large deviations

@@ -1,0 +1,240 @@
+---
+title: "Quantum Statistical Mechanics"
+subtitle: "Chem 5630 · Appendix A7"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../appendix/figs
+---
+
+## An oscillator that will not come to rest
+
+![](../../appendix/figs/a7_oscillator.png){.nostretch width="80%" fig-align="center"}
+
+- **Above $T \approx \theta = \hbar\omega/k_B$** the quantum and the classical widths agree
+- **Below it the width stops shrinking.** At $T = 0.1\,\theta$ the quantum variance is five times the classical one
+
+## Two kinds of uncertainty
+
+A system in a bath is in the state $|n\rangle$ with probability $p_n$: statistical uncertainty on top of quantum uncertainty
+
+::: {.keyeq}
+$$\rho = \sum_n p_n\,|n\rangle\langle n|, \qquad \langle A\rangle = \mathrm{Tr}(\rho A), \qquad S = -k_B\,\mathrm{Tr}(\rho\ln\rho)$$
+:::
+
+- $\mathrm{Tr}$: the **trace**, the sum of the diagonal elements, the same in every basis. $\mathrm{Tr}\,\rho = 1$
+- Diagonal elements of $\rho$: **populations**. Off-diagonal elements: **coherences**
+- **Pure state:** $\mathrm{Tr}\,\rho^2 = 1$ and $S = 0$. **Mixed state:** $\mathrm{Tr}\,\rho^2 < 1$
+
+## Example: a superposition is not a mixture
+
+::: {.worked}
+Compare a spin in the superposition $(|\!\uparrow\rangle + |\!\downarrow\rangle)/\sqrt{2}$ with a spin that is up or down with probability one half each.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\rho_{\text{super}} = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1\end{pmatrix}, \qquad \rho_{\text{mix}} = \frac{1}{2}\begin{pmatrix} 1 & 0 \\ 0 & 1\end{pmatrix}$$
+:::
+
+- Same populations, $\langle\sigma_z\rangle = 0$. The superposition has $\langle\sigma_x\rangle = 1$ and $S = 0$, the mixture $\langle\sigma_x\rangle = 0$ and $S = k_B\ln 2$
+- Contact with a bath destroys the coherences and turns the first into the second
+
+::::
+
+## Equilibrium
+
+Maximize $-k_B\mathrm{Tr}(\rho\ln\rho)$ at a fixed mean energy $\mathrm{Tr}(\rho H)$
+
+::: {.keyeq}
+$$\rho = \frac{e^{-\beta H}}{Z}, \qquad Z = \mathrm{Tr}\,e^{-\beta H} = \sum_n e^{-\beta E_n}, \qquad \langle A\rangle = \frac{\mathrm{Tr}\big(A\,e^{-\beta H}\big)}{Z}$$
+:::
+
+- In the basis of energy eigenstates $\rho$ is diagonal, with the populations $e^{-\beta E_n}/Z$. No coherences
+- $\rho$ commutes with $H$, so it does not change in time
+- **The trace can be taken in any basis.** When the levels are not known, take it in the position basis
+
+## Example: the signal of an NMR experiment
+
+::: {.worked}
+A proton in a field of 14.1 T has two levels separated by $\hbar\omega$, with $\omega/2\pi = 600$ MHz. Find the excess population of the lower level at 298 K.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{\hbar\omega}{k_BT} = \frac{(6.63\times 10^{-34})(6.0\times 10^{8})}{4.11\times 10^{-21}} = 9.7\times 10^{-5}$$
+
+$$p_{\text{low}} - p_{\text{high}} = \tanh\frac{\hbar\omega}{2k_BT} = 4.8\times 10^{-5}$$
+:::
+
+- Five spins in a hundred thousand. This is why NMR needs many molecules and strong magnets
+
+::::
+
+## Derivation: the classical limit {.derive}
+
+**1. Take the trace in the position basis,** for one particle with $H = K + U$
+
+$$Z = \int\langle x|\,e^{-\beta(K + U)}\,|x\rangle\,dx$$
+
+. . .
+
+**2. Split the exponential.** $K$ and $U$ do not commute, and the error is of order $(\beta\hbar)^2$: small when hot
+
+$$e^{-\beta(K + U)} \approx e^{-\beta K}\,e^{-\beta U}$$
+
+. . .
+
+**3. Insert the momentum states,** with $\langle x|p\rangle = e^{ipx/\hbar}/\sqrt{2\pi\hbar}$
+
+$$\langle x|\,e^{-\beta K}e^{-\beta U}\,|x\rangle = e^{-\beta U(x)}\int|\langle x|p\rangle|^2\,e^{-\beta p^2/2m}\,dp = e^{-\beta U(x)}\int e^{-\beta p^2/2m}\,\frac{dp}{h}$$
+
+. . .
+
+- The $1/h$ is $|\langle x|p\rangle|^2 = 1/2\pi\hbar$. It comes out of the calculation and is not put in by hand
+
+## The classical partition function
+
+::: {.keyeq}
+$$Z \;\longrightarrow\; \frac{1}{h}\int e^{-\beta H(p, x)}\,dp\,dx \qquad\text{when}\qquad \lambda = \frac{h}{\sqrt{2\pi mk_BT}} \ll \ell$$
+:::
+
+- **One state for each area $h$ of phase space**
+- $\lambda$: the **thermal wavelength**, the size of the wave packet. $\ell$: the distance over which $U$ changes
+- **At 300 K:** 0.19 Å for N$_2$, 1.0 Å for a hydrogen atom, 43 Å for an electron
+- Heavy atoms are classical, electrons never are. Protons are in between: isotope effects and tunneling
+
+## Derivation: the first quantum correction {.derive}
+
+**1. Keep the first term** that the commutator of $K$ and $U$ contributes (Wigner and Kirkwood)
+
+$$Z \approx \frac{1}{h}\int e^{-\beta H}\left[1 - \frac{\beta^2\hbar^2}{24m}\,U''(x)\right]dp\,dx = Z_{\text{cl}}\left[1 - \frac{\beta^2\hbar^2}{24m}\,\langle U''\rangle\right]$$
+
+. . .
+
+**2. Check with the oscillator,** $U'' = m\omega^2$, against the exact result
+
+$$Z = \frac{1}{2\sinh(\beta\hbar\omega/2)} = \frac{1}{\beta\hbar\omega}\left[1 - \frac{(\beta\hbar\omega)^2}{24} + \dots\right]$$
+
+. . .
+
+- Of order $\hbar^2$, and set by the curvature: quantum effects are largest for light particles in stiff wells
+- At $T = \theta$: exact 0.9595, classical 1, corrected 0.9583
+
+## Derivation: a free particle is a wave packet of size $\lambda$ {.derive}
+
+**1. The matrix elements of $e^{-\beta K}$** between two positions are a Gaussian integral over the momentum
+
+$$\langle x|\,e^{-\beta K}\,|x'\rangle = \int\frac{dp}{h}\,e^{ip(x - x')/\hbar}\,e^{-\beta p^2/2m} = \frac{1}{\lambda}\,e^{-\pi(x - x')^2/\lambda^2}$$
+
+. . .
+
+**2. Read it.** The diagonal, $1/\lambda$, integrates to $z = L/\lambda$. Coherence reaches a distance $\lambda$
+
+. . .
+
+**3. Differentiate with respect to $\beta$**
+
+$$\frac{\partial}{\partial\beta}\,\langle x|e^{-\beta K}|x'\rangle = \frac{\hbar^2}{2m}\,\frac{\partial^2}{\partial x^2}\,\langle x|e^{-\beta K}|x'\rangle$$
+
+. . .
+
+- The diffusion equation, with $\beta$ as the time and $\hbar^2/2m$ as the diffusion coefficient
+- Cooling a particle lets it spread like a diffusing cloud. A8 builds the path integral on this
+
+## Identical particles
+
+Two identical particles in the states $a$ and $b$ are in one quantum state, not two
+
+::: {.keyeq}
+$$Z_2 = \frac{1}{2}\Big[\,z(\beta)^2 \pm z(2\beta)\,\Big] \qquad\qquad Z_N = \frac{z^N}{N!}\,\Big[\,1 \pm O(n\lambda^3)\,\Big]$$
+:::
+
+- Upper sign: bosons. Lower sign: fermions
+- $z^2/2$: the classical count with the $1/N!$ of Gibbs. Right whenever the two are in different states
+- $z(2\beta)$: both particles in the same state, counted once for bosons and not at all for fermions
+
+## Derivation: counting two identical particles {.derive}
+
+**1. Distinguishable particles** have a state for every ordered pair $(a, b)$
+
+$$Z = \sum_{a,b}e^{-\beta(\varepsilon_a + \varepsilon_b)} = z^2$$
+
+. . .
+
+**2. Bosons** have one state for each unordered pair, $a = b$ included. Those terms of $z^2$ add up to $z(2\beta)$
+
+$$Z_2 = \sum_{a < b}e^{-\beta(\varepsilon_a + \varepsilon_b)} + \sum_a e^{-2\beta\varepsilon_a} = \frac{1}{2}\Big[z^2 - z(2\beta)\Big] + z(2\beta) = \frac{1}{2}\Big[z^2 + z(2\beta)\Big]$$
+
+. . .
+
+**3. Fermions** have only the pairs with $a \ne b$: $Z_2 = \tfrac{1}{2}\big[z^2 - z(2\beta)\big]$
+
+. . .
+
+- In a box $z(2\beta)/z^2 = \lambda^3/2^{3/2}V$. With $N$ particles the correction is of order $n\lambda^3$
+- $10^{-7}$ for N$_2$ at room conditions. Of order one for liquid helium at 4 K
+
+## Exchange looks like a force
+
+![](../../appendix/figs/a7_exchange.png){.nostretch width="40%" fig-align="center"}
+
+- **Fermions avoid each other and bosons bunch,** with no force acting between them
+- The curves: $v(r) = -k_BT\ln\big(1 \pm e^{-2\pi r^2/\lambda^2}\big)$, the interaction that would mimic the counting
+- **The range is the thermal wavelength.** Beyond $\lambda$ the particles are classical
+
+## What quantum mechanics settles
+
+Classical statistical mechanics leaves three things open
+
+- **The unit of phase space.** The number of states in a region is defined only up to a constant. The constant is $h$, and it gives absolute entropies
+- **The factor $N!$.** Classically it is added by hand. It is the leading term of the count of symmetrized states
+- **The third law.** Levels are discrete, so $S \to k_B\ln g_0$ as $T \to 0$. Degrees of freedom with $\hbar\omega \gg k_BT$ are frozen and hold no heat
+
+## Derivation: from von Neumann to Liouville {.derive}
+
+**1. Each state of the mixture** evolves by the Schrödinger equation. For the density operator this is the von Neumann equation
+
+$$i\hbar\,\frac{\partial\rho}{\partial t} = [H, \rho]$$
+
+. . .
+
+**2. Equilibrium is stationary.** Any function of $H$, such as $e^{-\beta H}/Z$, commutes with $H$
+
+. . .
+
+**3. In the classical limit** the commutator divided by $i\hbar$ becomes the Poisson bracket
+
+$$\frac{\partial\rho}{\partial t} = \{H, \rho\} = \frac{\partial H}{\partial x}\frac{\partial\rho}{\partial p} - \frac{\partial H}{\partial p}\frac{\partial\rho}{\partial x}$$
+
+. . .
+
+- Liouville's equation: the density in phase space is carried along like an incompressible fluid
+- It is the starting point of molecular dynamics
+
+## Summary
+
+| idea | key equation | what it says |
+|:--------|:-----------------|:---------------|
+| density operator | $\langle A\rangle = \mathrm{Tr}(\rho A)$ | quantum and statistical uncertainty in one object |
+| equilibrium | $\rho = e^{-\beta H}/Z$, $Z = \mathrm{Tr}\,e^{-\beta H}$ | the Boltzmann distribution, in any basis |
+| classical limit | $Z \to \frac{1}{h}\int e^{-\beta H}dp\,dx$ | valid when $\lambda$ is small; one state per $h$ |
+| identical particles | $Z_2 = \tfrac{1}{2}[z(\beta)^2 \pm z(2\beta)]$ | $1/N!$ plus exchange corrections |
+
+Used in Lectures 3.2, 3.3 and 3.6. Next: A8, path integrals
