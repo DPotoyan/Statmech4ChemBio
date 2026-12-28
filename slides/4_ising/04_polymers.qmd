@@ -1,0 +1,395 @@
+---
+title: "Polymers and Phase Separation"
+subtitle: "Chem 5630 · Lecture 4.5"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../4_ising/figs
+---
+
+## Why chains demix so easily
+
+![](../../4_ising/figs/pol_binodals.png){.nostretch width="62%" fig-align="center"}
+
+- $\chi$: the cost of a segment-solvent contact in units of $k_BT$. Up is cooling
+- Monomers separate at $\chi > 2$. Chains of 1000 segments just above $\chi = 1/2$
+- The diagram becomes lopsided: the dilute branch runs into the axis
+
+## Predict: connecting the monomers
+
+A mixture of two small molecules has $\chi = 1$ and $\phi = 0.3$. It is uniform. The molecules of one kind are now linked into chains of 100, with nothing else changed. What happens?
+
+- **A.** Nothing. $\chi$ is the same
+- **B.** It mixes better: chains have more conformations
+- **C.** It separates into two phases
+- **D.** It separates only if it is also cooled
+
+::: {.fragment}
+**C.** The critical value falls from $\chi_c = 2$ to $0.605$. The chains lost almost all of their entropy of mixing, and the contact energy did not change
+:::
+
+## One lattice, four models
+
+| model | on each site | order parameter | conjugate field |
+|---|---|---|---|
+| magnet | spin up or down | magnetization $m$ | field $h$ |
+| lattice gas | a molecule, or nothing | density $\phi = (1 + m)/2$ | chemical potential $\mu$ |
+| binary mixture | molecule A or B | composition $\phi$ | exchange chemical potential |
+| polymer solution | a chain segment, or solvent | volume fraction $\phi$ | exchange chemical potential |
+
+- One mean-field free energy $f(\phi)$ for all four, from Lecture 4.4
+- A chain is a walk on the lattice: $N$ connected sites that move as one object
+
+## Composition is conserved
+
+- **Magnet:** the field is set and $m$ answers. Below $T_c$ it jumps when $h$ changes sign
+- **Mixture:** the composition is set. Molecules are not created by cooling
+- A mixture between the two minima cannot jump to one of them. It **splits into two phases**, in amounts that keep the total composition
+- **The chemical potential is the field of a mixture.** It is not set from outside. It takes the value that makes the two phases agree
+
+## The Flory-Huggins free energy
+
+$n_p$ chains of $N$ segments and $n_s$ solvent molecules on $M$ sites, $\;\phi = Nn_p/M$
+
+::: {.keyeq}
+$$\frac{f(\phi)}{k_BT} = \frac{\phi}{N}\ln\phi + (1 - \phi)\ln(1 - \phi) + \chi\,\phi(1 - \phi)$$
+:::
+
+- $(\phi/N)\ln\phi$: only $M\phi/N$ chains to place. $N$ times less entropy than free segments
+- $(1 - \phi)\ln(1 - \phi)$: the solvent, unchanged
+- $\chi = q\big[\varepsilon_{ps} - \tfrac12(\varepsilon_{pp} + \varepsilon_{ss})\big]/k_BT$: contacts counted by random mixing
+
+## Derivation: counting chains on a lattice {.derive}
+
+**1. Place chain $j + 1$.** First segment: $M - jN$ free sites. Each later one: $q - 1$ neighbors, free with probability $(M - jN)/M$
+
+$$\nu_{j+1} = (M - jN)\Big[(q - 1)\frac{M - jN}{M}\Big]^{N - 1}$$
+
+. . .
+
+**2. Multiply over the chains.** The product telescopes
+
+$$\Omega = \frac{1}{n_p!}\prod_{j=0}^{n_p - 1}\nu_{j+1} = \Big(\frac{q - 1}{M}\Big)^{n_p(N - 1)}\frac{M!}{n_s!\,n_p!}$$
+
+. . .
+
+**3. Subtract the unmixed state**, with Stirling's formula
+
+$$\frac{\Delta S_{\rm mix}}{k_B} = -n_p\ln\phi - n_s\ln(1 - \phi)$$
+
+. . .
+
+- The mean-field step: occupied sites are taken to be spread evenly
+- $q - 1$ and the shape of the chain drop out: the same in solution and in the pure polymer
+
+## Less entropy, and a lopsided free energy
+
+![](../../4_ising/figs/pol_free_energy.png){.nostretch width="66%" fig-align="center"}
+
+- For $N = 100$ nearly all the entropy of mixing comes from the solvent
+- A small $\chi$ is then enough to bend $f$ the other way
+- The bend is hard to see on this scale. The tangent will show it
+
+## Chemical potential and osmotic pressure
+
+What is conjugate to $\phi$? Add a chain, or a solvent molecule, and ask how $F$ changes
+
+::: {.keyeq}
+$$\mu_{\rm ex} = f'(\phi), \qquad \Pi\,v_0 = \phi\,f'(\phi) - f(\phi)$$
+:::
+
+- $\mu_{\rm ex} = \mu_p/N - \mu_s$: the **exchange chemical potential**, a segment replacing a solvent molecule
+- $\Pi$: the **osmotic pressure**. $v_0$: the volume of a site
+- In a picture: the **slope** of the tangent at $\phi$, and minus its **intercept** at $\phi = 0$
+- Lattice gas: $\mu_{\rm ex}$ is the chemical potential and $\Pi$ the pressure
+
+## Derivation: the chemical potentials from $F$ {.derive}
+
+**1. The whole lattice:** $F = M f(\phi)$, with $M = n_s + Nn_p$ and $\phi = Nn_p/M$
+
+. . .
+
+**2. Add a solvent molecule.** $M$ grows by 1, $\phi$ changes by $-\phi/M$
+
+$$\mu_s - \mu_s^\circ = \frac{\partial F}{\partial n_s} = f - \phi f'$$
+
+. . .
+
+**3. Add a chain.** $M$ grows by $N$, $\phi$ changes by $N(1 - \phi)/M$
+
+$$\mu_p - \mu_p^\circ = \frac{\partial F}{\partial n_p} = N\big[f + (1 - \phi)f'\big]$$
+
+. . .
+
+**4. For Flory-Huggins**, in units of $k_BT$
+
+$$\mu_p - \mu_p^\circ = \ln\phi - (N - 1)(1 - \phi) + \chi N(1 - \phi)^2$$
+
+. . .
+
+- $\Pi v_0 = -(\mu_s - \mu_s^\circ)$. A chain: $\ln\phi$ for one object, an interaction $N$ times a segment's
+
+## Osmotic pressure and the theta point
+
+$$\frac{\Pi v_0}{k_BT} = \frac{\phi}{N} + \Big(\frac12 - \chi\Big)\phi^2 + \frac{\phi^3}{3} + \dots$$
+
+- **First term:** van 't Hoff's law, the ideal gas law for the chains. $\phi/N$ chains per site
+- **Second term:** pairs of segments. It vanishes at $\chi = 1/2$, the **theta point**
+- $\chi < 1/2$: segments repel on balance, a good solvent. $\chi > 1/2$: a poor solvent
+- **Third term:** keeps the solution from collapsing when the second is negative
+- $N = 1000$, $\chi = 0$, $\phi = 0.01$: the pair term is five times the ideal one
+
+## Coexistence: the common tangent
+
+Two phases exchange solvent and polymer until neither gains by moving
+
+::: {.keyeq}
+$$f'(\phi_1) = f'(\phi_2), \qquad f(\phi_1) - \phi_1f'(\phi_1) = f(\phi_2) - \phi_2f'(\phi_2)$$
+:::
+
+- Equal exchange chemical potential, and equal osmotic pressure
+- One straight line tangent to $f$ at both compositions: the **common tangent**
+- $\phi_1(\chi)$ and $\phi_2(\chi)$ trace the **binodal**
+- **Lever rule:** the fraction $(\phi - \phi_1)/(\phi_2 - \phi_1)$ of the volume is phase 2
+
+## Tangent, chemical potential, pressure
+
+![](../../4_ising/figs/pol_common_tangent.png){.nostretch width="86%" fig-align="center"}
+
+- $N = 10$, $\chi = 1.1$: phases with 2% and 65% polymer
+- The chemical potential makes a loop, cut into **equal areas**: Maxwell's construction
+- The same loop as the van der Waals pressure in Lecture 2.3
+
+## Derivation: why the common tangent {.derive}
+
+**1. Split the mixture.** A fraction $x$ of the sites at $\phi_2$, the rest at $\phi_1$. Polymer is conserved
+
+$$\phi = (1 - x)\,\phi_1 + x\,\phi_2$$
+
+. . .
+
+**2. The free energy of the split mixture** is the same average
+
+$$f_{\rm split} = (1 - x)\,f(\phi_1) + x\,f(\phi_2)$$
+
+. . .
+
+**3. Both are linear in $x$:** $f_{\rm split}$ against $\phi$ is the **chord** between the two points. The lowest chord touches the curve at both ends
+
+. . .
+
+- The equilibrium free energy is the **convex envelope** of $f$
+- The hump is the free energy of a mixture forced to stay uniform
+- $M[f - f_{\rm tangent}]/k_BT$: the rate function for the composition of a uniform region of $M$ sites
+
+## Spinodal and critical point
+
+Where $f'' > 0$ a small ripple dies out. Where $f'' < 0$ it grows
+
+::: {.keyeq}
+$$\phi_c = \frac{1}{1 + \sqrt N}, \qquad \chi_c = \frac12\Big(1 + \frac{1}{\sqrt N}\Big)^2$$
+:::
+
+- **Spinodal:** $f'' = 0$, or $\chi_s(\phi) = \tfrac12\big[\tfrac{1}{N\phi} + \tfrac{1}{1 - \phi}\big]$. Beyond it the uniform mixture is unstable
+- **Critical point:** the lowest point of the spinodal. Binodal and spinodal touch
+- Between binodal and spinodal: **metastable**
+- $N = 1$: $\phi_c = \tfrac12$, $\chi_c = 2$. $\;N \to \infty$: $\phi_c \to 0$, $\chi_c \to \tfrac12$, the theta point
+
+## Derivation: finding the critical point {.derive}
+
+**1. The curvature**
+
+$$\frac{f''(\phi)}{k_BT} = \frac{1}{N\phi} + \frac{1}{1 - \phi} - 2\chi$$
+
+. . .
+
+**2. The lowest point of the spinodal:** $d\chi_s/d\phi = 0$, the same as $f''' = 0$
+
+$$-\frac{1}{N\phi^2} + \frac{1}{(1 - \phi)^2} = 0 \quad\Longrightarrow\quad \frac{1 - \phi_c}{\phi_c} = \sqrt N$$
+
+. . .
+
+**3. Insert into $\chi_s$**
+
+$$\chi_c = \frac{1 + \sqrt N}{2}\Big[\frac1N + \frac{1}{\sqrt N}\Big] = \frac12\Big(1 + \frac{1}{\sqrt N}\Big)^2$$
+
+. . .
+
+- Near the critical point $f$ has the Landau form: the binodal opens as $(\chi - \chi_c)^{1/2}$
+
+## Example: the critical point of a polymer solution
+
+::: {.worked}
+$N = 100$, in a solvent with $\chi = \Theta/2T$. Where is the critical point?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\phi_c = \frac{1}{11} = 0.091, \qquad \chi_c = \frac12(1.1)^2 = 0.605$$
+:::
+
+- The critical solution is 9% polymer, and $T_c = \Theta/(1 + 1/\sqrt N)^2 = 0.83\,\Theta$
+- The same segments as free monomers: $\chi_c = 2$, $T_c = 0.25\,\Theta$
+- A plot of $1/T_c$ against $1/\sqrt N + 1/2N$ is a straight line with intercept $1/\Theta$
+
+::::
+
+## Live: Flory-Huggins
+
+```{=html}
+<div id="fh-live" style="width: 1150px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/flory_huggins.mjs";
+  const opts = { fontSize: "18px", N: 100, chi: 0.8, phi: 0.1, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("fh-live") });
+</script>
+```
+
+## Predict: adding more polymer
+
+A solution with $N = 100$ and $\chi = 0.8$ has separated into a dilute and a dense phase. More polymer is stirred in. What happens to the concentration of polymer in the dilute phase?
+
+- **A.** It rises in proportion
+- **B.** It stays the same
+- **C.** It falls
+- **D.** It rises until the dense phase is used up
+
+::: {.fragment}
+**B.** The two compositions are fixed by the common tangent. Only the volumes change, by the lever rule. A condensate buffers the concentration around it
+:::
+
+## The dilute phase: saturation
+
+A chain moves between the phases as one object: the entropy of one particle, the contacts of $N$ segments
+
+::: {.keyeq}
+$$\phi_{\rm dilute} \approx \frac{\phi_{\rm dense}}{e}\,e^{-N\Delta}, \qquad \Delta = \ln(1 - \phi_{\rm dense}) + 2\chi\,\phi_{\rm dense}$$
+:::
+
+- $\phi_{\rm dilute}$: the **saturation concentration**
+- $\phi_{\rm dense}$: from zero osmotic pressure, $\ln(1 - \phi) + \phi + \chi\phi^2 = 0$. No $N$ in it
+- $\Delta$: the gain **per segment** on entering the dense phase, in $k_BT$
+- Many weak contacts on one connected object act as one strong one
+
+## Sixteen orders of magnitude
+
+![](../../4_ising/figs/pol_csat.png){.nostretch width="70%" fig-align="center"}
+
+- The dense phase hardly notices the chain length
+- A small change of $\chi$ moves the saturation concentration by decades
+- A cell can switch a condensate on and off with a modest change in the interactions
+
+## Example: how much polymer stays in solution?
+
+::: {.worked}
+At $\chi = 0.8$: $\phi_{\rm dense} = 0.53$ and $\Delta = 0.094\,k_BT$. Find $\phi_{\rm dilute}$ for $N = 100$, 200
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$N = 100:\quad \phi_{\rm dilute} = 0.195\,e^{-9.4} = 1.7\times 10^{-5}$$
+
+$$N = 200:\quad \phi_{\rm dilute} = 0.195\,e^{-18.7} = 1.5\times 10^{-9}$$
+:::
+
+- The prefactor is $\phi_{\rm dense}/e = 0.53/2.72 = 0.195$
+- A tenth of $k_BT$ per segment is nothing for a monomer
+- For 100 segments it leaves two parts in $10^5$ in solution
+
+::::
+
+## How a mixture separates
+
+Composition is conserved: material moves by diffusion, down the **chemical potential**
+
+::: {.keyeq}
+$$\frac{\partial\phi}{\partial t} = \Gamma\,\nabla^2\mu, \qquad \mu = f'(\phi) - \kappa\,\nabla^2\phi$$
+:::
+
+- **Cahn-Hilliard equation.** $\Gamma$: a mobility. $\kappa$: the cost of a gradient, which gives an interface a tension
+- Small variations diffuse with coefficient $\Gamma f''(\phi)$
+- **Inside the spinodal it is negative:** material flows from dilute to concentrated
+- Fastest ripple: $\lambda^* = 2\pi\sqrt{2\kappa/|f''|}$
+
+## Derivation: which ripples grow {.derive}
+
+**1. Linearize** about a uniform mixture, $\phi = \phi_0 + \delta\phi$
+
+$$\frac{\partial\,\delta\phi}{\partial t} = \Gamma\big[f''(\phi_0)\,\nabla^2\delta\phi - \kappa\,\nabla^4\delta\phi\big]$$
+
+. . .
+
+**2. Try a ripple** $\delta\phi \propto e^{ikx + \omega t}$
+
+$$\omega(k) = -\Gamma k^2\big[f''(\phi_0) + \kappa k^2\big]$$
+
+. . .
+
+**3. Inside the spinodal**, $f'' < 0$: ripples with $k < \sqrt{|f''|/\kappa}$ grow. The fastest:
+
+$$k^* = \sqrt{\frac{|f''|}{2\kappa}}, \qquad \lambda^* = \frac{2\pi}{k^*}$$
+
+. . .
+
+- Outside the spinodal $\omega < 0$ for every $k$: all ripples decay
+- At the spinodal the wavelength diverges and the growth rate vanishes
+
+## Spinodal decomposition
+
+![](../../4_ising/figs/pol_cahn_hilliard.png){.nostretch width="59%" fig-align="center"}
+
+- Inside the spinodal the noise grows **everywhere at once**, with one wavelength
+- Critical composition: both phases connected. Off it: droplets. Then the pattern coarsens
+- A mixture at $\psi = -0.7$, between spinodal and binodal, does nothing: the noise dies out
+
+## Nucleation: the barrier to a droplet
+
+A metastable mixture separates only through a droplet larger than a critical size
+
+$$\Delta G(R) = -\frac{4\pi}{3}R^3\,\Delta g + 4\pi R^2\,\gamma \qquad\Longrightarrow\qquad R^* = \frac{2\gamma}{\Delta g}, \quad \Delta G^* = \frac{16\pi}{3}\frac{\gamma^3}{\Delta g^2}$$
+
+- $\Delta g$: the gain per volume, the height of $f$ above the common tangent. $\gamma$: interfacial tension
+- Smaller droplets shrink, larger ones grow. Rate $\propto e^{-\Delta G^*/k_BT}$
+- At the binodal the barrier is infinite. At the spinodal it is gone
+- The same barrier that kept the magnetization from reversing in Lecture 4.4
+
+## What Flory-Huggins leaves out
+
+- **A dilute solution is not uniformly mixed.** Segments sit in separate coils. The dilute branch of the binodal is the least reliable part
+- **The exponents are wrong** near the critical point: $\beta = 0.326$, not $\tfrac12$
+- **$\chi$ is not one number.** With $\chi = A + B/T$ and $B < 0$ a solution demixes on heating
+- **Real chains have a sequence:** charges, stickers and spacers decide which proteins condense
+
+. . .
+
+Optional lectures: biomolecular condensates, and the renormalization group
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| one lattice model | $\phi = (1 + m)/2$ | composition is conserved |
+| Flory-Huggins | $\frac{\phi}{N}\ln\phi + \dots + \chi\phi(1 - \phi)$ | chains have $1/N$ of the entropy |
+| chemical potential | $\mu_{\rm ex} = f'$, $\;\Pi v_0 = \phi f' - f$ | slope and intercept of the tangent |
+| coexistence | equal $\mu_{\rm ex}$ and $\Pi$ | common tangent, binodal |
+| critical point | $\chi_c = \frac12(1 + 1/\sqrt N)^2$ | long chains demix near $\chi = \tfrac12$ |
+| saturation | $\phi_{\rm dilute} \approx (\phi_{\rm dense}/e)\,e^{-N\Delta}$ | weak contacts add up along a chain |
+| dynamics | $\partial_t\phi = \Gamma\nabla^2\mu$ | spinodal decomposition |
+
+Next: Module 5 leaves the lattice for fluids
