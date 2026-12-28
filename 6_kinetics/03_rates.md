@@ -106,7 +106,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-The particle obeys the Langevin equation of the [molecular dynamics lecture](../5_fluids/Intro2MD.md),
+The particle obeys the Langevin equation of the [molecular dynamics lecture](../5_fluids/04_MD.md),
 
 $$
 m \ddot{x} = -U'(x) - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t'),
@@ -649,7 +649,7 @@ $$
 \frac{1}{k} \approx \frac{1}{\kappa} \cdot \frac{2\pi}{\omega_0} \cdot e^{\beta \Delta U} .
 $$
 
-A [molecular dynamics](../5_fluids/Intro2MD.md) trajectory must resolve the vibrations, so its time step is a small fraction of $2\pi / \omega_0$, and it must wait $e^{\beta \Delta U}$ vibrations for one event. The table of the Eyring example shows the cost: a 40 kJ/mol barrier needs $10^{9}$ steps per event and a 60 kJ/mol barrier $10^{12}$, and a rate needs many events. The simulation spends nearly all of this time rattling in a well, which is the failure seen in the double well of the molecular dynamics lecture: every local average converges and nothing happens.
+A [molecular dynamics](../5_fluids/04_MD.md) trajectory must resolve the vibrations, so its time step is a small fraction of $2\pi / \omega_0$, and it must wait $e^{\beta \Delta U}$ vibrations for one event. The table of the Eyring example shows the cost: a 40 kJ/mol barrier needs $10^{9}$ steps per event and a 60 kJ/mol barrier $10^{12}$, and a rate needs many events. The simulation spends nearly all of this time rattling in a well, which is the failure seen in the double well of the molecular dynamics lecture: every local average converges and nothing happens.
 
 The theory of this lecture points to the ways out.
 

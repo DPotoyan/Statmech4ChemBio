@@ -443,7 +443,7 @@ plt.show()
 
 The exact $\Delta F$ lies between the two averages at every $\lambda$. For a weak perturbation the bounds are close and first-order perturbation theory works. As $\lambda$ grows the fixed reference becomes a poor trial distribution, because the harmonic ensemble visits large $|x|$ where the quartic term is enormous, and the upper bound runs away. Its estimate from samples (open red circles) also becomes noisy, since a few rare configurations dominate the average, the difficulty met with the Jarzynski estimator. The orange curve shows the remedy: do not fix the reference, **optimise it**. Letting the width of the Gaussian adjust to the perturbed well brings the bound to within $0.03\,k_B T$ of the exact answer over the whole range.
 
-This is how the perturbation theories of liquids work. Van der Waals' equation of state can be read as the bound $F \le F_{\rm HS} + \langle U_{\rm att} \rangle_{\rm HS}$, with a hard-sphere fluid as the reference and the attractions as the perturbation, which gives the $-a\rho$ term of the [fluids lecture](../5_fluids/Intro2Fluids.md). Better theories choose the hard-sphere diameter variationally.
+This is how the perturbation theories of liquids work. Van der Waals' equation of state can be read as the bound $F \le F_{\rm HS} + \langle U_{\rm att} \rangle_{\rm HS}$, with a hard-sphere fluid as the reference and the attractions as the perturbation, which gives the $-a\rho$ term of the [fluids lecture](../5_fluids/02_liquids.md). Better theories choose the hard-sphere diameter variationally.
 
 ## The same inequality in inference
 

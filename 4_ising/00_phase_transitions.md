@@ -248,7 +248,7 @@ $$
 \chi_T = \frac{1}{k_BT}\sum_{\mathbf r}G(\mathbf r)
 $$
 
-The sum runs over all separations, zero included. For independent spins only $G(0) = 1$ is left, and $\chi_T = 1/k_BT$, the Curie law. When $G$ decays over a length $\xi$, about $\xi^d$ spins contribute in $d$ dimensions. The susceptibility can diverge only if the correlation length does. The same relation holds for a fluid: the compressibility is the integral of the density correlations ([Lecture 5.1](../5_fluids/Intro2Fluids.md)).
+The sum runs over all separations, zero included. For independent spins only $G(0) = 1$ is left, and $\chi_T = 1/k_BT$, the Curie law. When $G$ decays over a length $\xi$, about $\xi^d$ spins contribute in $d$ dimensions. The susceptibility can diverge only if the correlation length does. The same relation holds for a fluid: the compressibility is the integral of the density correlations ([Lecture 5.2](../5_fluids/02_liquids.md)).
 :::
 
 ### The chain, solved exactly

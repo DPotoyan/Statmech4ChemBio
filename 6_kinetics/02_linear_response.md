@@ -120,7 +120,7 @@ at **every** lag. The error is roughly constant while the function decays, so th
 
 ## Velocity autocorrelation of a Brownian particle
 
-The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of the [molecular dynamics page](../5_fluids/Intro2MD.md), with the same convention: $\gamma$ is a friction **rate**,
+The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of the [molecular dynamics page](../5_fluids/04_MD.md), with the same convention: $\gamma$ is a friction **rate**,
 
 $$
 m \dot{v} = -\frac{dU}{dx} - m \gamma v + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t') .
@@ -299,7 +299,7 @@ $$
 \boxed{\; D = \int_0^\infty \langle v_x(0)\, v_x(t) \rangle\, dt = \frac{1}{3} \int_0^\infty \langle \mathbf{v}(0) \cdot \mathbf{v}(t) \rangle\, dt \;}
 $$
 
-The Einstein relation used on the [Lennard-Jones page](../5_fluids/md_lj.md), $\langle |\Delta \mathbf{r}|^2 \rangle \to 6Dt$, and the Green–Kubo relation are two readings of one identity. The mean squared displacement is the double time integral of the VACF; the VACF is half the second derivative of the mean squared displacement.
+The Einstein relation used on the [Lennard-Jones page](../5_fluids/05_lj_fluid.md), $\langle |\Delta \mathbf{r}|^2 \rangle \to 6Dt$, and the Green–Kubo relation are two readings of one identity. The mean squared displacement is the double time integral of the VACF; the VACF is half the second derivative of the mean squared displacement.
 
 Written as $D = \langle v_x^2 \rangle\, \tau_c = (k_B T/m)\, \tau_c$, the formula says that a particle diffuses with its thermal velocity for as long as it remembers it. For the Langevin particle $\tau_c = 1/\gamma$, and
 
@@ -311,7 +311,7 @@ the plateau reached by the blue curve above. For the trapped particle the integr
 
 ### A real liquid: the Lennard-Jones fluid
 
-A Langevin particle forgets its velocity exponentially because the bath was assumed to have no memory. A molecule in a real liquid is surrounded by neighbors that it has to push out of the way, and they push back. To see what that does to the VACF we run the Lennard-Jones fluid of the [previous page](../5_fluids/md_lj.md): 108 particles, velocity Verlet, a thermostat while the lattice melts and constant energy afterwards. The force loop is written out and compiled, since we need ten times more steps than before.
+A Langevin particle forgets its velocity exponentially because the bath was assumed to have no memory. A molecule in a real liquid is surrounded by neighbors that it has to push out of the way, and they push back. To see what that does to the VACF we run the Lennard-Jones fluid of the [previous page](../5_fluids/05_lj_fluid.md): 108 particles, velocity Verlet, a thermostat while the lattice melts and constant energy afterwards. The force loop is written out and compiled, since we need ten times more steps than before.
 
 ```{code-cell} python
 :tags: [hide-input]

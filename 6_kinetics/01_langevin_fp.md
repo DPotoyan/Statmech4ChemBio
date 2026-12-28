@@ -99,7 +99,7 @@ Equilibrium statistical mechanics answers one question: what is the probability 
 
 ### The overdamped Langevin equation
 
-The [molecular dynamics page](../5_fluids/Intro2MD.md) introduced the Langevin equation for a particle of mass $m$ in a potential $U(x)$, coupled to a heat bath at temperature $T$:
+The [molecular dynamics page](../5_fluids/04_MD.md) introduced the Langevin equation for a particle of mass $m$ in a potential $U(x)$, coupled to a heat bath at temperature $T$:
 
 $$
 m \ddot{x} = -\frac{dU}{dx} - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t').
@@ -467,7 +467,7 @@ $$
 
 and it defines the **Ornstein–Uhlenbeck (OU) process**. The only time scale is the relaxation time $\tau$: friction over stiffness.
 
-Because the equation is linear in $x$ and the noise is Gaussian, $x(t)$ is a sum of Gaussian random numbers and is itself Gaussian at every time. A Gaussian is fixed by its mean and variance, and both follow from the formal solution $x(t) = x_0 e^{-t/\tau} + \sqrt{2D} \int_0^t e^{-(t - s)/\tau} \eta(s)\, ds$, by the same steps as the derivation of the fluctuation–dissipation theorem on the [molecular dynamics page](../5_fluids/Intro2MD.md).
+Because the equation is linear in $x$ and the noise is Gaussian, $x(t)$ is a sum of Gaussian random numbers and is itself Gaussian at every time. A Gaussian is fixed by its mean and variance, and both follow from the formal solution $x(t) = x_0 e^{-t/\tau} + \sqrt{2D} \int_0^t e^{-(t - s)/\tau} \eta(s)\, ds$, by the same steps as the derivation of the fluctuation–dissipation theorem on the [molecular dynamics page](../5_fluids/04_MD.md).
 
 :::{important} **Ornstein–Uhlenbeck solution**
 

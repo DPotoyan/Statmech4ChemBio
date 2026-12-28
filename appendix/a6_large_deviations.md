@@ -190,7 +190,7 @@ $$
 - With $g(a) = ka$ this is the inverse of Cramér's theorem.
 :::
 
-Exponential averages are everywhere in free energy calculations. $e^{-\beta\Delta F} = \langle e^{-\beta\Delta U}\rangle$ in free energy perturbation and $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ in the Jarzynski equality are dominated by rare configurations and rare trajectories ([Lecture 5.4](../5_fluids/free_energy.md), [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md)). Umbrella sampling and other biasing methods sample from a tilted distribution on purpose and correct for the tilt afterwards.
+Exponential averages are everywhere in free energy calculations. $e^{-\beta\Delta F} = \langle e^{-\beta\Delta U}\rangle$ in free energy perturbation and $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ in the Jarzynski equality are dominated by rare configurations and rare trajectories ([Lecture 5.6](../5_fluids/06_free_energy.md), [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md)). Umbrella sampling and other biasing methods sample from a tilted distribution on purpose and correct for the tilt afterwards.
 
 ### The dictionary
 
@@ -282,7 +282,7 @@ This is the **contraction principle**: a rare value happens through the least un
 | [1.4 Entropy](../1_stats/Entropy.md) | relative entropy, the entropy of a macrostate |
 | [3.1 to 3.5 Ensembles](../3_ensembles/nve.md) | entropies and free energies as rate functions |
 | [Summary of ensembles](../3_ensembles/ensemble_overview.md) | the Boltzmann distribution as a tilted distribution |
-| [5.4 Free energy calculations](../5_fluids/free_energy.md) | exponential averages and biased sampling |
+| [5.6 Free energy calculations](../5_fluids/06_free_energy.md) | exponential averages and biased sampling |
 | [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | rare trajectories and their symmetries |
 | [7.1 Bayesian inference](../7_inference/01_bayes_maxent.md) | how fast data rule out a wrong model |
 

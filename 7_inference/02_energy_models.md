@@ -685,7 +685,7 @@ p(\mathbf{v}) = \frac{1}{Z} \sum_{\mathbf{h}} e^{-E(\mathbf{v}, \mathbf{h})}
 = \frac{1}{Z} \exp\!\Big[ \sum_i a_i v_i + \sum_\mu \ln 2 \cosh\Big( b_\mu + \sum_i W_{i\mu} v_i \Big) \Big] .
 $$
 
-The exponent is minus an **effective energy** of the visible units, the same construction as the potential of mean force of the [lecture on fluids](../5_fluids/Intro2Fluids.md): degrees of freedom that are integrated out leave an effective interaction among those that remain. Expanding $\ln \cosh x = \tfrac{1}{2} x^2 - \tfrac{1}{12} x^4 + \dots$ for $b_\mu = 0$ shows what kind:
+The exponent is minus an **effective energy** of the visible units, the same construction as the potential of mean force of the [lecture on fluids](../5_fluids/02_liquids.md): degrees of freedom that are integrated out leave an effective interaction among those that remain. Expanding $\ln \cosh x = \tfrac{1}{2} x^2 - \tfrac{1}{12} x^4 + \dots$ for $b_\mu = 0$ shows what kind:
 
 $$
 E_{\rm eff}(\mathbf{v}) = -\sum_i a_i v_i - \frac{1}{2} \sum_{i, j} \Big( \sum_\mu W_{i\mu} W_{j\mu} \Big) v_i v_j + \frac{1}{12} \sum_\mu \Big( \sum_i W_{i\mu} v_i \Big)^4 - \dots

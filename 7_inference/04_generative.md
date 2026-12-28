@@ -495,7 +495,7 @@ The right panel is the statement of lecture 6.1 that the [free energy of a relax
 
 ### The score is a force
 
-Define, for the ensemble at time $t$, the potential of mean force of its density, as on the [fluids page](../5_fluids/Intro2Fluids.md) for $g(r)$:
+Define, for the ensemble at time $t$, the potential of mean force of its density, as on the [fluids page](../5_fluids/02_liquids.md) for $g(r)$:
 
 $$
 w_t(x) = -k_B T \ln p_t(x), \qquad \text{so that} \qquad \frac{\partial \ln p_t}{\partial x} = -\frac{1}{k_B T} \frac{\partial w_t}{\partial x} .
@@ -900,7 +900,7 @@ This lecture used something from every module, which is a fair summary of the co
 | [3. Ensembles](../3_ensembles/nve.md) | $p = e^{-\beta U}/Z$; $Z$ is the hard part | the target; the score never needs $Z$; $\langle w \rangle$ gives it |
 | [4. Monte Carlo](../4_ising/01_MC.md) | importance sampling; the curse of dimensionality | reweighting a generator; why bumps on a grid do not scale |
 | [4. Mean field](../4_ising/03_MF.md) | a tractable trial distribution | a flow is a far more flexible one |
-| [5. Fluids](../5_fluids/Intro2Fluids.md) | potential of mean force | the score is its force |
+| [5. Fluids](../5_fluids/02_liquids.md) | potential of mean force | the score is its force |
 | [6.1 Fokker–Planck](../6_kinetics/01_langevin_fp.md) | Ornstein–Uhlenbeck process; probability current; $F[p]$ decreases | the forward process; the reverse-time equation |
 | [6.3 Rates](../6_kinetics/03_rates.md) | crossing a barrier costs $e^{\beta \Delta U}$ | why we want generators; why energy training collapses |
 | [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$; dissipation is a relative entropy of paths | importance weights; the training loss of a diffusion model |

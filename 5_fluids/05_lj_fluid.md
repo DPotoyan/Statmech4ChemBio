@@ -6,7 +6,7 @@ kernelspec:
 
 # MD and MC simulations of fluids
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/md_lj.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/05_lj_fluid.html)
 
 :::{admonition} **What you will learn**
 
@@ -76,7 +76,7 @@ $$
 
 ### The algorithm
 
-Particles start on a **face-centered cubic (FCC)** lattice, which guarantees that no two of them overlap, with random velocities. They are then moved with the **velocity Verlet** algorithm, the same integrator as in the [previous lecture](Intro2MD.md).
+Particles start on a **face-centered cubic (FCC)** lattice, which guarantees that no two of them overlap, with random velocities. They are then moved with the **velocity Verlet** algorithm, the same integrator as in the [previous lecture](04_MD.md).
 
 :::{admonition} **Velocity Verlet algorithm**
 :class: tip
@@ -307,7 +307,7 @@ Three things to read off the figure:
 
 ### Structure: the radial distribution function
 
-The pair-distance histograms collected during production give $g(r)$, the local density at distance $r$ from a particle relative to the mean density (see [the lecture on fluids](Intro2Fluids.md)):
+The pair-distance histograms collected during production give $g(r)$, the local density at distance $r$ from a particle relative to the mean density (see [the lecture on fluids](02_liquids.md)):
 
 $$
 g(r) = \frac{2\,\langle n_{\text{pair}}(r) \rangle}{N \rho \, 4\pi r^2\, dr}
@@ -501,7 +501,7 @@ On the log-log axes the two regimes are two straight lines of slope 2 and slope 
 
 ## Monte Carlo of the same fluid
 
-Recall the Metropolis rule from the [Ising lecture](../4_ising/02_MCMC.md) and from the 2D LJ fluid in [Statistical mechanics of fluids](Intro2Fluids.md): pick a particle, propose a small random displacement, and accept it with probability
+Recall the Metropolis rule from the [Ising lecture](../4_ising/02_MCMC.md) and from the 2D LJ fluid in [Statistical mechanics of fluids](02_liquids.md): pick a particle, propose a small random displacement, and accept it with probability
 
 $$
 P_\text{accept} = \min\!\left(1,\ e^{-\beta \Delta E}\right)

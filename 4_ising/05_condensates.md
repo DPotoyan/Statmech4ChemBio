@@ -891,7 +891,7 @@ Flory-Huggins is the right first theory of polymer phase separation, and what it
 - **The dense phase.** The theory gives a density and nothing else. Whether the dense phase is a liquid, a gel or a glass, and whether it ages, are outside its scope.
 - **Activity.** A living cell is not at equilibrium. Reactions that consume energy modify proteins and RNA all the time and can control the number, size and position of condensates.
 
-**Where simulations take over.** The standard tool for the sequence problem is a coarse-grained simulation: each amino acid is one bead, neighboring beads are joined by springs, and beads interact through short-ranged potentials that depend on the two residue types, with screened electrostatics between the charged ones. A few hundred chains are placed in a slab, exactly as in the lattice-gas calculation above, and the two densities are read from the profile. The model is a fluid of chains, simulated with the [molecular dynamics](../5_fluids/Intro2MD.md) of Module 5.
+**Where simulations take over.** The standard tool for the sequence problem is a coarse-grained simulation: each amino acid is one bead, neighboring beads are joined by springs, and beads interact through short-ranged potentials that depend on the two residue types, with screened electrostatics between the charged ones. A few hundred chains are placed in a slab, exactly as in the lattice-gas calculation above, and the two densities are read from the profile. The model is a fluid of chains, simulated with the [molecular dynamics](../5_fluids/04_MD.md) of Module 5.
 
 ### Summary
 

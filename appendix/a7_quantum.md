@@ -286,7 +286,7 @@ $$
 \frac{\partial\rho}{\partial t} = \{H, \rho\} = \frac{\partial H}{\partial x}\frac{\partial\rho}{\partial p} - \frac{\partial H}{\partial p}\frac{\partial\rho}{\partial x}
 $$
 
-which says that the density is carried along by the motion like an incompressible fluid. It is the starting point of molecular dynamics ([Lecture 5.2](../5_fluids/Intro2MD.md)).
+which says that the density is carried along by the motion like an incompressible fluid. It is the starting point of molecular dynamics ([Lecture 5.4](../5_fluids/04_MD.md)).
 ::::
 
 ### Where it is used
@@ -296,7 +296,7 @@ which says that the density is carried along by the motion like an incompressibl
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | sums over the levels of two-level systems and oscillators |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | the factor $h$, the thermal wavelength, $N!$ and symmetry numbers |
 | [3.6 Quantum statistics](../3_ensembles/quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
-| [5.2 Molecular dynamics](../5_fluids/Intro2MD.md) | classical nuclei as an approximation, and where it fails |
+| [5.4 Molecular dynamics](../5_fluids/04_MD.md) | classical nuclei as an approximation, and where it fails |
 | [A8 Path integrals](a8_path_integrals.md) | the trace in the position basis, without the classical approximation |
 
 ### Summary

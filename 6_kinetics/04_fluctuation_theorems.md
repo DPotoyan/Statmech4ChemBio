@@ -43,7 +43,7 @@ The answer to the third question is yes, and it is one of the main results of st
 
 ### Work and heat along a path
 
-Take the overdamped Brownian particle of the [molecular dynamics lecture](../5_fluids/Intro2MD.md), now in a potential $U(x, \lambda)$ that depends on a **control parameter** $\lambda$ which the experimenter changes in time according to a **protocol** $\lambda(t)$:
+Take the overdamped Brownian particle of the [molecular dynamics lecture](../5_fluids/04_MD.md), now in a potential $U(x, \lambda)$ that depends on a **control parameter** $\lambda$ which the experimenter changes in time according to a **protocol** $\lambda(t)$:
 
 $$
 m \gamma\, \dot{x} = -\frac{\partial U(x, \lambda(t))}{\partial x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t').

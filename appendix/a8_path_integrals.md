@@ -273,7 +273,7 @@ For fermions each permutation carries a sign, and the terms nearly cancel. This 
 | lecture | what it does there |
 |:--|:--|
 | [3.6 Quantum statistics](../3_ensembles/quantum_stat.md) | liquids that need quantum methods, hydrogen and helium |
-| [5.2 Molecular dynamics](../5_fluids/Intro2MD.md) | the classical simulation as the one-bead limit |
+| [5.4 Molecular dynamics](../5_fluids/04_MD.md) | the classical simulation as the one-bead limit |
 | [6.1 Langevin and Fokker-Planck](../6_kinetics/01_langevin_fp.md) | Brownian paths and the equation for their density |
 | [6.3 Reaction rates](../6_kinetics/03_rates.md) | tunneling and isotope effects in rates |
 | [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | probabilities of whole trajectories |

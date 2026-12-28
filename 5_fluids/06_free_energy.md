@@ -6,7 +6,7 @@ kernelspec:
 
 # Free Energy Calculations and Enhanced Sampling
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/free_energy.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/06_free_energy.html)
 
 :::{admonition} **What you will learn**
 
@@ -45,7 +45,7 @@ $$
 F(\xi) = -k_B T \ln P(\xi) .
 $$
 
-This is the **potential of mean force** of the [fluids lecture](Intro2Fluids.md), where the coordinate was the distance between two particles and $w(r) = -k_B T \ln g(r)$. Its wells are the stable states and its maxima are the barriers that set the rates.
+This is the **potential of mean force** of the [fluids lecture](02_liquids.md), where the coordinate was the distance between two particles and $w(r) = -k_B T \ln g(r)$. Its wells are the stable states and its maxima are the barriers that set the rates.
 
 Both targets run into the same obstacle. The configurations that decide the answer are ones the simulation rarely visits. Every method in this lecture is a way of making it visit them, and of correcting for having done so.
 
@@ -372,7 +372,7 @@ $$
 
 The difference between two slow physical processes equals the difference between two fast unphysical ones. Each horizontal leg is a staged FEP, BAR or TI calculation of the kind above. A solvation free energy is obtained the same way, by switching off the interactions between a solute and the solvent, and an absolute binding free energy by switching off those between a ligand and everything else, once in the pocket and once in water.
 
-The lesson about paths applies with full force. When atoms are made to appear or disappear, the repulsive $r^{-12}$ core of the [Lennard-Jones potential](md_lj.md) makes $\langle \partial U/\partial \lambda \rangle$ diverge at the end of a linear path, in the same way as the integrand above. Production codes therefore switch interactions along modified, "soft-core" paths, chosen to keep the integrand flat.
+The lesson about paths applies with full force. When atoms are made to appear or disappear, the repulsive $r^{-12}$ core of the [Lennard-Jones potential](05_lj_fluid.md) makes $\langle \partial U/\partial \lambda \rangle$ diverge at the end of a linear path, in the same way as the integrand above. Production codes therefore switch interactions along modified, "soft-core" paths, chosen to keep the integrand flat.
 
 The oldest alchemical calculation is one line long. The excess chemical potential of a fluid is the free energy of adding one particle, and FEP with $\Delta U$ equal to the interaction energy of a test particle placed at a random position gives
 
@@ -386,7 +386,7 @@ This is **Widom's particle insertion method**: the test particle is never actual
 
 ### A trajectory that never crosses
 
-The second kind of target is the profile $F(\xi) = -k_B T \ln P(\xi)$ along a coordinate. In principle it needs no new method: run a simulation, make a histogram of $\xi$, take the logarithm. The test case is the double well of the [molecular dynamics lecture](Intro2MD.md),
+The second kind of target is the profile $F(\xi) = -k_B T \ln P(\xi)$ along a coordinate. In principle it needs no new method: run a simulation, make a histogram of $\xi$, take the logarithm. The test case is the double well of the [molecular dynamics lecture](04_MD.md),
 
 $$
 U(x) = \Delta U\, (x^2 - 1)^2, \qquad \Delta U = 8\, k_B T,
@@ -883,7 +883,7 @@ A free-energy calculation always returns a number. Whether the number means anyt
 
 - **Overlap.** Plot the histograms of neighbouring windows, or the distributions of $\Delta U$ from the two ends of a stage. If they do not overlap, add intermediates.
 - **Both directions.** Compute each stage forward and backward, and each profile by sweeping both ways. Agreement does not prove convergence, but disagreement proves the lack of it.
-- **Time.** Split the run into blocks, as in the [Lennard-Jones lecture](md_lj.md), and estimate the free energy from each. A drift from block to block means that something slow has not relaxed.
+- **Time.** Split the run into blocks, as in the [Lennard-Jones lecture](05_lj_fluid.md), and estimate the free energy from each. A drift from block to block means that something slow has not relaxed.
 - **Independent estimators.** FEP in each direction, BAR and TI use the same data differently. When the sampling is adequate they agree.
 - **Closure.** Free energies around a closed cycle must sum to zero.
 

@@ -1,0 +1,430 @@
+---
+title: "Interacting Gases: Virial Expansion and van der Waals"
+subtitle: "Chem 5630 · Lecture 5.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../5_fluids/figs
+---
+
+## Where the ideal gas ends
+
+![](../../5_fluids/figs/vg_potential.png){.nostretch width="66%" fig-align="center"}
+
+- Cold argon is easier to compress than an ideal gas, hot argon is harder
+- Near 400 K the two effects cancel, although the atoms still interact
+- How does the pair potential fix the slope, and how far does the expansion reach?
+
+## Predict: a gas of hard spheres
+
+A gas of hard spheres has no attraction at all. At the same density and temperature as an ideal gas, its pressure is
+
+- **A.** Lower
+- **B.** The same: a hard core has no energy
+- **C.** Higher, by a fraction that grows on heating
+- **D.** Higher, by a fraction that does not depend on temperature
+
+::: {.fragment}
+**D.** The spheres take volume away from each other. A hard core has no energy scale, so $p/nk_BT$ depends on the density alone
+:::
+
+## The configurational integral
+
+::: {.keyeq}
+$$Z_N = \frac{Q_N}{N!\,\lambda^{3N}}, \qquad Q_N = \int e^{-\beta U(\mathbf{r}_1, \dots, \mathbf{r}_N)}\,d^3r_1\cdots d^3r_N$$
+:::
+
+- The momenta integrate out to the ideal gas: a factor $1/\lambda$ for each
+- All of the interaction is in $Q_N$. Ideal gas: $Q_N = V^N$
+- Pair potentials: $U = \sum_{i<j}u(r_{ij})$, with Lennard-Jones as the standard model
+- $3N$ coupled coordinates: no closed form. Expand, describe the structure, or simulate
+
+## The Mayer function
+
+$$f(r) = e^{-\beta u(r)} - 1$$
+
+- Zero wherever two molecules do not feel each other
+- $-1$ in the repulsive core: the pair cannot be there
+- Positive in the well: the pair is more likely than chance
+- In a dilute gas $f$ is almost always zero: powers of $f$ are powers of the density
+
+## The virial expansion
+
+::: {.keyeq}
+$$\frac{p}{k_BT} = n + B_2(T)\,n^2 + B_3(T)\,n^3 + \cdots$$
+
+$$B_2(T) = -\frac12\int f(r)\,d^3r = -2\pi\int_0^\infty\big[e^{-\beta u(r)} - 1\big]r^2\,dr$$
+:::
+
+- $B_2$ is a volume: the effect of pairs. $B_3$: triplets
+- $B_2 > 0$: the core wins, pressure above ideal. $B_2 < 0$: the well wins
+- Useful when $|B_2|\,n \ll 1$
+
+## Derivation: $B_2$ from the grand partition function {.derive}
+
+**1. A series in the activity** $\zeta = e^{\beta\mu}/\lambda^3$, with $Q_1 = V$
+
+$$\Xi = \sum_N e^{\beta\mu N}Z_N = 1 + \zeta V + \frac{\zeta^2}{2}Q_2 + \cdots$$
+
+. . .
+
+**2. Take the logarithm:** $pV = k_BT\ln\Xi$
+
+$$\frac{pV}{k_BT} = \zeta V + \frac{\zeta^2}{2}\big(Q_2 - V^2\big) + \cdots$$
+
+. . .
+
+**3. Recognize the Mayer function**
+
+$$Q_2 - V^2 = V\int f(r)\,d^3r = -2B_2V \quad\Longrightarrow\quad \frac{p}{k_BT} = \zeta - B_2\zeta^2$$
+
+## Derivation: $B_2$ from the grand partition function, continued {.derive}
+
+**4. The density** is $n = \zeta\,\partial(\ln\Xi/V)/\partial\zeta$
+
+$$n = \zeta - 2B_2\zeta^2 \quad\Longrightarrow\quad \zeta = n + 2B_2n^2 + \cdots$$
+
+. . .
+
+**5. Substitute**
+
+$$\frac{p}{k_BT} = n + 2B_2n^2 - B_2n^2 = n + B_2n^2$$
+
+. . .
+
+- Ideal gas: $\zeta = n$, which is $\mu = k_BT\ln(n\lambda^3)$
+- The interaction shifts the chemical potential by $2k_BT\,B_2n$
+
+## Derivation: the cluster expansion is a cumulant expansion {.derive}
+
+**1. An average over an ideal gas**, positions thrown at random
+
+$$\frac{Q_N}{V^N} = \big\langle e^{-\beta U}\big\rangle_0 = \Big\langle\prod_{i<j}(1 + f_{ij})\Big\rangle_0$$
+
+. . .
+
+**2. Treat the $N^2/2$ pairs as independent**, each with $\langle f\rangle_0 = -2B_2/V$
+
+$$\frac{Q_N}{V^N} \approx \Big(1 - \frac{2B_2}{V}\Big)^{N^2/2} \approx e^{-N^2B_2/V}$$
+
+. . .
+
+**3. Free energy and pressure**
+
+$$F = F_{\rm ideal} + Nk_BT\,B_2n, \qquad p = nk_BT + k_BT\,B_2n^2$$
+
+. . .
+
+- $F_{\rm ex} = -k_BT\ln\langle e^{-\beta U}\rangle_0$ is a cumulant generating function
+- The logarithm keeps connected clusters only: triangles give $B_3$
+
+## Example: how non-ideal is argon?
+
+::: {.worked}
+At 300 K, $B_2 = -15.5$ cm$^3$/mol. How far is argon from ideal at 1 bar and at 100 bar?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$n = \frac{p}{k_BT} = 2.41\times10^{25}\ \mathrm{m^{-3}}, \qquad B_2 = -2.57\times10^{-29}\ \mathrm{m^3}$$
+
+$$B_2n = -6.2\times10^{-4}\ \text{at 1 bar}, \qquad B_2n \approx -0.06\ \text{at 100 bar}$$
+:::
+
+- At 1 bar: ideal to better than a part in a thousand
+- In a gas cylinder: 6% off, and $B_3n^2$ is a few times smaller, with the other sign
+
+::::
+
+## Three model potentials
+
+![](../../5_fluids/figs/vg_b2.png){.nostretch width="57%" fig-align="center"}
+
+- Hard spheres: $B_2 = 2\pi\sigma^3/3 \equiv b$, four times the molecular volume, at every $T$
+- The core is the same at every temperature. The well grows as $e^{\varepsilon/k_BT}$ on cooling
+- Lennard-Jones has two parameters: $B_2 = b\,B^*(k_BT/\varepsilon)$, one curve for all
+
+## A hard core with an attractive well
+
+::: {.keyeq}
+$$B_2(T) = b\,\Big[1 - (\alpha^3 - 1)\big(e^{\varepsilon/k_BT} - 1\big)\Big], \qquad b = \frac{2\pi\sigma^3}{3}$$
+:::
+
+- Well of depth $\varepsilon$ from $\sigma$ to $\alpha\sigma$
+- Hot: the well is not felt, $B_2 \to b$
+- Cold: $B_2$ large and negative. Pairs spend their time bound
+- $B_2 = 0$ at the **Boyle temperature**, $k_BT_B = \varepsilon/\ln[\alpha^3/(\alpha^3 - 1)]$
+
+## Live: core against well
+
+```{=html}
+<div id="vb-live" style="width: 1150px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/virial_b2.mjs";
+  const opts = { fontSize: "18px", potential: "lj", T: 1.5 };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("vb-live") });
+</script>
+```
+
+## Example: the Boyle temperature of argon
+
+::: {.worked}
+Argon: $\varepsilon/k_B = 119.8$ K, $\sigma = 3.405$ Å. Estimate $T_B$, and $B_2$ at 273 K.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$T_B = 3.418\times119.8\ \mathrm{K} = 409\ \mathrm{K}$$
+
+$$b = \tfrac{2\pi}{3}N_A\sigma^3 = 49.8\ \mathrm{cm^3/mol}, \qquad B_2 = -0.432\,b = -21.5\ \mathrm{cm^3/mol}$$
+:::
+
+- Measured: about 410 K and $-21.7$ cm$^3$/mol
+- Two numbers taken from the potential predict the whole curve
+
+::::
+
+## Corresponding states
+
+![](../../5_fluids/figs/vg_states.png){.nostretch width="64%" fig-align="center"}
+
+- Seventeen measurements, five gases, one curve
+- Each gas brings a size and an energy, and nothing else matters
+- Potentials of the same shape give the same thermodynamics in reduced units
+
+## Solutions: the osmotic second virial coefficient
+
+::: {.keyeq}
+$$\frac{\Pi}{k_BT} = c + B_2\,c^2 + \cdots, \qquad B_2 = -2\pi\int_0^\infty\big[e^{-w(r)/k_BT} - 1\big]r^2\,dr$$
+:::
+
+- The same expansion, with the **potential of mean force** $w(r)$ in place of $u(r)$
+- $B_2 > 0$: a good solvent. $B_2 < 0$: heading for aggregation, crystals or a dense phase
+- Measured by osmometry and light scattering, for proteins, polymers and colloids
+- Flory-Huggins: $B_2 = v_0(\tfrac12 - \chi)$. The theta point is a Boyle temperature
+
+## Example: when does a protein crystallize?
+
+::: {.worked}
+Lysozyme: diameter 3.4 nm, 14.3 kg/mol. Crystals form for $B_{22} = B_2N_A/M^2$ between $-1$ and $-8\times10^{-4}$ mol mL/g$^2$. What does excluded volume give?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$b = \frac{2\pi}{3}(3.4\ \mathrm{nm})^3 = 82\ \mathrm{nm^3}$$
+
+$$B_{22} = \frac{b\,N_A}{M^2} = +2.4\times10^{-4}\ \mathrm{mol\,mL/g^2}$$
+:::
+
+- The wrong side of zero: crystals need a net attraction, and not too much of it
+- Salt, pH and precipitants tune $w(r)$ into the window
+
+::::
+
+## From $B_2$ to van der Waals
+
+A hard core plus a weak attraction, well above the well depth:
+
+$$B_2 \approx b - \frac{a}{k_BT}, \qquad a = -2\pi\int_\sigma^\infty u(r)\,r^2\,dr$$
+
+$$p = nk_BT\,(1 + bn) - a\,n^2$$
+
+- $a > 0$: the attraction lowers the pressure, in proportion to the number of pairs
+- One more step, a guess: $1 + bn$ is the beginning of $1/(1 - bn)$
+- The molecules move in the volume that the others leave free
+
+## The van der Waals equation
+
+::: {.keyeq}
+$$p = \frac{nk_BT}{1 - bn} - a\,n^2$$
+:::
+
+- $b = 2\pi\sigma^3/3$: the excluded volume per molecule
+- $a$: each molecule has the energy $-an$, proportional to the density around it
+- Lennard-Jones: $a = (16\pi/9)\,\varepsilon\sigma^3$, so $a/b = (8/3)\,\varepsilon$
+- Boyle temperature: $k_BT_B = a/b$
+
+## Derivation: van der Waals from a mean-field partition function {.derive}
+
+**1. Repulsion becomes a free volume, attraction its average:** $U = -aN^2/V$
+
+$$Z_N = \frac{(V - Nb)^N}{N!\,\lambda^{3N}}\,e^{\beta aN^2/V}$$
+
+. . .
+
+**2. The free energy**, with Stirling's formula
+
+$$F = -Nk_BT\Big[\ln\frac{V - Nb}{N\lambda^3} + 1\Big] - \frac{aN^2}{V}$$
+
+. . .
+
+**3. Pressure and energy**
+
+$$p = \frac{Nk_BT}{V - Nb} - \frac{aN^2}{V^2}, \qquad E = \frac32Nk_BT - \frac{aN^2}{V}$$
+
+. . .
+
+- Every molecule sees the average of the others: the molecular field of Lecture 4.4
+- $C_V = \tfrac32Nk_B$: a mean-field fluid has no fluctuations of the potential energy
+
+## Example: van der Waals constants from the pair potential
+
+::: {.worked}
+Argon: find $a$ and $b$ from $\varepsilon$, $\sigma$. Tabulated: $a = 1.355$ L$^2$ bar/mol$^2$, $b = 0.0320$ L/mol.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$b = \tfrac{2\pi}{3}N_A\sigma^3 = 0.0498\ \mathrm{L/mol}$$
+
+$$a = \tfrac{16\pi}{9}\,\varepsilon\sigma^3N_A^2 = 1.32\ \mathrm{L^2\,bar/mol^2}$$
+:::
+
+- The attraction comes out within 3%. The excluded volume is 50% too large
+- The tabulated constants are fitted to the critical point, not to the dilute gas
+
+::::
+
+## Predict: what is the same for every fluid?
+
+Van der Waals has two constants, $a$ and $b$, different for each gas. Which of these does it predict to be the same for all of them?
+
+- **A.** The critical temperature
+- **B.** The critical pressure
+- **C.** The ratio $p_c/n_ck_BT_c$
+- **D.** None: two constants leave nothing fixed
+
+::: {.fragment}
+**C.** Two constants set two scales. A third quantity is then a pure number: $3/8$. Measured: 0.29 for argon, xenon, nitrogen and methane alike
+:::
+
+## The critical point
+
+::: {.keyeq}
+$$n_c = \frac{1}{3b}, \qquad k_BT_c = \frac{8a}{27b}, \qquad p_c = \frac{a}{27b^2}, \qquad \frac{p_c}{n_ck_BT_c} = \frac38$$
+
+$$p_r = \frac{8T_r}{3v_r - 1} - \frac{3}{v_r^2}$$
+:::
+
+- Where the loop first appears: $\partial p/\partial n = 0$ and $\partial^2p/\partial n^2 = 0$
+- Reduced variables $p_r = p/p_c$, $T_r = T/T_c$, $v_r = n_c/n$: no parameters left
+- $T_c = \tfrac{8}{27}T_B$
+
+## Derivation: finding the critical point {.derive}
+
+**1. Differentiate** $p = nk_BT/(1 - bn) - an^2$ **twice**
+
+$$\frac{\partial p}{\partial n} = \frac{k_BT}{(1 - bn)^2} - 2an, \qquad \frac{\partial^2p}{\partial n^2} = \frac{2b\,k_BT}{(1 - bn)^3} - 2a$$
+
+. . .
+
+**2. Set both to zero and divide**
+
+$$2bn = 1 - bn \quad\Longrightarrow\quad n_c = \frac{1}{3b}$$
+
+. . .
+
+**3. Substitute back**, with $1 - bn_c = 2/3$
+
+$$k_BT_c = \frac{a}{b}\Big(\frac23\Big)^3 = \frac{8a}{27b}, \qquad p_c = \frac{4a}{27b^2} - \frac{3a}{27b^2} = \frac{a}{27b^2}$$
+
+## Isotherms, binodal and spinodal
+
+![](../../5_fluids/figs/vg_isotherms.png){.nostretch width="66%" fig-align="center"}
+
+- One equation gives gas, liquid, coexistence and a critical point
+- Real fluids do fall on one curve, and it is not the van der Waals curve
+- The measured dome is flatter: $(T_c - T)^{1/3}$, not the mean-field $(T_c - T)^{1/2}$
+
+## Real fluids against van der Waals
+
+| fluid | $T_c$ (K) | $p_c$ (bar) | $v_c$ (cm$^3$/mol) | $p_cv_c/RT_c$ |
+|---|---|---|---|---|
+| van der Waals | | | | 0.375 |
+| argon | 150.7 | 48.6 | 74.6 | 0.289 |
+| nitrogen | 126.2 | 33.9 | 90.1 | 0.291 |
+| methane | 190.6 | 46.0 | 98.6 | 0.286 |
+| carbon dioxide | 304.1 | 73.8 | 94.0 | 0.274 |
+| water | 647.1 | 220.6 | 55.9 | 0.229 |
+
+- Simple fluids agree with each other to 2%, and miss van der Waals by 30%
+- Polar and hydrogen-bonded molecules have potentials of another shape
+
+## Derivation: Maxwell's equal areas {.derive}
+
+**1. Coexisting phases have equal $\mu$.** Along an isotherm $d\mu = v\,dp$, with $v = 1/n$
+
+$$\mu_g - \mu_l = \int_l^g v\,dp = 0$$
+
+. . .
+
+**2. Integrate by parts.** Both ends are at $p_{\rm coex}$
+
+$$p_{\rm coex}\,(v_g - v_l) = \int_{v_l}^{v_g}p(v)\,dv$$
+
+. . .
+
+- The area under the loop equals the area under the flat line: two equal lobes
+- The common tangent of Lecture 2.3, drawn on $p(v)$ in place of $f(v)$
+
+## Why the loop is not real
+
+In an open volume, the probability of holding $N$ molecules is
+
+$$p(N) \propto e^{-\beta[F(N) - \mu N]}$$
+
+- At coexistence: two peaks of equal height, at the gas and liquid densities
+- A density in between: part of the volume in each phase, at the cost of an interface only
+- So the exact free energy is the **convex envelope** of the mean-field one
+- Mean field took the density to be uniform. Maxwell's construction undoes that
+
+## The hard-sphere fluid
+
+::: {.keyeq}
+$$\frac{p}{nk_BT} = 1 + 4\eta + 10\eta^2 + 18.36\,\eta^3 + \cdots \approx \frac{1 + \eta + \eta^2 - \eta^3}{(1 - \eta)^3}$$
+:::
+
+- $\eta = \pi n\sigma^3/6$: the **packing fraction**, with $bn = 4\eta$
+- The closed form is Carnahan-Starling: the simulated fluid to better than 1%
+- Freezing at $\eta = 0.494$. A liquid near its triple point: $\eta \approx 0.45$
+- Van der Waals's $1/(1 - 4\eta)$ diverges at $\eta = 0.25$
+
+## How far the series goes
+
+![](../../5_fluids/figs/vg_hs.png){.nostretch width="64%" fig-align="center"}
+
+- The series converges, slowly: at $\eta = 0.45$ four terms miss a third of the pressure
+- A gas at 1 bar has $\eta \approx 10^{-3}$: the first correction is all that is needed
+- Every term is smooth in $n$ and $T$. A phase transition is not
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| configurational integral | $Z_N = Q_N/N!\,\lambda^{3N}$ | positions carry the interaction |
+| virial expansion | $p/k_BT = n + B_2n^2 + \cdots$ | pairs give the first correction |
+| core and well | $B_2 \approx b - a/k_BT$ | equal at the Boyle temperature |
+| solutions | $\Pi/k_BT = c + B_2c^2 + \cdots$ | $u(r)$ becomes $w(r)$ |
+| van der Waals | $p = nk_BT/(1 - bn) - an^2$ | free volume, mean-field attraction |
+| critical point | $n_c = 1/3b$, $\;k_BT_c = 8a/27b$ | right shape, wrong numbers |
+| hard spheres | $p/nk_BT = 1 + 4\eta + 10\eta^2 + \cdots$ | slow, and stops at condensation |
+
+Next: Lecture 5.2 describes the liquid by its structure, the radial distribution function $g(r)$

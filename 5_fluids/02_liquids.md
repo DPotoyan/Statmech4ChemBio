@@ -6,7 +6,7 @@ kernelspec:
 
 # Statistical Mechanics of Fluids
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/Intro2Fluids.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/02_liquids.html)
 
 :::{admonition} **What you will learn**
 
