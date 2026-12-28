@@ -397,7 +397,7 @@ Fig. The whole run. Left: the instantaneous temperature, with the target as the 
 - **Without the thermostat the energy is constant** to two parts in ten thousand, and the temperature fluctuates.
 - **At constant energy the temperature is measured, and it is not set.** Switching off the thermostat alone would fix the energy at whatever value it had at that instant, in the middle of a fluctuation, and the temperature would miss the target by 2 to 3%. That is why the energy was set first. The run then settles at $T^* = 0.71$.
 
-The temperature fluctuates by 2.3%. For 500 atoms in contact with a heat bath the result of Lecture 5.4 gives $\sqrt{2/3N} = 3.7\%$. At constant energy the kinetic energy can only change at the expense of the potential energy, which makes its fluctuations smaller, by an amount that measures the heat capacity.
+The temperature fluctuates by 2.3 to 2.4%, depending on the run. For 500 atoms in contact with a heat bath the result of Lecture 5.4 gives $\sqrt{2/3N} = 3.7\%$. At constant energy the kinetic energy can only change at the expense of the potential energy, which makes its fluctuations smaller, by an amount that measures the heat capacity.
 
 :::{tip} **Going further: temperature fluctuations at constant energy and the heat capacity**
 :class: dropdown
@@ -939,7 +939,7 @@ $$
 
 #### Problem 5: A heat capacity from the wobble of the temperature
 
-In the production run of 500 atoms the temperature fluctuated by 2.3% of its mean. Use the formula of Lebowitz, Percus and Verlet to estimate the heat capacity of the liquid, and compare with liquid argon, whose $C_V$ near the triple point is about 2.4 $R$.
+In one production run of 500 atoms the temperature fluctuated by 2.3% of its mean. Use the formula of Lebowitz, Percus and Verlet to estimate the heat capacity of the liquid, and compare with liquid argon, whose $C_V$ near the triple point is about 2.4 $R$.
 
 :::{admonition} **Solution**
 :class: dropdown solution

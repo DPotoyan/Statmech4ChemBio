@@ -190,7 +190,7 @@ $$
 - With $g(a) = ka$ this is the inverse of Cramér's theorem.
 :::
 
-Exponential averages are everywhere in free energy calculations. $e^{-\beta\Delta F} = \langle e^{-\beta\Delta U}\rangle$ in free energy perturbation and $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ in the Jarzynski equality are dominated by rare configurations and rare trajectories ([Lecture 5.6](../5_fluids/06_free_energy.md), [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md)). Umbrella sampling and other biasing methods sample from a tilted distribution on purpose and correct for the tilt afterwards.
+Exponential averages are everywhere in free energy calculations. $e^{-\beta\Delta F} = \langle e^{-\beta\Delta U}\rangle$ in free energy perturbation and $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ in the Jarzynski equality are dominated by rare configurations and rare trajectories ([Lecture 5.6](../5_fluids/06_free_energy.md), [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md)). Umbrella sampling and other biasing methods sample from a tilted distribution on purpose and correct for the tilt afterwards ([Lecture 5.7](../5_fluids/07_enhanced_sampling.md)).
 
 ### The dictionary
 

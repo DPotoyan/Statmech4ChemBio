@@ -350,7 +350,7 @@ $$
 W_{\rm rev} = -\int_\infty^r\langle F\rangle\,dr' = w(r)
 $$
 
-The work done reversibly at constant $T$, $V$ and $N$ is a change of Helmholtz free energy. So $w(r)$ is the free energy of the fluid with the pair constrained to the distance $r$, measured from the pair far apart. This is the first **free energy profile** of the course, $F(\xi) = -k_BT\ln P(\xi)$ with the distance as the coordinate. Lectures 5.6 and 5.7 compute such profiles for coordinates of any kind.
+The work done reversibly at constant $T$, $V$ and $N$ is a change of Helmholtz free energy. So $w(r)$ is the free energy of the fluid with the pair constrained to the distance $r$, measured from the pair far apart. This is the first **free energy profile** of the course, $F(\xi) = -k_BT\ln P(\xi)$ with the distance as the coordinate. [Lecture 5.7](07_enhanced_sampling.md) computes such profiles for coordinates of any kind.
 :::
 
 ```{code-cell} python

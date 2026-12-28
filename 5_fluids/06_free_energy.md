@@ -875,7 +875,7 @@ For denser liquids and larger molecules the particle is grown in stages, with a 
 
 Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 7; C. Chipot and A. Pohorille (eds.), *Free Energy Calculations*; R. W. Zwanzig, J. Chem. Phys. **22**, 1420 (1954); C. H. Bennett, J. Comput. Phys. **22**, 245 (1976); B. Widom, J. Chem. Phys. **39**, 2808 (1963).
 
-Every method on this page compares two potentials. The other kind of free energy is a profile along a coordinate, such as the distance between two molecules or the progress of a reaction, with a barrier that an ordinary simulation does not cross. Lecture 5.7 computes such profiles.
+Every method on this page compares two potentials. The other kind of free energy is a profile along a coordinate, such as the distance between two molecules or the progress of a reaction, with a barrier that an ordinary simulation does not cross. [Lecture 5.7](07_enhanced_sampling.md) computes such profiles.
 
 ### Problems
 
