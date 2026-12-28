@@ -1,5 +1,5 @@
 ---
-title: "Phase Transitions: A Bird's-Eye View"
+title: "The Ising Model and Phase Transitions"
 subtitle: "Chem 5630 · Lecture 4.1"
 author: "Davit Potoyan"
 format:
@@ -21,58 +21,74 @@ resources:
   - ../../4_ising/figs
 ---
 
-## Phases and phase diagrams
+## Order from short-range forces
 
-:::: {.columns}
-::: {.column width="48%"}
-![](../../4_ising/figs/phase-diagram.png){width="100%"}
+![](../../4_ising/figs/pt_snapshots.png){.nostretch width="84%" fig-align="center"}
+
+- Spins that prefer to agree with their **neighbors**. Teal: up. Pale: down
+- Below $T_c$ one orientation wins. At $T_c$ there are patches of **every size**
+
+## Predict: a chain at low temperature
+
+Spins in a row, coupled to their neighbors by $J$, at $k_BT = J/5$. What does the chain look like?
+
+- **A.** Fully ordered: it is far below any critical temperature
+- **B.** Disordered: neighbors are nearly uncorrelated
+- **C.** Long domains of aligned spins, separated by walls
+- **D.** It depends on the length of the chain only
+
+::: {.fragment}
+**C.** Domains about 22,000 spins long, and finite at every temperature above zero. A chain has no transition
 :::
-::: {.column width="52%"}
 
-- A **phase**: uniform density, magnetization, structure
-- **Path B** crosses the coexistence line: an abrupt transition
-- **Path A** stays in one phase: no transition
-- **Path C** goes around the critical point: gradual change, no transition
-:::
-::::
+## Phases and phase transitions
 
-## Curie, 1895: magnets have a transition
+![](../../4_ising/figs/pt_phase_diagrams.png){.nostretch width="64%" fig-align="center"}
 
-:::: {.columns}
-::: {.column width="46%"}
-![](../../4_ising/figs/Curie.png){width="100%"}
-:::
-::: {.column width="54%"}
-
-- Magnetization falls with temperature and **vanishes** at $T_{\text{Curie}}$
-- A sharp transition, with its origin at the atomic scale
-- Lenz (1920) and Ising (1924): a lattice of two-state dipoles
-- Peierls (1936), Onsager (1944), Wilson (1970s)
-:::
-::::
+- **Path 1:** the order parameter jumps. A **first-order** transition, with coexistence and latent heat
+- **Path 2:** it grows from zero. A **continuous** transition, with diverging response
+- **Path 3:** around the critical point, no transition at all
 
 ## The Ising model
 
 ::: {.keyeq}
-$$H([s]) = -J\sum_{\langle ij\rangle} s_i s_j \;-\; h\sum_i s_i, \qquad s_i = \pm 1$$
+$$H = -J\sum_{\langle ij\rangle}s_is_j - h\sum_i s_i, \qquad Z = \sum_{\{s\}}e^{-\beta H}$$
 :::
 
-- $J > 0$: neighbors lower the energy by pointing the same way
-- $h$: external field, favors one direction
-- $\langle ij\rangle$: nearest neighbors only
-- The "hydrogen atom" of phase transitions: the simplest model that has one
+- $s_i = \pm 1$ on every site: $2^N$ microstates
+- $J > 0$: parallel neighbors have energy $-J$, antiparallel $+J$
+- $h$: the field, in units of energy. $K = J/k_BT$
+- At $h = 0$ flipping all spins changes nothing. An ordered state **breaks** this symmetry
 
-## Predict: what does the lattice look like?
+## One model, many systems
 
-The energy wants every spin aligned. The entropy wants every spin random.
+| system | $s = +1$ and $s = -1$ | $J$ and $h$ |
+|---|---|---|
+| uniaxial magnet | moment up, down | exchange, magnetic field |
+| lattice gas | site occupied, empty | attraction, chemical potential |
+| binary alloy | atom A, atom B | cost of an unlike contact, $\Delta\mu$ |
+| helix-coil | residue helical, coil | cooperativity, helix stability |
+| neurons | firing, resting | synaptic weight, threshold |
 
-- **High $T$**: what pattern?
-- **Low $T$**: what pattern?
-- **In between**: is there a temperature where the pattern has no typical size?
+Two states per unit, and neighbors that influence each other
 
-Decide, then watch the lattice on the next slide.
+## Example: the lattice gas
 
-## Live: cool the lattice through T_c
+::: {.worked}
+A lattice gas has $E - \mu N = -\varepsilon\sum_{\langle ij\rangle}n_in_j - \mu\sum_in_i$ with $n_i = 0, 1$. Find the equivalent $J$ and $h$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$n_i = \frac{1 + s_i}{2} \qquad\Longrightarrow\qquad J = \frac{\varepsilon}{4}, \qquad h = \frac{\mu}{2} + \frac{q\varepsilon}{4}$$
+:::
+
+- Zero field is coexistence of gas and liquid. Square lattice: $k_BT_c = 2.269\,J = 0.567\,\varepsilon$
+
+::::
+
+## Live: cool the lattice through $T_c$
 
 ```{=html}
 <div id="im-live-pt" style="width: 1100px; margin: 0 auto;"></div>
@@ -83,153 +99,256 @@ Decide, then watch the lattice on the next slide.
 </script>
 ```
 
-## Two kinds of transition
+## Magnetization and response
 
-:::: {.columns}
-::: {.column width="52%"}
-![](<../../4_ising/figs/1st_2nd_Ising (1).png>){width="100%"}
-:::
-::: {.column width="48%"}
-
-- **Path 1**, across $H = 0$ below $T_c$: $M$ **jumps**. First order, with latent heat and coexistence
-- **Path 2**, through $T_c$: $M$ vanishes **continuously**. No latent heat
-- Continuous: the derivatives, $\chi$ and $C_V$, diverge instead
-:::
-::::
-
-## Near T_c the correlation length diverges
-
-![](../../4_ising/figs/crit1.png){.nostretch width="52%" fig-align="center"}
-
-- $\xi$: the distance over which spins know about each other
-- At $T_c$: clusters of **every size**, no typical length left
-
-## Critical exponents
-
-Near $T_c$ everything follows a power law
+$F(T, h) = -k_BT\ln Z$ with $dF = -S\,dT - M\,dh$, and $f = F/N$
 
 ::: {.keyeq}
-$$m \sim (T_c - T)^{\beta}, \qquad \chi \sim |T - T_c|^{-\gamma}, \qquad C_V \sim |T - T_c|^{-\alpha}, \qquad \xi \sim |T - T_c|^{-\nu}$$
+$$m = -\left(\frac{\partial f}{\partial h}\right)_T, \qquad \chi_T = \left(\frac{\partial m}{\partial h}\right)_T = \frac{\langle M^2\rangle - \langle M\rangle^2}{Nk_BT}$$
 :::
 
-- Four exponents, not independent: $\alpha + 2\beta + \gamma = 2$ and $d\,\nu = 2 - \alpha$
-- 2D Ising, exact: $\beta = 1/8$, $\gamma = 7/4$, $\nu = 1$, $\alpha = 0$ (a logarithm)
+- $\chi_T$: the **susceptibility**. A response is a fluctuation
+- $C = (\langle E^2\rangle - \langle E\rangle^2)/k_BT^2$: the heat capacity, in the same way
+- $G(r) = \langle s_0s_r\rangle - \langle s_0\rangle\langle s_r\rangle \sim e^{-r/\xi}$ defines the **correlation length** $\xi$
 
-## The exponents depend on dimension
+## Derivation: the susceptibility is a sum of correlations {.derive}
 
-![](../../4_ising/figs/crit3.png){.nostretch width="56%" fig-align="center"}
+**1. Write the variance of $M = \sum_is_i$ as a double sum**
 
-- $d \geq 4$: the mean-field values (the mean-field lecture)
-- Check the 2D column: $0 + 2\cdot\tfrac{1}{8} + \tfrac{7}{4} = 2$
+$$\langle M^2\rangle - \langle M\rangle^2 = \sum_{i,j}\big(\langle s_is_j\rangle - \langle s_i\rangle\langle s_j\rangle\big)$$
 
-## Universality
+. . .
 
-![](../../4_ising/figs/crit4.png){.nostretch width="54%" fig-align="center"}
+**2. Each term depends only on the separation**, so the sum over $i$ gives $N$
 
-- Magnet, fluid, mixture: a coexistence line ending in a **critical point**
-- Same dimension and same symmetry: the **same exponents**
+$$\langle M^2\rangle - \langle M\rangle^2 = N\sum_{\mathbf r}G(\mathbf r)$$
 
-## Universality in the data
+. . .
 
-:::: {.columns}
-::: {.column width="50%"}
-![](../../4_ising/figs/gas-universality.png){width="92%"}
-:::
-::: {.column width="50%"}
-![](../../4_ising/figs/universality-ising.png){width="92%"}
-:::
-::::
+**3. Divide by $Nk_BT$**
 
-- Different fluids, and different magnets, fall on one curve in reduced variables
-- As $\xi \to \infty$ the microscopic details average away
+$$\chi_T = \frac{1}{k_BT}\sum_{\mathbf r}G(\mathbf r)$$
 
-## Response is fluctuation
+. . .
 
-With $F(T, B) = -k_BT\ln Z$ and $dF = -S\,dT - M\,dB$:
+- Independent spins: only $G(0) = 1$, the Curie law $\chi_T = 1/k_BT$
+- $\chi_T$ can diverge only if the correlation length does
+
+## The chain in zero field
+
+Bond variables $\tau_i = s_is_{i+1}$: every bond is an independent two-level system
 
 ::: {.keyeq}
-$$M = -\left(\frac{\partial F}{\partial B}\right)_T, \qquad \chi = \frac{\langle M^2\rangle - \langle M\rangle^2}{k_BT}, \qquad C_V = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}$$
+$$Z = 2\,(2\cosh K)^{N-1}, \qquad \langle s_is_{i+r}\rangle = \tanh^rK = e^{-r/\xi}$$
 :::
 
-- Diverging $\chi$ and $C_V$ mean diverging **fluctuations**
-- Correlations decay as $c(r) \sim e^{-r/\xi}$, and $\xi \to \infty$ at $T_c$
+- $\tau = -1$ is a **domain wall**, with energy $2J$ above an intact bond
+- $\xi = -1/\ln\tanh K \approx \tfrac12e^{2J/k_BT}$: the **correlation length**
+- Finite at every $T > 0$: no long-range order, no transition
 
-## Beyond magnetism
+## Derivation: the chain by bond variables {.derive}
 
-Any binary variable with local interactions:
+**1. Change variables** from $(s_1, \dots, s_N)$ to $(s_1, \tau_1, \dots, \tau_{N-1})$. The energy is $-J\sum_i\tau_i$
 
-- **Alloys and lattice gases**: site holds atom A or B, or is full or empty
-- **Spin glasses**: random couplings $J_{ij}$ of both signs
-- **Biomolecules**: helix or coil, bound or unbound (hemoglobin)
-- **Neural networks**: Hopfield model, Boltzmann machines
-- **Epidemics and opinions**: infected or susceptible
+$$Z = \sum_{s_1}\prod_{i=1}^{N-1}\sum_{\tau_i = \pm 1}e^{K\tau_i} = 2\,(2\cosh K)^{N-1}$$
 
-## Predict: does a chain order?
+. . .
 
-A 1D chain of $N$ spins with $J > 0$, at a low but nonzero temperature.
+**2. Average one bond**
 
-- Every bond prefers aligned neighbors
-- Is there a temperature below which the chain is magnetized, as in 2D?
+$$\langle\tau\rangle = \frac{e^{K} - e^{-K}}{e^{K} + e^{-K}} = \tanh K$$
 
-Vote, then count the cost of flipping a block of spins.
+. . .
 
-## Peierls argument in 1D
+**3. Write the correlation as a product of bonds**, using $s_j^2 = 1$
 
-$$+ + + + + \;\boxed{-} - - - \boxed{-}\; + + + + +$$
+$$\langle s_is_{i+r}\rangle = \langle\tau_i\tau_{i+1}\cdots\tau_{i+r-1}\rangle = \tanh^rK$$
 
-**1. Energy**: two domain walls, each breaks one bond: $\;\Delta E = 4J$
+. . .
 
-**2. Entropy**: the walls can sit on $\sim N^2/2$ pairs of bonds: $\;\Delta S \approx 2k_B\ln N$
+- Heat capacity per bond $k_BK^2/\cosh^2K$: the two-level system of Lecture 3.2
 
-::: {.keyeq}
-$$\Delta F = 4J - 2k_BT\ln N \;<\; 0 \quad \text{for large } N$$
-:::
+## A chain is a row of domains
 
-- Entropy wins at **every** $T > 0$: no order, no transition
+![](../../4_ising/figs/pt_chain.png){.nostretch width="80%" fig-align="center"}
 
-## Example: Peierls argument in 2D
+- A bond is broken with probability $1/(1 + e^{2K})$: small, never zero
+- Cooling makes the domains longer, never infinite
+
+## Example: how long are the domains?
 
 ::: {.worked}
-In 2D a flipped domain is enclosed by a contour of $L$ bonds. About $3^L$ contours of that length exist. Find $\Delta F$ and the temperature where it changes sign.
+A chain has $J = 2\,k_BT$. Find the fraction of broken bonds, the mean domain length and $\xi$.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\Delta E = 2J\,L, \qquad \Delta S \approx k_B\,L\ln 3 \quad\Longrightarrow\quad \Delta F = L\left(2J - k_BT\ln 3\right)$$
-
-$$T_c \approx \frac{2J}{k_B\ln 3} = 1.82\,J/k_B \qquad\qquad \text{Onsager, exact: } 2.27\,J/k_B$$
+$$\frac{1}{1 + e^{4}} = 0.018, \qquad 1 + e^{4} = 56 \text{ spins}, \qquad \xi = -\frac{1}{\ln\tanh 2} = 27$$
 :::
 
-- Now the energy cost **grows with the wall**: order survives below $T_c$
+- At $J = 5\,k_BT$: domains of 22,000 spins, and still finite
 
 ::::
 
-## The 1D model, exactly
+## A field: the transfer matrix
 
-Each bond contributes one factor, $T_{ss'} = e^{\beta[Jss' + h(s + s')/2]}$, a $2\times 2$ **transfer matrix**
+On a ring, the Boltzmann weight is a product of $N$ identical $2\times 2$ factors
 
 ::: {.keyeq}
-$$Z = \text{Tr}\,\mathbf{T}^N = \lambda_+^N + \lambda_-^N \;\approx\; \lambda_+^N, \qquad f = -k_BT\ln\lambda_+$$
+$$Z = \mathrm{Tr}\,\mathbf T^N = \lambda_+^N + \lambda_-^N, \qquad \mathbf T = \begin{pmatrix}e^{K + \beta h} & e^{-K}\\ e^{-K} & e^{K - \beta h}\end{pmatrix}$$
 :::
 
-- At $h = 0$: $\lambda_+ = 2\cosh\beta J$ and $\lambda_- = 2\sinh\beta J$
-- $\lambda_+$ is smooth for every finite $T$, so $f$ has **no singularity**
+$$\lambda_\pm = e^{K}\cosh\beta h \pm \sqrt{e^{2K}\sinh^2\beta h + e^{-2K}}$$
 
-## 1D: smooth at every temperature
+- Large $N$: $f = -k_BT\ln\lambda_+$. The method of the helix-coil model, Lecture 3.5
+- $m = \sinh\beta h\big/\sqrt{\sinh^2\beta h + e^{-4K}}$, zero at $h = 0$
 
-![](../../4_ising/figs/pt_ising_1d.png){.nostretch width="48%" fig-align="center"}
+## Derivation: the transfer matrix {.derive}
 
-- No spontaneous magnetization, a broad bump in $C_V$
-- $\chi$ grows only as $T \to 0$
+**1. Split the field between the two ends of each bond**, with $s_{N+1} = s_1$
 
-## 2D: count all 65,536 states
+$$e^{-\beta H} = \prod_{i=1}^{N}\exp\Big[Ks_is_{i+1} + \frac{\beta h}{2}(s_i + s_{i+1})\Big] = \prod_{i=1}^{N}\mathbf T_{s_is_{i+1}}$$
 
-![](../../4_ising/figs/pt_exact_4x4.png){.nostretch width="48%" fig-align="center"}
+. . .
 
-- A $4\times 4$ lattice, enumerated exactly: peaks in $C_V$ and $\chi$ near $T_c$
-- Larger lattices sharpen them, but need Monte Carlo (the next two lectures)
+**2. Sum over the spins one at a time.** Each sum is a matrix product
 
-# Takeaway {.center}
+$$Z = \sum_{s_1}(\mathbf T^N)_{s_1s_1} = \mathrm{Tr}\,\mathbf T^N = \lambda_+^N + \lambda_-^N$$
 
-> A first-order transition jumps; a continuous one does not, but near its critical point the correlation length diverges and every response follows a power law. The exponents depend only on dimension and symmetry, which is why magnets, fluids and mixtures share them. The Ising model, $H = -J\sum s_is_j - h\sum s_i$, is the simplest model with such a point. Peierls' counting shows why: in 1D a domain wall costs a fixed $4J$ against an entropy $\ln N$, so order never survives, while in 2D both grow with the wall and a finite $T_c$ appears. The 1D transfer matrix and a $4\times4$ enumeration confirm both conclusions.
+. . .
+
+**3. Find the eigenvalues** from the trace and the determinant of $\mathbf T$
+
+$$\lambda^2 - 2e^{K}\cosh\beta h\,\lambda + 2\sinh 2K = 0$$
+
+## Derivation: the transfer matrix, continued {.derive}
+
+**4. Take the limit of large $N$.** Since $\lambda_- < \lambda_+$
+
+$$\ln Z = N\ln\lambda_+ + \ln\big[1 + (\lambda_-/\lambda_+)^N\big] \to N\ln\lambda_+$$
+
+. . .
+
+**5. Differentiate** with respect to the field
+
+$$m = \frac{\partial\ln\lambda_+}{\partial(\beta h)} = \frac{\sinh\beta h}{\sqrt{\sinh^2\beta h + e^{-4K}}}, \qquad \chi_T = \frac{e^{2K}}{k_BT}$$
+
+. . .
+
+- $\chi_T$ is the Curie law times $e^{2K}$, the size of a domain
+- $\lambda_+$ of a finite matrix with positive elements is analytic: **no transition**
+
+## The chain never orders
+
+![](../../4_ising/figs/pt_ising_1d.png){.nostretch width="78%" fig-align="center"}
+
+- $m(h)$ steepens on cooling and still passes through zero
+- Heat capacity: a smooth maximum where the walls freeze out. $\chi_T \sim e^{2J/k_BT}$
+
+## Peierls: the free energy of a wall
+
+Start from the ordered state. Does a domain of flipped spins lower the free energy?
+
+::: {.keyeq}
+$$\Delta F_{\rm chain} = 2J - k_BT\ln N, \qquad \Delta F_{\rm plane} = L\,(2J - k_BT\ln 3)$$
+:::
+
+- **Chain:** one broken bond, $N$ places to put it. Entropy wins at every $T > 0$
+- **Plane:** a wall of length $L$ costs $2JL$, and there are about $3^L$ of them
+- Order is stable for $k_BT < 2J/\ln 3 = 1.82\,J$. The exact value is $2.269\,J$
+- The boundary of a domain is two points in a chain and a line in a plane
+
+## Derivation: the density of walls in a chain {.derive}
+
+**1. Count the states with $n$ walls** on $N$ bonds: $\binom{N}{n}$, each wall costing $2J$
+
+. . .
+
+**2. Write the free energy** of the wall density $x = n/N$, with Stirling's formula
+
+$$\frac{F(x)}{N} = 2Jx + k_BT\,[x\ln x + (1 - x)\ln(1 - x)]$$
+
+. . .
+
+**3. Minimize**
+
+$$2J + k_BT\ln\frac{x}{1 - x} = 0 \qquad\Longrightarrow\qquad x = \frac{1}{1 + e^{2J/k_BT}}$$
+
+. . .
+
+- The entropy has infinite slope at $x = 0$: some walls are present at any $T > 0$
+- $F(x)$ is the free energy of a macrostate, as in Lecture 3.2
+
+## Two dimensions: Onsager's solution
+
+The square lattice at $h = 0$, solved exactly in 1944
+
+::: {.keyeq}
+$$\sinh\frac{2J}{k_BT_c} = 1, \qquad k_BT_c = 2.269\,J, \qquad m = \big[1 - \sinh^{-4}(2K)\big]^{1/8}$$
+:::
+
+- $m \sim (T_c - T)^{1/8}$: far steeper than a square root
+- $C/Nk_B \approx -0.495\,\ln|1 - T/T_c|$: a logarithmic divergence
+- No exact solution in a field, or in three dimensions
+
+## A transition needs an infinite system
+
+![](../../4_ising/figs/pt_onsager.png){.nostretch width="80%" fig-align="center"}
+
+- Red: the infinite lattice. Teal: all 65,536 states of a $4\times 4$ lattice
+- A finite sum of exponentials is analytic. The singularity appears as $N \to \infty$
+
+## Derivation: $T_c$ from duality {.derive}
+
+**1. High temperature.** $e^{Ks_is_j} = \cosh K\,(1 + s_is_j\tanh K)$: only closed loops of bonds survive the sum over spins
+
+$$Z = 2^N(\cosh K)^{2N}\sum_{\text{loops}}(\tanh K)^{\text{length}}$$
+
+. . .
+
+**2. Low temperature.** Describe a state by its domain walls, which are closed loops
+
+$$Z = 2\,e^{2NK}\sum_{\text{loops}}(e^{-2K})^{\text{length}}$$
+
+. . .
+
+**3. The same sum over loops on a square lattice.** One transition must be its own dual
+
+$$e^{-2K_c} = \tanh K_c \qquad\Longrightarrow\qquad \sinh 2K_c = 1$$
+
+## Critical exponents
+
+Power laws in the reduced temperature $t = (T - T_c)/T_c$
+
+::: {.keyeq}
+$$m \sim (-t)^{\beta}, \qquad \chi_T \sim |t|^{-\gamma}, \qquad C \sim |t|^{-\alpha}, \qquad \xi \sim |t|^{-\nu}$$
+:::
+
+| exponent | plane, exact | three dimensions |
+|---|---|---|
+| $\beta$, order parameter | 1/8 | 0.326 |
+| $\gamma$, susceptibility | 7/4 | 1.237 |
+| $\alpha$, heat capacity | 0 (logarithm) | 0.110 |
+| $\nu$, correlation length | 1 | 0.630 |
+
+## Universality
+
+![](../../4_ising/figs/pt_universality.png){.nostretch width="74%" fig-align="center"}
+
+- Eight fluids on one curve, with exponent 1/3: the three-dimensional Ising value
+- Neither slope is 1/2, the prediction of any theory of average neighbors
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Ising model | $H = -J\sum s_is_j - h\sum s_i$ | two states per site, neighbors agree |
+| response | $\chi_T = (\langle M^2\rangle - \langle M\rangle^2)/Nk_BT$ | a fluctuation, a sum of correlations |
+| chain | $\xi = -1/\ln\tanh K$ | finite at every $T > 0$ |
+| transfer matrix | $Z = \lambda_+^N + \lambda_-^N$ | $2^N$ states, one $2\times 2$ matrix |
+| Peierls | $\Delta F = L\,(2J - k_BT\ln 3)$ | a wall in a plane costs its length |
+| square lattice | $\sinh(2J/k_BT_c) = 1$ | $k_BT_c = 2.269\,J$ |
+| exponents | $m \sim (-t)^{\beta}$ | the same for magnets and fluids |
+
+Next: sampling the microstates at random
