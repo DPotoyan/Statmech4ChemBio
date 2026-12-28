@@ -1,5 +1,5 @@
 ---
-title: "MD and MC Simulations of Fluids"
+title: "Simulating a Fluid"
 subtitle: "Chem 5630 · Lecture 5.5"
 author: "Davit Potoyan"
 format:
@@ -21,125 +21,227 @@ resources:
   - ../../5_fluids/figs
 ---
 
-## The Lennard-Jones fluid
+## From a lattice to a liquid
+
+![](../../5_fluids/figs/lj_melt.png){.nostretch width="84%" fig-align="center"}
+
+- 500 Lennard-Jones atoms, the integrator of Lecture 5.4, and a liquid appears
+- The lattice is only a way to start without overlaps. It is gone within a picosecond
+
+## Four questions
+
+- **How can 500 atoms stand for a bulk liquid?** In a droplet of this size half of them would sit at the surface
+- **How is a run set up, equilibrated and checked?**
+- **What can be measured, and with what error?**
+- **When is Monte Carlo the better tool, and what can only molecular dynamics give?**
+
+## Reduced units
 
 ::: {.keyeq}
-$$u(r) = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right]$$
+$$T^* = \frac{k_BT}{\varepsilon}, \qquad n^* = n\sigma^3, \qquad p^* = \frac{p\,\sigma^3}{\varepsilon}, \qquad \tau = \sigma\sqrt{\frac{m}{\varepsilon}}$$
 :::
 
-- Steep repulsion, weak attraction, minimum of depth $\varepsilon$ at $r = 2^{1/6}\sigma$
-- **Reduced units**: lengths in $\sigma$, energies in $\varepsilon$, masses in $m$
-- Time unit $\tau = \sigma\sqrt{m/\varepsilon}$: 2.16 ps for argon, and $T^* = 1$ is 120 K
-- **Cutoff**: pairs beyond $r_c \approx 2.5\,\sigma$ are ignored
+- Lengths in $\sigma$, energies in $\varepsilon$, masses in $m$. Every other unit follows from these three
+- The potential becomes $u(r) = 4(r^{-12} - r^{-6})$, with no parameter left
+- One run at $(T^*, n^*)$ describes every Lennard-Jones substance: **corresponding states**
 
-## Periodic boundary conditions
+## The units for argon
 
-![](../../5_fluids/figs/pbc1.png){.nostretch width="56%" fig-align="center"}
+| quantity | unit | for argon |
+|---|---|---|
+| length | $\sigma$ | 0.3405 nm |
+| energy | $\varepsilon$ | $119.8\ \mathrm{K}\times k_B$ |
+| time | $\tau = \sigma\sqrt{m/\varepsilon}$ | 2.16 ps |
+| density | $m/\sigma^3$ | 1.68 g/cm³ |
+| pressure | $\varepsilon/\sigma^3$ | 419 bar |
+| diffusion coefficient | $\sigma^2/\tau$ | $5.4\times10^{-4}\ \mathrm{cm^2/s}$ |
 
-- 108 particles in a box with walls would be mostly **surface**
-- Surround the box with copies of itself: leave through one face, re-enter through the opposite one
-
-## Minimum image convention
-
-![](../../5_fluids/figs/pbc2.png){.nostretch width="50%" fig-align="center"}
-
-- Each particle interacts with the **closest image** of every other particle
-
-```python
-r_vec = (r_vec + L / 2) % L - L / 2
-```
-
-## Example: how large can the cutoff be?
+## Example: liquid argon in reduced units
 
 ::: {.worked}
-$N = 108$ particles at density $\rho = 0.88$ in a cubic box. What is the box length, how many pairs are there, and is $r_c = 2.5$ allowed?
+Liquid argon near its triple point: 85 K and 1.41 g/cm³. Find the reduced state point and the time step $\Delta t = 0.005\,\tau$ in femtoseconds.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$L = \left(\frac{N}{\rho}\right)^{1/3} = \left(\frac{108}{0.88}\right)^{1/3} = 4.97, \qquad \frac{N(N-1)}{2} = 5778 \text{ pairs}$$
+$$T^* = \tfrac{85}{119.8} = 0.71, \quad n^* = \tfrac{1.41}{1.68} = 0.84, \quad \Delta t = 0.005\times2.16\ \mathrm{ps} = 11\ \mathrm{fs}$$
 :::
 
-- A particle must never see **two images** of the same neighbor: $\;r_c \le L/2 = 2.485$
-- So $r_c = 2.5$ is slightly too large for this box, and the code uses $L/2$
+- Ten times the step of a molecule with C-H bonds. A run of 12 000 steps covers 130 ps
 
 ::::
 
-## The MD loop
+## Predict: how much of a small box is surface?
 
-```python
-forces = compute_forces(pos)                 # all N(N-1)/2 pairs: the expensive step
-for step in range(nsteps):
-    vel += 0.5 * dt * forces                 # half kick
-    pos  = (pos + dt * vel) % L              # drift, then fold back into the box
-    forces = compute_forces(pos)             # one force evaluation per step
-    vel += 0.5 * dt * forces                 # half kick
-    if step < n_thermalize:
-        vel *= np.sqrt(T_target / T_now)     # velocity rescaling
-```
+A cube of $10\times10\times10$ atoms with free surfaces. The fraction of the atoms on its faces is about
 
-- **Velocity Verlet**, the integrator of last lecture, now for $3N$ coordinates
-- $\Delta t = 0.005\,\tau$, about 10 fs for argon
-
-## Start on a lattice, then melt it
-
-![](../../5_fluids/figs/lj_snapshots.png){.nostretch width="92%" fig-align="center"}
-
-- An **FCC lattice** guarantees that no two particles overlap at the start
-- The lattice is not the liquid: it has to melt before anything is measured
-
-## Thermalize, then produce
-
-![](../../5_fluids/figs/lj_diagnostics.png){.nostretch width="62%" fig-align="center"}
-
-- **Gray band**: velocities rescaled every step while the crystal melts
-- **After**: no rescaling, constant energy (NVE). This is the part we analyze
-
-## Predict: what happens when rescaling stops?
-
-The thermostat is switched off at $t = 10$. What do the total energy and the temperature do next?
+- **A.** 6%
+- **B.** 27%
+- **C.** 49%
+- **D.** 80%
 
 ::: {.fragment}
-- **Total energy**: constant, to better than one part in a thousand
-- **Temperature**: keeps fluctuating, by about 5%, around a value *near* the target
-- Rescaling was the only thing that changed the energy; Newton's equations conserve it
+**C.** The inner cube holds $8^3 = 512$ atoms, so 488 are outside. Even $10^6$ atoms have 6% at the surface
 :::
 
-## Temperature is measured, not set
+## Periodic boundary conditions
+
+![](../../5_fluids/figs/lj_pbc.png){.nostretch width="66%" fig-align="center"}
+
+- An atom that leaves through one face enters through the opposite one: no walls, no surface
+- Each atom interacts with the **nearest copy** of every other atom, inside the cutoff $r_c$
+
+## Minimum image convention
 
 ::: {.keyeq}
-$$T(t) = \frac{2K(t)}{(3N - 3)\,k_B}$$
+$$\mathbf r_{ij} \;\to\; \mathbf r_{ij} - L\,\mathrm{round}\!\Big(\frac{\mathbf r_{ij}}{L}\Big), \qquad r_c \le \frac{L}{2}$$
 :::
 
-- $3N - 3$ degrees of freedom: the total momentum is fixed at zero
-- Fluctuations of order $1/\sqrt{N}$, smaller than the canonical $\sqrt{2/3N}$
-- The average lands within a few percent of the target, not on it: the energy is frozen at the instant the thermostat stops
+```python
+dx = pos[i, 0] - pos[j, 0]
+dx -= L * np.round(dx / L)         # minimum image: the nearest copy of j
+...
+if r2 < rc * rc:                   # cutoff
+```
 
-## Structure: the radial distribution function
+- Each component of the separation ends up between $-L/2$ and $L/2$
+- $g(r)$ is meaningful only up to $L/2$, and no fluctuation is longer than the box
 
-:::: {.columns}
-::: {.column width="56%"}
-![](../../5_fluids/figs/lj_gr_md.png){width="100%"}
+## The cutoff and what it leaves out
+
+::: {.keyeq}
+$$\frac{U_{\rm tail}}{N\varepsilon} = \frac{8\pi n^*}{3}\Big[\frac{1}{3r_c^{9}} - \frac{1}{r_c^{3}}\Big], \qquad p^*_{\rm tail} = \frac{16\pi n^{*2}}{3}\Big[\frac{2}{3r_c^{9}} - \frac{1}{r_c^{3}}\Big]$$
 :::
-::: {.column width="44%"}
 
-- Histogram of pair distances, divided by the ideal-gas count
-- **No one** inside the core
-- First shell at $r \approx 1.1$, second at $r \approx 2.1$
-- Only meaningful up to $L/2$
+- At $r_c = 2.5\,\sigma$ the potential is 1.6% of the well depth, but the atoms beyond are many
+- Their attraction is added to the averages at the end, with $g(r) = 1$
+- The forces, and the trajectory, are those of the truncated potential
+
+## Derivation: the tail correction {.derive}
+
+**1. Energy equation of Lecture 5.2**
+
+$$\frac{U}{N} = \frac{n}{2}\int_0^\infty u(r)\,g(r)\,4\pi r^2\,dr$$
+
+. . .
+
+**2. Beyond the cutoff the liquid is uniform:** $g(r) \simeq 1$
+
+$$\frac{U_{\rm tail}}{N} = 2\pi n\int_{r_c}^\infty u(r)\,r^2\,dr$$
+
+. . .
+
+**3. Integrate the Lennard-Jones potential,** in reduced units
+
+$$\frac{U_{\rm tail}}{N} = 8\pi n\int_{r_c}^\infty\big(r^{-10} - r^{-4}\big)\,dr = 8\pi n\Big[\frac{1}{9r_c^{9}} - \frac{1}{3r_c^{3}}\Big]$$
+
+. . .
+
+- The attraction falls off slowly, as $r_c^{-3}$. For charges, $1/r$, the tail does not converge at all: Ewald summation
+
+## Example: how large is the tail?
+
+::: {.worked}
+Evaluate the tail corrections for liquid argon, $n^* = 0.84$, with $r_c = 2.5\,\sigma$.
 :::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\begin{aligned}
+\frac{U_{\rm tail}}{N\varepsilon} &= \frac{8\pi(0.84)}{3}\big[0.00009 - 0.0640\big] = -0.45 \\[1ex]
+p^*_{\rm tail} &= \frac{16\pi(0.84)^2}{3}\big[0.00017 - 0.0640\big] = -0.75
+\end{aligned}$$
+:::
+
+- 8% of the energy, and as large as the pressure itself: $-320$ bar for argon
+
 ::::
 
-## Pressure from the virial
+## One run, three phases
 
-::: {.keyeq}
-$$P = \rho k_BT + \frac{1}{3V}\Big\langle \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij} \Big\rangle$$
+- **Melt.** Start on a face-centered cubic lattice with random velocities. Langevin thermostat at $T^* = 2$ for 2000 steps
+- **Equilibrate.** Thermostat at the target, $T^* = 0.71$, for 4000 steps
+- **Produce.** Thermostat off. 12 000 steps of Newton's equations, and every measurement comes from these
+
+```python
+melt = run(lattice, v0, 2000, kT=2.0, gamma=2.0)
+cool = run(melt["pos"], melt["vel"], 4000, kT=0.71, gamma=2.0)
+prod = run(cool["pos"], cool["vel"], 12000)        # constant energy
+```
+
+## Plot this first, for every run
+
+![](../../5_fluids/figs/lj_run.png){.nostretch width="64%" fig-align="center"}
+
+- While the thermostat is on, the total energy changes. Without it the energy is constant to 2 parts in $10^4$
+- At constant energy the temperature is **measured, not set**: here $T^* = 0.708$
+
+## Predict: the temperature at constant energy
+
+With a thermostat, the temperature of 500 atoms fluctuates by $\sqrt{2/3N} = 3.7\%$. Switch the thermostat off. The fluctuation of the temperature is now
+
+- **A.** Larger
+- **B.** The same
+- **C.** Smaller
+- **D.** Zero, since the energy is fixed
+
+::: {.fragment}
+**C.** 2.4% in the run. Kinetic energy can only change at the expense of potential energy
 :::
 
-- Ideal gas plus the **virial** of the pair forces, already computed in the force loop
-- At $\rho = 0.88$, $T = 1.0$: $\;P \approx 3.4$, about 1400 bar for argon
-- The cutoff drops the attraction beyond $r_c$: **tail corrections** lower $P$ by 0.8 and $U/N$ by 0.5
+## Derivation: temperature fluctuations at constant energy {.derive}
+
+**1. In a heat bath** $K$ and $U$ fluctuate independently, as Gaussians
+
+$$\sigma_K^2 = \tfrac32N(k_BT)^2, \qquad \sigma_U^2 = k_BT^2\,C_V^{\rm ex}$$
+
+. . .
+
+**2. Fix the total energy:** $\delta U = -\delta K$
+
+$$P(\delta K) \propto \exp\Big[-\frac{\delta K^2}{2\sigma_K^2} - \frac{\delta K^2}{2\sigma_U^2}\Big]$$
+
+. . .
+
+**3. The inverse variances add**
+
+$$\sigma_{K,E}^2 = \sigma_K^2\,\frac{C_V^{\rm ex}}{C_V^{\rm ex} + \tfrac32Nk_B} = \sigma_K^2\Big(1 - \frac{3Nk_B}{2C_V}\Big)$$
+
+## Derivation: a heat capacity from one run {.derive}
+
+**4. In terms of the temperature,** with $c_V = C_V/N$
+
+$$\frac{\sigma_T^2}{T^2} = \frac{2}{3N}\Big(1 - \frac{3k_B}{2c_V}\Big)$$
+
+. . .
+
+**5. Read it backward** for the run: $\sigma_T/T = 2.4\%$, $N = 500$
+
+$$1 - \frac{3k_B}{2c_V} = 750\times(0.024)^2 = 0.43 \quad\Longrightarrow\quad c_V = 2.6\,k_B$$
+
+. . .
+
+- Liquid argon: $2.4\,k_B$. Ideal gas: $1.5\,k_B$, and no temperature fluctuation at all
+- The exponent in step 2 is a sum of two entropies to second order: a large deviation function in its Gaussian approximation
+
+## Block averages
+
+::: {.keyeq}
+$$\bar A = \frac{1}{n_b}\sum_{b=1}^{n_b}\bar A_b, \qquad \sigma_{\bar A} = \frac{s_b}{\sqrt{n_b}}$$
+:::
+
+- Cut the run into $n_b$ blocks. $s_b$: the standard deviation of the block averages
+- Blocks longer than the correlation time are independent samples
+- Test: the error estimate must not change when the blocks are made longer
+
+## Structure and pressure of the liquid
+
+![](../../5_fluids/figs/lj_gr.png){.nostretch width="64%" fig-align="center"}
+
+- $g(r)$ is the liquid of Lecture 5.2: first peak of height 3 at $1.1\,\sigma$
+- $p^* = 0.735 \pm 0.007$. With the tail, $-0.02$: zero on the scale of $nk_BT = 250$ bar, as at the triple point
 
 ## Live: a Lennard-Jones fluid
 
@@ -152,76 +254,151 @@ $$P = \rho k_BT + \frac{1}{3V}\Big\langle \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf
 </script>
 ```
 
-## Diffusion from the mean squared displacement
+## Mean squared displacement
 
 ::: {.keyeq}
-$$\big\langle |\mathbf{r}(t) - \mathbf{r}(0)|^2 \big\rangle \;\to\; 6Dt$$
+$$\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq
+\begin{cases}
+\dfrac{3k_BT}{m}\,t^2 & \text{short times: free flight} \\[2ex]
+6Dt & \text{long times: diffusion}
+\end{cases}$$
 :::
 
-![](../../5_fluids/figs/lj_msd.png){.nostretch width="71%" fig-align="center"}
+- Average over all atoms and all starting times
+- $D$: the **self-diffusion coefficient**, one sixth of the slope at long times
+- The positions must not be folded back into the box
 
-- Short times: free flight, $\propto t^2$. Long times: random walk, $\propto t$, and the slope gives $D$
+## From flight to diffusion
 
-## Monte Carlo on the same fluid
+![](../../5_fluids/figs/lj_msd.png){.nostretch width="64%" fig-align="center"}
 
-```python
-old_pos, old_e = pos[i].copy(), particle_energy(i)     # N - 1 pair energies, no forces
-pos[i] = (old_pos + (rng.random(3) - 0.5) * 2 * max_disp) % L
-new_e = particle_energy(i)
-if rng.random() > np.exp(-beta * (new_e - old_e)):
-    pos[i] = old_pos                         # reject: put the particle back
-```
+- The crossover is at $0.1\,\tau$, about 0.2 ps: the atom has moved an eighth of its diameter and met its cage
+- $D = 0.030\,\sigma^2/\tau$. This is the first property here that Monte Carlo cannot give
 
-- One particle, one random displacement, the **Metropolis** rule
-- No velocities, no time step: $T$ is an **input**
-- `max_disp` is tuned so that roughly half of the moves are accepted
+## Example: the diffusion coefficient of liquid argon
 
-## Predict: MD or MC?
-
-The same fluid, simulated both ways. Which method can give each of these?
-
-$$g(r) \qquad\qquad P \qquad\qquad D$$
-
-::: {.fragment}
-- $g(r)$ and $P$ are **static**: averages over configurations, so **both** methods give them
-- $D$ is **dynamic**: it needs a clock, so **only MD** gives it
+::: {.worked}
+Convert $D^* = 0.030$ to laboratory units. How far does an argon atom move in one nanosecond?
 :::
 
-## Same state point, two methods
+:::: {.fragment}
 
-:::: {.columns}
-::: {.column width="56%"}
-![](../../5_fluids/figs/lj_gr_md_mc.png){width="100%"}
+::: {.soln}
+$$D = 0.030\times5.4\times10^{-4}\ \mathrm{cm^2/s} = 1.6\times10^{-5}\ \mathrm{cm^2/s}, \qquad \sqrt{6Dt} = 3.1\ \mathrm{nm}$$
 :::
-::: {.column width="44%"}
 
-| | $U/N$ | $P$ |
-|:--|:--|:--|
-| MD | $-5.51$ | $3.40$ |
-| MC | $-5.50 \pm 0.02$ | $3.4 \pm 0.1$ |
+- Experiment: about $2\times10^{-5}\ \mathrm{cm^2/s}$. Two parameters fitted to the gas give the transport in the liquid (Rahman, 1964)
 
-- Time average and chain average **agree**
-- Start MC from the melted MD configuration: from the lattice it needs over 1000 sweeps to melt
-:::
 ::::
 
-## A tagged particle
+## Derivation: the Einstein relation {.derive}
 
-![](../../5_fluids/figs/lj_tagged.png){.nostretch width="88%" fig-align="center"}
+**1. A displacement is an integral of the velocity**
 
-- **MD**: inertia, collisions, a smooth path in real time
-- **MC**: sits still until a move is accepted, then jumps. The axis counts sweeps, not time
+$$\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle = \int_0^t\!\!\int_0^t\langle\mathbf v(s)\cdot\mathbf v(s')\rangle\,ds\,ds'$$
 
-## MC and MD compared
+. . .
 
-| Monte Carlo | Molecular dynamics |
-|:---|:---|
-| A chain of configurations, no real time | A trajectory in real time |
-| Canonical by construction: $T$ is an input | Microcanonical: $T$ is measured |
-| Nothing conserved along the chain | Energy and momentum conserved |
-| Needs only energies | Needs forces and an integrator |
-| Static properties: $g(r)$, $U$, $P$ | Static properties and dynamics: $D$, viscosity |
+**2. At equilibrium** only the time difference matters: $C_v(s) = \langle\mathbf v(0)\cdot\mathbf v(s)\rangle$
 
-# Takeaway {.center}
+$$\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle = 2\int_0^t(t - s)\,C_v(s)\,ds$$
 
-> A hundred particles with periodic boundaries and the minimum image convention stand in for a bulk fluid, as long as the cutoff stays below $L/2$. An MD run thermalizes with a thermostat until the starting lattice has melted, then runs at constant energy; the kinetic energy gives $T$, the virial gives $P$, the pair histogram gives $g(r)$, and the slope of the mean squared displacement gives $D$. Metropolis Monte Carlo on the same fluid reproduces every static average without forces or a time step, but it has no clock: only MD gives dynamics.
+. . .
+
+**3. Short times:** $C_v \simeq \langle v^2\rangle = 3k_BT/m$
+
+$$\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq \frac{3k_BT}{m}\,t^2$$
+
+## Derivation: diffusion and the velocity correlation {.derive}
+
+**4. Long times:** $C_v$ has decayed long before $t$
+
+$$\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq 2t\int_0^\infty C_v(s)\,ds = 6Dt$$
+
+. . .
+
+**5. The diffusion coefficient**
+
+$$D = \frac13\int_0^\infty\langle\mathbf v(0)\cdot\mathbf v(s)\rangle\,ds$$
+
+. . .
+
+- A **Green-Kubo relation**: a transport coefficient from an equilibrium correlation function (Lecture 6.2)
+- In a dense liquid $C_v$ turns negative after the first collision: the atom bounces back from its cage
+
+## Monte Carlo of the same fluid
+
+::: {.keyeq}
+$$p_{\rm acc} = \min\big(1,\ e^{-\Delta U/k_BT}\big)$$
+:::
+
+- Pick an atom, move it by up to $\delta$ in each direction, accept with $p_{\rm acc}$
+- $\Delta U$ involves only the pairs that contain this atom
+- No forces, no velocities, no time step. The temperature is an input
+- One **sweep** is $N$ trial moves
+
+## Monte Carlo in code
+
+```python
+i = np.random.randint(N)                              # pick an atom
+u0 = energy_of(i, pos[i], pos)                        # its energy now
+new = pos[i] + delta * (2 * np.random.random(3) - 1)  # trial move
+u1 = energy_of(i, new, pos)                           # its energy there
+if np.random.random() < np.exp(-(u1 - u0) / kT):      # Metropolis
+    pos[i] = new
+```
+
+- The chain samples the canonical ensemble at the temperature `kT`
+- The only parameter to tune is `delta`
+
+## Same liquid, two methods
+
+![](../../5_fluids/figs/lj_tagged.png){.nostretch width="78%" fig-align="center"}
+
+- The two $g(r)$ coincide. $U/N$: $-5.631 \pm 0.001$ (MD) and $-5.635 \pm 0.006$ (MC)
+- The trajectory is smooth. The chain is a staircase, and its horizontal axis is not a time
+
+## Predict: how large should the trial move be?
+
+Monte Carlo in the liquid. Which largest displacement $\delta$ moves the atoms farthest in 100 sweeps?
+
+- **A.** $0.02\,\sigma$: 86% of the moves accepted
+- **B.** $0.05\,\sigma$: 67% accepted
+- **C.** $0.1$ to $0.2\,\sigma$: 42% to 16% accepted
+- **D.** $0.4\,\sigma$: 3% accepted
+
+::: {.fragment}
+**C.** Small moves are accepted and lead nowhere. Large moves land on a neighbor and are rejected
+:::
+
+## Tuning the trial move
+
+![](../../5_fluids/figs/lj_step.png){.nostretch width="64%" fig-align="center"}
+
+- A high acceptance is not the goal
+- The goal is to move through configuration space with the least computing
+
+## Molecular dynamics or Monte Carlo?
+
+| | molecular dynamics | Monte Carlo |
+|---|---|---|
+| produces | a trajectory in real time | a chain with no time |
+| ensemble | constant energy, or a thermostat | constant temperature |
+| needs | forces, an integrator, a time step | energies, a rule for trial moves |
+| gives | structure, thermodynamics, dynamics | structure, thermodynamics |
+| freedom | all atoms move together | any move with detailed balance |
+
+- Dynamics needs molecular dynamics. Mixing, coexistence and open systems are often easier with moves that no molecule could make
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| reduced units | $T^* = k_BT/\varepsilon$, $\ \tau = \sigma\sqrt{m/\varepsilon}$ | one run for all Lennard-Jones substances |
+| minimum image | $\mathbf r_{ij} \to \mathbf r_{ij} - L\,\mathrm{round}(\mathbf r_{ij}/L)$ | the nearest copy of every other atom |
+| tail corrections | $U_{\rm tail}/N\varepsilon = \tfrac83\pi n^*\big[\tfrac{1}{3r_c^9} - \tfrac{1}{r_c^3}\big]$ | the attraction beyond the cutoff |
+| block averages | $\sigma_{\bar A} = s_b/\sqrt{n_b}$ | an error bar from the run itself |
+| mean squared displacement | $\langle\lvert\mathbf r(t) - \mathbf r(0)\rvert^2\rangle \to 6Dt$ | free flight, then diffusion |
+| Metropolis rule | $p_{\rm acc} = \min(1, e^{-\Delta U/k_BT})$ | the same averages, with no clock |
+
+Next: Lecture 5.6 computes free-energy differences, which are not averages over configurations

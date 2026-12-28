@@ -4,704 +4,972 @@ kernelspec:
   display_name: Python 3
 ---
 
-# MD and MC simulations of fluids
+# Simulating a Fluid
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/5_fluids/05_lj_fluid.html)
 
-:::{admonition} **What you will learn**
-
-- **Molecular dynamics** of a fluid: solve Newton's equations of motion for many interacting particles.
-- **Periodic boundary conditions** let a hundred particles stand in for a bulk fluid, and the **minimum image convention** tells us which copy of a neighbor to use.
-- The **velocity Verlet** integrator, a thermalization phase with **velocity rescaling**, and a constant-energy production phase.
-- How to read a trajectory: energies, temperature, the **pressure** from the virial, the **radial distribution function** $g(r)$, and the **diffusion coefficient** from the mean squared displacement.
-- **Metropolis Monte Carlo** on the same fluid gives the same structure and thermodynamics, but no dynamics.
-
-:::
-
-## The Lennard-Jones fluid
-
-The standard model of a simple liquid such as argon is a collection of $N$ point particles that interact in pairs through the **Lennard-Jones (LJ)** potential
-
-$$
-u(r) = 4\varepsilon \left[ \left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6} \right]
-$$
-
-- The $r^{-12}$ term is the steep repulsion of overlapping electron clouds; the $r^{-6}$ term is the dispersion attraction.
-- The potential crosses zero at $r = \sigma$ and has its minimum, of depth $\varepsilon$, at $r = 2^{1/6}\sigma \approx 1.12\,\sigma$.
-
-### Reduced units
-
-All simulations on this page use **reduced units**: lengths in $\sigma$, energies in $\varepsilon$, masses in $m$. Every other unit follows:
-
-| Quantity | Reduced form | Argon ($\sigma = 3.405$ Å, $\varepsilon/k_B = 119.8$ K) |
-|:---|:---|:---|
-| Temperature | $T^* = k_B T/\varepsilon$ | $T^* = 1$ is 120 K |
-| Density | $\rho^* = \rho\sigma^3$ | $\rho^* = 0.88$ is 1.48 g/cm³ |
-| Time | $t^* = t/\tau$, with $\tau = \sigma\sqrt{m/\varepsilon}$ | $\tau = 2.16$ ps |
-| Pressure | $P^* = P\sigma^3/\varepsilon$ | $P^* = 1$ is 419 bar |
-
-In these units the potential is simply $u(r) = 4\,(r^{-12} - r^{-6})$, and one simulation describes every LJ substance at the corresponding state. We drop the stars from here on.
-
-### The cutoff
-
-The potential decays quickly, so the sum over pairs is **cut off** at a radius $r_c$ (here $r_c \approx 2.5$): pairs farther apart are ignored. We use the plain truncated potential, without a shift. Two consequences come back later on this page: the energy and pressure miss a small, known **tail** contribution, and the energy has a small jump every time a pair crosses $r_c$.
-
-### Periodic boundary conditions
-
-A hundred particles in a box with walls would be mostly surface. To simulate a piece of **bulk** fluid we surround the box with periodic copies of itself: a particle that leaves through one face re-enters through the opposite one.
-
-:::{figure} ./figs/pbc1.png
-:width: 60%
-:align: center
-
-Periodic boundary conditions: the simulation box (center) is surrounded by copies of itself, so there are no walls and no surface.
-:::
-
-With copies everywhere, the distance between two particles is ambiguous: particle $j$ and every one of its images are candidates. The **minimum image convention** picks the closest one.
-
-:::{figure} ./figs/pbc2.png
-:width: 60%
-:align: center
-
-Minimum image convention: each particle interacts with the closest image of every other particle. The cutoff sphere must fit inside the box.
-:::
-
-For a cubic box of side $L$ the closest image is found component by component, by folding each separation into the interval $[-L/2, L/2)$. A particle must never interact with two images of the same neighbor, which limits the cutoff:
-
-$$
-r_c \le \frac{L}{2}
-$$
-
-## Molecular dynamics of the LJ fluid
-
-### The algorithm
-
-Particles start on a **face-centered cubic (FCC)** lattice, which guarantees that no two of them overlap, with random velocities. They are then moved with the **velocity Verlet** algorithm, the same integrator as in the [previous lecture](04_MD.md).
-
-:::{admonition} **Velocity Verlet algorithm**
-:class: tip
-
-**1. Evaluate the initial force from the current position:**
-
-$$
-F_t = -\frac{\partial U(r)}{\partial r} \Bigg|_{r(t)}
-$$
-
-**2. Update the position:**
-
-$$
-r_{t+\Delta t} = r_t + v_t \Delta t + \frac{F_t}{2m} \Delta t^2
-$$
-
-**3. Partially update the velocity:**
-
-$$
-v_{t+\Delta t/2} = v_t + \frac{F_t}{2m} \Delta t
-$$
-
-**4. Evaluate the force at the new position:**
-
-$$
-F_{t+\Delta t} = -\frac{\partial U(r)}{\partial r} \Bigg|_{r(t+\Delta t)}
-$$
-
-**5. Complete the velocity update:**
-
-$$
-v_{t+\Delta t} = v_{t+\Delta t/2} + \frac{F_{t+\Delta t}}{2m} \Delta t
-$$
-
-:::
-
-The force of step 4 is the force of step 1 of the next time step, so the forces are evaluated **once** per step and keeps them. The force evaluation is the expensive part of MD: it visits all $N(N-1)/2$ pairs.
-
-### What goes into one step
-
-Three ingredients define the simulation, and none of them depends on how it is programmed:
-
-- **The pair force.** From $u(r) = 4(r^{-12} - r^{-6})$ the force on particle $i$ from particle $j$ is $\mathbf{F}_{ij} = 24\,(2 r^{-14} - r^{-8})\,\mathbf{r}_{ij}$ for $r < r_c$ and zero beyond.
-- **The minimum image.** Each component of $\mathbf{r}_{ij}$ is replaced by $r - L\,\mathrm{round}(r/L)$, so every particle interacts with the nearest periodic copy of every other.
-- **The sums that are accumulated.** The same pass over the pairs gives the potential energy $U = \sum_{i<j} u(r_{ij})$, the virial $W = \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij}$ and a histogram of the pair distances. The kinetic energy comes from the velocities.
-
-
 ```{code-cell} python
-:tags: [hide-input]
+:tags: [remove-cell]
+# synced: style
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-class LJBase:
-    '''Cubic box of N = 4 * N_cell**3 LJ particles on an FCC lattice
-    with periodic boundary conditions and minimum-image pair distances.
-    Shared geometry/state for the MD and MC subclasses below.'''
-
-    def __init__(self, rho=0.88, N_cell=3, T=1.0, rcut=2.5, seed=0):
-        self.N = 4 * N_cell**3
-        self.rho = rho
-        self.L = (self.N / rho) ** (1 / 3)
-        self.T = T
-        self.rcut = min(rcut, self.L / 2)             # minimum image requires rcut <= L/2
-        self.rcut_sq = self.rcut ** 2
-        self.rng = np.random.default_rng(seed)
-
-        # FCC lattice: 4-atom basis replicated N_cell**3 times
-        base = np.array([[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]])
-        pos = np.array([b + [i, j, k]
-                        for i in range(N_cell)
-                        for j in range(N_cell)
-                        for k in range(N_cell)
-                        for b in base])
-        self.pos = pos * (self.L / N_cell)
-
-        # All N(N-1)/2 unique pair indices, built once
-        self.I, self.J = np.triu_indices(self.N, k=1)
-
-    def minimum_image(self, r_vec):
-        return (r_vec + self.L / 2) % self.L - self.L / 2
-
-    def pair_histogram(self, n_bins=50):
-        '''Histogram of all pair distances up to L/2, the raw data for g(r).'''
-        r_vec = self.minimum_image(self.pos[self.I] - self.pos[self.J])
-        r = np.sqrt(np.sum(r_vec ** 2, axis=1))
-        hist, _ = np.histogram(r, bins=n_bins, range=(0, self.L / 2))
-        return hist
-
-    def g_of_r(self, hist):
-        '''Convert an averaged pair-distance histogram into g(r).
-        Each unordered pair (i<j) is counted once, hence the factor of 2.'''
-        edges = np.linspace(0, self.L / 2, len(hist) + 1)
-        r = 0.5 * (edges[:-1] + edges[1:])            # bin centers
-        shell_volumes = 4 * np.pi * r**2 * (edges[1] - edges[0])
-        return r, 2.0 * hist / (self.N * self.rho * shell_volumes)
-
-
-class LJSystem(LJBase):
-    '''Lennard-Jones fluid integrated with velocity Verlet (NVE, or NVT by rescaling).'''
-
-    def __init__(self, rho=0.88, N_cell=3, T=1.0, rcut=2.5, seed=0):
-        super().__init__(rho, N_cell, T, rcut, seed)
-        self.T_target = T
-        self.vel = np.sqrt(T) * self.rng.standard_normal((self.N, 3))
-        self.vel -= np.mean(self.vel, axis=0)         # zero total momentum
-        self.dof = 3 * self.N - 3                     # ... which removes 3 degrees of freedom
-        self.forces, self.U, self.W = self.compute_forces()
-
-    def compute_forces(self):
-        r_vec = self.minimum_image(self.pos[self.I] - self.pos[self.J])
-        r_sq = np.sum(r_vec ** 2, axis=1)
-
-        mask = r_sq < self.rcut_sq
-        r_vec = r_vec[mask]
-        r_sq = r_sq[mask]
-
-        r2_inv = 1.0 / r_sq
-        r6_inv = r2_inv ** 3
-
-        # f_over_r * r_vec = vector force.  f_over_r = -(1/r) dU/dr for LJ:
-        #   dU/dr = -24/r * (2/r^12 - 1/r^6)  =>  f_over_r = 48/r^2 (1/r^12 - 1/(2 r^6))
-        f_over_r = 48 * r6_inv * (r6_inv - 0.5) * r2_inv
-        F_ij = f_over_r[:, None] * r_vec
-
-        forces = np.zeros_like(self.pos)
-        np.add.at(forces, self.I[mask],  F_ij)        # scatter pair forces (Newton's 3rd law)
-        np.add.at(forces, self.J[mask], -F_ij)
-
-        U = 4 * np.sum(r6_inv * (r6_inv - 1))         # potential energy
-        W = np.sum(F_ij * r_vec)                      # virial sum; the pressure is built from it below
-        return forces, U, W
-
-    def integrate(self, dt):
-        '''One velocity Verlet step. The forces at the start of the step
-        are the ones stored at the end of the previous step.'''
-        self.vel += 0.5 * dt * self.forces
-        self.pos = (self.pos + dt * self.vel) % self.L
-        self.forces, self.U, self.W = self.compute_forces()
-        self.vel += 0.5 * dt * self.forces
-        return 0.5 * np.sum(self.vel ** 2)            # kinetic energy
-
-    def rescale_velocities(self, kin):
-        '''Velocity rescaling: multiply all velocities by one factor
-        so that the kinetic temperature equals the target exactly.'''
-        self.vel *= np.sqrt(self.dof * self.T_target / (2 * kin))
-
-    def simulate(self, dt=0.005, nsteps=5000, freq_out=50, n_thermalize=1000):
-        kins, pots, virs, hists = [], [], [], []
-        for step in range(nsteps):
-            kin = self.integrate(dt)
-            if step < n_thermalize:
-                self.rescale_velocities(kin)
-            if step % freq_out == 0:
-                kins.append(kin); pots.append(self.U); virs.append(self.W)
-                if step >= n_thermalize:              # structure from the production phase only
-                    hists.append(self.pair_histogram())
-        return np.array(kins), np.array(pots), np.array(virs), np.mean(hists, axis=0)
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
 ```
 
-### Thermalize, then produce
 
-We simulate $N = 108$ particles at $\rho = 0.88$ and $T = 1.0$, a dense liquid not far above the triple point. The run has two phases:
+:::{note} **What you need to know**
 
-- **Thermalization** (first 2000 steps): after every step the velocities are rescaled to the target temperature. The lattice melts, and the heat this requires is supplied by the rescaling.
-- **Production** (the remaining 10000 steps): no rescaling. The system evolves at constant energy (NVE), and this is the part we analyze.
+- A simulation of a Lennard-Jones fluid is done in **reduced units** of $\sigma$, $\varepsilon$ and $m$. One run describes argon, krypton and methane at corresponding states.
+- **Periodic boundary conditions** let a few hundred atoms stand in for a bulk liquid. The **minimum image convention** says which copy of a neighbor to use, and the cutoff may not exceed half the box.
+- A run has phases: start on a lattice, melt and **equilibrate** with a thermostat, then **produce** data. The first thing to plot is the temperature and the energy against time.
+- Temperature, pressure, energy and $g(r)$ are averages over the production run. Their errors come from **block averages**, and the part of the potential beyond the cutoff is added as a **tail correction**.
+- The **mean squared displacement** grows as $t^2$ at short times and as $6Dt$ at long times. Its slope gives the diffusion coefficient $D$.
+- **Monte Carlo** of the same fluid gives the same structure and thermodynamics with no forces and no clock. Only molecular dynamics gives $D$.
 
-The time step $\Delta t = 0.005$ is about 10 fs for argon, so the production phase covers 50 time units, roughly 100 ps.
+:::
+
+### From one oscillator to liquid argon
+
+[Lecture 5.4](04_MD.md) integrated one particle in one dimension. The same integrator moves 500 atoms that interact through the Lennard-Jones potential, and the result is a liquid. The run below starts from a crystal lattice, melts it, cools the melt to the state of liquid argon near its triple point, and then follows the liquid for 130 ps.
 
 ```{code-cell} python
 :tags: [hide-input]
-dt, freq_out, n_thermalize = 0.005, 50, 2000
+from numba import njit
 
-lj = LJSystem(rho=0.88, N_cell=3, T=1.0, seed=8)
-kins, pots, virs, hist_md = lj.simulate(dt=dt, nsteps=12000, freq_out=freq_out, n_thermalize=n_thermalize)
+@njit
+def lj_forces(pos, L, rc):
+    """Forces, potential energy and virial of the Lennard-Jones fluid, in units sigma = epsilon = 1."""
+    N = pos.shape[0]
+    f = np.zeros_like(pos); U = 0.0; W = 0.0
+    for i in range(N - 1):
+        for j in range(i + 1, N):
+            dx = pos[i, 0] - pos[j, 0]; dy = pos[i, 1] - pos[j, 1]; dz = pos[i, 2] - pos[j, 2]
+            dx -= L * np.round(dx / L)                       # minimum image: the nearest copy of j
+            dy -= L * np.round(dy / L)
+            dz -= L * np.round(dz / L)
+            r2 = dx * dx + dy * dy + dz * dz
+            if r2 < rc * rc:                                 # cutoff
+                inv2 = 1.0 / r2; inv6 = inv2 * inv2 * inv2
+                fr = 24.0 * inv6 * (2.0 * inv6 - 1.0) * inv2 # force divided by distance
+                f[i, 0] += fr * dx; f[i, 1] += fr * dy; f[i, 2] += fr * dz
+                f[j, 0] -= fr * dx; f[j, 1] -= fr * dy; f[j, 2] -= fr * dz
+                U += 4.0 * inv6 * (inv6 - 1.0)               # pair energy
+                W += fr * r2                                 # virial: r . F
+    return f, U, W
 
-print(f'N = {lj.N},  L = {lj.L:.3f},  cutoff = {lj.rcut:.3f}  (L/2 = {lj.L/2:.3f})')
+@njit
+def md_run(pos, vel, L, rc, dt, n_steps, kT, gamma, every, seed):
+    """Velocity Verlet (gamma = 0) or Langevin dynamics with BAOAB. Positions are not folded into the box."""
+    np.random.seed(seed)
+    N = pos.shape[0]
+    c1 = np.exp(-gamma * dt); c2 = np.sqrt(kT * (1 - c1 * c1))
+    n_out = n_steps // every
+    kin = np.empty(n_out); pot = np.empty(n_out); vir = np.empty(n_out)
+    frames = np.empty((n_out, N, 3))
+    f, U, W = lj_forces(pos, L, rc)
+    for step in range(n_steps):
+        vel += 0.5 * dt * f                                  # half kick
+        if gamma > 0:
+            pos += 0.5 * dt * vel                            # half drift
+            vel = c1 * vel + c2 * np.random.standard_normal((N, 3))   # thermostat
+            pos += 0.5 * dt * vel                            # half drift
+        else:
+            pos += dt * vel                                  # drift
+        f, U, W = lj_forces(pos, L, rc)
+        vel += 0.5 * dt * f                                  # half kick
+        if (step + 1) % every == 0:
+            k = (step + 1) // every - 1
+            kin[k] = 0.5 * np.sum(vel * vel); pot[k] = U; vir[k] = W; frames[k] = pos
+    return pos, vel, kin, pot, vir, frames
+
+def fcc(m, n):
+    """4 m^3 atoms on a face-centered cubic lattice at number density n, and the side of the box."""
+    L = (4 * m**3 / n) ** (1 / 3)
+    base = np.array([[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]])
+    cells = np.array([[i, j, k] for i in range(m) for j in range(m) for k in range(m)])
+    return ((cells[:, None, :] + base[None]) * L / m).reshape(-1, 3), L
+
+DENSITY, T_TARGET, RC, DT = 0.84, 0.71, 2.5, 0.005
+lattice, L = fcc(5, DENSITY)
+N = len(lattice)
+
+def run(pos, vel, n_steps, kT=0.0, gamma=0.0, every=10, seed=0):
+    out = md_run(pos.copy(), vel.copy(), L, RC, DT, n_steps, kT, gamma, every, seed)
+    return dict(zip(("pos", "vel", "K", "U", "W", "frames"), out), every=every)
+
+rng = np.random.default_rng(1)
+v0 = rng.standard_normal((N, 3)) * np.sqrt(2.0)
+melt = run(lattice, v0, 2000, kT=2.0, gamma=2.0, every=20, seed=1)              # melt at T = 2
+cool = run(melt["pos"], melt["vel"], 4000, kT=T_TARGET, gamma=2.0, every=20, seed=2)
+v1 = cool["vel"] - cool["vel"].mean(axis=0)                 # remove the drift of the whole box
+prod = run(cool["pos"], v1, 12000, every=10, seed=3)        # no thermostat: constant energy
+print(f"N = {N}, box side L = {L:.2f}, cutoff {RC} (L/2 = {L / 2:.2f})")
 ```
-
-Note the cutoff: the box is slightly too small for $r_c = 2.5$, so it is reduced to $L/2$, the largest value the minimum image convention allows.
-
-Plotting the energies and the temperature as time series is the first thing to do for *any* MD run. It tells you whether the system equilibrated, whether energy is conserved during production, and whether the temperature is the one you asked for. The instantaneous temperature follows from the kinetic energy through equipartition:
-
-$$
-T(t) = \frac{2\, K(t)}{(3N - 3)\, k_B}
-$$
-
-The count of degrees of freedom is $3N - 3$ and not $3N$ because the total momentum is fixed at zero.
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: lj_diagnostics
-# Time series of the saved frames: each frame is freq_out integrator steps
-t_ax = np.arange(len(kins)) * freq_out * dt
-T_traj = 2.0 * kins / lj.dof
-E_total = kins + pots
-prod = t_ax >= n_thermalize * dt                      # production frames
+# fig: lj_melt
+from matplotlib.collections import EllipseCollection
 
-fig, axes = plt.subplots(2, 2, figsize=(11, 6), sharex=True)
-axes[0, 0].plot(t_ax, kins / lj.N,    color='crimson',   lw=1.2);  axes[0, 0].set_ylabel('Kinetic energy / N')
-axes[0, 1].plot(t_ax, pots / lj.N,    color='steelblue', lw=1.2);  axes[0, 1].set_ylabel('Potential energy / N')
-axes[1, 0].plot(t_ax, E_total / lj.N, color='black',     lw=1.2);  axes[1, 0].set_ylabel('Total energy / N')
-axes[1, 1].plot(t_ax, T_traj,         color='goldenrod', lw=1.2)
-axes[1, 1].axhline(lj.T_target, color='k', ls='--', lw=0.8, label=f'$T_{{\\rm target}} = {lj.T_target}$')
-axes[1, 1].set_ylabel('Temperature')
-axes[1, 1].legend()
+def draw_cut(ax, pos, z0):
+    """The plane z = z0 through the box: each atom of diameter sigma that it cuts appears as a disk."""
+    pos = pos % L
+    dz = pos[:, 2] - z0
+    dz -= L * np.round(dz / L)
+    cut = np.abs(dz) < 0.5
+    d = 2 * np.sqrt(0.25 - dz[cut]**2)
+    ax.add_collection(EllipseCollection(widths=d, heights=d, angles=0.0, units="x",
+                                        offsets=pos[cut][:, :2], offset_transform=ax.transData,
+                                        facecolor=TEAL, edgecolor="none"))
+    ax.set(xlim=(0, L), ylim=(0, L), aspect="equal", xticks=[], yticks=[])
+    for side in ("top", "right", "left", "bottom"):
+        ax.spines[side].set_visible(True); ax.spines[side].set_color(GRAY)
 
-for ax in axes.ravel():
-    ax.axvspan(0, n_thermalize * dt, color='gray', alpha=0.15)   # velocity rescaling is on
-    ax.grid(True, ls=':', alpha=0.5)
-for ax in axes[1]:
-    ax.set_xlabel('time (LJ units)')
-fig.suptitle('Thermalization with velocity rescaling (gray band), then NVE production', y=1.0)
-fig.tight_layout()
-plt.show()
-
-E_prod = E_total[prod] / lj.N
-print(f'production: E/N = {E_prod.mean():.4f}, standard deviation {E_prod.std():.4f}')
-print(f'            <T> = {T_traj[prod].mean():.3f}, standard deviation {T_traj[prod].std():.3f}')
-```
-
-Three things to read off the figure:
-
-- **Melting.** During the gray band the potential energy climbs from its lattice value as the crystal melts. The kinetic energy is pinned by the rescaling, so the total energy climbs with it: rescaling does not conserve energy, it is a heat bath.
-- **Energy conservation.** Once rescaling stops, the total energy stays constant to better than one part in a thousand. That is the signature of a symplectic integrator with a sensible time step. The small remaining noise is mostly not integration error: the forces we use belong to a potential that is continuous at $r_c$, while the energy we *record* is that of the truncated potential, which jumps by $|u(r_c)| \approx 0.017$ every time a pair crosses the cutoff. Shifting the potential by $u(r_c)$ removes these jumps (see the Problems).
-- **Temperature.** In the production phase nothing holds the temperature. It fluctuates, with a relative size of order $1/\sqrt{N}$; the fluctuations are *smaller* than the canonical value $\sqrt{2/3N} \approx 0.08$, because at fixed total energy the kinetic energy can only fluctuate against the potential energy.
-- **The average temperature is near the target, not on it.** Switching off the rescaling freezes the total energy at whatever value it had at that instant, and the potential energy was in the middle of a fluctuation. For 108 particles this leaves the production temperature within a few percent of the target: repeating this run with eight different seeds gave averages between 0.95 and 1.07. To hold a temperature exactly you need a thermostat that stays on (see the Problems).
-
-### Structure: the radial distribution function
-
-The pair-distance histograms collected during production give $g(r)$, the local density at distance $r$ from a particle relative to the mean density (see [the lecture on fluids](02_liquids.md)):
-
-$$
-g(r) = \frac{2\,\langle n_{\text{pair}}(r) \rangle}{N \rho \, 4\pi r^2\, dr}
-$$
-
-where $\langle n_{\text{pair}}(r)\rangle$ is the average number of pairs with separation in $[r, r + dr]$. With periodic boundaries, distances are only meaningful up to $L/2$.
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: lj_gr_md
-r_md, g_md = lj.g_of_r(hist_md)
-
-fig, ax = plt.subplots(figsize=(7, 4))
-ax.plot(r_md, g_md, '-o', ms=3, color='steelblue')
-ax.axhline(1, color='k', lw=0.5)
-ax.set(xlabel='$r$', ylabel='$g(r)$', title=fr'MD: $g(r)$ of the LJ liquid at $\rho = {lj.rho}$, $T = {lj.T_target}$')
-ax.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.6), gridspec_kw={"wspace": 0.08})
+stages = ((lattice, "start: a lattice"), (melt["frames"][3], r"after $0.4\,\tau$ at $T^* = 2$"),
+          (prod["pos"], "the liquid"))
+for ax, (pos, name) in zip(axes, stages):
+    draw_cut(ax, pos, 0.2)
+    ax.set_xlabel(name, labelpad=6); ax.xaxis.set_label_position("top")
 plt.show()
 ```
 
-This is the $g(r)$ of a liquid: no particles inside the core, a sharp first shell of neighbors near $r \approx 1.1$, a weaker second shell near $r \approx 2.1$, and a decay towards 1. The sharp lattice peaks of the starting FCC crystal are gone.
+Fig. A plane cut through the periodic box of 500 Lennard-Jones atoms at three moments of the run. Each atom that the plane cuts appears as a disk. Left: the starting lattice. Middle: 80 time steps later, in contact with a hot thermostat. Right: the liquid at the end of the run.
 
-### Pressure from the virial
+- **The lattice is only a way to start without overlaps.** It is gone within a picosecond.
+- **How can 500 atoms stand for a bulk liquid?** In a droplet of this size half of the atoms would sit at the surface.
+- **How is a run set up, equilibrated and checked?**
+- **What can be measured, and with what error?**
+- **When is Monte Carlo the better tool, and what can only molecular dynamics give?**
 
-The pass over the pairs also gave the **virial sum** $W = \sum_{i<j} \mathbf{F}_{ij}\cdot\mathbf{r}_{ij}$. It is not a pressure yet. The pressure is the ideal-gas term plus the virial contribution:
+### The Lennard-Jones fluid in reduced units
+
+The model is the pair potential of [Lecture 5.1](01_virial.md), $u(r) = 4\varepsilon\big[(\sigma/r)^{12} - (\sigma/r)^{6}\big]$. A program does not work with joules and meters. It measures lengths in $\sigma$, energies in $\varepsilon$ and masses in $m$, and every other unit follows from these three.
+
+:::{important} **Reduced units**
 
 $$
-P = \rho k_B T + \frac{\langle W \rangle}{3V}
+T^* = \frac{k_BT}{\varepsilon}, \qquad n^* = n\sigma^3, \qquad p^* = \frac{p\,\sigma^3}{\varepsilon}, \qquad t^* = \frac{t}{\tau}, \quad \tau = \sigma\sqrt{\frac{m}{\varepsilon}}
 $$
 
-The cutoff leaves out the attraction of all particles beyond $r_c$. Assuming $g(r) = 1$ out there gives the standard **tail corrections**
+- $\sigma$, $\varepsilon$: the diameter and the well depth of the Lennard-Jones potential. $m$: the mass of an atom.
+- $\tau$: the unit of time. It is of the order of the period of a pair vibrating in the well.
+- In reduced units the potential is $u(r) = 4(r^{-12} - r^{-6})$, with no parameter left.
+- One simulation at $(T^*, n^*)$ describes every Lennard-Jones substance at the corresponding state, which is the law of corresponding states of Lecture 5.1.
+
+:::
+
+:::{list-table}
+:header-rows: 1
+:widths: 30 35 35
+
+* - quantity
+  - unit
+  - for argon
+* - length
+  - $\sigma$
+  - 0.3405 nm
+* - energy
+  - $\varepsilon$
+  - $119.8\ \mathrm{K}\times k_B$, or 0.996 kJ/mol
+* - time
+  - $\tau = \sigma\sqrt{m/\varepsilon}$
+  - 2.16 ps
+* - density
+  - $m/\sigma^3$
+  - 1.68 g/cm³
+* - pressure
+  - $\varepsilon/\sigma^3$
+  - 419 bar
+* - diffusion coefficient
+  - $\sigma^2/\tau$
+  - $5.4\times10^{-4}\ \mathrm{cm^2/s}$
+:::
+
+:::{note} **Example: liquid argon in reduced units**
+
+Liquid argon near its triple point has a temperature of 85 K and a density of 1.41 g/cm³. Find the reduced state point, and the usual time step $\Delta t = 0.005\,\tau$ in femtoseconds.
+
+**Solution.** With the units of the table,
 
 $$
-\frac{U_{\text{tail}}}{N} = \frac{8}{3}\pi\rho\left[\frac{1}{3 r_c^{9}} - \frac{1}{r_c^{3}}\right], \qquad
-P_{\text{tail}} = \frac{16}{3}\pi\rho^2\left[\frac{2}{3 r_c^{9}} - \frac{1}{r_c^{3}}\right]
+\begin{gathered}
+T^* = \frac{85}{119.8} = 0.71, \qquad n^* = \frac{1.41}{1.68} = 0.84 \\[1ex]
+\Delta t = 0.005\times2.16\ \mathrm{ps} = 11\ \mathrm{fs}
+\end{gathered}
 $$
 
-Both are negative, and with a cutoff this short neither is small.
+This is the state point of [Lecture 5.2](02_liquids.md) and of the run on this page. The time step is ten times longer than for a molecule with C-H bonds: argon atoms are heavy and their collisions are soft. A run of 12 000 steps covers 130 ps.
+:::
+
+### Periodic boundaries and the minimum image
+
+A cube of 1000 atoms has 488 of them on its faces. To simulate the inside of a liquid, the box is surrounded by copies of itself in all directions. An atom that leaves through one face enters through the opposite one, and there are no walls and no surface.
 
 ```{code-cell} python
 :tags: [hide-input]
-def tail_corrections(rho, rc):
-    '''Energy per particle and pressure contributed by pairs beyond the cutoff, assuming g(r) = 1.'''
-    u_tail = (8 / 3) * np.pi * rho * (1 / (3 * rc**9) - 1 / rc**3)
-    p_tail = (16 / 3) * np.pi * rho**2 * (2 / (3 * rc**9) - 1 / rc**3)
-    return u_tail, p_tail
+# fig: lj_pbc
+pts = np.array([(0.15, 0.20), (0.45, 0.12), (0.80, 0.25), (0.30, 0.50), (0.62, 0.55),
+                (0.90, 0.62), (0.18, 0.82), (0.55, 0.88), (0.85, 0.90)])
 
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 4.6), gridspec_kw={"wspace": 0.06})
+for a in (ax, bx):
+    for ix in (-1, 0, 1):
+        for iy in (-1, 0, 1):
+            central = ix == 0 and iy == 0
+            a.add_patch(plt.Rectangle((ix, iy), 1, 1, fill=False, edgecolor=GRAY,
+                                      lw=2.0 if central else 0.8, zorder=2 if central else 1))
+            a.scatter(pts[:, 0] + ix, pts[:, 1] + iy, s=110, color=TEAL, lw=0,
+                      alpha=1.0 if central else 0.3, zorder=3)
+    a.set_xlim(-0.75, 1.75); a.set_ylim(-0.75, 1.75)
+    a.set_aspect("equal"); a.axis("off")
 
-def mean_and_error(x, n_blocks=5):
-    '''Mean and its standard error from block averages (frames are correlated).'''
-    blocks = np.array_split(np.asarray(x), n_blocks)
-    means = np.array([b.mean() for b in blocks])
+arrow = dict(arrowstyle="-|>", color=CARDINAL, lw=2, mutation_scale=16)
+ax.annotate("", xy=(1.16, 0.62), xytext=(0.90, 0.62), arrowprops=arrow, zorder=4)
+ax.annotate("", xy=(0.16, 0.62), xytext=(-0.10, 0.62), arrowprops=arrow, zorder=4)
+ax.text(1.03, 0.70, "leaves", color=CARDINAL, ha="center", fontsize=12)
+ax.text(0.03, 0.70, "enters", color=CARDINAL, ha="center", fontsize=12)
+ax.annotate("", xy=(1, 1.07), xytext=(0, 1.07), arrowprops=dict(arrowstyle="<->", color="k", lw=1), zorder=6)
+ax.text(0.66, 1.10, "$L$", ha="center", fontsize=13)
+
+i, r_cut = 0, 0.45
+bx.scatter(*pts[i], s=130, color=CARDINAL, lw=0, zorder=5)
+bx.add_patch(plt.Circle(pts[i], r_cut, fill=False, edgecolor=CARDINAL, lw=1.6, ls="--", zorder=4))
+bx.add_patch(plt.Rectangle(pts[i] - 0.5, 1, 1, fill=False, edgecolor=ORANGE, lw=1.8, ls=":", zorder=4))
+for j in range(1, len(pts)):
+    d = pts[j] - pts[i]
+    d -= np.round(d)                                          # minimum image, in units of L
+    if np.hypot(*d) < r_cut:
+        bx.plot([pts[i, 0], pts[i, 0] + d[0]], [pts[i, 1], pts[i, 1] + d[1]], color=CARDINAL,
+                lw=1.4, zorder=4)
+bx.text(pts[i, 0] - 0.30, pts[i, 1] + 0.24, "$r_c$", color=CARDINAL, fontsize=13)
+bx.text(pts[i, 0], pts[i, 1] - 0.62, "nearest images", color=ORANGE, fontsize=12, ha="center",
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5), zorder=6)
+plt.show()
+```
+
+Fig. Periodic boundary conditions in two dimensions. The central box (heavy outline) is surrounded by copies of itself (faint). Left: an atom that leaves through the right face enters through the left one. Right: the red atom interacts with the nearest copy of every other atom, which lies in the dotted box of side $L$ centered on it, and only if that copy is inside the cutoff $r_c$ (dashed circle).
+
+- **The number of atoms in the box never changes**, and neither does the density.
+- **Some neighbors of the red atom are copies.** Their distances are computed across the faces of the box.
+- **The dashed circle must fit inside the dotted box.** Otherwise an atom would interact with two copies of the same neighbor.
+
+:::{important} **Minimum image convention**
+
+$$
+\mathbf r_{ij} \;\to\; \mathbf r_{ij} - L\,\mathrm{round}\!\Big(\frac{\mathbf r_{ij}}{L}\Big), \qquad r_c \le \frac{L}{2}
+$$
+
+- $\mathbf r_{ij}$: the vector from atom $j$ to atom $i$. $L$: the side of the cubic box. The rounding is done for each component.
+- Each component of the separation ends up between $-L/2$ and $L/2$: the nearest copy.
+- $r_c$: the **cutoff**. Pairs farther apart than $r_c$ are skipped.
+- Distances, and with them $g(r)$, are meaningful only up to $L/2$.
+
+:::
+
+In the function `lj_forces` above, the minimum image is three lines and the cutoff is one. Periodic boundaries remove the surface. They do not remove every effect of the small size: a fluctuation with a wavelength longer than the box cannot occur, which matters near a critical point ([Lecture 4.1](../4_ising/00_phase_transitions.md)).
+
+### The cutoff and what it leaves out
+
+The Lennard-Jones potential at $2.5\,\sigma$ is 1.6% of the well depth. Cutting it off there makes the sum over pairs short. The atoms beyond the cutoff are many, though, and their weak attraction adds up. Since the liquid has no structure at that distance, their contribution can be computed with $g(r) = 1$ and added at the end.
+
+:::{important} **Tail corrections**
+
+$$
+\frac{U_{\rm tail}}{N\varepsilon} = \frac{8\pi n^*}{3}\Big[\frac{1}{3r_c^{9}} - \frac{1}{r_c^{3}}\Big], \qquad p^*_{\rm tail} = \frac{16\pi n^{*2}}{3}\Big[\frac{2}{3r_c^{9}} - \frac{1}{r_c^{3}}\Big]
+$$
+
+- $r_c$: the cutoff in units of $\sigma$. $n^*$: the reduced density.
+- Both corrections are negative: the missing interactions are attractive.
+- They are added to the averages of the run. The forces, and with them the trajectory, are those of the truncated potential.
+
+:::
+
+:::{tip} **Going further: the tail correction from the energy equation**
+:class: dropdown
+
+**Step 1: the energy equation of Lecture 5.2.** For a pair potential, the potential energy per atom is an integral over $g(r)$:
+
+$$
+\frac{U}{N} = \frac{n}{2}\int_0^\infty u(r)\,g(r)\,4\pi r^2\,dr
+$$
+
+**Step 2: split the integral at the cutoff.** The simulation measures the part below $r_c$. Beyond it the liquid is uniform, $g(r) \simeq 1$:
+
+$$
+\frac{U_{\rm tail}}{N} = 2\pi n\int_{r_c}^\infty u(r)\,r^2\,dr
+$$
+
+**Step 3: integrate the Lennard-Jones potential**, in reduced units:
+
+$$
+\frac{U_{\rm tail}}{N} = 8\pi n\int_{r_c}^\infty\big(r^{-10} - r^{-4}\big)\,dr = 8\pi n\Big[\frac{1}{9r_c^{9}} - \frac{1}{3r_c^{3}}\Big]
+$$
+
+- The term in $r_c^{-3}$ is the attraction. It falls off slowly, so the correction is not small even when $u(r_c)$ is.
+- The pressure follows in the same way from the pressure equation (Problem 3).
+- A potential that falls off as $1/r$ has no convergent tail at all. For charges the sum over copies has to be done in full, by Ewald summation.
+
+:::
+
+:::{note} **Example: how large is the tail?**
+
+Evaluate the tail corrections for liquid argon, $n^* = 0.84$, with $r_c = 2.5\,\sigma$.
+
+**Solution.** With $r_c^{-3} = 0.0640$ and $r_c^{-9} = 0.00026$,
+
+$$
+\begin{aligned}
+\frac{U_{\rm tail}}{N\varepsilon} &= \frac{8\pi(0.84)}{3}\big[0.00009 - 0.0640\big] = -0.45 \\[1ex]
+p^*_{\rm tail} &= \frac{16\pi(0.84)^2}{3}\big[0.00017 - 0.0640\big] = -0.75
+\end{aligned}
+$$
+
+The energy correction is 8% of the energy of the liquid, $-5.63\,\varepsilon$ per atom. The pressure correction is as large as the pressure itself. For argon it is $-320$ bar. Forgetting it is the most common error in a first simulation of a liquid.
+:::
+
+### One run, start to finish
+
+The run at the top of the page has three phases.
+
+- **Melt.** The atoms start on a face-centered cubic lattice with random velocities, in contact with a Langevin thermostat at $T^* = 2$, far above the melting point. This erases the lattice in 2000 steps.
+- **Equilibrate.** The thermostat is set to the target, $T^* = 0.71$, for 4000 steps.
+- **Produce.** The thermostat is switched off. The next 12 000 steps are Newton's equations at constant energy, and every measurement below is taken from them.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: lj_run
+DOF = 3 * N - 3                                              # the total momentum is fixed
+phases = (melt, cool, prod)
+t_end = np.cumsum([len(ph["K"]) * ph["every"] * DT for ph in phases])
+t_all = np.concatenate([t1 - len(ph["K"]) * ph["every"] * DT + ph["every"] * DT * np.arange(1, len(ph["K"]) + 1)
+                        for ph, t1 in zip(phases, t_end)])
+kin = np.concatenate([ph["K"] for ph in phases]) / N
+pot = np.concatenate([ph["U"] for ph in phases]) / N
+temp = 2 * kin * N / DOF
+
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+for a in (ax, bx):
+    a.axvspan(0, t_end[1], color=ORANGE, alpha=0.13, lw=0)
+    a.set_xlabel(r"time $t/\tau$")
+ax.plot(t_all, temp, color=TEAL, lw=1.2)
+ax.axhline(T_TARGET, color=GRAY, lw=1, ls="--")
+ax.text(2, 2.35, "thermostat on", color=ORANGE)
+ax.text(40, 0.95, "constant energy", color="black")
+ax.set_ylabel(r"temperature $T^*$"); ax.set_ylim(0.4, 2.6)
+
+bx.plot(t_all, pot, color=TEAL, lw=1.2)
+bx.plot(t_all, kin, color=ORANGE, lw=1.2)
+bx.plot(t_all, kin + pot, color="black", lw=1.4)
+bx.text(60, -3.9, "total", color="black"); bx.text(60, -6.4, "potential", color=TEAL)
+bx.text(60, 0.3, "kinetic", color=ORANGE)
+bx.set_ylabel(r"energy per atom $/\varepsilon$"); bx.set_ylim(-7.2, 3.6)
+plt.show()
+
+T_run = 2 * prod["K"] / DOF
+E_run = (prod["K"] + prod["U"]) / N
+print(f"production: T* = {T_run.mean():.3f}, fluctuating by {T_run.std():.3f}"
+      f" ({100 * T_run.std() / T_run.mean():.1f}%)")
+print(f"energy per atom {E_run.mean():.4f}, constant to {E_run.std():.4f}")
+```
+
+Fig. The whole run. Left: the instantaneous temperature, with the target as the dashed line. Right: kinetic, potential and total energy per atom. The thermostat is on in the shaded part: first at $T^* = 2$ to melt the lattice, then at the target. After that the run is at constant energy.
+
+- **Plot this first, for every run.** It shows whether the system has equilibrated, whether the energy is conserved, and whether the temperature is the one that was asked for.
+- **The thermostat is a heat bath.** While it is on, the total energy changes: up as the lattice melts, down as the melt cools.
+- **Without the thermostat the energy is constant** to two parts in ten thousand, and the temperature fluctuates.
+- **At constant energy the temperature is measured, and it is not set.** Switching off the thermostat fixes the energy at whatever value it had at that instant, in the middle of a fluctuation. This run settled at $T^* = 0.708$, close to the target of 0.71. With another seed it can miss by 2 to 3%.
+
+The temperature fluctuates by 2.4%. For 500 atoms in contact with a heat bath the result of Lecture 5.4 gives $\sqrt{2/3N} = 3.7\%$. At constant energy the kinetic energy can only change at the expense of the potential energy, which makes its fluctuations smaller, by an amount that measures the heat capacity.
+
+:::{tip} **Going further: temperature fluctuations at constant energy and the heat capacity**
+:class: dropdown
+
+**Step 1: in a heat bath** the kinetic and the potential energy fluctuate independently, each as a Gaussian ([Appendix A1](../appendix/a1_gaussian.md)). Their variances are set by the two parts of the heat capacity, the kinetic part $\tfrac32Nk_B$ and the rest, $C_V^{\rm ex}$ ([Lecture 3.2](../3_ensembles/nvt.md)):
+
+$$
+\sigma_K^2 = \tfrac32N(k_BT)^2, \qquad \sigma_U^2 = k_BT^2\,C_V^{\rm ex}
+$$
+
+**Step 2: fix the total energy.** Now $\delta U = -\delta K$. The probability of a fluctuation $\delta K$ is the product of the two Gaussians with this condition:
+
+$$
+P(\delta K) \propto \exp\Big[-\frac{\delta K^2}{2\sigma_K^2} - \frac{\delta K^2}{2\sigma_U^2}\Big]
+$$
+
+**Step 3: read off the variance.** The inverse variances add:
+
+$$
+\begin{gathered}
+\frac{1}{\sigma_{K,E}^2} = \frac{1}{\sigma_K^2} + \frac{1}{\sigma_U^2} \\[1ex]
+\sigma_{K,E}^2 = \sigma_K^2\,\frac{C_V^{\rm ex}}{C_V^{\rm ex} + \tfrac32Nk_B} = \sigma_K^2\Big(1 - \frac{3Nk_B}{2C_V}\Big)
+\end{gathered}
+$$
+
+**Step 4: in terms of the temperature**, with $c_V = C_V/N$ the heat capacity per atom:
+
+$$
+\frac{\sigma_T^2}{T^2} = \frac{2}{3N}\Big(1 - \frac{3k_B}{2c_V}\Big)
+$$
+
+- For an ideal gas $c_V = \tfrac32k_B$ and the temperature does not fluctuate at all: all the energy is kinetic.
+- The exponent in step 2 is the sum of two entropies expanded to second order. It is the Gaussian approximation of a large deviation function ([Appendix A6](../appendix/a6_large_deviations.md)).
+- Read backward, the formula gives the heat capacity from the fluctuations of one run. Lebowitz, Percus and Verlet derived it in 1967. Problem 5 applies it.
+
+:::
+
+### Averages and error bars
+
+The energy, the pressure and $g(r)$ are averages over the production run. Lecture 5.4 gave the error of a time average in terms of the correlation time. In practice the error is estimated without knowing that time, by cutting the run into blocks.
+
+:::{important} **Block averages**
+
+$$
+\bar A = \frac{1}{n_b}\sum_{b=1}^{n_b}\bar A_b, \qquad \sigma_{\bar A} = \frac{s_b}{\sqrt{n_b}}
+$$
+
+- $\bar A_b$: the average of $A$ over block $b$, one of $n_b$ equal pieces of the run.
+- $s_b$: the standard deviation of the block averages.
+- The blocks must be longer than the correlation time. Their averages are then independent, and the rule for independent samples applies.
+- Test: the estimate must not change when the blocks are made longer.
+
+:::
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: lj_gr
+@njit
+def pair_histogram(frames, L, n_bins, r_max):
+    """Count the pair distances below r_max in a set of frames."""
+    h = np.zeros(n_bins); dr = r_max / n_bins
+    for k in range(frames.shape[0]):
+        pos = frames[k]
+        for i in range(pos.shape[0] - 1):
+            for j in range(i + 1, pos.shape[0]):
+                dx = pos[i, 0] - pos[j, 0]; dy = pos[i, 1] - pos[j, 1]; dz = pos[i, 2] - pos[j, 2]
+                dx -= L * np.round(dx / L); dy -= L * np.round(dy / L); dz -= L * np.round(dz / L)
+                r = np.sqrt(dx * dx + dy * dy + dz * dz)
+                if r < r_max:
+                    h[int(r / dr)] += 1
+    return h
+
+def radial_distribution(frames, r_max=4.0, n_bins=160):
+    dr = r_max / n_bins
+    r = (np.arange(n_bins) + 0.5) * dr
+    h = pair_histogram(frames, L, n_bins, r_max)
+    return r, 2 * h / (len(frames) * N * DENSITY * 4 * np.pi * r**2 * dr)
+
+def block_average(a, n_blocks=10):
+    means = np.array([b.mean() for b in np.array_split(np.asarray(a), n_blocks)])
     return means.mean(), means.std(ddof=1) / np.sqrt(n_blocks)
 
+U_TAIL = 8 * np.pi * DENSITY / 3 * (1 / (3 * RC**9) - 1 / RC**3)
+P_TAIL = 16 * np.pi * DENSITY**2 / 3 * (2 / (3 * RC**9) - 1 / RC**3)
+p_run = DENSITY * T_run + prod["W"] / (3 * L**3)
+t_run = prod["every"] * DT * np.arange(1, len(p_run) + 1)
+r_md, g_md = radial_distribution(prod["frames"][::20])
+md = {"T": block_average(T_run), "U": block_average(prod["U"] / N), "p": block_average(p_run)}
 
-V = lj.L ** 3
-P_traj = lj.rho * T_traj + virs / (3 * V)
-u_tail, p_tail = tail_corrections(lj.rho, lj.rcut)
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+ax.plot(r_md, g_md, color=TEAL)
+ax.axhline(1, color=GRAY, lw=1)
+ax.set_xlabel(r"distance $r/\sigma$"); ax.set_ylabel("$g(r)$")
+ax.set_xlim(0, 4)
 
-T_md, dT_md = mean_and_error(T_traj[prod])
-U_md, dU_md = mean_and_error(pots[prod] / lj.N)
-P_md, dP_md = mean_and_error(P_traj[prod])
-
-print(f'MD production averages (rho = {lj.rho}):')
-print(f'  T   = {T_md:.3f} +- {dT_md:.3f}')
-print(f'  U/N = {U_md:.3f} +- {dU_md:.3f}    with tail correction: {U_md + u_tail:.3f}')
-print(f'  P   = {P_md:.2f} +- {dP_md:.2f}      with tail correction: {P_md + p_tail:.2f}')
-```
-
-The pressure is positive and large: at this density and temperature the liquid is strongly compressed (one reduced unit is about 420 bar for argon). With the tail corrections added, the numbers can be compared with the equation of state of the full Lennard-Jones fluid, for example the fit of Johnson, Zollweg and Gubbins listed in the references or the [NIST benchmark tables](https://mmlapps.nist.gov/srs/LJ_PURE/index.htm). Expect agreement at the level of a few percent: 108 particles and a cutoff of half the box are both small.
-
-## Watching the fluid melt
-
-A second, shorter run at a lower density, $\rho = 0.7$, records the positions as it goes. We save two things: a few snapshots of the box, and the **unwrapped** trajectory, in which a particle that leaves through one face is *not* folded back. The unwrapped positions are needed for diffusion below.
-
-```{code-cell} python
-:tags: [hide-input]
-lj2 = LJSystem(rho=0.7, N_cell=3, T=1.0, seed=3)
-n_therm2, n_prod2, save_every = 1000, 4000, 10
-
-snapshots = {0: lj2.pos.copy()}                       # step -> wrapped positions
-unwrapped = lj2.pos.copy()
-prev_wrapped = lj2.pos.copy()
-unwrapped_traj = []
-
-for step in range(1, n_therm2 + n_prod2 + 1):
-    kin = lj2.integrate(dt)
-    if step <= n_therm2:
-        lj2.rescale_velocities(kin)
-    # displacement of this step, with the jump across the box removed
-    delta = lj2.pos - prev_wrapped
-    delta -= lj2.L * np.round(delta / lj2.L)
-    unwrapped += delta
-    prev_wrapped = lj2.pos.copy()
-    if step in (30, n_therm2 + n_prod2):
-        snapshots[step] = lj2.pos.copy()
-    if step > n_therm2 and step % save_every == 0:
-        unwrapped_traj.append(unwrapped.copy())
-
-unwrapped_traj = np.array(unwrapped_traj)             # (frames, N, 3), production only
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: lj_snapshots
-fig = plt.figure(figsize=(11, 3.9))
-labels = ['FCC lattice', 'lattice breaking up', 'liquid']
-for k, (step, pos) in enumerate(snapshots.items()):
-    ax = fig.add_subplot(1, 3, k + 1, projection='3d')
-    ax.scatter(pos[:, 0], pos[:, 1], pos[:, 2], s=45, c=pos[:, 1], cmap='viridis',
-               edgecolors='k', linewidths=0.4, alpha=0.9)
-    ax.set_xlim(0, lj2.L); ax.set_ylim(0, lj2.L); ax.set_zlim(0, lj2.L)
-    ax.set_xticks([]); ax.set_yticks([]); ax.set_zticks([])
-    ax.set_box_aspect((1, 1, 1))
-    ax.view_init(elev=14, azim=-80)
-    ax.set_title(f'{labels[k]}  ($t = {step * dt:g}$)', fontsize=11)
-fig.suptitle(fr'The periodic box at $\rho = {lj2.rho}$, $T = {lj2.T_target}$; color marks depth', y=1.0)
-fig.tight_layout()
+bx.plot(t_run, p_run, color=TEAL, lw=0.7, alpha=0.6)
+edges = np.array_split(np.arange(len(p_run)), 10)
+for e in edges:
+    bx.plot(t_run[e[[0, -1]]], [p_run[e].mean()] * 2, color=CARDINAL, lw=2.6)
+bx.set_ylim(p_run.mean() - 0.5, p_run.mean() + 0.6)
+bx.text(0.03, 0.93, "instantaneous", color=TEAL, transform=bx.transAxes)
+bx.text(0.97, 0.05, "block averages", color=CARDINAL, transform=bx.transAxes, ha="right")
+bx.set_xlabel(r"time $t/\tau$"); bx.set_ylabel(r"pressure $p\sigma^3/\varepsilon$")
 plt.show()
+print(f"U/N = {md['U'][0]:.3f} +- {md['U'][1]:.3f}    with tail {md['U'][0] + U_TAIL:.2f}")
+print(f"p   = {md['p'][0]:.3f} +- {md['p'][1]:.3f}     with tail {md['p'][0] + P_TAIL:.2f}")
+print(f"first peak of g(r): {g_md.max():.2f} at r = {r_md[g_md.argmax()]:.2f}")
 ```
 
-After 30 steps the rows of the lattice are distorted but still recognizable; by the end they are gone. Each panel is the full $L \times L \times L$ box; a particle that crosses a face reappears on the opposite one.
+Fig. Measurements on the production run. Left: the radial distribution function. Right: the instantaneous pressure (teal) and its averages over ten blocks of $6\,\tau$ (red bars), without the tail correction.
 
-The same melting can be watched live. The widget below runs a small two-dimensional Lennard-Jones system with the same velocity Verlet integrator and periodic boundaries; press **crystal**, then raise the temperature, and watch the peaks of $g(r)$ wash out as the lattice melts.
+- **$g(r)$ is the liquid of Lecture 5.2**: a first peak of height 3 at $1.1\,\sigma$, a second shell, and no trace of the lattice. Monte Carlo with 864 atoms gave the same curve there.
+- **The instantaneous pressure swings between 0.4 and 1.1**, around a mean of 0.74. The block averages scatter by a few percent, and the error of the mean is under 1%.
+- **With the tail correction the pressure is $-0.02\,\varepsilon/\sigma^3$**, which is $-8$ bar for argon and zero on the scale of $nk_BT = 250$ bar. A liquid next to its vapor at the triple point is at almost zero pressure, so the model has found the density of liquid argon by itself.
+
+The widget runs a small Lennard-Jones system in two dimensions with the same integrator and periodic boundaries. Press **crystal**, then raise the temperature.
 
 ```{anywidget} ../widgets/lj_fluid.mjs
 {"T": 0.4, "rho": 0.9, "N": 64}
 ```
 
-## Diffusion from the mean squared displacement
+- **The peaks of $g(r)$ wash out as the lattice melts**, from the outer ones inward.
+- **Atoms leave through one side and come back through the other.** The number in the box stays the same.
+- **Lower the density at low temperature**: the fluid breaks into a droplet and a vapor, which is the coexistence of Lecture 5.1.
 
-In a liquid, particles wander. The **mean squared displacement** (MSD) of the unwrapped trajectories has two regimes:
+### Diffusion from the mean squared displacement
+
+In a liquid no atom stays where it is. The **mean squared displacement** measures how far the atoms have moved after a time $t$, and it is the first property on this page that Monte Carlo cannot give.
+
+:::{important} **Mean squared displacement**
 
 $$
-\big\langle |\mathbf{r}(t) - \mathbf{r}(0)|^2 \big\rangle \approx
+\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq
 \begin{cases}
-\dfrac{3 k_B T}{m}\, t^2 & \text{short times: free (ballistic) flight} \\[2ex]
-6 D\, t & \text{long times: diffusion}
+\dfrac{3k_BT}{m}\,t^2 & \text{short times: free flight} \\[2ex]
+6Dt & \text{long times: diffusion}
 \end{cases}
 $$
 
-Before its first collisions a particle flies straight with its thermal velocity, so the MSD grows as $t^2$. After many collisions it performs a random walk, the MSD grows linearly, and the slope defines the **self-diffusion coefficient** $D$ (the Einstein relation). This is one of the most important observables MD gives you, and one MC cannot give, because MC has no real time.
+- The average runs over all atoms and over all starting times along the trajectory.
+- At short times an atom flies straight with its thermal velocity. After many collisions it performs a random walk ([Lecture 1.3](../1_stats/RandomWalk.md)).
+- $D$: the **self-diffusion coefficient**, one sixth of the slope at long times (Einstein).
+- The positions must not be folded back into the box: a jump across the box is not a displacement.
 
-To improve the statistics we average not only over particles but over all **time origins**: every saved frame serves as $t = 0$.
-
-```{code-cell} python
-:tags: [hide-input]
-def mean_squared_displacement(traj, max_lag):
-    '''MSD for lags 1..max_lag-1 frames, averaged over particles and time origins.'''
-    return np.array([np.mean(np.sum((traj[lag:] - traj[:-lag]) ** 2, axis=-1))
-                     for lag in range(1, max_lag)])
-
-
-max_lag = len(unwrapped_traj) // 2
-msd = mean_squared_displacement(unwrapped_traj, max_lag)
-t_msd = np.arange(1, max_lag) * save_every * dt
-
-# Linear fit in the diffusive regime only
-fit = (t_msd > 2) & (t_msd < 8)
-slope, intercept = np.polyfit(t_msd[fit], msd[fit], 1)
-D = slope / 6.0                                       # Einstein relation in 3D
-print(f'Self-diffusion coefficient D = {D:.3f} (LJ units)')
-```
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lj_msd
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+def mean_squared_displacement(frames, max_lag):
+    """Average over atoms and over time origins, for lags of 1 to max_lag - 1 frames."""
+    return np.array([np.mean(np.sum((frames[lag:] - frames[:-lag])**2, axis=-1))
+                     for lag in range(1, max_lag)])
 
-axes[0].plot(t_msd, msd, color='steelblue', lw=2, label=r'$\langle |\mathbf{r}(t) - \mathbf{r}(0)|^2\rangle$')
-axes[0].plot(t_msd[fit], slope * t_msd[fit] + intercept, 'r--', lw=1.5, label=fr'linear fit, $D = {D:.3f}$')
-axes[0].set(xlabel='time (LJ units)', ylabel='MSD', title=fr'MSD at $\rho={lj2.rho}$, $T={lj2.T_target}$')
-axes[0].legend()
+coarse = prod["frames"][::2]                                 # a frame every 0.1 tau
+msd = mean_squared_displacement(coarse, 300)
+t_msd = 0.1 * np.arange(1, 300)
+fit = (t_msd > 5) & (t_msd < 25)
+slope, offset = np.polyfit(t_msd[fit], msd[fit], 1)
+D_md = slope / 6
+fine = mean_squared_displacement(prod["frames"][:400], 12)   # short times: every 0.05 tau
+t_fine = 0.05 * np.arange(1, 12)
 
-axes[1].loglog(t_msd, msd, color='steelblue', lw=2, label='MSD')
-t_short = t_msd[t_msd < 0.4]
-axes[1].loglog(t_short, 3 * lj2.T_target * t_short**2, 'k:', lw=1.5, label=r'ballistic, $3 k_B T\, t^2/m$')
-t_long = t_msd[t_msd > 0.6]
-axes[1].loglog(t_long, 6 * D * t_long, 'r--', lw=1.5, label=r'diffusive, $6Dt$')
-axes[1].set(xlabel='time (LJ units)', ylabel='MSD', title='Same data, log-log axes')
-axes[1].legend()
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+ax.plot(t_msd, msd, color=TEAL)
+ax.plot(t_msd, slope * t_msd + offset, color=CARDINAL, lw=1.4, ls="--")
+ax.text(0.97, 0.08, rf"slope $6D$, $D = {D_md:.3f}\,\sigma^2/\tau$", color=CARDINAL,
+        transform=ax.transAxes, ha="right")
+ax.set_xlabel(r"time $t/\tau$"); ax.set_ylabel(r"mean squared displacement $/\sigma^2$")
 
-for ax in axes:
-    ax.grid(True, ls=':', alpha=0.5, which='both')
-fig.tight_layout()
+t_log = np.concatenate([t_fine[:1], t_msd])
+m_log = np.concatenate([fine[:1], msd])
+bx.loglog(t_log, m_log, color=TEAL)
+short = np.array([0.03, 0.3]); late = np.array([0.5, 30.0])
+bx.loglog(short, 3 * T_run.mean() * short**2, color=ORANGE, lw=1.4, ls="--")
+bx.loglog(late, 6 * D_md * late, color=CARDINAL, lw=1.4, ls="--")
+bx.text(0.2, 0.004, r"$3k_BT\,t^2/m$", color=ORANGE)
+bx.text(1.2, 0.07, "$6Dt$", color=CARDINAL)
+bx.set_xlabel(r"time $t/\tau$"); bx.set_ylabel(r"mean squared displacement $/\sigma^2$")
 plt.show()
+print(f"D = {D_md:.4f} sigma^2/tau = {D_md * 5.38e-4:.1e} cm^2/s for argon")
 ```
 
-On the log-log axes the two regimes are two straight lines of slope 2 and slope 1. The crossover happens at $t \approx 0.2$, when the particle has moved a fraction of its own diameter and starts to feel the cage of its neighbors. For argon, $D = 0.1\,\sigma^2/\tau$ is about $5 \times 10^{-5}$ cm²/s, the right order of magnitude for a simple liquid. A system of 108 particles underestimates $D$ somewhat: diffusion coefficients computed with periodic boundaries grow with the box size.
+Fig. The mean squared displacement of the atoms in the production run. Left: linear axes, with the straight-line fit between $5\,\tau$ and $25\,\tau$ (red dashed). Right: logarithmic axes, with free flight (orange dashed) and diffusion (red dashed).
 
-## Monte Carlo of the same fluid
+- **Two regimes, two slopes.** On logarithmic axes the curve bends from slope 2 to slope 1.
+- **The crossover is at $0.1\,\tau$**, about 0.2 ps. By then an atom has moved an eighth of its diameter and has met the cage of its neighbors.
+- **$D = 0.03\,\sigma^2/\tau$.** In 130 ps an atom moves about three diameters from where it started.
 
-Recall the Metropolis rule from the [Ising lecture](../4_ising/02_MCMC.md) and from the 2D LJ fluid in [Statistical mechanics of fluids](02_liquids.md): pick a particle, propose a small random displacement, and accept it with probability
+:::{note} **Example: the diffusion coefficient of liquid argon**
+
+Convert the result of the simulation to laboratory units and compare with experiment. How far does an argon atom move in one nanosecond?
+
+**Solution.** The unit of the diffusion coefficient is $\sigma^2/\tau = 5.4\times10^{-4}\ \mathrm{cm^2/s}$, so
 
 $$
-P_\text{accept} = \min\!\left(1,\ e^{-\beta \Delta E}\right)
+D = 0.030\times5.4\times10^{-4}\ \mathrm{cm^2/s} = 1.6\times10^{-5}\ \mathrm{cm^2/s}
 $$
 
-No forces, no velocities, no time step. Moving one particle changes only its own $N - 1$ pair energies, so one trial move is cheap. The maximum displacement $\delta_{\max}$ is the tuning knob: too small and every move is accepted but goes nowhere, too large and nearly every move is rejected.
+Tracer measurements in liquid argon near the triple point give about $2\times10^{-5}\ \mathrm{cm^2/s}$. A potential with two parameters, fitted to the gas, gives the transport in the liquid to within 20%. This was the result of the first molecular dynamics simulation of a liquid with a realistic potential, by Rahman in 1964, with 864 atoms. In one nanosecond the root mean squared displacement is
+
+$$
+\sqrt{6Dt} = \sqrt{6\times1.6\times10^{-9}\ \mathrm{m^2/s}\times10^{-9}\ \mathrm{s}} = 3.1\ \mathrm{nm}
+$$
+
+which is nine diameters.
+:::
+
+:::{tip} **Going further: the Einstein relation and the velocity correlation function**
+:class: dropdown
+
+**Step 1: a displacement is an integral of the velocity.** With $\mathbf r(t) - \mathbf r(0) = \int_0^t\mathbf v(s)\,ds$,
+
+$$
+\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle = \int_0^t\!\!\int_0^t\langle\mathbf v(s)\cdot\mathbf v(s')\rangle\,ds\,ds'
+$$
+
+**Step 2: at equilibrium** the correlation depends only on the time difference, $C_v(s) = \langle\mathbf v(0)\cdot\mathbf v(s)\rangle$. Collecting the pairs of times with the same difference,
+
+$$
+\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle = 2\int_0^t(t - s)\,C_v(s)\,ds
+$$
+
+**Step 3: short times.** The velocity has not changed yet, $C_v \simeq \langle v^2\rangle = 3k_BT/m$:
+
+$$
+\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq \frac{3k_BT}{m}\,t^2
+$$
+
+**Step 4: long times.** $C_v$ has decayed long before $t$, and the term in $t$ dominates:
+
+$$
+\begin{gathered}
+\big\langle|\mathbf r(t) - \mathbf r(0)|^2\big\rangle \simeq 2t\int_0^\infty C_v(s)\,ds = 6Dt \\[1ex]
+D = \frac13\int_0^\infty\langle\mathbf v(0)\cdot\mathbf v(s)\rangle\,ds
+\end{gathered}
+$$
+
+- The diffusion coefficient is the integral of the velocity correlation function. This is a **Green-Kubo relation**, the subject of Lecture 6.2.
+- The steps are those of the error of a time average in Lecture 5.4, with the velocity in place of $\delta A$.
+- In a dense liquid $C_v$ turns negative after the first collision: the atom bounces back from its cage. That lowers $D$ below the value for uncorrelated collisions.
+
+:::
+
+### Monte Carlo of the same fluid
+
+The Metropolis algorithm of [Lecture 4.2](../4_ising/02_MCMC.md) needs no forces, no velocities and no time step. Pick an atom, move it by a random amount of up to $\delta$ in each direction, and accept the move with a probability that depends on the change in energy.
+
+:::{important} **Metropolis rule for a fluid**
+
+$$
+p_{\rm acc} = \min\big(1,\ e^{-\Delta U/k_BT}\big)
+$$
+
+- $\Delta U$: the change of the potential energy when one atom is moved. It involves only the pairs that contain this atom.
+- The temperature is an input, and the chain samples the canonical ensemble.
+- $\delta$, the largest trial displacement, is the one parameter to tune.
+- One **sweep** is $N$ trial moves, one per atom on average.
+
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
-class LJ_MC_System(LJBase):
-    '''Lennard-Jones fluid sampled with Metropolis Monte Carlo.'''
+@njit
+def energy_of(i, x, y, z, pos, L, rc):
+    """Energy and virial of atom i, placed at (x, y, z), with all other atoms."""
+    u = 0.0; w = 0.0
+    for j in range(pos.shape[0]):
+        if j != i:
+            dx = x - pos[j, 0]; dy = y - pos[j, 1]; dz = z - pos[j, 2]
+            dx -= L * np.round(dx / L); dy -= L * np.round(dy / L); dz -= L * np.round(dz / L)
+            r2 = dx * dx + dy * dy + dz * dz
+            if r2 < rc * rc:
+                inv6 = 1.0 / (r2 * r2 * r2)
+                u += 4.0 * inv6 * (inv6 - 1.0); w += 24.0 * inv6 * (2.0 * inv6 - 1.0)
+    return u, w
 
-    def __init__(self, rho=0.88, N_cell=3, T=1.0, rcut=2.5, seed=0):
-        super().__init__(rho, N_cell, T, rcut, seed)
-        self.beta = 1.0 / T
-        self.n_trial = 0
-        self.n_accept = 0
+@njit
+def mc_run(pos, L, rc, kT, delta, n_sweeps, every, seed):
+    """Metropolis Monte Carlo with single-atom moves. Returns energy, virial, frames and the acceptance."""
+    np.random.seed(seed)
+    N = pos.shape[0]
+    U = 0.0; W = 0.0
+    for i in range(N):
+        u, w = energy_of(i, pos[i, 0], pos[i, 1], pos[i, 2], pos, L, rc)
+        U += 0.5 * u; W += 0.5 * w
+    n_out = n_sweeps // every
+    pot = np.empty(n_out); vir = np.empty(n_out); frames = np.empty((n_out, N, 3)); accepted = 0
+    for sweep in range(n_sweeps):
+        for _ in range(N):
+            i = np.random.randint(N)
+            u0, w0 = energy_of(i, pos[i, 0], pos[i, 1], pos[i, 2], pos, L, rc)
+            x = pos[i, 0] + delta * (2 * np.random.random() - 1)
+            y = pos[i, 1] + delta * (2 * np.random.random() - 1)
+            z = pos[i, 2] + delta * (2 * np.random.random() - 1)
+            u1, w1 = energy_of(i, x, y, z, pos, L, rc)
+            if np.random.random() < np.exp(-(u1 - u0) / kT):          # Metropolis
+                pos[i, 0] = x; pos[i, 1] = y; pos[i, 2] = z
+                U += u1 - u0; W += w1 - w0; accepted += 1
+        if (sweep + 1) % every == 0:
+            k = (sweep + 1) // every - 1
+            pot[k] = U; vir[k] = W; frames[k] = pos
+    return pot, vir, frames, accepted / (n_sweeps * N)
 
-    def total_energy(self):
-        '''Potential energy and virial sum of the whole configuration.'''
-        r_vec = self.minimum_image(self.pos[self.I] - self.pos[self.J])
-        r_sq = np.sum(r_vec ** 2, axis=1)
-        r6_inv = (1.0 / r_sq[r_sq < self.rcut_sq]) ** 3
-        return 4 * np.sum(r6_inv * (r6_inv - 1)), 48 * np.sum(r6_inv * (r6_inv - 0.5))
-
-    def particle_energy(self, idx):
-        rij = self.minimum_image(self.pos[idx] - self.pos)
-        r_sq = np.sum(rij ** 2, axis=1)
-        mask = (r_sq < self.rcut_sq) & (r_sq > 0)     # exclude self
-        r6_inv = (1.0 / r_sq[mask]) ** 3
-        return 4 * np.sum(r6_inv * (r6_inv - 1))
-
-    def mc_move(self, max_disp=0.1):
-        idx = self.rng.integers(self.N)
-        old_pos = self.pos[idx].copy()
-        old_e = self.particle_energy(idx)
-
-        self.pos[idx] = (old_pos + (self.rng.random(3) - 0.5) * 2 * max_disp) % self.L
-        new_e = self.particle_energy(idx)
-
-        self.n_trial += 1
-        if self.rng.random() < np.exp(-self.beta * (new_e - old_e)):
-            self.n_accept += 1                        # accept
-        else:
-            self.pos[idx] = old_pos                   # reject
-
-    def simulate(self, nsteps=50000, freq_out=500, max_disp=0.1):
-        energies, virs, hists = [], [], []
-        for step in range(nsteps):
-            self.mc_move(max_disp=max_disp)
-            if step % freq_out == 0:
-                U, W = self.total_energy()
-                energies.append(U); virs.append(W)
-                hists.append(self.pair_histogram())
-        return np.array(energies), np.array(virs), np.mean(hists, axis=0)
+T_MC = T_run.mean()                                          # the temperature the MD run had
+start = prod["pos"].copy()                                   # an equilibrated liquid
+mc_U, mc_W, mc_frames, mc_acc = mc_run(start.copy(), L, RC, T_MC, 0.1, 2000, 5, 4)
+mc_p = DENSITY * T_MC + mc_W / (3 * L**3)
+r_mc, g_mc = radial_distribution(mc_frames[::8])
+mc = {"U": block_average(mc_U[40:] / N), "p": block_average(mc_p[40:])}
+print(f"Monte Carlo at T* = {T_MC:.3f}: 2000 sweeps, {100 * mc_acc:.0f}% of moves accepted")
+print("       U/N               p")
+print(f"MD   {md['U'][0]:.3f} +- {md['U'][1]:.3f}   {md['p'][0]:.2f} +- {md['p'][1]:.2f}")
+print(f"MC   {mc['U'][0]:.3f} +- {mc['U'][1]:.3f}   {mc['p'][0]:.2f} +- {mc['p'][1]:.2f}")
 ```
 
-### MD and MC sample the same ensemble
-
-We run MC at the same state point as the first MD run: the same density, $\rho = 0.88$, and the temperature that the MD production phase *actually had*, which was printed above. MC takes the temperature as an input, so matching it is free. One practical point: the chain is started from the last configuration of the MD run, which is already a liquid. Started from the FCC lattice, single-particle moves need more than a thousand sweeps (one sweep is $N$ trial moves) to melt this small crystal, and everything measured before that describes a half-melted solid.
-
-```{code-cell} python
-:tags: [hide-input]
-lj_mc = LJ_MC_System(rho=0.88, N_cell=3, T=T_md, seed=3)   # T_md: measured MD temperature
-lj_mc.pos = lj.pos.copy()                             # start from the equilibrated MD liquid
-
-energies, virs_mc, hist_mc = lj_mc.simulate(nsteps=200000, freq_out=200, max_disp=0.1)
-
-U_mc, dU_mc = mean_and_error(energies / lj_mc.N)
-P_mc, dP_mc = mean_and_error(lj_mc.rho * lj_mc.T + virs_mc / (3 * lj_mc.L ** 3))
-
-print(f'MC: {lj_mc.n_trial // lj_mc.N} sweeps, acceptance rate {lj_mc.n_accept / lj_mc.n_trial:.2f}')
-print()
-print('            T               U/N               P')
-print(f'MD    {T_md:.3f} +- {dT_md:.3f}   {U_md:.3f} +- {dU_md:.3f}   {P_md:.2f} +- {dP_md:.2f}')
-print(f'MC    {lj_mc.T:.3f} (input)     {U_mc:.3f} +- {dU_mc:.3f}   {P_mc:.2f} +- {dP_mc:.2f}')
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: lj_gr_md_mc
-r_mc, g_mc = lj_mc.g_of_r(hist_mc)
-
-fig, ax = plt.subplots(figsize=(7, 4))
-ax.plot(r_md, g_md, '-', lw=2, color='steelblue', label='MD (time average)')
-ax.plot(r_mc, g_mc, 'o', ms=4, mfc='none', color='crimson', label='MC (chain average)')
-ax.axhline(1, color='k', lw=0.5)
-ax.set(xlabel='$r$', ylabel='$g(r)$', title=fr'Same state point, two methods: $\rho = {lj.rho}$, $T = {T_md:.2f}$')
-ax.legend()
-ax.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
-plt.show()
-```
-
-The two $g(r)$ curves fall on top of each other, and the energy and pressure agree within the statistical scatter of runs this short: a few hundredths in $U/N$ and a tenth or two in $P$. The agreement is not exact for two reasons. The runs are short, and block-averaged error bars from five blocks are themselves rough estimates. And the ensembles differ: MC samples the canonical ensemble, MD the microcanonical one, and for only 108 particles their averages differ by terms of order $1/N$. With a bit under half of the moves accepted, the displacement $\delta_{\max} = 0.1$ is in the useful range.
-
-### Tagged particle: MD trajectory and MC walk
-
-Both methods sample the same equilibrium distribution, but the *history* of a single particle looks completely different. In MD every step is a slice of physical time: the particle has inertia, flies, collides, and diffuses. In MC every step is a random trial move accepted or rejected by the Metropolis rule: the path is a random walk with no inertia and no clock.
-
-Tracking the unwrapped $x$-coordinate of particle 0 in both makes the contrast visible. Both runs are at $\rho = 0.7$, $T = 1.0$.
-
-```{code-cell} python
-:tags: [hide-input]
-def mc_sweep(system, max_disp=0.1):
-    '''One sweep = N attempted single-particle moves.'''
-    for _ in range(system.N):
-        system.mc_move(max_disp=max_disp)
-
-
-lj_mc_track = LJ_MC_System(rho=0.7, N_cell=3, T=1.0, seed=4)
-lj_mc_track.pos = lj2.pos.copy()                      # start from the MD liquid at the same density
-n_sweeps_mc = 200
-
-mc_unwrapped = lj_mc_track.pos[0, 0]
-prev_x = lj_mc_track.pos[0, 0]
-mc_traj_x = [mc_unwrapped]
-for s in range(n_sweeps_mc):
-    mc_sweep(lj_mc_track, max_disp=0.15)
-    cur_x = lj_mc_track.pos[0, 0]
-    delta = cur_x - prev_x
-    delta -= lj_mc_track.L * round(delta / lj_mc_track.L)   # unwrap PBC
-    mc_unwrapped += delta
-    prev_x = cur_x
-    mc_traj_x.append(mc_unwrapped)
-mc_traj_x = np.array(mc_traj_x)
-```
+The chain is started from the last configuration of the molecular dynamics run and uses the temperature that this run had. The energy and the pressure agree within the errors.
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lj_tagged
-md_traj_x = unwrapped_traj[:, 0, 0]
-t_md_axis = np.arange(len(md_traj_x)) * save_every * dt
+x_md = prod["frames"][:, 0, 0] - prod["frames"][0, 0, 0]
+x_mc = mc_frames[:, 0, 0] - mc_frames[0, 0, 0]
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
-axes[0].plot(t_md_axis, md_traj_x - md_traj_x[0], color='steelblue', lw=1.2)
-axes[0].set(xlabel='time (LJ units)', ylabel='$x - x_0$ of the tagged particle',
-            title='MD: smooth trajectory in real time')
-axes[1].plot(np.arange(len(mc_traj_x)), mc_traj_x - mc_traj_x[0], color='crimson', lw=1.2)
-axes[1].set(xlabel='MC sweep', title='MC: random walk, no real time')
-for ax in axes:
-    ax.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.6), gridspec_kw={"wspace": 0.38})
+ax, bx, cx = axes
+ax.plot(r_md, g_md, color=TEAL, label="molecular dynamics")
+ax.plot(r_mc[::3], g_mc[::3], "o", color=ORANGE, ms=4, label="Monte Carlo")
+ax.axhline(1, color=GRAY, lw=1)
+ax.set_xlim(0.8, 4); ax.set_xlabel(r"distance $r/\sigma$"); ax.set_ylabel("$g(r)$")
+ax.legend(loc="lower center", bbox_to_anchor=(1.8, 1.0), ncol=2)
+
+bx.plot(t_run[:400], x_md[:400], color=TEAL, lw=1.4)
+bx.set_xlabel(r"time $t/\tau$"); bx.set_ylabel(r"$x - x_0$ of one atom $/\sigma$")
+cx.plot(5 * np.arange(1, 81), x_mc[:80], color=ORANGE, lw=1.4, drawstyle="steps-post")
+cx.set_xlabel("sweeps"); cx.set_ylabel(r"$x - x_0$ of one atom $/\sigma$")
 plt.show()
 ```
 
-The MD curve is smooth, because the velocity is continuous. The MC curve is a staircase: the particle sits still until one of its trial moves is accepted, then jumps. Its horizontal axis counts sweeps, not time, so there is no way to convert its spreading into a diffusion coefficient.
+Fig. Molecular dynamics (teal) and Monte Carlo (orange) of the same liquid. Left: the radial distribution functions. Middle: one coordinate of one atom along the molecular dynamics trajectory. Right: the same coordinate along the Monte Carlo chain, recorded every five sweeps.
 
-### Monte Carlo and molecular dynamics compared
+- **The two $g(r)$ fall on top of each other.** Time averages and chain averages sample the same distribution.
+- **The trajectory is smooth.** The atom has a velocity, rattles in its cage and drifts.
+- **The chain is a staircase.** The atom stays put until a move is accepted. The horizontal axis counts sweeps, and no rule turns it into a time or its spreading into a diffusion coefficient.
 
-| Monte Carlo (MC) | Molecular dynamics (MD) |
-|:---|:---|
-| A chain of configurations, with no real time | A trajectory in real time |
-| Samples the canonical ensemble by construction: $T$ is an input | Samples the microcanonical ensemble: $T$ is measured, and a thermostat is needed for NVT |
-| Nothing is conserved along the chain | Energy and momentum are conserved once rescaling stops |
-| Needs only energies | Needs forces and an integrator |
-| Static properties such as $g(r)$, $U$, $P$; any move that satisfies detailed balance is allowed | Static properties and dynamics: diffusion, viscosity, relaxation times |
+How large should the trial displacement be? Small moves are almost always accepted and lead nowhere. Large moves end on top of a neighbor and are rejected.
 
-## Forces from the energy alone
+```{code-cell} python
+:tags: [hide-input]
+# fig: lj_step
+deltas = np.array([0.02, 0.05, 0.1, 0.2, 0.4])
+accept, moved = [], []
+for d in deltas:
+    _, _, fr, acc = mc_run(start.copy(), L, RC, T_MC, d, 400, 5, 5)
+    accept.append(acc)
+    moved.append(np.mean(np.sum((fr[20:] - fr[:-20])**2, axis=-1)))     # after 100 sweeps
 
-The LJ force above was derived analytically from the potential. For a complicated energy function this is laborious, and it is not necessary: **automatic differentiation** computes exact derivatives of any function that can be evaluated, at a cost comparable to evaluating the function itself. Given only $U(\mathbf{r}^N; \theta)$ it supplies the forces $-\partial U/\partial \mathbf{r}_i$, the pressure through $\partial U/\partial V$, and the sensitivities $\partial \langle A \rangle / \partial \theta$ of averages to the parameters of the model. This is the basis of *differentiable simulation* and of the machine-learned potentials of the [last module](../7_inference/intro.md).
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+ax.semilogx(deltas, accept, "o-", color=TEAL)
+ax.set_xlabel(r"largest trial displacement $\delta/\sigma$"); ax.set_ylabel("fraction of moves accepted")
+ax.set_ylim(0, 1)
+bx.semilogx(deltas, moved, "o-", color=TEAL)
+bx.set_xlabel(r"largest trial displacement $\delta/\sigma$")
+bx.set_ylabel(r"$\langle\Delta r^2\rangle$ after 100 sweeps $/\sigma^2$")
+bx.set_ylim(0, None)
+for a in (ax, bx):
+    a.set_xticks(deltas); a.set_xticklabels([f"{d:g}" for d in deltas]); a.minorticks_off()
+plt.show()
+print("delta     " + "  ".join(f"{d:5.2f}" for d in deltas))
+print("accepted  " + "  ".join(f"{a:5.2f}" for a in accept))
+```
 
+Fig. Tuning the Monte Carlo move in the liquid. Left: the fraction of accepted moves against the largest trial displacement. Right: how far the atoms have moved after 100 sweeps.
 
-## Takeaways
+- **Acceptance falls steadily with the size of the move**, from nearly all to nearly none.
+- **The distance covered has a maximum** near $\delta = 0.1$ to $0.2\,\sigma$, where 15 to 40% of the moves are accepted.
+- **A high acceptance is not the goal.** The goal is to move through configuration space with the least computing.
 
-- **A hundred particles can stand in for a bulk fluid.** Periodic boundaries remove the surface, the minimum image convention defines distances, and the cutoff must not exceed $L/2$.
-- **An MD run has two phases.** Thermalize with a thermostat (here plain velocity rescaling) until the lattice has melted and the temperature is right, then switch it off and collect data at constant energy. Always plot the energies and temperature before analyzing anything.
-- **Averages over the trajectory are the thermodynamics.** The kinetic energy gives $T$, the virial gives $P$, the pair-distance histogram gives $g(r)$, and the long-time slope of the mean squared displacement gives $D$.
-- **MC and MD agree on everything static.** Same $g(r)$, same energy, same pressure. MC takes $T$ as an input and needs no forces; MD has a clock, so only MD gives diffusion and other dynamical properties.
-- **Check that the starting structure is gone.** A crystal can survive a surprisingly long time, especially in MC with local moves. Averages taken before it has melted describe the wrong phase.
+### Molecular dynamics or Monte Carlo?
 
-## Problems
+:::{list-table}
+:header-rows: 1
+:widths: 20 40 40
 
-### MD sim of LJ fluid
+* - property
+  - molecular dynamics
+  - Monte Carlo
+* - what it produces
+  - a trajectory in real time
+  - a chain of configurations with no time
+* - ensemble
+  - constant energy; a thermostat gives constant temperature
+  - constant temperature by construction
+* - what it needs
+  - forces, an integrator, a time step
+  - energies and a rule for trial moves
+* - what it gives
+  - structure, thermodynamics and dynamics: diffusion, viscosity, rates
+  - structure and thermodynamics
+* - its freedom
+  - all atoms move together, which suits dense liquids and large molecules
+  - any move that obeys detailed balance: swaps, insertions, cluster moves
+:::
 
-1. **Modify the cut-off radius** $r_c$ and observe its effect on pressure and energy.
-2. **Remove velocity rescaling** after equilibration and check energy conservation.
-3. **Implement a thermostat** (e.g., Andersen, Berendsen) instead of manual rescaling.
-4. **Compute the diffusion coefficient** from particle trajectories.
-5. **Visualize the particle trajectories** over time (animation!).
+For this liquid the two methods cost about the same per independent configuration. The choice is made by the question. Dynamics needs molecular dynamics. Problems in which the natural motion is too slow, such as mixing two species, the coexistence of phases or an open system, are often easier with moves that no molecule could make.
 
-### MC sim of LJ fluid
+:::{tip} **Going further: forces from the energy alone**
+:class: dropdown
 
-**Vary sim parameters**
+The Lennard-Jones force above was written out by hand from the potential. For a complicated energy function this is laborious, and it is not needed. **Automatic differentiation** computes exact derivatives of any function that a program can evaluate, at a cost comparable to one evaluation. Given only $U(\mathbf r^N; \theta)$ it supplies the forces $-\partial U/\partial\mathbf r_i$, the pressure through $\partial U/\partial V$, and the derivatives of averages with respect to the parameters $\theta$ of the model. This is the basis of differentiable simulation and of the machine-learned potentials of the [last module](../7_inference/intro.md).
 
-6. **Tune the maximum displacement** $\delta_{\max}$ to optimize acceptance rate (~40%-50% is ideal).
-7. **Check how $g(r)$** changes when density or temperature changes.
-8. **Implement energy cutoffs with shifted potentials** to smooth out the energy at $r_c$.
-9. **Try simulating hard spheres** (infinite repulsion at contact).
+:::
 
-### Phases of LJ fluid
+### Summary
 
-**Run MD or MC simulations of LJ fluid at several temperatures to identify critical temperature.**
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-10. At each temperature evaluate heat capacity and RDFs.
-11. Plot how energy, heat capacity and RDF change as a function of temperature.
-12. Study dependence on sampling efficiency on magnitude of particle displacement.
+* - idea
+  - key equation
+  - what it says
+* - reduced units
+  - $T^* = k_BT/\varepsilon$, $\ \tau = \sigma\sqrt{m/\varepsilon}$
+  - one run for all Lennard-Jones substances
+* - minimum image
+  - $\mathbf r_{ij} \to \mathbf r_{ij} - L\,\mathrm{round}(\mathbf r_{ij}/L)$, $\ r_c \le L/2$
+  - each atom sees the nearest copy of every other
+* - tail corrections
+  - $U_{\rm tail}/N\varepsilon = \tfrac83\pi n^*\big[\tfrac{1}{3r_c^9} - \tfrac{1}{r_c^3}\big]$
+  - the attraction beyond the cutoff, with $g = 1$
+* - block averages
+  - $\sigma_{\bar A} = s_b/\sqrt{n_b}$
+  - an error bar without knowing the correlation time
+* - mean squared displacement
+  - $\langle\lvert\mathbf r(t) - \mathbf r(0)\rvert^2\rangle \to 6Dt$
+  - free flight, then diffusion
+* - Metropolis rule
+  - $p_{\rm acc} = \min(1, e^{-\Delta U/k_BT})$
+  - the same averages, with no forces and no clock
+:::
 
-## References
+Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapters 3 and 4; M. P. Allen and D. J. Tildesley, *Computer Simulation of Liquids*, chapters 1 to 3; A. Rahman, Phys. Rev. **136**, A405 (1964); J. K. Johnson, J. A. Zollweg and K. E. Gubbins, Mol. Phys. **78**, 591 (1993), for the equation of state of the Lennard-Jones fluid.
 
-D. Frenkel and B. Smit, *Understanding Molecular Simulation: From Algorithms to Applications*, 2nd ed. (Academic Press, 2002): chapter 4 on molecular dynamics, chapter 3 on Monte Carlo, and Appendix F on the Lennard-Jones equation of state.
+Every average so far was a mechanical quantity, something that has a value in each configuration. A free energy does not, since it is a property of the whole distribution. Lecture 5.6 shows how to compute free-energy differences.
 
-J. K. Johnson, J. A. Zollweg, K. E. Gubbins, *The Lennard-Jones equation of state revisited*, Mol. Phys. **78**, 591 (1993). [doi:10.1080/00268979300100411](https://doi.org/10.1080/00268979300100411)
+### Problems
+
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: Krypton for free
+
+For krypton, $\sigma = 0.363$ nm, $\varepsilon/k_B = 164$ K and $m = 83.8$ u. The simulation on this page ran at $T^* = 0.71$, $n^* = 0.84$ and gave $D^* = 0.030$. Which state of krypton is this, and what is the diffusion coefficient there?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+The temperature is $T = 0.71\times164\ \mathrm{K} = 116$ K. The number density is $n = 0.84/\sigma^3 = 0.84/(0.0478\ \mathrm{nm^3}) = 17.6\ \mathrm{nm^{-3}}$. An atom has a mass of $83.8\ \mathrm{u} = 1.39\times10^{-25}$ kg, so the mass density is
+
+$$
+17.6\times10^{27}\ \mathrm{m^{-3}}\times1.39\times10^{-25}\ \mathrm{kg} = 2.44\ \mathrm{g/cm^3}
+$$
+
+This is liquid krypton at its triple point (116 K, 2.45 g/cm³). The unit of time is
+
+$$
+\tau = \sigma\sqrt{\frac{m}{\varepsilon}} = 3.63\times10^{-10}\ \mathrm{m}\,\sqrt{\frac{1.39\times10^{-25}\ \mathrm{kg}}{2.26\times10^{-21}\ \mathrm{J}}} = 2.85\ \mathrm{ps}
+$$
+
+so $\sigma^2/\tau = 4.6\times10^{-8}\ \mathrm{m^2/s}$ and
+
+$$
+D = 0.030\times4.6\times10^{-8}\ \mathrm{m^2/s} = 1.4\times10^{-9}\ \mathrm{m^2/s}
+$$
+
+which is $1.4\times10^{-5}\ \mathrm{cm^2/s}$.
+No new simulation was needed. The reduced state is the same, so every reduced result carries over.
+:::
+
+#### Problem 2: How small can the box be?
+
+(a) What is the smallest number of atoms on a face-centered cubic lattice that allows a cutoff of $2.5\,\sigma$ at $n^* = 0.84$? (b) Without periodic boundaries, what fraction of the atoms of a cube of $10\times10\times10$ atoms is at the surface? (c) Name one property that a periodic box of 108 atoms cannot give correctly.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) The cutoff requires $L \ge 2r_c = 5\,\sigma$, so $N = n^*L^3 \ge 0.84\times125 = 105$. A face-centered cubic lattice of $m^3$ cells holds $4m^3$ atoms: 32, 108, 256, 500, 864. The smallest that fits is 108. That is why so many early simulations used 108 atoms.
+
+(b) The inner atoms form a cube of $8\times8\times8 = 512$. The surface holds $1000 - 512 = 488$ atoms, 49%. Even $10^6$ atoms would have 6% at the surface. Periodic boundaries bring this to zero.
+
+(c) Anything with a length scale beyond $L/2 = 2.5\,\sigma$: the decay of $g(r)$ at large distance, the structure factor at small wave vector, and with it the compressibility from the fluctuation formula of Lecture 5.2. Close to a critical point, where the correlation length grows, the box is always too small.
+:::
+
+#### Problem 3: The tail of the pressure
+
+Starting from the pressure equation of Lecture 5.2, $p = nk_BT - \tfrac{n^2}{6}\int_0^\infty r\,u'(r)\,g(r)\,4\pi r^2dr$, derive the tail correction of the pressure for the Lennard-Jones potential.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+Beyond the cutoff $g = 1$, so the missing part is
+
+$$
+p_{\rm tail} = -\frac{2\pi n^2}{3}\int_{r_c}^\infty r^3u'(r)\,dr
+$$
+
+In reduced units $u'(r) = 4(-12r^{-13} + 6r^{-7})$, so $r^3u' = -48r^{-10} + 24r^{-4}$ and
+
+$$
+\int_{r_c}^\infty r^3u'(r)\,dr = -\frac{48}{9r_c^{9}} + \frac{24}{3r_c^{3}} = -\frac{16}{3r_c^{9}} + \frac{8}{r_c^{3}}
+$$
+
+Multiplying by $-2\pi n^2/3$,
+
+$$
+p_{\rm tail} = \frac{16\pi n^2}{3}\Big[\frac{2}{3r_c^{9}} - \frac{1}{r_c^{3}}\Big]
+$$
+
+The correction grows as the square of the density, since it counts pairs. At $n^* = 0.84$ and $r_c = 2.5$ it is $-0.75$, and at the density of the gas, $n^* = 0.05$, only $-0.003$.
+:::
+
+#### Problem 4: When does flight become diffusion?
+
+For the liquid of this page, $T^* = 0.71$ and $D^* = 0.030$. (a) Find the time at which the two limiting forms of the mean squared displacement are equal. (b) How far has an atom moved by then? (c) Convert both numbers to argon.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) In reduced units $m = 1$ and $k_BT = T^*$. Setting $3T^*t^2 = 6D^*t$,
+
+$$
+t_c = \frac{2D^*}{T^*} = \frac{2\times0.030}{0.71} = 0.085\,\tau
+$$
+
+(b) The displacement at that time is $\sqrt{6D^*t_c} = \sqrt{6\times0.030\times0.085} = 0.124\,\sigma$.
+
+(c) For argon, $t_c = 0.085\times2.16\ \mathrm{ps} = 0.18$ ps and the distance is $0.124\times0.34\ \mathrm{nm} = 0.04$ nm. An atom in the liquid flies freely for an eighth of its own diameter. The gap between neighbors is that small: the first peak of $g(r)$ is at $1.1\,\sigma$, and the cores touch at about $1.0\,\sigma$. In the gas at 1 bar the same atom would fly 70 nm between collisions.
+:::
+
+#### Problem 5: A heat capacity from the wobble of the temperature
+
+In the production run of 500 atoms the temperature fluctuated by 2.4% of its mean. Use the formula of Lebowitz, Percus and Verlet to estimate the heat capacity of the liquid, and compare with liquid argon, whose $C_V$ near the triple point is about 2.4 $R$.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+From $\sigma_T^2/T^2 = (2/3N)(1 - 3k_B/2c_V)$,
+
+$$
+\begin{gathered}
+1 - \frac{3k_B}{2c_V} = \frac{3N}{2}\,\frac{\sigma_T^2}{T^2} = 750\times(0.024)^2 = 0.43 \\[1ex]
+c_V = \frac{1.5\,k_B}{1 - 0.43} = 2.6\,k_B
+\end{gathered}
+$$
+
+The estimate is 10% above the measured value. The reason is the statistics: a variance converges more slowly than a mean, and a 7% error in $\sigma_T$ becomes 10% in $c_V$ after the subtraction. The physics is right. Of the 2.4 $k_B$ per atom, 1.5 is kinetic, and the rest is the potential energy that the liquid takes up as it expands its cages. A harmonic solid would have 3 and an ideal gas 1.5.
+:::
+
+#### Problem 6: A thermostat and the diffusion coefficient
+
+Repeat the production run with the Langevin thermostat left on, with friction rates $\gamma = 0.1$, 1 and 10 in units of $1/\tau$. (a) Compare the mean temperature, the energy and $g(r)$ with the run at constant energy. (b) Measure $D$ for each $\gamma$ and compare with the estimate of Lecture 5.4, Problem 5. (c) Which run would you report for the structure, and which for the diffusion coefficient?
+
+#### Problem 7: Hard spheres by Monte Carlo
+
+For hard spheres the Metropolis rule is: reject a move that creates an overlap, accept every other. (a) Change `mc_run` to simulate hard spheres of diameter $\sigma$ at packing fractions 0.2, 0.3 and 0.4. (b) Measure $g(r)$ and extrapolate it to contact. (c) Obtain the pressure from the contact value, $p/nk_BT = 1 + 4\eta\,g(\sigma^+)$, and compare with the Carnahan-Starling equation of Lecture 5.2. (d) Why can this system not be simulated with the velocity Verlet integrator?
+
+#### Problem 8: Project: what does the diffusion coefficient depend on?
+
+Use the functions of this page.
+
+(a) **Temperature.** At $n^* = 0.84$, measure $D$ at five temperatures between $T^* = 0.7$ and 1.5. Plot $\ln D$ against $1/T^*$. Is there an activation energy, and how does it compare with $\varepsilon$?
+
+(b) **Density.** At $T^* = 1.5$, measure $D$ from $n^* = 0.1$ to 0.9. At low density compare with the kinetic theory of a dilute gas, in which $D \propto 1/n$.
+
+(c) **Box size.** At the state point of this page, repeat the run with 108, 256 and 500 atoms. Plot $D$ against $1/L$ and extrapolate to an infinite box.
+
+(d) **Error bars.** Give each $D$ an error from the scatter over blocks of the trajectory, and state which of the trends above are significant.
