@@ -116,7 +116,9 @@ rng = np.random.default_rng(1)
 v0 = rng.standard_normal((N, 3)) * np.sqrt(2.0)
 melt = run(lattice, v0, 2000, kT=2.0, gamma=2.0, every=20, seed=1)              # melt at T = 2
 cool = run(melt["pos"], melt["vel"], 4000, kT=T_TARGET, gamma=2.0, every=20, seed=2)
+E_TARGET = -4.566                                           # energy per atom at T* = 0.71, from a trial run
 v1 = cool["vel"] - cool["vel"].mean(axis=0)                 # remove the drift of the whole box
+v1 *= np.sqrt((E_TARGET * N - cool["U"][-1]) / (0.5 * np.sum(v1**2)))   # set the total energy
 prod = run(cool["pos"], v1, 12000, every=10, seed=3)        # no thermostat: constant energy
 print(f"N = {N}, box side L = {L:.2f}, cutoff {RC} (L/2 = {L / 2:.2f})")
 ```
@@ -349,7 +351,7 @@ The run at the top of the page has three phases.
 
 - **Melt.** The atoms start on a face-centered cubic lattice with random velocities, in contact with a Langevin thermostat at $T^* = 2$, far above the melting point. This erases the lattice in 2000 steps.
 - **Equilibrate.** The thermostat is set to the target, $T^* = 0.71$, for 4000 steps.
-- **Produce.** The thermostat is switched off. The next 12 000 steps are Newton's equations at constant energy, and every measurement below is taken from them.
+- **Produce.** The thermostat is switched off, and the velocities are scaled once so that the total energy per atom is $-4.566\,\varepsilon$, the energy of this liquid at the target temperature as found in a trial run. The next 12 000 steps are Newton's equations at constant energy, and every measurement below is taken from them.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -393,9 +395,9 @@ Fig. The whole run. Left: the instantaneous temperature, with the target as the 
 - **Plot this first, for every run.** It shows whether the system has equilibrated, whether the energy is conserved, and whether the temperature is the one that was asked for.
 - **The thermostat is a heat bath.** While it is on, the total energy changes: up as the lattice melts, down as the melt cools.
 - **Without the thermostat the energy is constant** to two parts in ten thousand, and the temperature fluctuates.
-- **At constant energy the temperature is measured, and it is not set.** Switching off the thermostat fixes the energy at whatever value it had at that instant, in the middle of a fluctuation. This run settled at $T^* = 0.708$, close to the target of 0.71. With another seed it can miss by 2 to 3%.
+- **At constant energy the temperature is measured, and it is not set.** Switching off the thermostat alone would fix the energy at whatever value it had at that instant, in the middle of a fluctuation, and the temperature would miss the target by 2 to 3%. That is why the energy was set first. The run then settles at $T^* = 0.71$.
 
-The temperature fluctuates by 2.4%. For 500 atoms in contact with a heat bath the result of Lecture 5.4 gives $\sqrt{2/3N} = 3.7\%$. At constant energy the kinetic energy can only change at the expense of the potential energy, which makes its fluctuations smaller, by an amount that measures the heat capacity.
+The temperature fluctuates by 2.3%. For 500 atoms in contact with a heat bath the result of Lecture 5.4 gives $\sqrt{2/3N} = 3.7\%$. At constant energy the kinetic energy can only change at the expense of the potential energy, which makes its fluctuations smaller, by an amount that measures the heat capacity.
 
 :::{tip} **Going further: temperature fluctuations at constant energy and the heat capacity**
 :class: dropdown
@@ -509,7 +511,7 @@ Fig. Measurements on the production run. Left: the radial distribution function.
 
 - **$g(r)$ is the liquid of Lecture 5.2**: a first peak of height 3 at $1.1\,\sigma$, a second shell, and no trace of the lattice. Monte Carlo with 864 atoms gave the same curve there.
 - **The instantaneous pressure swings between 0.4 and 1.1**, around a mean of 0.74. The block averages scatter by a few percent, and the error of the mean is under 1%.
-- **With the tail correction the pressure is $-0.02\,\varepsilon/\sigma^3$**, which is $-8$ bar for argon and zero on the scale of $nk_BT = 250$ bar. A liquid next to its vapor at the triple point is at almost zero pressure, so the model has found the density of liquid argon by itself.
+- **With the tail correction the pressure is zero to within a few hundredths of $\varepsilon/\sigma^3$**, about 10 bar for argon, on the scale of $nk_BT = 250$ bar. A liquid next to its vapor at the triple point is at almost zero pressure, so the model has found the density of liquid argon by itself.
 
 The widget runs a small Lennard-Jones system in two dimensions with the same integrator and periodic boundaries. Press **crystal**, then raise the temperature.
 
@@ -583,7 +585,7 @@ Fig. The mean squared displacement of the atoms in the production run. Left: lin
 
 - **Two regimes, two slopes.** On logarithmic axes the curve bends from slope 2 to slope 1.
 - **The crossover is at $0.1\,\tau$**, about 0.2 ps. By then an atom has moved an eighth of its diameter and has met the cage of its neighbors.
-- **$D = 0.03\,\sigma^2/\tau$.** In 130 ps an atom moves about three diameters from where it started.
+- **$D = 0.03\,\sigma^2/\tau$**, with a statistical error near 10% for a run of this length. In 130 ps an atom moves about three diameters from where it started.
 
 :::{note} **Example: the diffusion coefficient of liquid argon**
 
@@ -642,7 +644,7 @@ $$
 
 ### Monte Carlo of the same fluid
 
-The Metropolis algorithm of [Lecture 4.2](../4_ising/02_MCMC.md) needs no forces, no velocities and no time step. Pick an atom, move it by a random amount of up to $\delta$ in each direction, and accept the move with a probability that depends on the change in energy.
+The Metropolis algorithm of [Lecture 4.3](../4_ising/02_MCMC.md) needs no forces, no velocities and no time step. Pick an atom, move it by a random amount of up to $\delta$ in each direction, and accept the move with a probability that depends on the change in energy.
 
 :::{important} **Metropolis rule for a fluid**
 
@@ -937,7 +939,7 @@ $$
 
 #### Problem 5: A heat capacity from the wobble of the temperature
 
-In the production run of 500 atoms the temperature fluctuated by 2.4% of its mean. Use the formula of Lebowitz, Percus and Verlet to estimate the heat capacity of the liquid, and compare with liquid argon, whose $C_V$ near the triple point is about 2.4 $R$.
+In the production run of 500 atoms the temperature fluctuated by 2.3% of its mean. Use the formula of Lebowitz, Percus and Verlet to estimate the heat capacity of the liquid, and compare with liquid argon, whose $C_V$ near the triple point is about 2.4 $R$.
 
 :::{admonition} **Solution**
 :class: dropdown solution
@@ -946,12 +948,12 @@ From $\sigma_T^2/T^2 = (2/3N)(1 - 3k_B/2c_V)$,
 
 $$
 \begin{gathered}
-1 - \frac{3k_B}{2c_V} = \frac{3N}{2}\,\frac{\sigma_T^2}{T^2} = 750\times(0.024)^2 = 0.43 \\[1ex]
-c_V = \frac{1.5\,k_B}{1 - 0.43} = 2.6\,k_B
+1 - \frac{3k_B}{2c_V} = \frac{3N}{2}\,\frac{\sigma_T^2}{T^2} = 750\times(0.023)^2 = 0.40 \\[1ex]
+c_V = \frac{1.5\,k_B}{1 - 0.40} = 2.5\,k_B
 \end{gathered}
 $$
 
-The estimate is 10% above the measured value. The reason is the statistics: a variance converges more slowly than a mean, and a 7% error in $\sigma_T$ becomes 10% in $c_V$ after the subtraction. The physics is right. Of the 2.4 $k_B$ per atom, 1.5 is kinetic, and the rest is the potential energy that the liquid takes up as it expands its cages. A harmonic solid would have 3 and an ideal gas 1.5.
+The estimate agrees with the measured value to within 5%, which is as well as the statistics allow: a variance converges more slowly than a mean, and a 5% error in $\sigma_T$ becomes 7% in $c_V$ after the subtraction. Of the 2.4 $k_B$ per atom, 1.5 is kinetic, and the rest is the potential energy that the liquid takes up as it expands its cages. A harmonic solid would have 3 and an ideal gas 1.5.
 :::
 
 #### Problem 6: A thermostat and the diffusion coefficient

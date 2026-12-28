@@ -163,12 +163,13 @@ p^*_{\rm tail} &= \frac{16\pi(0.84)^2}{3}\big[0.00017 - 0.0640\big] = -0.75
 
 - **Melt.** Start on a face-centered cubic lattice with random velocities. Langevin thermostat at $T^* = 2$ for 2000 steps
 - **Equilibrate.** Thermostat at the target, $T^* = 0.71$, for 4000 steps
-- **Produce.** Thermostat off. 12 000 steps of Newton's equations, and every measurement comes from these
+- **Produce.** Thermostat off, energy set once to $-4.566\,\varepsilon$ per atom. Then 12 000 steps of Newton's equations: every measurement comes from these
 
 ```python
 melt = run(lattice, v0, 2000, kT=2.0, gamma=2.0)
 cool = run(melt["pos"], melt["vel"], 4000, kT=0.71, gamma=2.0)
-prod = run(cool["pos"], cool["vel"], 12000)        # constant energy
+v1 = cool["vel"] * np.sqrt((E_target - U) / K)     # set the total energy once
+prod = run(cool["pos"], v1, 12000)                 # constant energy
 ```
 
 ## Plot this first, for every run
@@ -176,7 +177,7 @@ prod = run(cool["pos"], cool["vel"], 12000)        # constant energy
 ![](../../5_fluids/figs/lj_run.png){.nostretch width="64%" fig-align="center"}
 
 - While the thermostat is on, the total energy changes. Without it the energy is constant to 2 parts in $10^4$
-- At constant energy the temperature is **measured, not set**: here $T^* = 0.708$
+- At constant energy the temperature is **measured, not set**. Setting the energy first lands it at $T^* = 0.71$
 
 ## Predict: the temperature at constant energy
 
@@ -188,7 +189,7 @@ With a thermostat, the temperature of 500 atoms fluctuates by $\sqrt{2/3N} = 3.7
 - **D.** Zero, since the energy is fixed
 
 ::: {.fragment}
-**C.** 2.4% in the run. Kinetic energy can only change at the expense of potential energy
+**C.** 2.3% in the run. Kinetic energy can only change at the expense of potential energy
 :::
 
 ## Derivation: temperature fluctuations at constant energy {.derive}
@@ -217,9 +218,9 @@ $$\frac{\sigma_T^2}{T^2} = \frac{2}{3N}\Big(1 - \frac{3k_B}{2c_V}\Big)$$
 
 . . .
 
-**5. Read it backward** for the run: $\sigma_T/T = 2.4\%$, $N = 500$
+**5. Read it backward** for the run: $\sigma_T/T = 2.3\%$, $N = 500$
 
-$$1 - \frac{3k_B}{2c_V} = 750\times(0.024)^2 = 0.43 \quad\Longrightarrow\quad c_V = 2.6\,k_B$$
+$$1 - \frac{3k_B}{2c_V} = 750\times(0.023)^2 = 0.40 \quad\Longrightarrow\quad c_V = 2.5\,k_B$$
 
 . . .
 
@@ -241,7 +242,7 @@ $$\bar A = \frac{1}{n_b}\sum_{b=1}^{n_b}\bar A_b, \qquad \sigma_{\bar A} = \frac
 ![](../../5_fluids/figs/lj_gr.png){.nostretch width="64%" fig-align="center"}
 
 - $g(r)$ is the liquid of Lecture 5.2: first peak of height 3 at $1.1\,\sigma$
-- $p^* = 0.735 \pm 0.007$. With the tail, $-0.02$: zero on the scale of $nk_BT = 250$ bar, as at the triple point
+- $p^* = 0.752 \pm 0.006$. With the tail, $0.00$: zero on the scale of $nk_BT = 250$ bar, as at the triple point
 
 ## Live: a Lennard-Jones fluid
 
@@ -355,7 +356,7 @@ if np.random.random() < np.exp(-(u1 - u0) / kT):      # Metropolis
 
 ![](../../5_fluids/figs/lj_tagged.png){.nostretch width="78%" fig-align="center"}
 
-- The two $g(r)$ coincide. $U/N$: $-5.631 \pm 0.001$ (MD) and $-5.635 \pm 0.006$ (MC)
+- The two $g(r)$ coincide. $U/N$: $-5.629 \pm 0.001$ (MD) and $-5.628 \pm 0.004$ (MC)
 - The trajectory is smooth. The chain is a staircase, and its horizontal axis is not a time
 
 ## Predict: how large should the trial move be?

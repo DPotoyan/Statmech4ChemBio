@@ -1,5 +1,5 @@
 ---
-title: "Free Energy Calculations and Enhanced Sampling"
+title: "Free-Energy Differences"
 subtitle: "Chem 5630 · Lecture 5.6"
 author: "Davit Potoyan"
 format:
@@ -21,259 +21,419 @@ resources:
   - ../../5_fluids/figs
 ---
 
-## Why free energies are hard
+## An average that never converges
 
-::: {.keyeq}
-$$\langle A \rangle = \frac{\int A\, e^{-\beta U}\, dx}{\int e^{-\beta U}\, dx} \qquad\qquad F = -k_BT \ln Z$$
-:::
+![](../../5_fluids/figs/fe_average.png){.nostretch width="64%" fig-align="center"}
 
-- MD and MC compute **averages**, and never need the denominator $Z$
-- The free energy **is** the denominator: it is not the average of anything the simulation visits
-- Forcing it: $F = k_BT \ln \langle e^{+\beta U} \rangle$ + const, dominated by energies that are never sampled
-- Chemistry needs **differences**, and a ratio $Z_1/Z_0$ can be written as an average
+- Energy, pressure and $g(r)$ have a value in every configuration. $F = -k_BT\ln Z$ does not
+- Forced into an average, $F = k_BT\ln\langle e^{\beta U}\rangle$ is decided by energies that are never visited
 
-## Two kinds of free-energy difference
+## Three questions
 
-**Between two Hamiltonians**, $U_0 \to U_1$: a ligand and its analogue, a solute with and without charges
-
-$$\Delta F = F_1 - F_0 = -k_BT \ln \frac{Z_1}{Z_0}$$
-
-**Along a coordinate** $\xi(x)$: a distance, an angle, a number of contacts
-
-$$F(\xi) = -k_BT \ln P(\xi)$$
-
-- The second is the **potential of mean force** of lecture 5.2, where $w(r) = -k_BT \ln g(r)$
-- Same obstacle for both: the configurations that decide the answer are **rarely visited**
+- **Chemistry needs differences**: bound and free, two conformations, water and vacuum. Can a difference be averaged?
+- **Why does the same formula succeed for one pair of states and fail for another?**
+- **How can a path that no molecule could follow give a binding free energy?**
 
 ## Free-energy perturbation
 
-Multiply and divide by $e^{-\beta U_0}$:
-
-$$\frac{Z_1}{Z_0} = \frac{\int e^{-\beta (U_1 - U_0)}\, e^{-\beta U_0}\, dx}{\int e^{-\beta U_0}\, dx}$$
-
 ::: {.keyeq}
-$$\Delta F = -k_BT \ln \big\langle e^{-\beta \Delta U} \big\rangle_0, \qquad \Delta U = U_1 - U_0$$
+$$\Delta F = F_1 - F_0 = -k_BT\ln\big\langle e^{-\beta\Delta U}\big\rangle_0, \qquad \Delta U = U_1 - U_0$$
 :::
 
-- **Exact** for any two potentials (Zwanzig, 1954), not only small perturbations
-- Recipe: simulate state 0, re-evaluate each saved configuration with $U_1$, average
-- It is importance sampling: state 0 is the sampling distribution, state 1 the target
+- Simulate state 0. Evaluate each saved configuration in state 1. Average the Boltzmann factor of the difference
+- Exact for any two potentials, large changes included (Zwanzig, 1954)
+- It is importance sampling with state 0 as the proposal
 
-## Predict: how far can a well be moved?
+## Derivation: the perturbation formula {.derive}
 
-$U_0 = \tfrac{1}{2}kx^2$ and $U_1 = \tfrac{1}{2}k(x-d)^2$: the same well, displaced, so $\Delta F = 0$ exactly.
+**1. A difference of free energies is a ratio**
 
-FEP with 2000 exact samples of state 0: what comes out for $d = 1,\ 2,\ 4$ thermal widths?
+$$e^{-\beta\Delta F} = \frac{Z_1}{Z_0} = \frac{\int e^{-\beta U_1}\,dx}{\int e^{-\beta U_0}\,dx}$$
 
-::: {.fragment}
+. . .
 
-| displacement | $\langle \Delta U \rangle_0 / k_BT$ | FEP estimate of $\Delta F / k_BT$ |
-|:--|:--|:--|
-| $1\,\sigma$ | 0.53 | 0.04 |
-| $2\,\sigma$ | 2.00 | 0.05 |
-| $4\,\sigma$ | 7.90 | 1.14, and different in every run |
+**2. Multiply and divide by** $e^{-\beta U_0}$
 
-- Same formula, same number of samples: fine at $1\sigma$, useless at $4\sigma$
-:::
+$$\frac{Z_1}{Z_0} = \frac{\int e^{-\beta(U_1 - U_0)}\,e^{-\beta U_0}\,dx}{\int e^{-\beta U_0}\,dx} = \big\langle e^{-\beta\Delta U}\big\rangle_0$$
 
-## The overlap problem
+. . .
 
-![](../../5_fluids/figs/fe_overlap.png){.nostretch width="88%" fig-align="center"}
+**3. Expand in cumulants,** for a small change
 
-- Samples come from $P_0(\Delta U)$; the average is decided by $P_0\, e^{-\beta \Delta U} \propto P_1(\Delta U)$
-- FEP waits for state 0 to visit, by chance, the configurations **typical of state 1**
+$$\Delta F = \langle\Delta U\rangle_0 - \frac{\beta}{2}\big\langle(\Delta U - \langle\Delta U\rangle_0)^2\big\rangle_0 + \dots$$
 
-## Example: how many samples?
+. . .
+
+- First-order perturbation theory, then a negative term: the system relaxes. Exact if $\Delta U$ is Gaussian
+
+## Example: a Gaussian energy difference
 
 ::: {.worked}
-For the displaced wells, $\beta\Delta U$ is Gaussian in state 0 with mean $s = d^2/2\sigma^2$ and variance $2s$. How many samples does FEP need at $d = 4\sigma$, in one stage and in four?
+In state 0, $\Delta U$ is Gaussian with mean $5.0\,k_BT$ and standard deviation $s = 2.0\,k_BT$. Find $\Delta F$. Which values of $\Delta U$ decide the average?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\frac{\mathrm{var}\big(e^{-\beta\Delta U}\big)}{\langle e^{-\beta\Delta U} \rangle^2} = e^{2s} - 1 \quad\Longrightarrow\quad N \gtrsim e^{(d/\sigma)^2} = e^{16} \approx 9 \times 10^6$$
+$$\Delta F = \langle\Delta U\rangle_0 - \frac{\beta s^2}{2} = 5.0\,k_BT - 2.0\,k_BT = 3.0\,k_BT$$
 :::
 
-- Four stages of $d/4$ each: $4 \times e^{1} \approx 11$ samples in total
-- $M$ stages cost $M\, e^{(d/\sigma)^2/M^2}$: **staging turns an exponential cost into a linear one**
+- The integrand is centered at $\langle\Delta U\rangle_0 - \beta s^2 = 1.0\,k_BT$, two standard deviations below the mean: one sample in forty
+- With $s = 4\,k_BT$ it is four standard deviations below: one sample in 30 000
 
 ::::
 
-## Direction matters, and both ends are better
+## Predict: how far can a well be moved?
 
-![](../../5_fluids/figs/fe_convergence.png){.nostretch width="74%" fig-align="center"}
+Two harmonic wells of thermal width $\sigma$, one displaced by $d$. The exact $\Delta F$ is zero. With 2000 samples of state 0, perturbation starts to fail near
 
-- 10 modes, $k_1 = 4k_0$: exact $\Delta F = 10 \ln 2 = 6.93\,k_BT$
-- **Sample the broader state**: soft to stiff converges; stiff to soft has infinite variance
-- Forward errs high, reverse errs low: $\langle \Delta U \rangle_1 \le \Delta F \le \langle \Delta U \rangle_0$ (lecture 7.3)
+- **A.** $d = 0.3\,\sigma$
+- **B.** $d = 3\,\sigma$
+- **C.** $d = 30\,\sigma$
+- **D.** Never: the formula is exact
+
+::: {.fragment}
+**B.** The formula is exact, the sampling is not. It needs $e^{(d/\sigma)^2}$ samples, which passes 2000 at $d = 2.8\,\sigma$
+:::
+
+## The overlap problem
+
+![](../../5_fluids/figs/fe_overlap.png){.nostretch width="80%" fig-align="center"}
+
+- At $d = \sigma$ the samples cover the integrand. At $d = 4\,\sigma$ they do not reach it
+- The estimate is then set by one or two samples in the tail, and it changes from run to run
+
+## Overlap
+
+::: {.keyeq}
+$$P_1(\Delta U) = P_0(\Delta U)\,e^{-\beta(\Delta U - \Delta F)}$$
+:::
+
+- $P_0$, $P_1$: the distributions of $\Delta U$ in simulations of state 0 and of state 1
+- The integrand of the perturbation average is $P_1$: the average is decided by configurations typical of state 1
+- If state 0 almost never visits them, the estimate fails
+
+## Derivation: the energy difference in the two states {.derive}
+
+**1. The distribution of** $\Delta U$ **in state 1**
+
+$$P_1(u) = \frac{1}{Z_1}\int\delta\big(u - \Delta U(x)\big)\,e^{-\beta U_1(x)}\,dx$$
+
+. . .
+
+**2. Write** $U_1 = U_0 + \Delta U$. The delta function sets $\Delta U = u$
+
+$$P_1(u) = \frac{e^{-\beta u}}{Z_1}\int\delta\big(u - \Delta U(x)\big)\,e^{-\beta U_0(x)}\,dx = e^{-\beta u}\,\frac{Z_0}{Z_1}\,P_0(u)$$
+
+. . .
+
+**3. Insert** $Z_0/Z_1 = e^{\beta\Delta F}$
+
+$$P_1(u) = P_0(u)\,e^{-\beta(u - \Delta F)}$$
+
+. . .
+
+- The two histograms cross at $\Delta F$. $P_1$ is $P_0$ tilted by an exponential, as in large deviation theory
+
+## Derivation: how many samples perturbation needs {.derive}
+
+**1. Displaced wells,** in units of $k_BT$ and $\sigma$, with $x$ a standard Gaussian
+
+$$\Delta U = \tfrac12(x - d)^2 - \tfrac12x^2 = \tfrac12d^2 - d\,x$$
+
+. . .
+
+**2. Two moments of the Boltzmann factor,** with $\langle e^{ax}\rangle = e^{a^2/2}$
+
+$$\big\langle e^{-\Delta U}\big\rangle_0 = 1, \qquad \big\langle e^{-2\Delta U}\big\rangle_0 = e^{d^2}$$
+
+. . .
+
+**3. Relative error of the mean of $N$ samples**
+
+$$\frac{\sigma_{\rm mean}^2}{\rm mean^2} = \frac{e^{d^2} - 1}{N} \quad\Longrightarrow\quad N \gtrsim e^{d^2}$$
+
+. . .
+
+- For $n$ independent coordinates the exponents add: small for each atom, large for the molecule
+
+## Example: how many samples?
+
+::: {.worked}
+How many samples does perturbation need for wells displaced by $1\,\sigma$, $2\,\sigma$ and $4\,\sigma$? And for a mutation that shifts 60 coordinates by half a thermal width each?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$e^{1} = 3, \quad e^{4} = 55, \quad e^{16} = 9\times10^{6}, \qquad\qquad e^{60\times(0.5)^2} = e^{15} = 3\times10^{6}$$
+:::
+
+- No atom moves far, and still it takes millions of samples. Overlap is lost in many dimensions first
+
+::::
+
+## Live: perturbation between two wells
+
+```{=html}
+<div id="fo-live" style="width: 1100px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/fep_overlap.mjs";
+  const opts = { fontSize: "19px", d: 2, n: 1000, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("fo-live") });
+</script>
+```
+
+## Direction matters
+
+![](../../5_fluids/figs/fe_convergence.png){.nostretch width="56%" fig-align="center"}
+
+- Ten modes, every frequency doubled. From the soft state to the stiff one perturbation converges
+- From the stiff state it does not: the narrow distribution never visits what the average needs
+
+## Bounds from the two directions
+
+::: {.keyeq}
+$$\langle\Delta U\rangle_1 \;\le\; \Delta F \;\le\; \langle\Delta U\rangle_0$$
+:::
+
+- The mean energy differences in the two states bracket the answer
+- Each direction errs on its own side: forward too high, reverse too low
+- **Sample the broader state.** Inserting a particle is easier than deleting one
+
+## Derivation: the bounds from Jensen's inequality {.derive}
+
+**1. The exponential is convex:** $\langle e^{y}\rangle \ge e^{\langle y\rangle}$. In state 0, with $y = -\beta\Delta U$
+
+$$e^{-\beta\Delta F} = \big\langle e^{-\beta\Delta U}\big\rangle_0 \ge e^{-\beta\langle\Delta U\rangle_0} \quad\Longrightarrow\quad \Delta F \le \langle\Delta U\rangle_0$$
+
+. . .
+
+**2. The reverse direction,** in state 1
+
+$$e^{+\beta\Delta F} = \big\langle e^{+\beta\Delta U}\big\rangle_1 \ge e^{+\beta\langle\Delta U\rangle_1} \quad\Longrightarrow\quad \Delta F \ge \langle\Delta U\rangle_1$$
+
+. . .
+
+**3. The gap is a relative entropy**
+
+$$\langle\Delta U\rangle_0 - \Delta F = k_BT\int p_0\,\ln\frac{p_0}{p_1}\,dx \;\ge\; 0$$
+
+. . .
+
+- The upper bound is the Gibbs-Bogoliubov inequality of Lecture 4.4. The gap is the work dissipated in a sudden switch
+
+## Example: bracketing a stiffer spring
+
+::: {.worked}
+One harmonic mode is stiffened from $k_0$ to $k_1 = 4k_0$. Evaluate the two bounds and compare with the exact $\Delta F$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle\Delta U\rangle_0 = \frac{k_1 - k_0}{2k_0}\,k_BT = 1.5\,k_BT, \quad \langle\Delta U\rangle_1 = \frac{k_1 - k_0}{2k_1}\,k_BT = 0.375\,k_BT$$
+:::
+
+- Exact: $\tfrac12k_BT\ln4 = 0.69\,k_BT$. For ten modes: 3.75, 6.93 and 15. A wide bracket means poor overlap
+
+::::
 
 ## The Bennett acceptance ratio
 
 ::: {.keyeq}
-$$\sum_{i \in 0} f\big(\beta[\Delta U_i - \Delta F]\big) = \sum_{j \in 1} f\big(-\beta[\Delta U_j - \Delta F]\big), \qquad f(z) = \frac{1}{1 + e^{z}}$$
+$$\sum_{i\,\in\,0} f\big(\beta[\Delta U_i - \Delta F]\big) = \sum_{j\,\in\,1} f\big(-\beta[\Delta U_j - \Delta F]\big), \quad f(z) = \frac{1}{1 + e^{z}}$$
 :::
 
-- The minimum-variance combination of samples from **both** states (here $n_0 = n_1$)
-- $f$ is bounded by 1: no single sample can dominate the sum
-- One unknown, solved by a root finder:
+- Samples of both states, one unknown, solved numerically
+- The Fermi function lies between 0 and 1: no single sample can dominate
+- The estimate of smallest variance. 1000 samples do as well as 10 000 in one direction
 
-```python
-def bar(dU0, dU1):          # (U1 - U0) / kT on samples of state 0 and of state 1
-    M = np.log(len(dU1) / len(dU0))
-    g = lambda dF: expit(M - (dU0 - dF)).sum() - expit((dU1 - dF) - M).sum()
-    return brentq(g, -500, 500)
-```
+## Derivation: where the acceptance ratio comes from {.derive}
 
-## Staging and thermodynamic integration
+**1. A property of the Fermi function**
 
-Connect the states by a path $U(x; \lambda)$, $\lambda: 0 \to 1$, and differentiate $F(\lambda) = -k_BT \ln Z(\lambda)$:
+$$\frac{f(z)}{f(-z)} = \frac{1 + e^{-z}}{1 + e^{z}} = e^{-z}$$
+
+. . .
+
+**2. Average $f$ in state 0,** with $z = \beta(\Delta U - C)$, and replace $f(z)$ by $f(-z)\,e^{-z}$
+
+$$\big\langle f(z)\big\rangle_0 = \frac{1}{Z_0}\int f(-z)\,e^{\beta C}\,e^{-\beta U_1}\,dx = \frac{Z_1}{Z_0}\,e^{\beta C}\,\big\langle f(-z)\big\rangle_1$$
+
+. . .
+
+**3. An identity for every constant $C$**
+
+$$\frac{\big\langle f\big(\beta[\Delta U - C]\big)\big\rangle_0}{\big\langle f\big(-\beta[\Delta U - C]\big)\big\rangle_1} = e^{-\beta(\Delta F - C)}$$
+
+. . .
+
+- The variance is smallest for $C = \Delta F$. $C \to \mp\infty$ gives perturbation in each direction
+
+## Stages
+
+- When two states do not overlap, connect them through intermediates that do
+- A **coupling parameter** $\lambda$ takes the potential from $U_0$ to $U_1$. $F$ is a state function, so the stages add
 
 ::: {.keyeq}
-$$\frac{dF}{d\lambda} = \left\langle \frac{\partial U}{\partial \lambda} \right\rangle_\lambda \qquad\Longrightarrow\qquad \Delta F = \int_0^1 \left\langle \frac{\partial U}{\partial \lambda} \right\rangle_\lambda d\lambda$$
+$$\text{samples needed:}\qquad e^{(d/\sigma)^2} \;\longrightarrow\; M\,e^{(d/\sigma)^2/M^2}$$
 :::
 
-- The **slope** of the free energy is an ordinary average (Kirkwood, 1935)
-- One simulation at each of a few $\lambda$, then a quadrature rule
-- The simulation's version of $dF = -p\,dV$: reversible work against a generalised force
-- Staged FEP or BAR between neighbouring $\lambda$ uses the same simulations
+- For $d = 4\,\sigma$: nine million samples in one stage, about three in each of four stages
+- Staging turns an exponential cost into a linear one
+
+## Thermodynamic integration
+
+::: {.keyeq}
+$$\frac{dF}{d\lambda} = \Big\langle\frac{\partial U}{\partial\lambda}\Big\rangle_\lambda, \qquad \Delta F = \int_0^1\Big\langle\frac{\partial U}{\partial\lambda}\Big\rangle_\lambda\,d\lambda$$
+:::
+
+- The limit of many stages. The slope of the free energy is an ordinary average (Kirkwood, 1935)
+- A few simulations give the integrand, a quadrature rule gives the integral
+- The simulation's version of $dF = -S\,dT - p\,dV$
+
+## Derivation: the slope and the curvature of the free energy {.derive}
+
+**1. The free energy along the path**
+
+$$F(\lambda) = -k_BT\ln\int e^{-\beta U(x;\lambda)}\,dx$$
+
+. . .
+
+**2. Differentiate**
+
+$$\frac{dF}{d\lambda} = \frac{\int\dfrac{\partial U}{\partial\lambda}\,e^{-\beta U}\,dx}{\int e^{-\beta U}\,dx} = \Big\langle\frac{\partial U}{\partial\lambda}\Big\rangle_\lambda$$
+
+. . .
+
+**3. Once more:** the curvature is a variance
+
+$$\frac{d^2F}{d\lambda^2} = \Big\langle\frac{\partial^2U}{\partial\lambda^2}\Big\rangle_\lambda - \beta\,\mathrm{var}_\lambda\Big(\frac{\partial U}{\partial\lambda}\Big)$$
+
+. . .
+
+- On a linear path the integrand can only fall, from the upper bound $\langle\Delta U\rangle_0$ to the lower bound $\langle\Delta U\rangle_1$
+
+## Example: charging an ion
+
+::: {.worked}
+A sodium ion in water is charged in proportion to $\lambda$. At $\lambda = 0$, 0.5 and 1 the simulations give $\langle\partial U/\partial\lambda\rangle = 0$, $-95$ and $-195$ kcal/mol (illustrative values). Estimate the free energy of charging.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Delta F \simeq 0.5\Big[\frac{0}{2} - 95 - \frac{195}{2}\Big]\ \mathrm{kcal/mol} = -96\ \mathrm{kcal/mol}$$
+:::
+
+- The integrand is nearly linear: water responds linearly to the charge, and $\Delta F$ is half the final value, as for a capacitor
+
+::::
+
+## Predict: which path?
+
+Ten modes are stiffened a hundredfold. Nine simulations, equally spaced in $\lambda$, on a path that is linear in $k$ or linear in $\ln k$. Thermodynamic integration gives
+
+- **A.** The same answer on both: $F$ is a state function
+- **B.** A better answer on the path linear in $k$
+- **C.** A better answer on the path linear in $\ln k$
+- **D.** A wrong answer on both
+
+::: {.fragment}
+**C.** The exact integrals agree. On the path linear in $k$ the integrand falls a hundredfold, and nine points cannot follow it
+:::
 
 ## The path matters more than the estimator
 
-![](../../5_fluids/figs/fe_windows.png){.nostretch width="74%" fig-align="center"}
+![](../../5_fluids/figs/fe_windows.png){.nostretch width="62%" fig-align="center"}
 
-- 10 modes, $k_1 = 100\,k_0$, exact $\Delta F = 23.03\,k_BT$; 8 stages, 20 000 samples in total
-- Linear in $k$: TI gives 43.6, FEP 24.8, BAR 23.0. Linear in $\ln k$: all three give 23.0
-- Same sampling error at each $\lambda$; what differs is how the change is spread along the path
+- Linear path (teal): the change is crowded into the first few percent of $\lambda$. The trapezoid rule is off by $20\,k_BT$
+- Geometric path (red): a flat integrand, equal overlap in every stage, four stages are enough
 
 ## Alchemical paths and thermodynamic cycles
 
-:::: {.columns}
-::: {.column width="58%"}
-![](../../5_fluids/figs/fe_cycle.png){width="100%"}
+![](../../5_fluids/figs/fe_cycle.png){.nostretch width="58%" fig-align="center"}
+
+- Any path between the end states gives the same $\Delta F$, also one on which atoms change their identity
+- Physical binding is slow. Changing A into B is small and local, and it is done twice
+
+## Relative binding free energies
+
+::: {.keyeq}
+$$\Delta\Delta G_{\rm bind} = \Delta G_{\rm bind}(B) - \Delta G_{\rm bind}(A) = \Delta G^{\rm complex}_{A\to B} - \Delta G^{\rm water}_{A\to B}$$
 :::
-::: {.column width="42%"}
-- $F$ is a state function: the path may be **unphysical**
-- Atoms change identity, lose charge or vanish
-- Each horizontal leg is a staged FEP, BAR or TI calculation
-- **Widom**: $\mu_{\rm ex} = -k_BT \ln \langle e^{-\beta \Delta U_{\rm test}} \rangle_N$
+
+- The four changes around the cycle sum to zero
+- Each alchemical leg is a staged calculation: perturbation, acceptance ratio or integration
+- Solvation free energies: switch off the interactions of the solute with the solvent
+- Atoms that disappear need **soft-core** potentials, or the integrand diverges at the end of the path
+
+## Example: which ligand binds better?
+
+::: {.worked}
+Changing ligand A into B costs $+3.2$ kcal/mol in water and $+1.8$ kcal/mol in the binding site, at 298 K. Which ligand binds more tightly, and by what factor?
 :::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Delta\Delta G_{\rm bind} = 1.8 - 3.2 = -1.4\ \mathrm{kcal/mol}, \qquad \frac{K_B}{K_A} = e^{1.4/0.593} = 11$$
+:::
+
+- B binds more tightly. An error of 1 kcal/mol in a leg changes the ratio by a factor of five
+
 ::::
 
-::: {.keyeq}
-$$\Delta\Delta G_{\rm bind} = \Delta G_{\rm bind}(B) - \Delta G_{\rm bind}(A) = \Delta G^{\rm complex}_{A \to B} - \Delta G^{\rm water}_{A \to B}$$
-:::
-
-## Predict: will the trajectory find the other well?
-
-$U(x) = \Delta U\,(x^2 - 1)^2$ with $\Delta U = 8\,k_BT$, Langevin dynamics as in lecture 5.4. How many crossings in 100 000 steps?
-
-::: {.fragment}
-![](../../5_fluids/figs/fe_unbiased.png){.nostretch width="66%" fig-align="center"}
-
-- **None.** A run 200 times longer hops 59 times: once per 3400 time units
-- The histogram gives one well and nothing about the barrier: the **rare-event problem**
-:::
-
-## Umbrella sampling
-
-Add a bias $w(\xi)$ that depends only on the coordinate, simulate $U + w$, and remove the bias afterward:
+## The chemical potential by particle insertion
 
 ::: {.keyeq}
-$$F(\xi) = -k_BT \ln P^{b}(\xi) - w(\xi) + f, \qquad f = -k_BT \ln \langle e^{-\beta w} \rangle$$
+$$\mu_{\rm ex} = -k_BT\ln\big\langle e^{-\beta\Delta U_{\rm test}}\big\rangle_N$$
 :::
 
-- Exact, because $P^b(\xi) \propto P(\xi)\, e^{-\beta w(\xi)}$ (Torrie and Valleau, 1977)
-- In practice many **windows**, each with a spring $w_k = \tfrac{1}{2}\kappa(\xi - \xi_k)^2$
-- Spring stiffer than the curvature of the barrier top; neighbouring histograms must **overlap**
-- Each window gives a piece of $F(\xi)$ with its own unknown offset $f_k$
+- $\Delta U_{\rm test}$: the energy of a test particle at a random position with the $N$ particles of the fluid
+- The test particle is never added: one simulation gives the chemical potential (Widom, 1963)
+- $\mu = k_BT\ln(n\lambda_{\rm th}^3) + \mu_{\rm ex}$
 
-## WHAM joins the windows
+## Derivation: the chemical potential as a perturbation {.derive}
 
-![](../../5_fluids/figs/fe_umbrella.png){.nostretch width="72%" fig-align="center"}
+**1. A difference of free energies,** with $Q_N = Z_N/(N!\,\lambda_{\rm th}^{3N})$
 
-$$P(\xi) = \frac{\sum_k n_k(\xi)}{\sum_k N_k\, e^{-\beta [w_k(\xi) - f_k]}}, \qquad e^{-\beta f_k} = \sum_{\xi} P(\xi)\, e^{-\beta w_k(\xi)}$$
+$$\mu = F_{N+1} - F_N = -k_BT\ln\frac{Q_{N+1}}{Q_N} = -k_BT\ln\Big[\frac{1}{(N+1)\,\lambda_{\rm th}^3}\,\frac{Z_{N+1}}{Z_N}\Big]$$
 
-- Iterate the two equations until the offsets stop changing
-- 23 windows, the cost of five brute-force runs: barrier 7.9 against the exact $8\,k_BT$
+. . .
 
-## Metadynamics
+**2. Split off the last particle** and integrate its position over the volume
 
-Build the bias during the run: at intervals, drop a Gaussian hill where the system is
+$$\frac{Z_{N+1}}{Z_N} = \frac{\int d\mathbf r_{N+1}\int d\mathbf r^N\,e^{-\beta\Delta U_{\rm test}}\,e^{-\beta U_N}}{\int d\mathbf r^N\,e^{-\beta U_N}} = V\,\big\langle e^{-\beta\Delta U_{\rm test}}\big\rangle_N$$
 
-$$V(\xi, t) = \sum_{t' < t} h\, \exp\!\left[-\frac{(\xi - \xi(t'))^2}{2 \sigma^2}\right]$$
+. . .
 
-::: {.keyeq}
-$$V_{\rm ordinary} \to -F(\xi) + C \qquad\qquad V_{\rm well\text{-}tempered} \to -\frac{\Delta T}{T + \Delta T}\, F(\xi) + C$$
-:::
+**3. Collect,** with $(N+1)/V \simeq n$
 
-- Hills push the system away from where it has been: wells fill, then spill over
-- Well-tempered: hills shrink as $h_0\, e^{-V/k_B\Delta T}$, and the bias **converges**
-- The coordinate is then sampled as if at temperature $T + \Delta T$
+$$\mu = k_BT\ln\big(n\lambda_{\rm th}^3\big) - k_BT\ln\big\langle e^{-\beta\Delta U_{\rm test}}\big\rangle_N$$
 
-## Metadynamics on the double well
+. . .
 
-![](../../5_fluids/figs/fe_metad.png){.nostretch width="88%" fig-align="center"}
+- At low density the average is $1 - 2B_2n$: the first term of the virial series
 
-- First crossing after 30 time units instead of 3400, then 232 hops in a run of 4000
-- Barrier: $8.0 \pm 0.6$ (ordinary, keeps fluctuating) and $7.9 \pm 0.1$ (well-tempered); exact 8
+## The chemical potential of the Lennard-Jones fluid
 
-## Live: filling a well
+![](../../5_fluids/figs/fe_widom.png){.nostretch width="62%" fig-align="center"}
 
-```{=html}
-<div id="md-live" style="width: 1040px; margin: 0 auto;"></div>
-<script type="module">
-  import widget from "../../widgets/metadynamics.mjs";
-  const opts = { fontSize: "18px", kT: 0.15, height: 0.03, width: 0.1, note: false };
-  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("md-live") });
-</script>
-```
+- $T^* = 1.5$. Insertion and the pressure route agree up to $n^* = 0.7$: a perturbation and an integration
+- At $n^* = 0.8$ one insertion in five thousand counts. The estimate is too high: the overlap problem in a real fluid
 
-## Replica exchange
+## Summary
 
-Copies at $T_1 < \dots < T_R$ swap configurations; detailed balance in the joint system gives
+| idea | key equation | what it says |
+|---|---|---|
+| free-energy perturbation | $\Delta F = -k_BT\ln\langle e^{-\beta\Delta U}\rangle_0$ | a difference is an average |
+| overlap | $P_1(\Delta U) = P_0(\Delta U)\,e^{-\beta(\Delta U - \Delta F)}$ | the samples must reach the target |
+| bounds | $\langle\Delta U\rangle_1 \le \Delta F \le \langle\Delta U\rangle_0$ | each direction errs on its own side |
+| acceptance ratio | $\sum_0 f(z) = \sum_1 f(-z)$, $\ z = \beta(\Delta U - \Delta F)$ | samples of both states |
+| thermodynamic integration | $dF/d\lambda = \langle\partial U/\partial\lambda\rangle_\lambda$ | a slope is an average |
+| thermodynamic cycle | $\Delta\Delta G = \Delta G^{\rm complex}_{A\to B} - \Delta G^{\rm water}_{A\to B}$ | unphysical paths |
+| Widom insertion | $\mu_{\rm ex} = -k_BT\ln\langle e^{-\beta\Delta U_{\rm test}}\rangle_N$ | a test particle |
 
-$$p_{\rm acc}(i \leftrightarrow j) = \min\!\Big\{1,\ e^{(\beta_i - \beta_j)\,[U(x_i) - U(x_j)]}\Big\}$$
-
-![](../../5_fluids/figs/fe_remd.png){.nostretch width="56%" fig-align="center"}
-
-- **No coordinate needed**: 433 hops at $k_BT = 1$ where the single run had none
-- Price: neighbouring energy distributions must overlap, so spacing shrinks as $1/\sqrt{N}$
-
-## The coordinate decides
-
-![](../../5_fluids/figs/fe_cv.png){.nostretch width="86%" fig-align="center"}
-
-- Along $x$ the exact profile **hides** an 8 $k_BT$ ridge behind a bump of 0.4 $k_BT$
-- And the calculation misses it: $F_B - F_A = +1.0$ one way, $-1.2$ the other (**hysteresis**)
-- Along $y$: the barrier, and both sweeps within 0.25 $k_BT$ of the exact zero
-
-## Which method for which question
-
-| Question | Method | Where it fails |
-|:---|:---|:---|
-| $\Delta F$ between similar Hamiltonians | staged FEP, BAR | poor overlap between neighbours |
-| $\Delta F$ along a smooth path | thermodynamic integration | steep integrand, too few points |
-| Binding, solvation, mutation | alchemical cycle | slow rearrangements at fixed $\lambda$ |
-| Profile along a known coordinate | umbrella sampling + WHAM | slow motion in other directions |
-| Profile on an unexplored landscape | metadynamics | hidden barriers, many coordinates |
-| No good coordinate known | replica exchange | large systems, entropic barriers |
-
-- Every row needs **overlap** between neighbouring ensembles; they differ in how they create it
-- None gives a rate: a profile supplies the exponential factor, lecture 6.3 the rest
-
-## Before believing a number
-
-- **Overlap**: plot neighbouring histograms, or $\Delta U$ from both ends of a stage
-- **Both directions**: forward and backward must agree; disagreement proves non-convergence
-- **Time**: block averages that drift mean something slow has not relaxed
-- **Independent estimators**: FEP, BAR and TI agree when the sampling is adequate
-- **Closure**: free energies around a cycle sum to zero
-
-::: {.fragment}
-Ahead: lecture 6.4 gets $\Delta F$ from switching $\lambda$ at **any speed** (Jarzynski); lecture 7.4 replaces the simulation by a **learned generator** and reweights it with the FEP formula
-:::
-
-# Takeaway {.center}
-
-> A free energy is a partition function, and simulations compute averages; only differences can be measured, as $\Delta F = -k_BT \ln\langle e^{-\beta\Delta U}\rangle_0$ or as the integral of $\langle \partial U/\partial\lambda\rangle$. Both work only when neighbouring ensembles overlap, so distant states are joined by stages along a well-chosen, possibly alchemical, path. A profile $F(\xi)$ across a barrier needs a bias: umbrella windows joined by WHAM, hills that fill the wells, or swaps with hot replicas. The collective variable decides whether the answer means anything; overlap, hysteresis and closure are the checks.
+Next: Lecture 5.7 computes free-energy profiles along a coordinate, across barriers that a simulation does not cross
