@@ -1,5 +1,5 @@
 ---
-title: "Statistical Mechanics of Fluids"
+title: "The Structure of Liquids"
 subtitle: "Chem 5630 · Lecture 5.2"
 author: "Davit Potoyan"
 format:
@@ -21,69 +21,73 @@ resources:
   - ../../5_fluids/figs
 ---
 
-## Why liquids are hard
+## A liquid is neither a gas nor a crystal
 
-- **Ideal gas**: no interactions, every integral factorizes
-- **Crystal**: strong interactions, but a lattice to expand around
-- **Liquid**: dense *and* disordered, with no small parameter
-- Today: what can be said exactly, and what a simulation must supply
+![](../../5_fluids/figs/fl_states.png){.nostretch width="50%" fig-align="center"}
 
-## Everything hard lives in Q
+- Gas: one feature, a neighbor at the distance of the well
+- Liquid: packed almost like the crystal, with shells that fade in a few diameters
+- Crystal: shells at the lattice distances, across the whole sample
 
-$$H = \sum_{i=1}^N \frac{\mathbf{p}_i^{\,2}}{2m} + U(\mathbf{r}^N)$$
+## Three questions
 
-::: {.keyeq}
-$$Z = \frac{1}{N!\,\lambda^{3N}}\,Q, \qquad Q = \int e^{-\beta U(\mathbf{r}^N)}\, d\mathbf{r}^N$$
-:::
+- The virial series of Lecture 5.1 stops well short of the liquid
+- A liquid has no lattice and no small parameter: describe it by its **structure**
+- What is $g(r)$, and how is it measured in a simulation and in an experiment?
+- How do energy, pressure and compressibility follow from it?
+- Which part of the potential sets the structure?
 
-- Momenta integrate out: the prefactor is the **ideal gas**
-- $Q$, the **configurational integral**, holds every interaction
-- No closed form for any realistic $U$: approximate, or simulate
+## Predict: neighbors in a liquid
 
-## We rarely need all N particles
+Solid argon has 12 nearest neighbors around each atom. On melting the density drops by 12%. The number of nearest neighbors in the liquid is about
 
-Integrate out all but two positions
-
-::: {.keyeq}
-$$\rho^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = \rho^2\, g(r), \qquad r = |\mathbf{r}_1 - \mathbf{r}_2|$$
-:::
-
-- $g(r)$: the **radial distribution function**
-- $\rho\, g(r)$ is the **local density** at distance $r$ from a tagged particle
-- Measured by X-ray and neutron scattering, and by simulation
-
-## Predict: g(r) in three limits
-
-What does $g(r)$ look like for an ideal gas, for a perfect crystal, and for a liquid?
+- **A.** 6
+- **B.** 9
+- **C.** 12
+- **D.** It cannot be defined without a lattice
 
 ::: {.fragment}
-- **Ideal gas**: no correlations, $g(r) = 1$ everywhere
-- **Crystal**: sharp peaks at the lattice distances, out to any $r$
-- **Liquid**: a few broad peaks that decay to 1 within several diameters
+**C.** Close to 12. Melting destroys the long-range order and keeps the local packing. The count is the area under the first peak of $g(r)$
 :::
 
-## Measuring g(r): a histogram
-
-Count pairs at separation $r$, divide by the ideal-gas count. In 2D the shell is a ring of area $2\pi r\,dr$
+## The radial distribution function
 
 ::: {.keyeq}
-$$g(r) = \frac{2\,\langle n_{\text{pair}}(r)\rangle}{N\rho \cdot 2\pi r\, dr}$$
+$$dN(r) = n\,g(r)\,4\pi r^2\,dr$$
 :::
 
-```python
-r = np.sqrt(dx * dx + dy * dy)            # minimum-image distance of one pair
-hist[int(r / r_max * n_bins)] += 1        # accumulate over pairs and configurations
-g = 2.0 * hist / (n_samples * N * rho * 2.0 * np.pi * r * dr)
-```
+- $dN$: mean number of molecules between $r$ and $r + dr$ from a given one
+- $g = 1$: no correlation. Ideal gas, and any fluid at large $r$
+- $g = 0$ in the core. Low density: $g \to e^{-u(r)/k_BT}$
+- In a simulation: a histogram of pair distances, divided by the ideal gas count
 
-## g(r) of a Lennard-Jones fluid
+## Derivation: $g(r)$ from the configurational distribution {.derive}
 
-![](../../5_fluids/figs/fl_gr.png){.nostretch width="60%" fig-align="center"}
+**1. Integrate out all molecules but two:** $P = e^{-\beta U}/Q_N$
 
-- Zero inside the core, 1 far away, and structure in between
-- Raising the density sharpens the first peak and adds shells behind it
+$$n^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = N(N - 1)\int P(\mathbf{r}_1, \dots, \mathbf{r}_N)\,d^3r_3\cdots d^3r_N$$
 
-## Live: a Lennard-Jones fluid
+. . .
+
+**2. The same as an average of delta functions**, the form a simulation uses
+
+$$n^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = \Big\langle\sum_{i \neq j}\delta(\mathbf{r}_1 - \mathbf{r}_i)\,\delta(\mathbf{r}_2 - \mathbf{r}_j)\Big\rangle$$
+
+. . .
+
+**3. A uniform, isotropic fluid:** only the distance matters
+
+$$n^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = n^2\,g(|\mathbf{r}_1 - \mathbf{r}_2|)$$
+
+## Reading $g(r)$: liquid argon
+
+![](../../5_fluids/figs/fl_argon.png){.nostretch width="62%" fig-align="center"}
+
+- First peak at 3.7 Å with height 3.0: neutron scattering finds 3.7 Å and 3.05
+- Coordination number $N_c = 4\pi n\int_0^{r_{\min}}g\,r^2dr \approx 12$ to 13
+- Two parameters from the dilute gas give the structure of the liquid
+
+## Live: a fluid in two dimensions
 
 ```{=html}
 <div id="lf-live" style="width: 1100px; margin: 0 auto;"></div>
@@ -94,123 +98,280 @@ g = 2.0 * hist / (n_samples * N * rho * 2.0 * np.pi * r * dr)
 </script>
 ```
 
-## Reading g(r)
-
-- **First peak**, near $2^{1/6}\sigma$: the nearest neighbors
-- **First minimum** $r_{\min}$: the edge of the first shell
-- **Damped oscillations**: packing, lost beyond the correlation length
+## The potential of mean force
 
 ::: {.keyeq}
-$$n_c = \rho \int_0^{r_{\min}} g(r)\, 4\pi r^2\, dr$$
+$$g(r) = e^{-w(r)/k_BT}, \qquad -\frac{dw}{dr} = \big\langle F(r)\big\rangle$$
 :::
 
-- $n_c$: the **coordination number**: 6 in the 2D crystal, 12 in a close-packed 3D one
+- $w(r)$: reversible work of bringing two molecules to the distance $r$ in the fluid
+- $\langle F\rangle$: the force on one of them, averaged over all the others
+- A free energy: it holds the entropy of the surroundings, and depends on $T$ and $n$
+- Low density: $w \to u$. In solution, $w$ is the interaction that chemistry sees
 
-## From gas to crystal
+## Derivation: the reversible work theorem {.derive}
 
-![](../../5_fluids/figs/fl_states.png){.nostretch width="72%" fig-align="center"}
+**1. $g$ as an integral**, with molecules 1 and 2 held fixed
 
-- One fluid phase at three densities ($T = 2T_c$), then a cold solid
-- The split second peak is the fingerprint of the crystal
+$$g(r_{12}) = \frac{N(N - 1)}{n^2Q_N}\int e^{-\beta U}\,d^3r_3\cdots d^3r_N$$
 
-## g(r) as a free energy
+. . .
 
-How much work does it cost to bring two particles to separation $r$, inside the liquid?
+**2. Differentiate the logarithm** with respect to $\mathbf{r}_1$
 
-::: {.keyeq}
-$$w(r) = -k_BT \ln g(r)$$
-:::
+$$\nabla_1\ln g = \frac{\int(-\beta\nabla_1U)\,e^{-\beta U}\,d^3r_3\cdots d^3r_N}{\int e^{-\beta U}\,d^3r_3\cdots d^3r_N} = \beta\,\big\langle\mathbf{F}_1\big\rangle_{r_{12}}$$
 
-- $w(r)$: the **potential of mean force**, a reversible work
-- Peaks of $g$ are **minima** of $w$; troughs of $g$ are **barriers**
-- Mean force on a pair: $\langle \mathbf{F}_{12}\rangle_r = -\nabla w(r)$
+. . .
 
-## The liquid dresses the pair potential
+**3. Integrate from infinity:** work against the mean force
+
+$$w(r) = -k_BT\ln g(r) = -\int_\infty^r\langle F\rangle\,dr' = W_{\rm rev}$$
+
+## Mean force in a dense fluid
 
 ![](../../5_fluids/figs/fl_pmf.png){.nostretch width="60%" fig-align="center"}
 
-- Dilute: $w(r) = u(r)$, a pair alone
-- Dense: a deeper well, a barrier and a second minimum that $u(r)$ does not have
+- Dilute gas: $w = u$, the pair is alone
+- Dense fluid: a deeper well, a barrier and a second well. None is in $u(r)$
+- The first free energy profile of the course: $F(\xi) = -k_BT\ln P(\xi)$
 
-## Energy from g(r)
+## Predict: hard spheres at contact
 
-Around one particle, the shell $[r, r + dr]$ holds $\rho\, g(r)\, 4\pi r^2 dr$ neighbors, each contributing $u(r)$
+Hard spheres have no attraction. In a dense hard-sphere fluid, the value of $g(r)$ just outside contact is
 
-::: {.keyeq}
-$$\frac{\langle E\rangle}{N} = \frac{3}{2}k_BT + \frac{\rho}{2}\int_0^\infty g(r)\, u(r)\, 4\pi r^2\, dr$$
+- **A.** 0, as inside the core
+- **B.** Below 1: the spheres avoid each other
+- **C.** Exactly 1: no energy, no correlation
+- **D.** Well above 1
+
+::: {.fragment}
+**D.** At $\eta = 0.45$ it is 4.7, a well of $1.5\,k_BT$ in $w(r)$. Two spheres in contact leave more room for the others: an attraction made of entropy
 :::
 
-- The factor $\tfrac{1}{2}$: each pair is shared by two particles
-- Exact for any pairwise-additive potential
-
-## Pressure from g(r)
+## Energy and pressure from $g(r)$
 
 ::: {.keyeq}
-$$\frac{p}{\rho k_BT} = 1 - \frac{\rho}{6k_BT}\int_0^\infty r\,u'(r)\, g(r)\, 4\pi r^2\, dr$$
+$$\frac{E}{N} = \frac32k_BT + 2\pi n\int_0^\infty u(r)\,g(r)\,r^2\,dr$$
+
+$$p = nk_BT - \frac{2\pi n^2}{3}\int_0^\infty u'(r)\,g(r)\,r^3\,dr$$
 :::
 
-- The **virial equation**: ideal gas plus the forces between pairs
-- Repulsion ($u' < 0$) raises the pressure, attraction ($u' > 0$) lowers it
-- One histogram, $g(r)$, gives both the energy and the equation of state
+- Ideal gas plus pairs, weighted by $u$ for the energy and by $r\,u'$ for the pressure
+- Repulsive pairs raise the pressure, attractive pairs lower it
+- With $g = e^{-u/k_BT}$ the pressure equation returns $B_2$
 
-## The dilute limit
+## Derivation: the energy equation {.derive}
 
-Two particles alone: $\;g(r) \to e^{-\beta u(r)}$. Insert into the virial equation and integrate by parts
+**1. A sum of $N(N - 1)/2$ identical averages**
 
-::: {.keyeq}
-$$\frac{p}{k_BT} = \rho + B_2(T)\,\rho^2 + \cdots, \qquad B_2 = -\frac{1}{2}\int_0^\infty \big[e^{-\beta u(r)} - 1\big]\, 4\pi r^2\, dr$$
-:::
+$$\langle U\rangle = \Big\langle\sum_{i<j}u(r_{ij})\Big\rangle = \frac{N(N - 1)}{2}\,\big\langle u(r_{12})\big\rangle$$
 
-- $f(r) = e^{-\beta u(r)} - 1$: the **Mayer function**
-- $f < 0$ in the core, $f > 0$ in the attractive well
+. . .
 
-## Example: B~2~ of hard spheres
+**2. Average with the pair density**
+
+$$\langle U\rangle = \frac12\int\!\!\int u(r_{12})\,n^{(2)}\,d^3r_1\,d^3r_2 = \frac{n^2}{2}\,V\int u(r)\,g(r)\,d^3r$$
+
+. . .
+
+**3. Divide by $N = nV$**, with $d^3r = 4\pi r^2dr$
+
+$$\frac{\langle U\rangle}{N} = 2\pi n\int_0^\infty u(r)\,g(r)\,r^2\,dr$$
+
+## Derivation: the pressure equation {.derive}
+
+**1. Scale the coordinates by the box:** $\mathbf{r}_i = L\,\mathbf{s}_i$, $V = L^3$
+
+$$Q_N = V^N\int e^{-\beta U(L\mathbf{s}_1, \dots, L\mathbf{s}_N)}\,d^3s_1\cdots d^3s_N$$
+
+. . .
+
+**2. Differentiate:** $p = k_BT\,\partial\ln Q_N/\partial V$
+
+$$p = \frac{Nk_BT}{V} - \Big\langle\frac{\partial U}{\partial V}\Big\rangle$$
+
+. . .
+
+**3. Every distance grows as $V^{1/3}$**
+
+$$\frac{\partial U}{\partial V} = \frac{1}{3V}\sum_{i<j}r_{ij}\,u'(r_{ij})$$
+
+## Derivation: the pressure equation, continued {.derive}
+
+**4. Average with $g(r)$**, as for the energy
+
+$$p = nk_BT - \frac{1}{3V}\Big\langle\sum_{i<j}r_{ij}\,u'(r_{ij})\Big\rangle = nk_BT - \frac{2\pi n^2}{3}\int_0^\infty u'\,g\,r^3\,dr$$
+
+. . .
+
+- $\sum r_{ij}\,u'(r_{ij})$ is the **virial**
+- The middle form is how a simulation measures pressure, with no wall
+- Hard spheres: $u'$ is a delta function, and $p/nk_BT = 1 + 4\eta\,g(\sigma^+)$
+
+## Two routes, one answer
+
+![](../../5_fluids/figs/fl_thermo.png){.nostretch width="60%" fig-align="center"}
+
+- Sums over pairs and integrals over $g(r)$ agree: the histogram is enough
+- Energy nearly linear in the density: van der Waals's $-an$
+- Pressure: first below ideal, as $B_2$ says, then the cores take over
+
+## Example: the heat of vaporization of argon
 
 ::: {.worked}
-Hard spheres of diameter $\sigma$: $u = \infty$ for $r < \sigma$ and $u = 0$ beyond. Find $B_2$.
+The simulated liquid at 85 K has $\langle U\rangle/N = -6.09\,\varepsilon$, with $\varepsilon/k_B = 119.8$ K. Estimate $\Delta H_{\rm vap}$.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$f(r) = -1 \ \ (r < \sigma), \qquad f(r) = 0 \ \ (r > \sigma)$$
+$$U = -6.09\times119.8\ \mathrm{K}\times R = -6.07\ \mathrm{kJ/mol}$$
 
-$$B_2 = \frac{1}{2}\int_0^\sigma 4\pi r^2\, dr = \frac{2\pi}{3}\sigma^3$$
+$$\Delta H_{\rm vap} \approx -U + RT = 6.07 + 0.71 = 6.8\ \mathrm{kJ/mol}$$
 :::
 
-- Four times the volume of one sphere: the van der Waals $b$
-- No temperature dependence: a pure excluded-volume effect
+- Measured: 6.4 kJ/mol at the boiling point
+- The heat of vaporization is the energy stored in the first shells of $g(r)$
 
 ::::
 
-## Predict: the sign of B~2~
-
-A real gas has a repulsive core **and** an attractive well. What is the sign of $B_2$ when it is cold? When it is hot?
-
-::: {.fragment}
-- **Cold**: the well dominates, $B_2 < 0$, pressure below ideal
-- **Hot**: only the core matters, $B_2 > 0$, pressure above ideal
-- In between, the **Boyle temperature** $T_B$: $B_2 = 0$, ideal to second order
-:::
-
-## B~2~ of the Lennard-Jones gas
-
-![](../../5_fluids/figs/fl_b2.png){.nostretch width="86%" fig-align="center"}
-
-- $k_BT_B = 3.42\,\varepsilon$. Argon, $\varepsilon/k_B \approx 120$ K: $T_B \approx 410$ K, as measured
-
-## The van der Waals connection
-
-Expand $\;p = \dfrac{\rho k_BT}{1 - b\rho} - a\rho^2\;$ in powers of the density
+## Density fluctuations and scattering
 
 ::: {.keyeq}
-$$B_2(T) = b - \frac{a}{k_BT}$$
+$$S(k) = 1 + n\int\big[g(r) - 1\big]\,e^{-i\mathbf{k}\cdot\mathbf{r}}\,d^3r$$
+
+$$S(0) = \frac{\langle\delta N^2\rangle}{\langle N\rangle} = nk_BT\,\kappa_T$$
 :::
 
-- $b$: the hard core, $\;\tfrac{2\pi}{3}\sigma^3$
-- $a$: a mean-field attraction, the integrated strength of the well
-- Boyle temperature: $k_BT_B = a/b$
+- $S(k)$: the **structure factor**, what X-ray and neutron scattering measure
+- $S = 1$ for an ideal gas. A peak near $2\pi/\sigma$: the spacing of the shells
+- $S(0)$: number fluctuations in an open volume, the compressibility of Lecture 3.4
 
-# Takeaway {.center}
+## Derivation: the compressibility equation {.derive}
 
-> A classical fluid is its configurational integral $Q$, which no one can compute. What we can measure and simulate is the pair structure $g(r)$: a histogram of distances that shows shells of neighbors in a liquid and lattice peaks in a crystal. Read as $w(r) = -k_BT\ln g(r)$ it is the free energy of a pair inside the fluid. Weighted by $u(r)$ it gives the energy, by $r\,u'(r)$ the pressure, and in the dilute limit $g = e^{-\beta u}$ gives the second virial coefficient $B_2(T)$, whose zero is the Boyle temperature.
+**1. Count ordered pairs in an open volume**
+
+$$\big\langle N(N - 1)\big\rangle = \int\!\!\int n^{(2)}\,d^3r_1\,d^3r_2 = n^2V\int g(r)\,d^3r$$
+
+. . .
+
+**2. Form the variance**, with $\langle N\rangle = nV$
+
+$$\langle N^2\rangle - \langle N\rangle^2 = \langle N\rangle + n^2V\int\big[g(r) - 1\big]\,d^3r$$
+
+. . .
+
+**3. Divide by the mean, and use Lecture 3.4**
+
+$$\frac{\langle\delta N^2\rangle}{\langle N\rangle} = 1 + n\int\big[g(r) - 1\big]\,d^3r = nk_BT\,\kappa_T$$
+
+## Derivation: what scattering measures {.derive}
+
+**1. Each molecule scatters a wave**, with a phase set by its position
+
+$$A(\mathbf{k}) \propto \sum_{j=1}^{N}e^{-i\mathbf{k}\cdot\mathbf{r}_j}$$
+
+. . .
+
+**2. The detector measures intensity**
+
+$$I(\mathbf{k}) \propto \Big\langle\Big|\sum_je^{-i\mathbf{k}\cdot\mathbf{r}_j}\Big|^2\Big\rangle = N\,S(\mathbf{k})$$
+
+. . .
+
+**3. Terms $j = l$ give 1, the pairs give $g$**
+
+$$S(\mathbf{k}) = 1 + n\int g(r)\,e^{-i\mathbf{k}\cdot\mathbf{r}}\,d^3r \;\;\to\;\; 1 + n\int\big[g(r) - 1\big]\,e^{-i\mathbf{k}\cdot\mathbf{r}}\,d^3r$$
+
+## The structure factor of a liquid
+
+![](../../5_fluids/figs/fl_sk.png){.nostretch width="60%" fig-align="center"}
+
+- Main peak at $k\sigma \approx 6.8$: the fingerprint of short-range order
+- Dense liquid: $S(0) \approx 0.05$, twenty times harder to compress than an ideal gas
+- Lower densities: $S$ turns up at small $k$, on the way to critical opalescence
+
+## What sets the structure?
+
+![](../../5_fluids/figs/fl_wca.png){.nostretch width="60%" fig-align="center"}
+
+- Remove the attraction: pressure and energy change enormously, $g(r)$ hardly at all
+- In a dense liquid the attractive forces from twelve neighbors cancel
+- Repulsion decides where the molecules can be: the packing of spheres
+
+## A liquid as a perturbed hard-sphere fluid
+
+::: {.keyeq}
+$$F \approx F_{\rm ref} + \frac{Nn}{2}\int u_{\rm att}(r)\,g_{\rm ref}(r)\,d^3r$$
+:::
+
+- Reference: the fluid with repulsion only, in practice hard spheres
+- Attraction: averaged in the structure of the reference
+- With $g_{\rm ref} = 1$ this is $-aNn$: van der Waals
+- An upper bound on $F$, by the Gibbs-Bogoliubov inequality of Lecture 4.4
+
+## Freezing: order from entropy
+
+- Hard spheres freeze when they fill 49.4% of the volume, with no attraction
+- No energy: $F = -TS$, so the crystal has the **higher entropy**
+- Dense fluid: spheres jammed against their neighbors
+- Crystal: a cage for each sphere, and more room to rattle
+- Giving up the freedom to be anywhere buys free volume
+
+## Hard spheres freeze
+
+![](../../5_fluids/figs/fl_freeze.png){.nostretch width="60%" fig-align="center"}
+
+- The phase with the lower chemical potential wins: crossing at $p\sigma^3/k_BT = 11.6$
+- The density jumps by 10%: first order, two unconnected branches
+- Temperature is only the unit of pressure. In real liquids attraction compresses
+
+## Derivation: a cell model for the crystal {.derive}
+
+**1. Free volume of a sphere caged by 12 neighbors** at distance $a$
+
+$$v_f = 4\sqrt2\,(a - \sigma)^3, \qquad n = \frac{\sqrt2}{a^3}$$
+
+. . .
+
+**2. Independent cages, no $N!$:** the sites tell the spheres apart
+
+$$Z_N = \Big(\frac{v_f}{\lambda^3}\Big)^N, \qquad \frac{F}{Nk_BT} = -\ln\frac{4\sqrt2\,(a - \sigma)^3}{\lambda^3}$$
+
+. . .
+
+**3. Differentiate for the pressure**, with $a \propto n^{-1/3}$
+
+$$\frac{p}{nk_BT} = \frac{a}{a - \sigma} = \frac{1}{1 - (n/n_{\rm cp})^{1/3}}$$
+
+## Example: where does argon freeze?
+
+::: {.worked}
+Treat liquid argon at 84 K as hard spheres of diameter $d = 1.03\sigma = 3.50$ Å. At which mass density does it begin to freeze?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$nd^3 = \frac{6\eta}{\pi} = 0.943 \quad\Longrightarrow\quad n = 2.20\times10^{22}\ \mathrm{cm^{-3}}$$
+
+$$\rho = \frac{2.20\times10^{22}\times39.95\ \mathrm{g/mol}}{6.022\times10^{23}\ \mathrm{mol^{-1}}} = 1.46\ \mathrm{g/cm^3}$$
+:::
+
+- Liquid argon at its triple point: 1.42 g/cm$^3$
+- The attraction supplies the pressure, about 3000 bar. The cores do the rest
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| radial distribution | $dN = n\,g(r)\,4\pi r^2dr$ | neighbors, relative to a uniform fluid |
+| mean force | $g(r) = e^{-w(r)/k_BT}$ | free energy of a pair in the fluid |
+| energy and pressure | $E/N = \frac32k_BT + 2\pi n\int u\,g\,r^2dr$ | $g(r)$ carries the thermodynamics |
+| scattering | $S(k) = 1 + n\int[g - 1]\,e^{-i\mathbf{k}\cdot\mathbf{r}}d^3r$ | experiments measure the transform |
+| compressibility | $S(0) = nk_BT\kappa_T$ | number fluctuations |
+| perturbation theory | $F \approx F_{\rm ref} + \frac{Nn}{2}\int u_{\rm att}\,g_{\rm ref}\,d^3r$ | repulsion sets the structure |
+
+Next: Lecture 5.3 adds charge. Electrolytes and the screened potential of Debye and Hückel

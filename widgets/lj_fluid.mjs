@@ -267,7 +267,7 @@ function render({ model, el }) {
     return { input, val };
   };
   const sT = slider("temperature T", TMIN, TMAX, 0.05, T);
-  const sR = slider("density ρ", RHOMIN, RHOMAX, 0.01, rho);
+  const sR = slider("density n", RHOMIN, RHOMAX, 0.01, rho);
   const btns = html("div", "lf-btns", controls);
   const button = (text, fn) => {
     const b = html("button", "lf-btn", btns, text); b.type = "button";
@@ -404,7 +404,7 @@ function render({ model, el }) {
     let line2 = "Equilibrating before averaging…";
     if (nSamples > 0) {
       const z = 1 + sumW / nSamples / (2 * s.N * T), nc = coordination(hist, nSamples, s.N, rmax, SHELL);
-      line2 = `Averages over ${nSamples} frames: ⟨U⟩/N = ${(sumU / nSamples / s.N).toFixed(2)}ε, &nbsp; p/ρk<sub>B</sub>T = ${z.toFixed(2)}, ` +
+      line2 = `Averages over ${nSamples} frames: ⟨U⟩/N = ${(sumU / nSamples / s.N).toFixed(2)}ε, &nbsp; p/nk<sub>B</sub>T = ${z.toFixed(2)}, ` +
         `&nbsp; neighbors within 1.5σ: ${nc.toFixed(1)}`;
     }
     status.innerHTML = `N = ${s.N} &nbsp; instantaneous T = ${Tinst.toFixed(2)} &nbsp; U/N = ${(s.U / s.N).toFixed(2)}ε<br>${line2}`;
