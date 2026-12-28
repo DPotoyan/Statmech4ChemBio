@@ -28,6 +28,34 @@ resources:
 - 10 000 Brownian particles released at $x_0 = 2$ in a harmonic trap
 - Every trajectory is different; the **histogram** is smooth and reproducible
 
+## The Langevin equation
+
+Replace the solvent by the two things it does to the particle
+
+::: {.keyeq}
+$$m\ddot{x} = -\frac{dU}{dx} - m\gamma\dot{x} + R(t), \quad \langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$$
+:::
+
+- **Friction** $-m\gamma\dot{x}$ takes energy out. $\gamma$ is a rate: $1/\gamma$ is the velocity memory time
+- **Noise** $R(t)$ puts energy in: random kicks with zero mean and no memory
+- Lecture 5.4 used this equation as a thermostat. Here it is the model of Brownian motion
+
+## Example: how strong must the noise be?
+
+::: {.worked}
+Free particle, $m\dot{v} = -m\gamma v + R(t)$ with $\langle R(t)R(t')\rangle = C\,\delta(t - t')$. Which $C$ gives temperature $T$?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle v^2\rangle_{t\to\infty} = \frac{C}{2m^2\gamma} \;=\; \frac{k_BT}{m} \qquad\Longrightarrow\qquad C = 2m\gamma k_BT$$
+:::
+
+- The **fluctuation-dissipation theorem**: friction and noise come from the same collisions, so one fixes the other
+
+::::
+
 ## Overdamped Langevin dynamics
 
 ::: {.keyeq}

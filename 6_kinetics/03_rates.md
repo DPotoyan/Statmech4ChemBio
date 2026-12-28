@@ -106,7 +106,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-The particle obeys the Langevin equation of the [molecular dynamics lecture](../5_fluids/04_MD.md),
+The particle obeys the Langevin equation of [Lecture 6.1](01_langevin_fp.md),
 
 $$
 m \ddot{x} = -U'(x) - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t'),

@@ -97,15 +97,88 @@ Substituting the second into the first gives the diffusion equation again, $\par
 
 Equilibrium statistical mechanics answers one question: what is the probability of a state once nothing changes any more? It does not say how the system gets there, or how long that takes. This module puts time back in, and the Brownian particle is the place to start.
 
+### The Langevin equation and the fluctuation-dissipation theorem
+
+A particle of mass $m$ in a potential $U(x)$, in contact with a heat bath at temperature $T$, feels three forces: the force of the potential, a friction force that opposes its velocity, and a random force $R(t)$ from the collisions with the molecules of the bath. [Lecture 5.4](../5_fluids/04_MD.md) used this equation as a thermostat for a simulation. Here it is the model of Brownian motion itself.
+
+:::{important} **Langevin equation**
+
+$$
+m \ddot{x} = -\frac{dU}{dx} - m \gamma \dot{x} + R(t)
+$$
+
+$$
+\langle R(t) \rangle = 0, \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t')
+$$
+
+:::
+
+The friction rate $\gamma$ has units of 1/time: $1/\gamma$ is the time over which the particle forgets its velocity. Many texts write the friction force as $-\zeta \dot{x}$ with a friction coefficient $\zeta = m\gamma$. We use the rate because that is the quantity molecular dynamics programs take as input, in $\mathrm{ps^{-1}}$.
+
+Friction and noise are not independent: both come from the same collisions. The bath forgets a collision almost immediately, so the random force has no memory. The delta function says that the force at one time is independent of the force at any other ([Appendix A3](../appendix/a3_delta_fourier.md)). Its strength, $2m\gamma k_BT$, is fixed by the friction and the temperature. This is the **fluctuation-dissipation theorem**: the random kicks put in exactly the energy that friction takes out, on average, when the particle has the kinetic energy $\tfrac12 k_BT$. The same relation ties diffusion (random spreading) to viscosity (resistance to motion).
+
+:::{admonition} **Derivation of the fluctuation-dissipation theorem**
+:class: dropdown
+
+Consider a free particle, $U(x) = 0$, and write the Langevin equation for its velocity:
+
+$$
+m \dot{v}(t) = -m \gamma v(t) + R(t), \qquad \langle R(t) R(t') \rangle = C\, \delta(t - t').
+$$
+
+The goal is to find the strength $C$ of the noise for which the particle equilibrates at temperature $T$.
+
+**Step 1: solve for the velocity.** The equation $\dot{v} + \gamma v = R(t)/m$ is linear, and the integrating factor $e^{\gamma t}$ gives
+
+$$
+v(t) = v(0)\, e^{-\gamma t} + \frac{1}{m} \int_0^t e^{-\gamma (t - s)} R(s) \, ds.
+$$
+
+**Step 2: average the square.** The cross term vanishes because $\langle R(s) \rangle = 0$:
+
+$$
+\langle v^2(t) \rangle
+= v^2(0)\, e^{-2\gamma t}
++ \frac{1}{m^2} \int_0^t \!\! \int_0^t e^{-\gamma (2t - s - s')} \langle R(s) R(s') \rangle \, ds \, ds'
+$$
+
+The delta function removes one integral:
+
+$$
+\begin{aligned}
+\int_0^t \!\! \int_0^t e^{-\gamma (2t - s - s')}\, C\, \delta(s - s') \, ds \, ds'
+&= C \int_0^t e^{-2\gamma (t - s)} \, ds \\
+&= \frac{C}{2\gamma} \left( 1 - e^{-2\gamma t} \right).
+\end{aligned}
+$$
+
+So
+
+$$
+\langle v^2(t) \rangle = v^2(0)\, e^{-2\gamma t} + \frac{C}{2 m^2 \gamma} \left( 1 - e^{-2\gamma t} \right).
+$$
+
+**Step 3: long-time limit.** The memory of the initial velocity decays, and
+
+$$
+\langle v^2 \rangle = \lim_{t \to \infty} \langle v^2(t) \rangle = \frac{C}{2 m^2 \gamma}.
+$$
+
+**Step 4: apply equipartition.** At equilibrium $\langle \tfrac{1}{2} m v^2 \rangle = \tfrac{1}{2} k_B T$, so $\langle v^2 \rangle = k_B T/m$. Matching the two expressions,
+
+$$
+\frac{C}{2 m^2 \gamma} = \frac{k_B T}{m}
+\quad \Longrightarrow \quad
+C = 2 m \gamma k_B T.
+$$
+
+The thermostat step of Lecture 5.4 is the same statement for a finite time step: over a time $\Delta t$ the velocity keeps the fraction $e^{-\gamma\Delta t}$ and receives a Gaussian kick of variance $(k_BT/m)(1 - e^{-2\gamma\Delta t})$, which is step 2 with $t = \Delta t$.
+
+:::
+
 ### The overdamped Langevin equation
 
-The [molecular dynamics page](../5_fluids/04_MD.md) introduced the Langevin equation for a particle of mass $m$ in a potential $U(x)$, coupled to a heat bath at temperature $T$:
-
-$$
-m \ddot{x} = -\frac{dU}{dx} - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t').
-$$
-
-The friction rate $\gamma$ has units of 1/time, and the strength of the random force $R(t)$ is tied to it by the fluctuation–dissipation theorem. The delta function says that the force at one time is independent of the force at any other ([Appendix A3](../appendix/a3_delta_fourier.md)). A molecule or a colloidal bead in water forgets its velocity within a time $1/\gamma$ that is far shorter than anything we observe (picoseconds for a small molecule, tens of nanoseconds for a micron-sized bead). On longer time scales the inertial term can be dropped.
+A molecule or a colloidal bead in water forgets its velocity within a time $1/\gamma$ that is far shorter than anything we observe (picoseconds for a small molecule, tens of nanoseconds for a micron-sized bead). On longer time scales the inertial term can be dropped.
 
 :::{important} **Overdamped Langevin equation (Brownian dynamics)**
 

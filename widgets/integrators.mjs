@@ -127,11 +127,11 @@ function render({ model, el }) {
   lab(20, (PT + PB) / 2, "velocity v", { "text-anchor": "middle", style: muted, transform: `rotate(-90 20 ${(PT + PB) / 2})` });
   svg("circle", { cx: X(0), cy: Y(0), r: X(1) - X(0), fill: "none", stroke: "var(--ig-muted)", "stroke-width": 1.5, "stroke-dasharray": "6 5" }, plot);
   const gA = svg("g", { "clip-path": `url(#${id}a)` }, plot);
-  const euPath = svg("path", { fill: "none", stroke: "var(--ig-red)", "stroke-width": 1.8, "stroke-linejoin": "round", opacity: 0.85 }, gA);
+  const euPath = svg("path", { fill: "none", stroke: "var(--ig-orange)", "stroke-width": 1.8, "stroke-linejoin": "round", opacity: 0.85 }, gA);
   const vvPath = svg("path", { fill: "none", stroke: "var(--ig-teal)", "stroke-width": 2.4, "stroke-linejoin": "round" }, gA);
-  const euDot = svg("circle", { r: 7, fill: "var(--ig-red)" }, gA);
+  const euDot = svg("circle", { r: 7, fill: "var(--ig-orange)" }, gA);
   const vvDot = svg("circle", { r: 7, fill: "var(--ig-teal)" }, gA);
-  lab(PL + 10, PT + 20, "forward Euler", { style: "fill: var(--ig-red)", "font-weight": 600 });
+  lab(PL + 10, PT + 20, "forward Euler", { style: "fill: var(--ig-orange)", "font-weight": 600 });
   lab(PL + 10, PT + 41, "velocity Verlet", { style: "fill: var(--ig-teal)", "font-weight": 600 });
   lab(PR - 8, PB - 10, "dashed: exact", { "text-anchor": "end", style: muted, "font-size": 14 });
 
@@ -147,7 +147,7 @@ function render({ model, el }) {
   lab((QL + QR) / 2, QB + 40, "time, in periods", { "text-anchor": "middle", style: muted });
   lab(QL - 52, (QT + QB) / 2, "energy E / E₀  (log scale)", { "text-anchor": "middle", style: muted, transform: `rotate(-90 ${QL - 52} ${(QT + QB) / 2})` });
   const gB = svg("g", { "clip-path": `url(#${id}b)` }, plot);
-  const euEPath = svg("path", { fill: "none", stroke: "var(--ig-red)", "stroke-width": 2.2, "stroke-linejoin": "round" }, gB);
+  const euEPath = svg("path", { fill: "none", stroke: "var(--ig-orange)", "stroke-width": 2.2, "stroke-linejoin": "round" }, gB);
   const vvEPath = svg("path", { fill: "none", stroke: "var(--ig-teal)", "stroke-width": 2.6, "stroke-linejoin": "round" }, gB);
 
   const status = html("div", "ig-status", root);

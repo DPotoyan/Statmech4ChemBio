@@ -120,7 +120,7 @@ at **every** lag. The error is roughly constant while the function decays, so th
 
 ## Velocity autocorrelation of a Brownian particle
 
-The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of the [molecular dynamics page](../5_fluids/04_MD.md), with the same convention: $\gamma$ is a friction **rate**,
+The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of [Lecture 6.1](01_langevin_fp.md), with the same convention: $\gamma$ is a friction **rate**,
 
 $$
 m \dot{v} = -\frac{dU}{dx} - m \gamma v + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t') .
