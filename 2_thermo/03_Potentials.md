@@ -342,7 +342,7 @@ $$
 
 - Where $f$ is not convex, the system separates into the two phases at the touching points, $v_l$ and $v_g$. The equilibrium free energy is the straight segment between them.
 - The **lever rule** gives the amounts: at overall volume $v$, the fraction in the gas is $(v - v_l)/(v_g - v_l)$.
-- The same construction gives liquid-liquid phase separation in polymer solutions and biomolecular condensates (Lecture 4.6), with composition in place of volume.
+- The same construction gives liquid-liquid phase separation in polymer solutions and biomolecular condensates (Lecture 4.5), with composition in place of volume.
 :::
 
 ### Toward statistical mechanics
@@ -494,5 +494,5 @@ Extend the code of the van der Waals figure.
 
 :::{seealso}
 - Lecture 3.3 derives the equilibrium constant as a ratio of molecular partition functions, $K_c = \prod_i(z_i/V)^{\nu_i}e^{-\Delta E_0/k_BT}$, and Lecture 3.5 applies chemical potentials to ligand binding.
-- Lecture 4.6 uses the common tangent construction for biomolecular condensates, with the Flory–Huggins widget.
+- Lecture 4.5 uses the common tangent construction for polymer solutions, with the Flory-Huggins widget.
 :::

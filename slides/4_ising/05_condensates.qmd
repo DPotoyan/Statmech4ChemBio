@@ -1,6 +1,6 @@
 ---
-title: "Polymers and Biomolecular Condensates"
-subtitle: "Chem 5630 · Lecture 4.7"
+title: "Chains and Biomolecular Condensates"
+subtitle: "Chem 5630 · Lecture 4.7 · optional"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -21,224 +21,429 @@ resources:
   - ../../4_ising/figs
 ---
 
+## One chain, three shapes
+
+![](../../4_ising/figs/cd_shapes.png){.nostretch width="72%" fig-align="center"}
+
+- One chain of 128 bonds on a lattice, in three solvents. Nothing else changed
+- The globule is a droplet made of one chain: an inside of uniform density, and a surface
+- How large is a chain? What does the solvent do? What does one chain say about many?
+
 ## A polymer is a random walk
 
-$N$ bonds of length $b$, each in a random direction: the end-to-end vector is $\mathbf{R} = \sum_i \mathbf{r}_i$
+**Freely jointed chain:** $N$ bonds of length $b$, each in a random direction. $\mathbf R = \sum_i\mathbf r_i$
 
 ::: {.keyeq}
-$$\langle R^2\rangle = N b^2 \qquad\qquad P(\mathbf{R}) = \left(\frac{3}{2\pi N b^2}\right)^{3/2} e^{-3R^2/2Nb^2}$$
+$$\langle R^2\rangle = Nb^2, \qquad P(\mathbf R) = \Big(\frac{3}{2\pi Nb^2}\Big)^{3/2}\exp\Big(-\frac{3R^2}{2Nb^2}\Big)$$
 :::
 
-- The random walk of module 1, with the bond number in place of time
-- Size grows as $N^{1/2}$: a chain of $10^4$ bonds is only $100\,b$ across
-- Gaussian by the central limit theorem, whatever the chemistry of one bond
+- The random walk of Lecture 1.3, with the bond number in the role of time
+- $R = bN^{1/2}$: a chain of $10^4$ bonds has contour length $10^4\,b$ and size $100\,b$
+- A coil is mostly empty: its segments fill a fraction $\sim N^{-1/2}$ of the volume it spans
+
+## Derivation: the size of the ideal chain {.derive}
+
+**1. Different bonds are independent:** $\langle\mathbf r_i\cdot\mathbf r_j\rangle = b^2\delta_{ij}$
+
+$$\langle R^2\rangle = \sum_{i,j}\langle\mathbf r_i\cdot\mathbf r_j\rangle = Nb^2$$
+
+. . .
+
+**2. One component** is a sum of $N$ independent terms of variance $b^2/3$: central limit theorem
+
+$$P(R_x) = \Big(\frac{3}{2\pi Nb^2}\Big)^{1/2}\exp\Big(-\frac{3R_x^2}{2Nb^2}\Big)$$
+
+. . .
+
+- Three independent components: $P(\mathbf R)$ is the product
+- Real chains: bond angles correlate neighbors. On longer scales, a random walk of Kuhn segments
+- The exponent $\tfrac12$ does not depend on the chemistry
 
 ## Ideal chains, measured
 
-![](../../4_ising/figs/cd_ideal.png){.nostretch width="100%" fig-align="center"}
+![](../../4_ising/figs/cd_ideal.png){.nostretch width="84%" fig-align="center"}
 
-- 20 000 freely jointed chains: $\langle R^2\rangle = Nb^2$ and the Gaussian, with no fitted parameter
-- Last panel: $-\ln P$ is a parabola. That parabola is a free energy
+- Left: three chains of 100 bonds. Each is different
+- Middle: the average of 20 000 chains lies on $Nb^2$
+- Right: $-\ln P(R_x)$ is a parabola. It is a free energy
 
 ## The entropic spring
 
-All conformations have the same energy, so $F(\mathbf{R}) = -TS = -k_BT\ln P(\mathbf{R})$
+All conformations have the same energy, so $F(\mathbf R) = -TS(\mathbf R)$ with $S = k_B\ln P(\mathbf R)$
 
 ::: {.keyeq}
-$$F(R) = \frac{3k_BT}{2Nb^2}\,R^2$$
+$$F(\mathbf R) = \frac{3k_BT}{2Nb^2}\,R^2 + \text{const}$$
 :::
 
-- A Hookean spring with stiffness $3k_BT/Nb^2$
-- Stiffer when **hotter**: stretching costs entropy, not energy
-- Softer when **longer**: the origin of rubber elasticity
+- A Hookean spring of stiffness $3k_BT/Nb^2$
+- Stiffness $\propto T$: a stretched rubber band pulls harder when heated
+- Stiffness $\propto 1/N$: a longer chain is a softer spring
+- No bond is stretched. Pulling only removes conformations
 
-## Predict: chains cannot cross themselves
-
-Forbid two segments from sharing a site. Does a long chain get bigger by a constant factor, or does the exponent in $R \sim N^{\nu}$ change?
-
-::: {.fragment}
-- **The exponent changes.** Compact conformations are removed at every scale
-- In three dimensions $\nu \approx 0.588$ instead of $\tfrac{1}{2}$
-- The ratio to the ideal chain grows without bound, as $N^{0.09}$ in $R$
-:::
-
-## Flory's argument
-
-Swell the coil to size $R$: the **spring** resists, and **overlaps** between segments (excluded volume $v$) push outward
-
-::: {.keyeq}
-$$\frac{F}{k_BT} \sim \frac{R^2}{Nb^2} + \frac{v\,N^2}{R^d} \quad\Longrightarrow\quad R \sim N^{\nu}, \quad \nu = \frac{3}{d+2}$$
-:::
-
-| dimension $d$ | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| Flory | 1 | 3/4 | 3/5 | 1/2 |
-| accepted | 1 | 3/4 | 0.588 | 1/2 |
-
-- Both terms are overestimated, and the errors nearly cancel
-
-## Self-avoiding walks, measured
-
-![](../../4_ising/figs/cd_saw.png){.nostretch width="88%" fig-align="center"}
-
-- Pivot Monte Carlo on the cubic lattice, $N = 25$ to 400: fitted $\nu = 0.596$
-- At $N = 400$ the chain has 3.4 times the $\langle R^2\rangle$ of a random walk
-
-## Solvent quality and the theta point
-
-![](../../4_ising/figs/cd_collapse.png){.nostretch width="76%" fig-align="center"}
-
-- Excluded volume $v(T)$: hard core minus attraction. **Good** $v>0$, **theta** $v=0$, **poor** $v<0$
-- $\langle R_g^2\rangle/N$ is independent of $N$ only for an ideal chain: the curves cross at $\theta$
-- A globule is a droplet made of one chain
-
-## Flory–Huggins for chains
-
-Fill a lattice with chains of $N$ segments at volume fraction $\phi$, solvent in the rest
-
-::: {.keyeq}
-$$\frac{f}{k_BT} = \frac{\phi}{N}\ln\phi + (1-\phi)\ln(1-\phi) + \chi\,\phi(1-\phi)$$
-:::
-
-- **Polymer entropy** is divided by $N$: one centre of mass per chain
-- **Solvent entropy** and **contact energy** are the same as for monomers
-- Small $\phi$: the $\phi^2$ coefficient is $\tfrac{1}{2} - \chi$, so the theta point is $\chi = \tfrac{1}{2}$
-
-## Less entropy, lopsided free energy
-
-![](../../4_ising/figs/cd_fh_free_energy.png){.nostretch width="94%" fig-align="center"}
-
-- $N = 100$ at $\chi = 0.8$: a dense phase with $\phi = 0.51$ coexists with $\phi = 1.7\times10^{-5}$
-- The same $\chi$ does nothing to monomers, which need $\chi > 2$
-
-## Example: the critical point
+## Example: a protein as a spring
 
 ::: {.worked}
-The spinodal is $f'' = 0$, or $\chi_s(\phi) = \tfrac{1}{2}\big[\tfrac{1}{N\phi} + \tfrac{1}{1-\phi}\big]$. Where is its lowest point?
+A disordered protein: $N = 300$, $b = 0.8$ nm, 300 K. What force holds its ends 20 nm apart?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\frac{d\chi_s}{d\phi} = 0 \;\Longrightarrow\; \frac{1}{N\phi^2} = \frac{1}{(1-\phi)^2} \;\Longrightarrow\; \phi_c = \frac{1}{1+\sqrt{N}}$$
+$$\frac{3k_BT}{Nb^2} = \frac{3\times 4.14}{300\times 0.64} = 0.065 \text{ pN/nm}$$
 
-$$\chi_c = \frac{1}{2}\left[\frac{1+\sqrt{N}}{N} + \frac{1+\sqrt{N}}{\sqrt{N}}\right] = \frac{1}{2}\left(1 + \frac{1}{\sqrt{N}}\right)^2$$
+$$f = 0.065\times 20 = 1.3 \text{ pN}$$
 :::
 
-- $N = 1$: $\chi_c = 2$. $\;N = 100$: $\chi_c = 0.605$. $\;N \to \infty$: $\chi_c \to \tfrac{1}{2}$, the theta point of one chain
+- Molecular motors pull with a few piconewtons
+- One motor can stretch the chain well beyond its resting size, $bN^{1/2} = 14$ nm
 
 ::::
 
-## Phase diagrams for four chain lengths
+## Derivation: pulling with a constant force {.derive}
 
-![](../../4_ising/figs/cd_binodals.png){.nostretch width="94%" fig-align="center"}
+**1. One bond** in a force $f$ along $z$ has energy $-fb\cos\theta$. With $x = fb/k_BT$
 
-- Solid: binodal from the common tangent. Dashed: spinodal. Dots: the formula
-- Longer chains: the two-phase region comes down to $\chi = \tfrac{1}{2}$ and leans toward $\phi = 0$
+$$z_1 = \int_0^{2\pi}d\varphi\int_{-1}^{1}d(\cos\theta)\,e^{x\cos\theta} = \frac{4\pi\sinh x}{x}$$
 
-## Predict: double the chain length
+. . .
 
-At $\chi = 0.8$, chains with $N = 100$ leave $\phi = 1.7\times10^{-5}$ in the dilute phase. Same chemistry, $N = 200$: what is left?
+**2. Independent bonds:** $Z = z_1^N$. Differentiate $\ln Z$ with respect to the force
+
+$$\frac{\langle z\rangle}{Nb} = \coth x - \frac1x$$
+
+. . .
+
+**3. Small force:** $\coth x - 1/x \approx x/3$
+
+$$\langle z\rangle = \frac{Nb^2}{3k_BT}\,f$$
+
+. . .
+
+- The entropic spring again. At large force the chain runs out of conformations and stiffens
+
+## Predict: chains cannot cross themselves
+
+Forbid two segments from sharing a site. Compared with a random walk of the same length, the chain is
+
+- **A.** smaller
+- **B.** the same size
+- **C.** larger by a constant factor
+- **D.** larger by a factor that grows with $N$
 
 ::: {.fragment}
-- $\phi = 1.4\times10^{-9}$: lower by a factor of $10^4$, not 2
+**D.** The exponent changes. Compact conformations are removed at every scale, and $R \sim N^{0.588}$ in place of $N^{1/2}$
+:::
+
+## Flory's argument
+
+- **Stretching** costs entropy: $R^2/Nb^2$
+- **Repulsion:** $N$ segments, each meeting others with probability $vN/R^d$
 
 ::: {.keyeq}
-$$\phi_{\rm dilute} \simeq \frac{\phi_{\rm dense}}{e}\,e^{-N\Delta}, \qquad \Delta = \ln(1-\phi_{\rm dense}) + 2\chi\,\phi_{\rm dense}$$
+$$\frac{F(R)}{k_BT} \sim \frac{R^2}{Nb^2} + \frac{vN^2}{R^d} \qquad\Longrightarrow\qquad R \sim N^{\nu}, \quad \nu = \frac{3}{d + 2}$$
 :::
 
-- A chain moves as **one** object and gains $\Delta$ for each of its $N$ segments
+- $v$: the excluded volume of a pair of segments
+- In three dimensions $\nu = \tfrac35$, against $\tfrac12$ for the ideal chain
+
+## Derivation: minimizing Flory's free energy {.derive}
+
+**1. Set the derivative to zero**
+
+$$\frac{2R}{Nb^2} - \frac{d\,vN^2}{R^{d+1}} = 0$$
+
+. . .
+
+**2. Solve for $R$**
+
+$$R^{d+2} = \frac{d}{2}\,vb^2N^3 \qquad\Longrightarrow\qquad \nu = \frac{3}{d + 2}$$
+
+. . .
+
+| dimension | 1 | 2 | 3 | 4 |
+|---|:---:|:---:|:---:|:---:|
+| Flory | 1 | $3/4$ | $3/5$ | $1/2$ |
+| accepted | 1 | $3/4$ | 0.588 | $1/2$ |
+
+- Both terms are overestimated, and the errors nearly cancel
+- The exact treatment: the chain is a critical object (Lecture 4.6)
+
+## Self-avoiding walks, measured
+
+![](../../4_ising/figs/cd_saw.png){.nostretch width="60%" fig-align="center"}
+
+- Pivot algorithm: rotate the tail about a random site, accept if nothing overlaps
+- Fitted $\nu = 0.596$, between Flory's 0.600 and the accepted 0.588
+- At $N = 400$: more than three times the $\langle R^2\rangle$ of a random walk
+
+## Solvent quality and the theta point
+
+$$v(T) = \int\big[1 - e^{-u(r)/k_BT}\big]\,d^3r$$
+
+::: {.keyeq}
+$$R \sim N^{0.588} \;(v > 0), \quad\; R \sim N^{1/2} \;(v = 0), \quad\; R \sim N^{1/3} \;(v < 0)$$
 :::
 
-## The dilute phase empties exponentially
+- **Good solvent:** segments prefer solvent. A swollen coil
+- **Theta solvent:** attraction cancels the hard core at $T_\theta$. Nearly ideal
+- **Poor solvent:** segments prefer each other. A globule of uniform density
 
-![](../../4_ising/figs/cd_csat.png){.nostretch width="86%" fig-align="center"}
+## Derivation: the density of a globule {.derive}
 
-- Here $\Delta = 0.09\,k_BT$ per segment: far too weak to matter for a small molecule
-- Many weak contacts on one connected object: the principle behind **multivalency**
+**1. Poor solvent:** two-body attraction against three-body repulsion, $w > 0$
 
-## Live: Flory–Huggins
+$$\frac{F(R)}{k_BT} \sim -\frac{|v|N^2}{R^3} + \frac{wN^3}{R^6}$$
+
+. . .
+
+**2. Minimize**
+
+$$\frac{3|v|N^2}{R^4} - \frac{6wN^3}{R^7} = 0 \qquad\Longrightarrow\qquad \frac{N}{R^3} = \frac{|v|}{2w}$$
+
+. . .
+
+- The density does not depend on $N$: it is set by the interactions, as in a liquid
+- The size follows from the density: $R \sim N^{1/3}$
+
+## The collapse of one chain
+
+![](../../4_ising/figs/cd_collapse.png){.nostretch width="58%" fig-align="center"}
+
+- $\langle R_g^2\rangle/N$ grows with $N$ for a coil and falls for a globule. The crossing is the theta point
+- The collapse sharpens with $N$: a true phase transition for $N \to \infty$
+- Short globules are mostly surface, and do not yet follow $N^{2/3}$
+
+## Example: one protein, three sizes
+
+::: {.worked}
+$N = 300$ segments of $b = 0.6$ nm. Its size in a good, a theta and a poor solvent?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$bN^{0.588} = 17 \text{ nm}, \qquad bN^{1/2} = 10 \text{ nm}, \qquad bN^{1/3} = 4.0 \text{ nm}$$
+:::
+
+- The volume the chain spans changes by a factor of 80
+- The globule is close to the size of a folded protein of the same length
+- Scattering and single-molecule fluorescence measure which regime a sequence is in
+
+::::
+
+## One chain and many chains
+
+::: {.keyeq}
+$$\frac{f(\phi)}{k_BT} = \frac{\phi}{N}\ln\phi + \Big(\frac12 - \chi\Big)\phi^2 + \frac{\phi^3}{6} + \dots$$
+:::
+
+- The Flory-Huggins free energy of Lecture 4.5, expanded for small $\phi$
+- **The coefficient of $\phi^2$ is the excluded volume,** $v = v_0(1 - 2\chi)$
+- **The theta point is $\chi = \tfrac12$**
+- **The critical point of long chains is the theta point:** $\chi_c = \tfrac12(1 + 1/\sqrt N)^2 \to \tfrac12$
+- **A globule has the density of the dense phase**
+
+## Derivation: the globule and the dense phase {.derive}
+
+**1. One chain:** the globule minimizes the free energy per segment, $f/\phi$
+
+$$\frac{d}{d\phi}\Big(\frac{f}{\phi}\Big) = \frac{\phi f' - f}{\phi^2} = 0$$
+
+. . .
+
+**2. Many long chains:** the dense phase coexists with almost pure solvent, so $\Pi = 0$
+
+$$\Pi v_0 = \phi f' - f = 0$$
+
+. . .
+
+**3. The same condition.** For $N \to \infty$
+
+$$\ln(1 - \phi) + \phi + \chi\phi^2 = 0 \qquad\Longrightarrow\qquad \phi \approx 3\big(\chi - \tfrac12\big)$$
+
+. . .
+
+- At $\chi = 0.8$: $\phi = 0.53$. A globule, and a dense phase, that is half solvent
+
+## Biomolecular condensates
+
+- Nucleolus, stress granules, P granules: micrometer bodies of protein and RNA with no membrane
+- Many are liquids: round, they fuse, they wet, their molecules exchange in seconds
+- **The simplest description:** a solution past saturation, and its coexisting dense phase
+
+Predictions that can be tested:
+
+- **A saturation concentration** $c_{\rm sat}$
+- **Buffering:** above $c_{\rm sat}$ only the volume of the dense phase changes
+- **Reversibility** with temperature, salt and pH
+
+## Predict: twice as much protein
+
+A cell makes a protein at twice its saturation concentration, and droplets form. It now makes four times $c_{\rm sat}$. In a solution of two components, the concentration outside the droplets
+
+- **A.** doubles
+- **B.** stays at $c_{\rm sat}$
+- **C.** falls below $c_{\rm sat}$
+- **D.** rises, but by less than a factor of two
+
+::: {.fragment}
+**B.** The lever rule: the compositions of the two phases are fixed, and only their volumes change. With many components this is no longer exact
+:::
+
+## Live: a condensate buffers its surroundings
 
 ```{=html}
-<div id="fh-live" style="width: 1060px; margin: 0 auto;"></div>
+<div id="fh-live" style="width: 1150px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/flory_huggins.mjs";
-  const opts = { fontSize: "18px", N: 100, chi: 0.8, phi: 0.1, note: false };
+  const opts = { fontSize: "18px", N: 30, chi: 0.75, phi: 0.01, note: false };
   widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("fh-live") });
 </script>
 ```
 
-## Biomolecular condensates
+## Why chains with many weak contacts condense
 
-Compartments without membranes: nucleoli, stress granules, P granules, and many more
-
-- **Liquid-like**: round, fuse, wet and drip; molecules exchange in seconds to minutes
-- Simplest description: the **dense phase** of a solution past its saturation concentration
-
-What phase separation predicts
-
-- A threshold $c_{\rm sat}$, below which nothing forms
-- Above it the droplet **volume** grows and the two concentrations stay put (lever rule)
-- Reversible response to temperature, salt and pH
-- Caveat: with many components, the dilute concentration is not fixed
-
-## Why these molecules?
-
-- **Long and flexible**: disordered regions, modular proteins, RNA. Entropy cost is divided by $N$
-- **Multivalent**: $c_{\rm sat} \propto e^{-N\Delta}$, so valence acts in the exponent
-- **Stickers and spacers**: aromatic and arginine residues, motifs or folded domains bind reversibly; spacers set solubility and flexibility
-- **Charge**: oppositely charged chains (a basic protein and RNA) condense and release their counterions. Salt dissolves them
-
-. . .
-
-The dense phase is a network of short-lived crosslinks: a viscoelastic fluid, mostly solvent
-
-## Temperature: UCST and LCST
-
-![](../../4_ising/figs/cd_ucst_lcst.png){.nostretch width="90%" fig-align="center"}
-
-- $\chi(T) = A + B/T$, with $B$ the enthalpy and $A$ the entropy of a contact
-- $B > 0$: demixes on **cooling**. $\;B < 0$: demixes on **heating**, driven by released water
-
-## Nucleation: the barrier to the first droplet
-
-![](../../4_ising/figs/cd_nucleation.png){.nostretch width="64%" fig-align="center"}
-
-$$\Delta G = 4\pi R^2\gamma - \tfrac{4\pi}{3}R^3\,\Delta g \qquad\Longrightarrow\qquad R^* = \frac{2\gamma}{\Delta g}, \quad \Delta G^* = \frac{16\pi\,\gamma^3}{3\,\Delta g^2}$$
-
-- **Metastable**: only droplets larger than $R^*$ grow. **Unstable**: no barrier at all
-- $\Delta g \propto \ln(c/c_{\rm sat})$: the barrier diverges at $c_{\rm sat}$. Seeds and low tension lower it
-
-## Coarsening
-
-![](../../4_ising/figs/cd_coarsening.png){.nostretch width="84%" fig-align="center"}
-
-- Lattice gas with hops that conserve particles: 2371 particles in every frame
-- **Ostwald ripening**: small droplets dissolve and feed large ones. **Coalescence**: droplets meet and fuse
-- Theory for simple liquids: $\langle R\rangle \propto t^{1/3}$. Cells often coarsen more slowly
-
-## Predict: how good is mean field?
-
-Square-lattice gas, attraction $\varepsilon$. Flory–Huggins with $N = 1$ gives $k_BT_c = \varepsilon$. Is the true $T_c$ higher or lower?
-
-::: {.fragment}
-![](../../4_ising/figs/cd_coexistence.png){.nostretch width="68%" fig-align="center"}
-
-- **Lower**: $k_BT_c = 0.567\,\varepsilon$, exactly. The true curve is flat on top: exponent $\tfrac{1}{8}$, not $\tfrac{1}{2}$
-- Simulation at $0.9\,T_c$: densities 0.057 and 0.951. Exact: 0.052 and 0.948
+::: {.keyeq}
+$$\chi_c = \frac12\Big(1 + \frac{1}{\sqrt N}\Big)^2, \qquad \phi_{\rm dilute} \approx \frac{\phi_{\rm dense}}{e}\,e^{-N\Delta}$$
 :::
 
-## What mean field leaves out
+- **Connectivity lowers the entropy cost:** a fraction of $k_BT$ per residue is enough
+- **Valence acts in the exponent:** more binding modules, lower $c_{\rm sat}$
+- **Flexibility keeps the dense phase liquid:** many partners, weak and short-lived contacts
 
-- **Critical fluctuations**: Ising universality, $\beta \approx 0.326$ in 3D, not $\tfrac{1}{2}$ (lecture 4.5)
-- **A dilute phase of isolated coils**, not of evenly spread segments
-- **Sequence**: the same composition in a different order gives a different phase boundary
-- **Many components**, **material properties** of the dense phase, and **activity** in living cells
+## Stickers, spacers and charge
+
+- **Stickers** attract: aromatic residues, arginine, binding motifs, folded domains, RNA bases
+- **Spacers** between them set solubility and flexibility
+- Reversible crosslinks make the dense phase a network: a viscoelastic fluid
+
+**Complex coacervation:** positive chains with negative chains, such as proteins with RNA
+
+- The driving force is largely the entropy of released counterions
+- Salt dissolves the condensate: a standard test
+
+## Temperature: two kinds of phase diagram
+
+::: {.keyeq}
+$$\chi(T) = \frac{\Delta h - T\Delta s}{k_BT} = A + \frac{B}{T}$$
+:::
+
+- **$B > 0$:** $\chi$ grows on cooling. Separation **below** an upper critical temperature, UCST
+- **$B < 0$:** $\chi$ grows on heating. Separation **above** a lower critical temperature, LCST
+- The entropy of an LCST comes from water released when hydrophobic groups meet
+
+## UCST and LCST
+
+![](../../4_ising/figs/cd_ucst_lcst.png){.nostretch width="84%" fig-align="center"}
+
+- One Flory-Huggins binodal for $N = 100$, read through two functions $\chi(T)$
+- Middle: many disordered proteins. Right: elastin-like peptides
+
+## Example: chain length and the critical temperature
+
+::: {.worked}
+$\chi = 0.20 + 125.6\text{ K}/T$. Find $T_c$ for $N = 100$ and for $N = 400$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$N = 100:\quad \chi_c = 0.605, \quad T_c = \frac{125.6}{0.405} = 310 \text{ K}$$
+
+$$N = 400:\quad \chi_c = 0.551, \quad T_c = \frac{125.6}{0.351} = 358 \text{ K}$$
+:::
+
+- $T_c = B/(\chi_c - A)$. Chains four times as long stay separated 48 K higher
+- For the LCST system the same change lowers $T_c$, from 309 K to 284 K
+
+::::
+
+## How droplets grow: coarsening
+
+::: {.keyeq}
+$$c_{\rm eq}(R) = c_{\rm sat}\Big(1 + \frac{\ell_c}{R}\Big), \quad \ell_c = \frac{2\gamma v_m}{k_BT} \qquad \langle R\rangle^3 = \tfrac49\,D\,\ell_c\,\phi_{\rm sat}\,t$$
+:::
+
+- **Gibbs-Thomson:** the solution next to a small droplet is more concentrated
+- **Ostwald ripening:** material diffuses from small droplets to large ones
+- $\langle R\rangle \propto t^{1/3}$: ten times the size takes a thousand times as long
+- In cells coarsening is often slower still, or absent
+
+## Derivation: where the cube root comes from {.derive}
+
+**1. Gibbs-Thomson:** Laplace pressure $2\gamma/R$ raises the chemical potential by $2\gamma v_m/R$
+
+$$c_{\rm eq}(R) = c_{\rm sat}\,e^{2\gamma v_m/Rk_BT} \approx c_{\rm sat}\Big(1 + \frac{\ell_c}{R}\Big)$$
 
 . . .
 
-**Where simulations take over**: one bead per residue, a slab of a few hundred chains, densities read from the profile. The same measurement as the lattice gas, done with the molecular dynamics of module 5
+**2. Growth by diffusion** from a solution in equilibrium with radius $R_c$
 
-# Takeaway {.center}
+$$\frac{dR}{dt} = \frac{Dv_m}{R}\big[\bar c - c_{\rm eq}(R)\big] = \frac{D\,\ell_c\,\phi_{\rm sat}}{R}\Big(\frac{1}{R_c} - \frac1R\Big)$$
 
-> A flexible chain is a random walk, $R \sim N^{1/2}$, swollen by excluded volume to $N^{0.588}$ and collapsed by attraction past the theta point. Connecting $N$ segments divides their mixing entropy by $N$: the critical point drops to $\chi_c = \tfrac{1}{2}(1 + 1/\sqrt{N})^2$ and the saturation concentration falls as $e^{-N\Delta}$. That is why multivalent, flexible proteins and RNA condense under weak interactions. Droplets nucleate or form by spinodal decomposition and then coarsen. Mean field gives the map; fluctuations, sequence and many components need simulation.
+. . .
+
+**3. One length:** $R \sim R_c \sim \langle R\rangle$
+
+$$\frac{d\langle R\rangle}{dt} \sim \frac{D\,\ell_c\,\phi_{\rm sat}}{\langle R\rangle^2} \qquad\Longrightarrow\qquad \langle R\rangle^3 \sim D\,\ell_c\,\phi_{\rm sat}\,t$$
+
+## Example: how long does ripening take?
+
+::: {.worked}
+$\gamma = 1\ \mu$N/m, $v_m = (5\text{ nm})^3$, $\phi_{\rm sat} = 10^{-3}$, $D = 10\ \mu\text{m}^2$/s. Time to reach 100 nm? 1 $\mu$m?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\ell_c = \frac{2\gamma v_m}{k_BT} = 0.06 \text{ nm}$$
+
+$$t = \frac{\langle R\rangle^3}{\tfrac49D\ell_c\phi_{\rm sat}}: \quad 1 \text{ hour}, \quad 43 \text{ days}$$
+:::
+
+- Micrometer droplets seen within minutes grew by another route, such as fusion
+- Many small droplets can persist for the life of a cell
+- The reason: a low interfacial tension makes $\ell_c$ smaller than an atom
+
+::::
+
+## Droplets in a lattice gas
+
+![](../../4_ising/figs/cd_coarsening.png){.nostretch width="86%" fig-align="center"}
+
+- Lattice gas, 25% particles, held at $0.75\,T_c$. Particles hop to neighboring empty sites
+- The number of particles is the same in every frame
+- Small droplets vanish, neighbors grow, droplets that touch merge
+
+## Simulation, exact result, mean field
+
+![](../../4_ising/figs/cd_coexistence.png){.nostretch width="80%" fig-align="center"}
+
+- The lattice gas is the Ising model: $k_BT_c = 0.567\,\varepsilon$ exactly. Flory-Huggins: $k_BT_c = \varepsilon$
+- Simulation at $0.9\,T_c$: densities 0.057 and 0.951. Exact: 0.052 and 0.948
+- The exact curve is flat on top, with exponent $\tfrac18$ and not $\tfrac12$
+
+## What the simple theories leave out
+
+- **The dilute phase is not uniform:** separate coils with empty solvent between them
+- **Sequence:** one $\chi$ cannot tell apart two arrangements of the same residues
+- **Many components:** $c_{\rm sat}$ of one depends on the others
+- **The dense phase:** liquid, gel or glass? Does it age?
+- **Activity:** a cell is not at equilibrium
+
+Coarse-grained simulations of chains in a slab take over. Module 5 has the tools
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| ideal chain | $\langle R^2\rangle = Nb^2$ | a chain is a random walk |
+| entropic spring | $F = 3k_BTR^2/2Nb^2$ | stretching costs conformations |
+| Flory exponent | $\nu = 3/(d + 2)$ | excluded volume swells the chain |
+| solvent quality | $v = v_0(1 - 2\chi)$ | coil, theta point, globule |
+| chain and solution | $\phi f' - f = 0$ | a globule is a small dense phase |
+| temperature | $\chi = A + B/T$ | UCST for $B > 0$, LCST for $B < 0$ |
+| coarsening | $\langle R\rangle \propto t^{1/3}$ | small droplets feed large ones |
+| mean field | $k_BT_c = \varepsilon$, exact $0.567\,\varepsilon$ | right shape, wrong numbers |
+
+Next: Module 5 leaves the lattice for fluids

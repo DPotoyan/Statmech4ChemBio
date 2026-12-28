@@ -9,6 +9,6 @@ This module is about what interactions add to statistical mechanics: phases, and
 - **Lecture 4.4, Mean-Field and Landau Theory.** The effective field, self-consistency, mean field as the best model of independent spins, the free energy as a function of the order parameter, and the exponents of Landau theory.
 - **Lecture 4.5, Polymers and Phase Separation.** The Flory-Huggins free energy, chemical potential and osmotic pressure, the common tangent, binodal and spinodal, and how a mixture separates.
 - **Lecture 4.6, The Renormalization Group (optional).** Why critical exponents are universal, and what replaces the mean-field values.
-- **Lecture 4.7, Polymers and Biomolecular Condensates.** Single chains, solvent quality, and phase separation in the cell.
+- **Lecture 4.7, Chains and Biomolecular Condensates (optional).** A single chain as a random walk, excluded volume and solvent quality, the collapse of one chain and the dense phase of many, condensates in the cell, and coarsening.
 
 One thread runs through the "Going further" boxes: a free energy as a function of an order parameter is a rate function, its minima are the phases, and the equilibrium free energy is its convex envelope.
