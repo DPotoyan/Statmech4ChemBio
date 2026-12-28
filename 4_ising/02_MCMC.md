@@ -4,954 +4,804 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Ising models and Metropolis algorithm
+# The Metropolis Algorithm and the Ising Model
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/4_ising/02_MCMC.html)
 
-:::{admonition} **What you will learn**
-
-- **Ising Model** as a minimal lattice model for studying phase transitions, defined by spin–spin coupling $J$ and external field $h$.
-- **Thermodynamic observables** from simulations: magnetization, energy, heat capacity $C_V$, and susceptibility $\chi$.
-- **Why plain MC fails** for many-body systems — most microstates contribute negligibly to the Boltzmann distribution.
-- **Master equation and detailed balance** — the theoretical foundation ensuring MCMC converges to the correct equilibrium distribution.
-- **Metropolis algorithm** — a practical MCMC scheme: propose a spin flip, accept/reject based on the Boltzmann factor $e^{-\beta \Delta E}$.
-- **Autocorrelation functions** — diagnosing how many MC steps are needed for independent samples.
-
-:::
-
-## Ising model
-
-:::{important} **Ising Model**
-
-$$H([s]) = - \sum_{\langle ij \rangle} J s_i s_j - h \sum_i s_i$$
-
-$$Z = \sum_{[s]} e^{-H([s])/k_B T}$$
-
-- Each spin variable takes values $s_i = \pm 1$
-- $[s] = [s_1, s_2, \dots]$ denotes a microstate defined by the configuration of all spins
-- Parameters of the Ising model: $h$ is the external magnetic field, and $J$ is the spin–spin coupling strength
-- The summation $\langle ij \rangle$ is over **nearest-neighbor** spin pairs
-
-:::
-
-### Microstates of Ising model
-
-One randomly drawn microstate of an $8 \times 8$ lattice, out of $2^{64}$:
-
 ```{code-cell} python
-:tags: [hide-input]
+:tags: [remove-cell]
+# synced: style
 import numpy as np
 import matplotlib.pyplot as plt
 
-np.random.seed(1)
-spins = np.random.choice([-1, 1], size=(8, 8))   # every call samples a new microstate
-print(spins)
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
 ```
 
-## Sampling microstates of Ising Model
+:::{note} **What you need to know**
 
-- The **Monte Carlo** approach to computing observables is simple: all we have to do is sample microstates from the Boltzmann distribution.
-
-$$P(E_i)= \frac{e^{-\beta E_i}}{\sum_i e^{-\beta E_i}}$$
-
-$$\langle A\rangle = \sum_i A_iP(E_i) \approx\frac{1}{N}\sum_{i=1}^N \underbrace{A_i}_{{\rm chosen}\ {\rm acc.}\ {\rm to}\ P(E_i)}$$
-
-- **Problems with regular MC**
-    - There is an astronomical number of states: $2^{L^2}$ for an $L \times L$ lattice, already $\sim 10^{19}$ for $L = 8$.
-    - Most of these microstates make an exponentially small contribution to the probability distribution $P(E_i)$.
-    - Brute force MC will not be efficient for sampling the important portions of $P(E_i)$.
-
-## Extracting thermodynamics from Ising models
-
-### Magnetization
-
-- Magnetization $M$, or magnetization per spin $m$, measures the net alignment of spins.
-
-$$M([s]) = \sum_i s_i$$
-
-$$m([s]) = \frac{M}{N}$$
-
-### Free Energy
-
-- We can calculate the probability of a macrostate defined to include all spin configurations with a fixed value of magnetization $M$.
-
-$$P(M) = \frac{Z(M)}{Z} = \frac{\sum_{[s]} e^{-\beta H([s])} \, \delta(M - M([s]))}{Z}$$
-
-- From this, we can compute the **free energy** as a function of magnetization $M$
-
-$$F(M) = -\beta^{-1} \log Z(M) + const$$
-
-- This magnetization-dependent free energy tells us about the relative stability and likelihood of different magnetization states in the system.
-- If there are multiple coexisting phases we expect to see multiple minima!
-
-### Response functions
-
-To quantify **fluctuations** in energy and magnetization, we compute the following **response functions**:
-
-- **Heat capacity**, $C_V$, measures energy fluctuations:
-
-$$C_V(T) = \left( \frac{\partial \langle E \rangle}{\partial T} \right)_V = \frac{1}{k_B T^2} \left( \langle E^2 \rangle - \langle E \rangle^2 \right)$$
-
-- **Magnetic susceptibility**, $\chi_T$, measures magnetization fluctuations in response to an external field $B$:
-
-$$\chi_T = \left( \frac{\partial \langle M \rangle}{\partial B} \right)_T = \frac{1}{k_B T} \left( \langle M^2 \rangle - \langle M \rangle^2 \right)$$
-
-- These response functions become particularly important near critical points, where fluctuations are enhanced, and $C_V$ and $\chi_T$ may diverge in the thermodynamic limit.
-
-## Enforcing periodic boundary conditions
-
-- In the **Ising model with periodic boundary conditions**, the **modulo operation** is used to wrap around the edges of the lattice, so that spins on one edge interact with those on the opposite edge.
-- This effectively turns a 2D grid into a torus (doughnut shape), avoiding edge effects and mimicking an infinite system.
-- Consider a 2D lattice of size $L \times L$. For a site at position $(i, j)$, its **right neighbor** is at $(i, j+1)$. But if $j = L - 1$, then $j+1$ exceeds the lattice. To **wrap around**, we use:
-
-$$
-j_{\text{right}} = (j + 1) \mod L
-$$
-
-- This brings the index back to $0$ when it exceeds $L - 1$.
-
-```{code-cell} python
-:tags: [hide-input]
-L = 10  # Lattice size
-spins = np.random.choice([-1, 1], size=(L, L))
-
-i, j = 3, 9  # Current spin, on the right edge
-
-# Neighbors with periodic boundary conditions
-right = spins[i][(j + 1) % L]
-left  = spins[i][(j - 1) % L]
-up    = spins[(i - 1) % L][j]
-down  = spins[(i + 1) % L][j]
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: mcmc_pbc
-color_map = np.full((L, L), 0.5)   # gray background
-color_map[i, j] = 1.0              # tagged spin
-for (a, b) in [(i, (j + 1) % L), (i, (j - 1) % L), ((i - 1) % L, j), ((i + 1) % L, j)]:
-    color_map[a, b] = 0.2          # its four neighbors
-
-fig, ax = plt.subplots(figsize=(5, 5))
-ax.imshow(color_map, cmap="coolwarm", origin="upper", vmin=0, vmax=1)
-for x in range(L):
-    for y in range(L):
-        ax.text(y, x, f"{spins[x, y]}", ha='center', va='center', color='black', fontsize=10)
-ax.set_xticks([]); ax.set_yticks([])
-ax.set_title(f"Tagged spin at ({i}, {j}) and its neighbors: the right one wraps around", fontsize=11)
-plt.tight_layout()
-plt.show()
-```
-
-Flipping one spin changes only its four bonds, so the energy change is a **local** calculation:
-
-$$
-\Delta E = 2\, s_{ij} \Big( J \sum_{\text{nn}} s_{\text{nn}} + B \Big),
-$$
-
-where the sum runs over the four neighbors of the flipped spin.
-
-```{code-cell} python
-:tags: [hide-input]
-def get_dE(spins, i, j, J=1, B=0):
-    '''Change in energy of a 2D spin lattice after flipping the spin at (i, j)'''
-    N = len(spins)
-    z = spins[(i+1)%N, j] + spins[(i-1)%N, j] + \
-        spins[i, (j+1)%N] + spins[i, (j-1)%N]
-    dE = 2*spins[i, j]*(J*z + B)
-    return dE
-```
-
-## Generating chains! Master Equation and Detailed Balance
-
-**Independent (plain MC) vs. Markov chain sampling**
-
-- In plain MC, each sample $X_i$ is drawn independently — uncorrelated samples converge fast by the CLT, but most samples miss the important regions of configuration space.
-- In MCMC, each sample $X_{i+1}$ is generated from $X_i$ via a **transition probability** $T_{X'X} = P(X'|X)$. This introduces correlations (slower convergence per sample), but the chain naturally gravitates toward high-probability regions — a huge net win for many-body systems.
-
-$$P(X_N, \dots, X_1) = P_1(X_1) \prod_{i=1}^{N-1} T(X_{i+1} | X_i)$$
-
-- The probability of being at $X$ at $t+\Delta t$ given a prior state at $(X',t)$ can be written in terms of $T_{XX'}$ as:
-
-$$P(X, t+\Delta t) = \sum_{X'}  T_{XX'} P(X', t)$$
-
-- Subtracting $P(X,t)$ from both sides we obtain the equation of motion of the Markov chain.
-
-$$P(X, t+\Delta t) -P(X,t)= \sum_{X'}  T_{XX'} P(X', t) - P(X, t)\sum_{X'} T_{X'X}$$
-
-- Defining **transition rates** as the limit $w_{X'X} = \lim_{\Delta t \rightarrow 0}\frac{T_{X'X} (\Delta t)}{\Delta t}$ we arrive at the master equation:
-
-:::{important} **Master equation: a continuity equation in probability space**
-
-$$\frac{\partial P(X,t)}{\partial t} = \sum_{X'}  w_{X X'} P(X', t) - \sum_{X'} w_{X' X} P(X, t)$$
+- A **Markov chain** makes each state from the one before it, with a fixed transition probability. If the transitions obey **detailed balance** with the Boltzmann distribution and every state can be reached, the chain ends up sampling that distribution.
+- The **Metropolis algorithm** proposes a small change and accepts it with probability $\min(1, e^{-\beta\Delta E})$. It needs energy differences only, never the partition function.
+- For the Ising model the change is one spin flip, and $\Delta E = 2s_i\big(J\sum_{j}s_j + h\big)$ involves the four neighbors of the spin and nothing else.
+- Averages along the chain estimate $\langle E\rangle$ and $m$. Their fluctuations give the heat capacity $C$ and the susceptibility $\chi_T$.
+- Successive states are **correlated**. The error of an average over $n$ states is $\sigma\sqrt{2\tau/n}$, where $\tau$ is the autocorrelation time.
+- At the critical point $\tau \sim L^z$ with $z \approx 2.2$ for single flips: **critical slowing down**. Cluster moves flip whole correlated regions and nearly remove it.
 
 :::
 
-From the master equation we see that to reach equilibrium the probability must stop depending on time. There are two possibilities:
+### A walk that finds the important states
 
-$$\frac{\partial P(X,t)}{\partial t}  = \sum_{X'} P(X', t) w_{XX'} - \sum_{X'} P(X, t) w_{X' X}=0$$
-
-- The sum is zero because the influx and outflux of probability currents cancel. This is a steady state, not true equilibrium, for there are macroscopic fluxes in the system.
-- Every single pair of terms is identically zero. This is the detailed balance condition, which is equivalent to thermodynamic equilibrium.
-
-:::{important} **Detailed Balance $\equiv$ Condition for equilibrium**
-
-$$w_{ij}\cdot p_j =  w_{ji} \cdot p_i$$
-
-:::
-
-**Master equation for a two state dynamics**
-
-$$\frac{dP(x_1,t)}{dt} = w_{12} p_2 - w_{21} p_1$$
-
-$$\frac{dP(x_2,t)}{dt} = w_{21} p_1  -  w_{12} p_2$$
-
-- Equilibrium is established when the probability ratio matches the ratio of transition rates, $\frac{p_1}{p_2} = \frac{w_{12}}{w_{21}}$
-- In the $NVT$ ensemble we have an explicit requirement for the transition rates: $\frac{p_1}{p_2} = e^{-\beta (E_1-E_2)} = \frac{w_{12}}{w_{21}}$
-
-## How to pick the moves for Markov chain?
-
-- Now it is time to consider practical aspects of conducting MCMC. How to pick states and transitions?
-
-$$[transition] =  [accept/reject] \cdot [move]$$
-
-$$T(X' \leftarrow X) = \alpha_{X' X}\cdot A_{X' X} $$
-
-- We have great freedom in picking states and moves as long as we satisfy detailed balance, that is, as long as the ratio of transition probabilities matches the ratio of Boltzmann factors!
-
-**The simplest choice of proposal.** Pick one spin at random and flip it:
-
-$$
-\alpha_{X' \leftarrow X} \;=\; \frac{1}{L^2}, \qquad \alpha_{X \leftarrow X'} \;=\; \frac{1}{L^2}
-$$
-
-The proposal is **symmetric**, so it drops out of detailed balance and we only need to choose the acceptance probability $A_{X' \leftarrow X}$ so that
-
-$$
-\frac{A_{X' \leftarrow X}}{A_{X \leftarrow X'}} \;=\; \frac{p(X')}{p(X)} \;=\; e^{-\beta \Delta E}, \qquad \Delta E \;=\; E(X') - E(X).
-$$
-
-Metropolis' 1953 choice is the simplest thing that works:
-
-$$
-\boxed{\;P_{\text{accept}}(X \to X') \;=\; \min\!\left(1,\; e^{-\beta\,\Delta E}\right)\;}
-$$
-
-Read in words: **if the move lowers the energy, always accept it; if it raises the energy, accept with probability $e^{-\beta \Delta E}$**. At high $T$ (small $\beta$) almost every uphill move is accepted and the chain wanders freely; at low $T$ (large $\beta$) uphill moves are suppressed and the chain settles into minima. That one line is the entire algorithm.
-
-:::{admonition} **Why $\min(1, \cdot)$ satisfies detailed balance**
-:class: note dropdown
-
-Take any pair $X, X'$ and assume without loss of generality $p(X') \leq p(X)$, i.e. $\Delta E \geq 0$. Then
-
-- forward move $X \to X'$: accepted with $e^{-\beta \Delta E} < 1$,
-- reverse move $X' \to X$: energy decreases, accepted with probability $1$.
-
-Detailed balance then reads
-
-$$
-p(X)\cdot e^{-\beta \Delta E} \;=\; p(X')\cdot 1,
-$$
-
-which is exactly the Boltzmann ratio $p(X')/p(X) = e^{-\beta \Delta E}$. Done — the stationary distribution is the Boltzmann distribution regardless of how you propose moves (as long as proposals are symmetric and the chain is ergodic).
-
-:::
-
-:::{tip} **Metropolis algorithm — the full recipe**
-
-$$
-P_{\text{accept}}(X \to X') \;=\; \min\!\left(1,\; e^{-\beta\,\Delta E}\right)
-$$
-
-**1. Initialize.** Pick any starting configuration $[s_0]$ (random spins or all aligned — doesn't matter for the final distribution, only for the burn-in time).
-
-**2. Propose.** Pick a spin at random and flip it tentatively. Compute $\Delta E = E_{\text{new}} - E_{\text{old}}$. For the 2D Ising model this is a local calculation touching only the flipped spin and its four neighbors — no need to recompute the total energy.
-
-**3. Accept or reject.** Draw $r \sim \mathrm{Uniform}[0, 1]$.
-
-- If $\Delta E \leq 0$: **always accept** the flip.
-- Else if $r < e^{-\beta \Delta E}$: **accept** the flip.
-- Otherwise: **reject** — leave the spin as it was. (Rejecting is not a null step: the rejected state still counts as a sample in the chain.)
-
-**4. Loop.** Go back to step 2. After enough steps, ensemble averages of any observable $\mathcal{O}$ are recovered as time averages along the chain:
-
-$$
-\langle \mathcal{O} \rangle \;\approx\; \frac{1}{M} \sum_{t = t_\text{burn}}^{t_\text{burn} + M} \mathcal{O}(X_t).
-$$
-
-:::
-
-## Metropolis in Action: the Müller-Brown Surface
-
-- Before applying Metropolis to the Ising model, let's build intuition on a continuous 2D energy landscape.
-- The **Müller-Brown potential** is a classic test surface in computational chemistry with three minima and two saddle points:
-
-$$
-V(x,y) = \sum_{k=1}^{4} A_k \exp\!\Big[a_k(x - x_k^0)^2 + b_k(x - x_k^0)(y - y_k^0) + c_k(y - y_k^0)^2\Big]
-$$
-
-- It mimics a molecular free energy landscape with multiple metastable states separated by barriers.
-- By running Metropolis at different temperatures, we can see how thermal fluctuations help the system **cross barriers** and explore all minima.
-
-The sampler is the recipe above, step for step: propose a random displacement, compute $\Delta V$, accept or reject.
-
-```{code-cell} python
-:tags: [hide-input]
-# Müller-Brown potential
-A  = np.array([-200, -100, -170,  15])
-a  = np.array([  -1,   -1, -6.5, 0.7])
-b  = np.array([   0,    0,   11, 0.6])
-c  = np.array([ -10,  -10, -6.5, 0.7])
-x0 = np.array([   1,    0, -0.5, -1 ])
-y0 = np.array([   0,  0.5,  1.5,  1 ])
-
-def muller_brown(x, y):
-    """Müller-Brown potential energy surface."""
-    V = 0.0
-    for k in range(4):
-        V += A[k] * np.exp(a[k]*(x - x0[k])**2
-                         + b[k]*(x - x0[k])*(y - y0[k])
-                         + c[k]*(y - y0[k])**2)
-    return V
-
-def metropolis_2d(V, N=200000, beta=0.02, delta=0.15, start=(-0.5, 1.5)):
-    """Metropolis sampling on a 2D potential V(x,y)."""
-    samples = np.zeros((N, 2))
-    samples[0] = start
-    n_accept = 0
-
-    for i in range(1, N):
-        xy_old = samples[i - 1]
-        xy_new = xy_old + np.random.uniform(-delta, delta, size=2)   # propose
-
-        dV = V(xy_new[0], xy_new[1]) - V(xy_old[0], xy_old[1])
-
-        if dV < 0 or np.random.rand() < np.exp(-beta * dV):          # accept
-            samples[i] = xy_new
-            n_accept += 1
-        else:                                                        # reject: the old state counts again
-            samples[i] = xy_old
-
-    return samples, n_accept / N
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: mcmc_mb_surface
-from matplotlib.patheffects import withStroke
-
-# Energy surface on a grid
-xg = np.linspace(-1.7, 1.2, 300)
-yg = np.linspace(-0.5, 2.2, 300)
-X, Y = np.meshgrid(xg, yg)
-Z = muller_brown(X, Y)
-Z_clip = np.clip(Z, -200, 100)  # clamp for visualization
-
-fig, ax = plt.subplots(figsize=(7, 5.2))
-cont = ax.contourf(X, Y, Z_clip, levels=40, cmap='RdYlBu_r')
-ax.contour(X, Y, Z_clip, levels=15, colors='k', linewidths=0.4, alpha=0.5)
-plt.colorbar(cont, ax=ax, label='$V(x,y)$')
-
-# Mark the three minima
-minima = [(-0.558, 1.442), (0.623, 0.028), (-0.050, 0.467)]
-labels = ['A (global)', 'B', 'C']
-for (mx, my), lbl in zip(minima, labels):
-    ax.plot(mx, my, 'w*', markersize=14, markeredgecolor='k', markeredgewidth=0.8)
-    ax.annotate(lbl, (mx, my), textcoords="offset points", xytext=(8, 8),
-                fontsize=12, fontweight='bold', color='white',
-                path_effects=[withStroke(linewidth=2, foreground='black')])
-
-ax.set_xlabel('$x$', fontsize=14)
-ax.set_ylabel('$y$', fontsize=14)
-ax.set_title('Müller-Brown Potential Energy Surface', fontsize=14)
-plt.tight_layout()
-plt.show()
-```
-
-### Temperature controls barrier crossing
-
-- At **low temperature** (high $\beta$), the chain gets trapped in one basin — it rarely has enough "thermal energy" to cross the barrier.
-- At **high temperature** (low $\beta$), the chain moves freely across all basins, sampling the full landscape.
-- This is the same physics that governs protein folding, chemical reactions, and phase transitions!
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: mcmc_mb_temperatures
-betas  = [0.1,  0.02,  0.005]
-labels_T = ['Low $T$\n($\\beta=0.1$)', 'Medium $T$\n($\\beta=0.02$)', 'High $T$\n($\\beta=0.005$)']
-
-fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
-
-for ax, beta, lab in zip(axes, betas, labels_T):
-    samples, acc = metropolis_2d(muller_brown, N=300000, beta=beta, delta=0.15)
-    burn = 10000
-    s = samples[burn:]
-
-    ax.contourf(X, Y, Z_clip, levels=30, cmap='RdYlBu_r', alpha=0.6)
-    ax.contour(X, Y, Z_clip, levels=12, colors='k', linewidths=0.3, alpha=0.4)
-    ax.plot(s[::20, 0], s[::20, 1], '-', color='black', lw=0.15, alpha=0.4)      # trajectory, thinned
-    ax.hexbin(s[:, 0], s[:, 1], gridsize=50, cmap='hot_r', alpha=0.55, mincnt=1)  # sampled density
-    for (mx, my) in minima:
-        ax.plot(mx, my, 'w*', markersize=12, markeredgecolor='k', markeredgewidth=0.7)
-
-    ax.set_xlim(-1.7, 1.2)
-    ax.set_ylim(-0.5, 2.2)
-    ax.set_xlabel('$x$', fontsize=13)
-    ax.set_ylabel('$y$', fontsize=13)
-    ax.set_title(f'{lab}\nacc = {acc:.2f}', fontsize=13)
-
-plt.suptitle('Metropolis Sampling on the Müller-Brown Surface', fontsize=15, y=1.03)
-plt.tight_layout()
-plt.show()
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# Trace plots: watching the chain explore
-samples, acc = metropolis_2d(muller_brown, N=200000, beta=0.02, delta=0.15)
-E_trace = muller_brown(samples[:, 0], samples[:, 1])   # energy along the trajectory
-
-fig, axes = plt.subplots(3, 1, figsize=(11, 6), sharex=True)
-
-axes[0].plot(samples[:, 0], lw=0.3, color='steelblue')
-axes[0].set_ylabel('$x$', fontsize=13)
-axes[0].set_title(f'Metropolis on Müller-Brown ($\\beta=0.02$, acc={acc:.2f})', fontsize=14)
-
-axes[1].plot(samples[:, 1], lw=0.3, color='darkorange')
-axes[1].set_ylabel('$y$', fontsize=13)
-
-axes[2].plot(E_trace, lw=0.3, color='crimson')
-axes[2].set_ylabel('$V(x,y)$', fontsize=13)
-axes[2].set_xlabel('MC step', fontsize=13)
-
-for ax in axes:
-    ax.grid(True, linestyle=':', alpha=0.5)
-
-plt.tight_layout()
-plt.show()
-```
-
-### From samples to a free energy profile
-
-The Müller-Brown surface is a **potential** $V(x,y)$. What the experimentalist usually cares about is the **free energy** along some reaction coordinate $q$ — the potential of mean force with the other degrees of freedom integrated out:
-
-$$
-F(q) = -k_B T \ln p(q), \qquad p(q) = \int dx\,dy\; e^{-\beta V(x,y)}\,\delta\!\big(q - q(x,y)\big)
-$$
-
-Since our Metropolis chain samples $(x_i,y_i) \sim p(x,y) \propto e^{-\beta V}$, the projected density $p(q)$ is just a **histogram** of $q(x_i,y_i)$. Taking $q = x$ gives a 1D profile we can read by eye.
-
-Two ideas worth pausing on:
-
-- **$V$ and $F$ are not the same thing.** Well *depths* in $F(x)$ differ from well depths in $V$ because entropy reshapes them — a wide shallow basin can dominate a narrow deep one. $F = U - TS$ made concrete.
-- **This is exactly umbrella sampling / WHAM / metadynamics — in its honest form.** Everything fancier exists to *force* the histogram to converge when direct MCMC can't cross barriers fast enough.
-
-At medium temperature the chain crosses all three wells, so the histogram converges and $F(x) = -k_B T \ln p(x)$ can be read off directly:
-
-```{code-cell} python
-:tags: [hide-input]
-beta = 0.05
-samples, acc = metropolis_2d(muller_brown, N=500_000, beta=beta, delta=0.15)
-burn = 20_000
-x = samples[burn:, 0]
-
-# Histogram -> density -> -kT ln p
-hist, edges = np.histogram(x, bins=120, range=(-1.7, 1.2), density=True)
-centers = 0.5 * (edges[1:] + edges[:-1])
-F = -np.log(hist + 1e-12) / beta
-F -= F.min()   # zero at the global minimum
-
-print(f'bins visited: {(hist > 0).sum()} / {len(hist)}')
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# For comparison, a 'bare potential' curve along y=0 (naive 1D slice)
-V_slice = muller_brown(centers, np.zeros_like(centers))
-V_slice -= V_slice.min()
-
-fig, ax = plt.subplots(figsize=(8, 4.2))
-ax.plot(centers, F,       lw=2.0, color='crimson',   label=r'$F(x) = -k_BT\ln p(x)$  (from MCMC)')
-ax.plot(centers, V_slice, lw=1.2, color='steelblue', ls='--', label=r'$V(x, y{=}0)$  (1D slice, for reference)')
-ax.set_xlabel('$x$'); ax.set_ylabel('energy')
-ax.set_title(fr'Free energy profile at $\beta = {beta}$  (acc = {acc:.2f})')
-ax.legend(frameon=False); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
-```
-
-#### When $F(q)$ is a lie
-
-- Lower the temperature and the chain gets **stuck** in whichever basin it started in. The histogram is missing entire regions, and $-k_BT\ln p$ in the empty bins diverges. The curve you plot is not the free energy — it's the free energy *of one metastable basin*, masquerading as the whole thing.
-- This is the **rare-event problem** in its cleanest form. The reason umbrella sampling, metadynamics, and replica exchange exist is that this failure mode is the default in real molecular simulations, not the exception.
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: mcmc_mb_trapped
-# Low T: the chain is trapped. Plot the trajectory next to F(x) so the failure mode is impossible to miss.
-beta_low = 0.2
-samples_low, acc_low = metropolis_2d(muller_brown, N=500_000, beta=beta_low, delta=0.15)
-x_low = samples_low[burn:, 0]
-
-hist_low, edges_low = np.histogram(x_low, bins=120, range=(-1.7, 1.2), density=True)
-centers_low = 0.5 * (edges_low[1:] + edges_low[:-1])
-F_low = -np.log(hist_low + 1e-12) / beta_low
-F_low -= F_low.min()
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-
-# Left: trajectory x(t), visibly stuck in one basin
-axes[0].plot(samples_low[:, 0], lw=0.3, color='crimson')
-axes[0].set_xlabel('MC step'); axes[0].set_ylabel('$x$')
-axes[0].set_title(fr'Trapped chain at $\beta = {beta_low}$  (acc = {acc_low:.2f})')
-axes[0].set_ylim(-1.7, 1.2); axes[0].grid(alpha=0.3)
-
-# Right: the 'free energy' it produces vs. the reference from the mixing chain
-axes[1].plot(centers,     F,     lw=2.0, color='steelblue', label=fr'$F(x)$, $\beta={beta}$ (converged)')
-axes[1].plot(centers_low, F_low, lw=2.0, color='crimson',   label=fr'$F(x)$, $\beta={beta_low}$ (trapped)')
-axes[1].set_xlabel('$x$'); axes[1].set_ylabel(r'$-k_BT\ln p(x)$')
-axes[1].set_title('Same algorithm, two temperatures — one of these is a lie')
-axes[1].legend(frameon=False); axes[1].grid(alpha=0.3)
-
-plt.tight_layout(); plt.show()
-
-print(f'bins visited at beta={beta_low}: {(hist_low > 0).sum()} / {len(hist_low)}')
-```
-
-## Metropolis sampling of the 2D Ising model
-
-Three properties of the chain matter more than any detail of how it is programmed:
-
-- **Every step is local.** One step is the Metropolis recipe again: pick a spin, sum its four neighbors, compute $\Delta E$, accept or reject. The total energy and magnetization are updated by $\Delta E$ and $\Delta M = -2 s_i$ and never recomputed, so the cost of a step does not depend on the lattice size.
-- **Time is counted in sweeps.** One sweep is $L^2$ attempted flips, one per spin on average. Relaxation and correlation times are quoted in sweeps so that lattices of different size can be compared.
-- **The chain has a transient.** The first part of the chain remembers the initial configuration and is discarded (the *burn-in*) before any average is taken. A run can also be started from the last configuration of a previous run, which is how the temperature and field sweeps below stay close to equilibrium.
-
+[Lecture 4.2](01_MC.md) ended at a wall. A thermal average needs microstates drawn from the Boltzmann distribution, and independent draws are out of reach, because the normalization $Z$ is unknown and random states miss the ones that count. The way through is to give up independence. Start from any state and change it a little at a time, with a rule that favors low energy by the right amount.
 
 ```{code-cell} python
 :tags: [hide-input]
 from numba import njit
+from scipy.special import ellipk
 
 @njit
-def run_ising2d(spins, T, J, B, n_steps, out_freq):
-    """
-    2D Ising Metropolis MCMC.
+def seed_numba(n):
+    np.random.seed(n)
 
-    Parameters
-    ----------
-    spins    : (N, N) int array — initial spin configuration (modified in-place)
-    T, J, B  : Temperature, coupling, field
-    n_steps  : Number of single-spin-flip attempts
-    out_freq : Record observables every out_freq steps
-
-    Returns
-    -------
-    spins : final configuration (same array, modified in-place)
-    S_out : snapshots of spin configs at each output step
-    E_out : per-spin energy trace
-    M_out : per-spin magnetization trace
-    """
-    N = spins.shape[0]
-    E_t = _total_energy(spins, J, B)
-    M_t = float(np.sum(spins))
-
-    n_out = n_steps // out_freq
-    S_out = np.empty((n_out, N, N), dtype=np.int8)
-    E_out = np.empty(n_out)
-    M_out = np.empty(n_out)
-    k = 0
-
-    for step in range(n_steps):
-        i = np.random.randint(N)                             # propose: one random spin
-        j = np.random.randint(N)
-
-        S = spins[i, j]
-        nn = (spins[(i+1)%N, j] + spins[(i-1)%N, j]
-            + spins[i, (j+1)%N] + spins[i, (j-1)%N])
-        dE = 2.0 * S * (J * nn + B)
-
-        if dE <= 0 or np.random.rand() < np.exp(-dE / T):    # accept
-            spins[i, j] = -S
-            E_t += dE
-            M_t += -2.0 * S
-
-        if step % out_freq == 0:
-            S_out[k] = spins
-            E_out[k] = E_t / N**2
-            M_out[k] = M_t / N**2
-            k += 1
-
-    return spins, S_out, E_out, M_out
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# Helpers: total energy, initial lattices, thermodynamic averages
 @njit
-def _total_energy(spins, J, B):
-    """Total energy of a 2D Ising configuration (no double-counting)."""
-    N = spins.shape[0]
-    E = 0.0
-    for i in range(N):
-        for j in range(N):
-            S = spins[i, j]
-            # Only count right and down neighbors to avoid double-counting
-            E -= J * S * (spins[(i+1)%N, j] + spins[i, (j+1)%N])
-            E -= B * S
-    return E
+def metropolis(s, T, h, n_sweeps):
+    """Single-spin Metropolis for the Ising model (J = k_B = 1, periodic). Returns E and M after every sweep."""
+    L = s.shape[0]; N = L * L
+    E = np.empty(n_sweeps); M = np.empty(n_sweeps)
+    e = 0.0
+    for i in range(L):
+        for j in range(L):
+            e -= s[i, j] * (s[(i + 1) % L, j] + s[i, (j + 1) % L]) + h * s[i, j]
+    m = s.sum()
+    for t in range(n_sweeps):
+        for _ in range(N):                                               # one sweep: N attempted flips
+            i = np.random.randint(L); j = np.random.randint(L)           # propose: pick a spin
+            nn = s[(i + 1) % L, j] + s[(i - 1) % L, j] + s[i, (j + 1) % L] + s[i, (j - 1) % L]
+            dE = 2.0 * s[i, j] * (nn + h)                                # energy change if it is flipped
+            if dE <= 0.0 or np.random.random() < np.exp(-dE / T):        # accept
+                s[i, j] = -s[i, j]; e += dE; m += 2 * s[i, j]
+        E[t] = e; M[t] = m                                               # a rejected flip leaves the state as it is
+    return E, M
 
+Tc = 2 / np.log(1 + np.sqrt(2))
 
-def init_spins(N, state='random'):
-    """Initialize an N x N spin lattice.
-    state: 'random', 'up' (+1), or 'down' (-1).
-    """
-    if state == 'random':
-        return np.random.choice(np.array([-1, 1]), size=(N, N)).astype(np.int64)
-    elif state == 'up':
-        return np.ones((N, N), dtype=np.int64)
-    elif state == 'down':
-        return -np.ones((N, N), dtype=np.int64)
+def onsager_energy(T):
+    """Exact energy per spin of the infinite square lattice (J = k_B = 1, h = 0)."""
+    K = 1 / T
+    k = 2 * np.sinh(2 * K) / np.cosh(2 * K)**2
+    return -(1 + 2 / np.pi * (2 * np.tanh(2 * K)**2 - 1) * ellipk(k**2)) / np.tanh(2 * K)
 
-
-def compute_thermo(E, M, T, n_spins, burnin=0.1):
-    """Thermodynamic averages per spin from the per-spin E and M traces.
-
-    Discards the first `burnin` fraction of data.
-    Returns dict with <E>, <M>, <|M|>, Cv, chi.
-    """
-    idx = int(len(E) * burnin)
-    E, M = E[idx:], M[idx:]
-    return {
-        'E': np.mean(E),
-        'M': np.mean(M),
-        'absM': np.mean(np.abs(M)),
-        'Cv': n_spins * np.var(E) / T**2,
-        'chi': n_spins * np.var(np.abs(M)) / T,
-    }
-```
-
-```{code-cell} python
-:tags: [hide-input]
-# Simulation parameters
-N = 40
-T, J, B = 2.0, 1, 0
-n_steps = 1000_000
-out_freq = 10
-
-# Initialize and run
-spins = init_spins(N, state='random')
-spins, S, E, M = run_ising2d(spins, T, J, B, n_steps, out_freq)
-
-print(f'Snapshots: {S.shape},  E trace: {E.shape},  M trace: {M.shape}')
+def onsager_m(T):
+    return np.where(T < Tc, np.abs(1 - np.sinh(2 / np.minimum(T, Tc))**-4)**0.125, 0.0)
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: mcmc_ising_run
-# Four snapshots along the run, above the energy and magnetization traces
-frames = [0, len(S) // 50, len(S) // 8, len(S) - 1]
-fig = plt.figure(figsize=(11, 5.2))
-gs = fig.add_gridspec(2, 4, height_ratios=[1.25, 1], hspace=0.35, wspace=0.45)
-for k, f in enumerate(frames):
-    ax = fig.add_subplot(gs[0, k])
-    ax.pcolormesh(S[f], cmap='coolwarm', vmin=-1, vmax=1)
-    ax.set(aspect='equal', xticks=[], yticks=[], title=f'step {f * out_freq:,}')
-axE, axM = fig.add_subplot(gs[1, :2]), fig.add_subplot(gs[1, 2:])
-t = np.arange(len(E)) * out_freq
-axE.plot(t, E, lw=0.5, color='darkorange'); axE.set(xlabel='MC step', ylabel='$E/N^2$')
-axM.plot(t, M, lw=0.5, color='steelblue');  axM.set(xlabel='MC step', ylabel='$M/N^2$', ylim=(-1.05, 1.05))
-for f in frames:
-    axE.axvline(f * out_freq, color='red', lw=0.8, ls='--'); axM.axvline(f * out_freq, color='red', lw=0.8, ls='--')
+from matplotlib.colors import ListedColormap
+
+seed_numba(3); rng = np.random.default_rng(3)
+L, T, n_total = 64, 2.0, 3000
+s = rng.choice(np.array([-1, 1]), size=(L, L))                 # hot start: a random state
+times, snaps, E_hot, done = [1, 30, 1000], [], [], 0
+for t in times + [n_total]:
+    E, _ = metropolis(s, T, 0.0, t - done); E_hot.append(E); done = t
+    snaps.append(s.copy())
+E_hot = np.concatenate(E_hot) / L**2
+E_cold, _ = metropolis(np.ones((L, L), dtype=np.int64), T, 0.0, n_total); E_cold = E_cold / L**2   # cold start: all up
+
+fig, axes = plt.subplots(1, 4, figsize=(12, 3.1), gridspec_kw={"width_ratios": [1, 1, 1, 1.75], "wspace": 0.12})
+for ax, snap, t in zip(axes[:3], snaps, times):
+    ax.imshow(snap, cmap=ListedColormap(["#e9f1f4", TEAL]), interpolation="nearest")
+    ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xlabel(f"{t} sweep" + ("s" if t > 1 else ""))
+bx = axes[3]
+sweeps = np.arange(1, n_total + 1)
+bx.semilogx(sweeps, E_hot, color=ORANGE, lw=1.6); bx.semilogx(sweeps, E_cold, color=TEAL, lw=1.6)
+bx.axhline(onsager_energy(T), color=GRAY, lw=1.2, ls="--")
+bx.text(9, -0.95, "random start", color=ORANGE, fontsize=12.5); bx.text(3, -2.0, "ordered start", color=TEAL, fontsize=12.5)
+bx.set_ylim(-2.08, -0.6); bx.set_xlabel("sweeps"); bx.set_ylabel("energy per spin, $E/NJ$")
+pos = bx.get_position(); bx.set_position([pos.x0 + 0.055, pos.y0, pos.width - 0.055, pos.height])
 plt.show()
+print(f"exact energy per spin at k_BT = 2J: {onsager_energy(T):.4f}")
+print(f"last 1000 sweeps: random start {E_hot[-1000:].mean():.4f}, ordered start {E_cold[-1000:].mean():.4f}")
 ```
 
-### Run it live
+Fig. Metropolis sampling of a $64\times 64$ Ising lattice at $k_BT = 2J$, below $T_c$. Left: the lattice after 1, 30 and 1000 sweeps from a random state. One sweep is one attempted flip per spin. Teal: spin up. Right: the energy per spin from a random start (orange) and from an ordered start (teal), and the exact value of the infinite lattice (dashed gray).
 
-The same Markov chain, running in your browser. Slide the temperature through $T_c \approx 2.27$ and watch the domains; start from *all up* at high $T$ to see the order melt; switch on a field and reverse it slowly.
+- **The chain walks to the thermal states by itself.** Nothing told it where they are. It was only told how to accept or reject one flip.
+- **Two opposite starts arrive at the same energy.** After that the chain has forgotten where it began.
+- **The approach can be slow.** From a random start the domains must grow to the size of the lattice.
 
-```{anywidget} ../widgets/ising_metropolis.mjs
-{"L": 64, "T": 2.0}
-```
+The questions of this lecture:
 
-## Carry out explorative simulations
+- **Why does a chain of small changes sample the Boltzmann distribution**, and what must the acceptance rule satisfy?
+- **How are averages and error bars read from a chain** whose states are correlated?
+- **Why does the method slow down near $T_c$**, and what can be done about it?
 
-- How do we know if the simulation has done enough sampling? How do we assess convergence and errors?
-- Test the dependence of observables on system size.
-- Test the dependence of observables on initial conditions.
-- Vary intensive parameters, e.g., temperature and field strength. Investigate changes in observables such as magnetization, energy, susceptibility, heat capacity.
-- Think about alternative ways of accelerating and enhancing the sampling.
+### Markov chains and detailed balance
 
-### Parameter sweeps
+A **Markov chain** is a sequence of states in which the next state depends on the present one only. It is defined by its transition probabilities $T_{ij}$, the probability to be in state $i$ at the next step given state $j$ now, with $\sum_iT_{ij} = 1$. If $p_j(t)$ is the probability to find the chain in state $j$ at step $t$, one step gives
 
-Sweep the temperature from hot to cold, carrying the final configuration of each run into the next one (annealing), so that every run starts close to equilibrium:
+$$
+p_i(t + 1) = \sum_jT_{ij}\,p_j(t)
+$$
+
+This is the **master equation** in discrete time. Subtracting $p_i(t)$ writes it as a balance of probability flowing in and out of state $i$. The continuous version returns in the lectures on kinetics. We want a chain that leaves the Boltzmann distribution $\pi_i = e^{-\beta E_i}/Z$ unchanged, and that goes to it from any start.
+
+:::{important} **Detailed balance**
+
+$$
+T_{ij}\,\pi_j = T_{ji}\,\pi_i \qquad\Longrightarrow\qquad \frac{T_{ij}}{T_{ji}} = \frac{\pi_i}{\pi_j} = e^{-\beta(E_i - E_j)}
+$$
+
+- $T_{ij}\pi_j$: the flow of probability from $j$ to $i$ in one step, when the chain is distributed as $\pi$.
+- **Detailed balance:** the flow between every pair of states is the same in both directions. Then $\pi$ is **stationary**: $\sum_jT_{ij}\pi_j = \pi_i$.
+- **Ergodicity:** if every state can be reached from every other, the chain converges to $\pi$ from any start.
+- Only the ratio $\pi_i/\pi_j$ enters. The partition function cancels.
+:::
+
+:::{tip} **Going further: why detailed balance is enough**
+:class: dropdown
+
+**Stationarity.** Sum the detailed balance condition over $j$ and use $\sum_jT_{ji} = 1$:
+
+$$
+\sum_jT_{ij}\,\pi_j = \sum_jT_{ji}\,\pi_i = \pi_i
+$$
+
+One step of the chain maps $\pi$ to itself.
+
+**Convergence.** Stationarity alone does not say that the chain gets there. Detailed balance makes the matrix $\pi_i^{-1/2}\,T_{ij}\,\pi_j^{1/2}$ symmetric, so $T$ has real eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots$ and a complete set of eigenvectors. Probability is conserved, which gives $\lambda_1 = 1$ with eigenvector $\pi$, and no eigenvalue is larger than 1 in size. If the chain is ergodic and does not cycle, all other eigenvalues are smaller than 1 in size. Expanding the starting distribution in eigenvectors,
+
+$$
+p(t) = \pi + \sum_{k \geq 2}c_k\,\lambda_k^{\,t}\,v_k \;\longrightarrow\; \pi
+$$
+
+**The rate.** The slowest term decays as $\lambda_2^{\,t} = e^{-t/\tau_{\rm relax}}$, with $\tau_{\rm relax} = -1/\ln\lambda_2$. This is the time the chain needs to forget its start. A gap $1 - \lambda_2$ close to zero means a slow chain.
+
+Detailed balance is sufficient and not necessary. A chain may carry a steady circulation of probability and still have $\pi$ as its stationary distribution. Sweeping through the spins in a fixed order is an example.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
-Ts = np.linspace(4, 1, 40)          # hot to cold
-N = 40
-results = {key: [] for key in ['E', 'absM', 'Cv', 'chi']}
+# fig: mcmc_relaxation
+x = np.linspace(-1.8, 1.8, 73)
+E_well = (x**2 - 1)**2                                         # double well with a barrier of height 1
 
-spins = init_spins(N)
-for T in Ts:
-    spins, _, E, M = run_ising2d(spins, T, J=1, B=0, n_steps=1_000_000, out_freq=10)
-    th = compute_thermo(E, M, T, n_spins=N**2)
-    for key in results:
-        results[key].append(th[key])
+def hopping_chain(beta):
+    """Transition matrix of a walker that tries a hop left or right, each with probability 1/4, with the Metropolis rule."""
+    n = len(x); Tm = np.zeros((n, n))
+    for j in range(n):
+        for i in (j - 1, j + 1):
+            if 0 <= i < n:
+                Tm[i, j] = 0.25 * min(1.0, np.exp(-beta * (E_well[i] - E_well[j])))
+        Tm[j, j] = 1 - Tm[:, j].sum()                          # a rejected or impossible hop: stay
+    pi = np.exp(-beta * E_well); pi /= pi.sum()
+    lam, V = np.linalg.eigh(Tm * np.sqrt(pi)[None, :] / np.sqrt(pi)[:, None])    # symmetric by detailed balance
+    return pi, lam, V
+
+def evolve(beta, p0, t):
+    pi, lam, V = hopping_chain(beta)
+    return np.sqrt(pi) * (V @ (lam**t * (V.T @ (p0 / np.sqrt(pi))))), pi
+
+p0 = np.zeros(len(x)); p0[np.argmin(np.abs(x + 1))] = 1.0      # start at the bottom of the left well
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"wspace": 0.3})
+for t, col in zip([10, 100, 1000, 20_000], [GRAY, ORANGE, PURPLE, TEAL]):
+    p, pi = evolve(4.0, p0, t)
+    ax.plot(x, p, color=col, lw=1.8, label=f"$t = {t:,}$".replace(",", "{,}"))
+ax.fill_between(x, pi, color=CARDINAL, alpha=0.18, lw=0)
+ax.text(1.0, 0.085, "Boltzmann", color=CARDINAL, ha="center", fontsize=12.5)
+ax.set_xlabel("position, $x$"); ax.set_ylabel("probability, $p_i(t)$"); ax.set_ylim(0, 0.2); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2])
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=4, columnspacing=1.0, handlelength=1.2, fontsize=11)
+ts = np.unique(np.logspace(0, 7, 300).astype(int))
+for beta, col in zip([2.0, 4.0, 6.0], [TEAL, ORANGE, CARDINAL]):
+    pi, lam, V = hopping_chain(beta)
+    dist = [0.5 * np.abs(evolve(beta, p0, t)[0] - pi).sum() for t in ts]
+    bx.loglog(ts, dist, color=col, label=f"${beta:.0f}\\,k_BT$")
+    print(f"barrier {beta:.0f} k_BT: relaxation time {-1 / np.log(lam[-2]):,.0f} steps")
+bx.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=3, columnspacing=1.2, handlelength=1.2, fontsize=11, title=None)
+bx.set_ylim(1e-3, 1.5); bx.set_xlabel("steps, $t$"); bx.set_ylabel("distance from equilibrium")
+plt.show()
 ```
+
+Fig. A walker hopping between neighboring sites of a double well, $E(x) = (x^2 - 1)^2$, with transition probabilities that obey detailed balance. The master equation is iterated exactly, with no sampling. Left: the distribution after 10 to 20,000 steps from a start in the left well, with a barrier of $4\,k_BT$. Shaded red: the Boltzmann distribution. Right: the distance $\frac12\sum_i|p_i(t) - \pi_i|$ from equilibrium for barriers of 2, 4 and 6 $k_BT$.
+
+- **The distribution relaxes in two stages.** It fills the left well quickly, and leaks over the barrier slowly.
+- **The end point is the Boltzmann distribution**, whatever the start.
+- **The relaxation time grows steeply with the barrier**, nearly as $e^{\beta\Delta E}$: from 3,700 steps at $2\,k_BT$ to 70,000 at $6\,k_BT$. A chain can be correct in principle and useless in practice.
+
+### The Metropolis algorithm
+
+Detailed balance leaves a great deal of freedom. Metropolis, the Rosenbluths and the Tellers made the simplest choice in 1953. Split a transition into two steps: **propose** a new state $i$ from the present state $j$ with probability $\alpha_{ij}$, then **accept** it with probability $A_{ij}$. If the proposal is symmetric, $\alpha_{ij} = \alpha_{ji}$, it drops out of detailed balance, and only the acceptance has to carry the Boltzmann ratio.
+
+:::{important} **The Metropolis rule**
+
+$$
+A(\text{old}\to\text{new}) = \min\big(1,\;e^{-\beta\Delta E}\big), \qquad \Delta E = E_{\rm new} - E_{\rm old}
+$$
+
+- A move that lowers the energy is always accepted. A move that raises it is accepted with probability $e^{-\beta\Delta E}$.
+- **To accept with probability $A$:** draw $r$ uniformly in $[0, 1]$ and accept if $r < A$, as in rejection sampling.
+- **A rejected move counts.** The old state is recorded again as the next state of the chain.
+- The proposal must be symmetric and must be able to reach every state. Its size is free, and it sets the efficiency.
+:::
+
+The algorithm is a loop of three lines. Propose a small change of the present state. Compute $\Delta E$. Accept or reject, and record the state that results. An average over the Boltzmann distribution is then a plain average over the recorded states, after an initial stretch in which the chain forgets its start:
+
+$$
+\langle A\rangle \approx \frac1n\sum_{t=1}^{n}A(X_t)
+$$
+
+:::{tip} **Going further: the Metropolis rule obeys detailed balance**
+:class: dropdown
+
+**Take two states with $E_i \geq E_j$**, so that $\Delta E = E_i - E_j \geq 0$ for the move from $j$ to $i$.
+
+**Uphill, from $j$ to $i$:** $T_{ij} = \alpha_{ij}\,e^{-\beta\Delta E}$.
+
+**Downhill, from $i$ to $j$:** $T_{ji} = \alpha_{ji}\cdot 1$.
+
+**Take the ratio,** with $\alpha_{ij} = \alpha_{ji}$:
+
+$$
+\frac{T_{ij}}{T_{ji}} = e^{-\beta(E_i - E_j)} = \frac{\pi_i}{\pi_j}
+$$
+
+which is detailed balance.
+
+**Other rules work too.** Any acceptance with $A(\Delta E)/A(-\Delta E) = e^{-\beta\Delta E}$ will do. The **heat bath** or Glauber rule, $A = 1/(1 + e^{\beta\Delta E})$, is one. Metropolis accepts more often than any other such rule, since one of the two directions is accepted with certainty.
+
+**Asymmetric proposals.** If $\alpha_{ij} \neq \alpha_{ji}$, the proposal ratio is put into the acceptance, as Hastings did in 1970:
+
+$$
+A_{ij} = \min\Big(1,\;\frac{\alpha_{ji}\,\pi_i}{\alpha_{ij}\,\pi_j}\Big)
+$$
+
+This is the form used when moves are biased toward promising states, and it is the rule behind the cluster move at the end of this lecture.
+:::
+
+Nothing in the rule is special to spins. A particle on an energy surface is moved by a small random displacement, and the same three lines apply.
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: mcmc_mb_temperatures
+A_mb = np.array([-200.0, -100.0, -170.0, 15.0]); a_mb = np.array([-1.0, -1.0, -6.5, 0.7])
+b_mb = np.array([0.0, 0.0, 11.0, 0.6]);          c_mb = np.array([-10.0, -10.0, -6.5, 0.7])
+x0_mb = np.array([1.0, 0.0, -0.5, -1.0]);        y0_mb = np.array([0.0, 0.5, 1.5, 1.0])
+
+@njit
+def muller_brown(x, y):
+    """The Muller-Brown surface: three minima separated by two saddles."""
+    v = 0.0 * x
+    for k in range(4):
+        v = v + A_mb[k] * np.exp(a_mb[k] * (x - x0_mb[k])**2 + b_mb[k] * (x - x0_mb[k]) * (y - y0_mb[k]) + c_mb[k] * (y - y0_mb[k])**2)
+    return v
+
+@njit
+def metropolis_2d(n, kT, delta, x, y):
+    """Metropolis walk of one particle: uniform displacements of size delta."""
+    out = np.empty((n, 2)); v = muller_brown(x, y); accepted = 0
+    for t in range(n):
+        xn = x + delta * (2 * np.random.random() - 1); yn = y + delta * (2 * np.random.random() - 1)
+        vn = muller_brown(xn, yn)
+        if vn <= v or np.random.random() < np.exp(-(vn - v) / kT):
+            x = xn; y = yn; v = vn; accepted += 1
+        out[t, 0] = x; out[t, 1] = y
+    return out, accepted / n
+
+seed_numba(7)
+X, Y = np.meshgrid(np.linspace(-1.7, 1.2, 240), np.linspace(-0.5, 2.1, 240))
+V = np.minimum(muller_brown(X, Y), 100.0)
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.5), gridspec_kw={"wspace": 0.08})
+for ax, kT in zip(axes, [10.0, 25.0, 60.0]):
+    walk, acc = metropolis_2d(200_000, kT, 0.15, -0.558, 1.442)
+    ax.contour(X, Y, V, levels=np.arange(-140, 101, 30), colors=GRAY, linewidths=0.7, alpha=0.7)
+    ax.plot(walk[::40, 0], walk[::40, 1], ".", color=TEAL, ms=1.6, alpha=0.6)
+    ax.plot(-0.558, 1.442, "o", color=CARDINAL, ms=5)
+    ax.text(0.97, 0.93, f"$k_BT = {kT:.0f}$", transform=ax.transAxes, ha="right", fontsize=12.5)
+    ax.set_xlim(-1.7, 1.2); ax.set_ylim(-0.5, 2.1)
+    ax.set_xlabel("$x$"); ax.set_xticks([-1, 0, 1]); ax.set_yticks([0, 1, 2] if ax is axes[0] else [])
+    print(f"k_BT = {kT:.0f}: {100 * acc:.0f}% of the moves accepted")
+axes[0].set_ylabel("$y$")
+plt.show()
+```
+
+Fig. Metropolis walks of 200,000 steps on the Müller-Brown surface, a standard test surface with three minima, at three temperatures. Gray: contours of the energy, 30 units apart. Teal: every 40th state of the walk. Red: the start, in the deepest minimum. The barrier out of that minimum is 106 units.
+
+- **At $k_BT = 10$ the walk never leaves the first minimum.** The barrier is ten $k_BT$, and 200,000 steps are too few to cross it. The walk samples one basin correctly and reports nothing about the others.
+- **At $k_BT = 25$ it visits all three minima**, in proportion to their Boltzmann weights.
+- **At $k_BT = 60$ it wanders over the whole surface.** The minima are still favored, but no longer by much.
+
+A walk that is trapped gives no warning. Its averages are steady and its error bars are small. Methods that cross barriers on purpose are the subject of [Lecture 5.4](../5_fluids/free_energy.md).
+
+### Metropolis for the Ising model
+
+For the Ising model of [Lecture 4.1](00_phase_transitions.md) the natural small change is the flip of one spin. Only the bonds of that spin change, so the energy difference is local.
+
+:::{important} **Energy change of a spin flip**
+
+$$
+\Delta E = 2\,s_i\Big(J\sum_{j\,\in\,{\rm nn}(i)}s_j + h\Big)
+$$
+
+- $s_i$: the spin before the flip. The sum runs over its $q$ nearest neighbors.
+- **Square lattice at $h = 0$:** $\Delta E$ takes only the five values $-8J, -4J, 0, 4J, 8J$.
+- The cost of one attempted flip does not depend on the size of the lattice. A **sweep** is $N$ attempted flips.
+- **Periodic boundaries:** the last column is a neighbor of the first, so that every spin has four neighbors and there are no edges.
+:::
+
+:::{note} **Example: accepting a spin flip**
+
+A spin on a square lattice points up, like all four of its neighbors, at the critical temperature $k_BT_c = 2.269\,J$ and $h = 0$. With what probability is its flip accepted? What if one of the neighbors points down?
+
+**Solution.** With four parallel neighbors $\Delta E = 2\times 1\times 4J = 8J$, and the flip is accepted with probability
+
+$$
+e^{-8/2.269} = e^{-3.53} = 0.029
+$$
+
+With three neighbors up and one down the sum is $2$, so $\Delta E = 4J$ and the probability is $e^{-1.76} = 0.17$. A spin at the edge of a domain, with two neighbors of each kind, has $\Delta E = 0$ and always flips. The edges of domains move freely, and their interiors are stable.
+:::
+
+The whole sampler is the function `metropolis` in the first cell of this page, a dozen lines. Run it yourself: change the temperature and the field, and watch the acceptance rate.
+
+```{anywidget} ../widgets/ising_metropolis.mjs
+{"L": 64, "T": 2.27}
+```
+
+- **Cool from $k_BT = 4J$ to $1.5J$.** The acceptance rate drops, and domains grow until one of them takes over.
+- **Hold at $k_BT = 2.27J$.** Patches of every size form and dissolve, slowly.
+- **Below $T_c$, reverse a small field.** The magnetization follows only after a delay: the lattice is trapped in the wrong phase.
+
+### Measuring: averages and fluctuations
+
+Each state of the chain has an energy $E$ and a magnetization $M = \sum_is_i$. Discard the first part of the run, the **equilibration**, and average the rest. The response functions come from the fluctuations, by the relations of Lecture 4.1.
+
+:::{important} **Observables from a chain**
+
+$$
+C = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}, \qquad \chi_T = \frac{\langle M^2\rangle - \langle|M|\rangle^2}{Nk_BT}
+$$
+
+- $\langle\cdot\rangle$: an average over the recorded states, after equilibration.
+- **Equilibration:** judge it from two runs with opposite starts. They must agree before the averages begin.
+- $\langle|M|\rangle$ stands in for the spontaneous magnetization. At $h = 0$ a finite lattice has $\langle M\rangle = 0$ by symmetry.
+- One run gives all of these at one temperature. A curve takes one run per temperature.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: mcmc_ising_sweep
-fig, ax = plt.subplots(ncols=2, nrows=2, figsize=(8.5, 6))
+def temperature_sweep(L, Ts, n_eq, n_run):
+    """E, |m|, C and chi_T per spin at each temperature, heating from the ordered state."""
+    s = np.ones((L, L), dtype=np.int64); N = L * L; rows = []
+    for T in Ts:                                               # each run starts from the last state of the one before
+        metropolis(s, T, 0.0, n_eq)                            # equilibrate
+        E, M = metropolis(s, T, 0.0, n_run)                    # measure
+        rows.append((E.mean() / N, np.abs(M).mean() / N, E.var() / (N * T**2),
+                     (np.mean(M**2) - np.abs(M).mean()**2) / (N * T)))
+    return np.array(rows).T
 
-labels = {'E': '$\\langle E \\rangle / N^2$', 'absM': '$\\langle |M| \\rangle / N^2$',
-          'Cv': '$C_V / N^2$', 'chi': '$\\chi / N^2$'}
-Tc = 2 / np.log(1 + np.sqrt(2))
-
-for axi, key in zip(ax.flat, ['E', 'absM', 'Cv', 'chi']):
-    axi.scatter(Ts, results[key], s=15)
-    axi.axvline(Tc, color='gray', lw=0.8, ls='--')
-    axi.set(xlabel='$T$', ylabel=labels[key])
-    axi.grid(True, ls=':', alpha=0.5)
-
-# Onsager's exact spontaneous magnetization of the infinite lattice
-T_ex = np.linspace(1, Tc, 200)
-m_ex = np.clip(1 - np.sinh(2 / T_ex)**-4, 0, None)**(1 / 8)
-ax[0, 1].plot(T_ex, m_ex, color='crimson', lw=1.5, label='Onsager (exact)')
-ax[0, 1].legend(frameon=False)
-
-fig.tight_layout()
+seed_numba(11)
+Ts = np.linspace(1.5, 3.5, 17)
+Tf = np.concatenate([np.linspace(1.5, Tc - 1e-4, 400), np.linspace(Tc + 1e-4, 3.5, 400)])
+u_exact = onsager_energy(Tf); c_exact = np.gradient(u_exact, Tf); c_exact[399:401] = np.nan
+fig, axes = plt.subplots(1, 4, figsize=(13, 3.2), gridspec_kw={"wspace": 0.42})
+for L, col in [(8, ORANGE), (16, PURPLE), (32, TEAL)]:
+    for ax, vals in zip(axes, temperature_sweep(L, Ts, 500, 4000)):
+        ax.plot(Ts, vals, "o-", color=col, ms=3.5, lw=1.2, label=f"$L = {L}$")
+for ax, exact in zip(axes[:3], [u_exact, onsager_m(Tf), c_exact]):
+    ax.plot(Tf, exact, color=GRAY, lw=1.4, ls="--", zorder=0)
+for ax, label in zip(axes, ["energy, $E/NJ$", "magnetization, $\\langle|m|\\rangle$", "heat capacity, $C/Nk_B$",
+                            "susceptibility, $\\chi_TJ$"]):
+    ax.axvline(Tc, color=GRAY, lw=0.9, ls=":"); ax.set_xlabel("$k_BT/J$"); ax.set_ylabel(label)
+axes[2].set_ylim(0, 2.6)
+axes[0].legend(loc="upper center", bbox_to_anchor=(2.45, 1.2), ncol=3, columnspacing=1.6)
+plt.show()
 ```
 
-## Autocorrelation functions
+Fig. Metropolis results for $L\times L$ lattices with $L = 8$, 16 and 32, from 4000 sweeps at each temperature. Dashed gray: Onsager's exact results for the infinite lattice. Dotted: $T_c$.
 
-- For any observable $A(t)$ along a Markov chain, the (unnormalized) autocorrelation is the lag-$n$ covariance:
+- **The energy is on the exact curve already at $L = 16$.** It is a sum of local terms and feels the size of the lattice least.
+- **The magnetization of a finite lattice is rounded** above $T_c$, where the exact one is zero. The rounding shrinks as $L$ grows.
+- **The peaks of $C$ and $\chi_T$ sharpen and grow with $L$.** $\chi_T$ at its peak grows roughly as $L^{7/4}$: the correlation length cannot exceed $L$, and $\chi_T \sim \xi^{\gamma/\nu}$.
+- **The points are noisiest near $T_c$**, for the reason of the next section.
 
-$$
-C_A(n) = \big\langle \big(A(t) - \langle A \rangle\big)\big(A(t+n) - \langle A \rangle\big) \big\rangle
-$$
+### Correlated samples
 
-- Dividing by the variance gives the **normalized** autocorrelation function, with $\rho_A(0) = 1$:
-
-$$
-\rho_A(n) = \frac{C_A(n)}{C_A(0)}
-= \frac{\big\langle (A(t) - \langle A \rangle)(A(t+n) - \langle A \rangle) \big\rangle}
-{\big\langle (A(t) - \langle A \rangle)^2 \big\rangle}
-$$
-
-| Observable            | Type                  | Purpose                              |
-|-----------------------|-----------------------|--------------------------------------|
-| $M(t)$, $E(t)$        | Global observables    | System-wide relaxation               |
-| $s_i s_{i+r}$         | Spatial correlation   | Correlation length / criticality     |
-| $C(n)$                | General ACF           | Basis for estimating correlation time|
-
-### Integrated and exponential autocorrelation time
-
-- Once you have $\rho_A(n)$, two numbers summarize it:
-
-- **Integrated autocorrelation time** — controls the statistical error of $\langle A\rangle$:
+A new state differs from the old one by at most one spin. States that follow each other are nearly the same, and they do not count as independent samples. The memory of the chain is measured by the **autocorrelation function** of the observable $A$,
 
 $$
-\tau_{\text{int}} = \frac{1}{2} + \sum_{n=1}^{n_{\text{cut}}} \rho_A(n)
+\rho(t) = \frac{\langle A_sA_{s+t}\rangle - \langle A\rangle^2}{\langle A^2\rangle - \langle A\rangle^2}
 $$
 
-The effective number of independent samples is $N_{\text{eff}} = N / (2\tau_{\text{int}})$, so the true standard error of the mean is $\sigma/\sqrt{N_{\text{eff}}}$ — not $\sigma/\sqrt{N}$. Ignoring $\tau$ makes error bars look artificially tight.
+which starts at 1 and falls to zero as the chain forgets.
 
-- **Exponential autocorrelation time** — governs the slowest mode and how long burn-in needs to be: $\rho_A(n) \sim \exp(-n/\tau_{\text{exp}})$ for large $n$.
+:::{important} **Error of an average over a chain**
 
-- For a pure exponential, $\tau_{\text{int}} \approx \tau_{\text{exp}}$; in general they differ, and $\tau_{\text{int}}$ is the one that enters error bars.
+$$
+\varepsilon = \sigma\sqrt{\frac{2\tau}{n}}, \qquad \tau = \frac12 + \sum_{t=1}^{\infty}\rho(t)
+$$
 
-#### Reading an ACF — a diagnostic checklist
+- $\sigma$: the standard deviation of $A$. $n$: the number of recorded states.
+- $\tau$: the **autocorrelation time**, in the units in which states are recorded. If $\rho(t) = e^{-t/\tau}$ with $\tau \gg 1$, the sum gives this $\tau$.
+- $n_{\rm eff} = n/2\tau$: the number of independent samples the run is worth.
+- Independent samples have $\tau = 1/2$, which gives back $\sigma/\sqrt n$ of Lecture 4.2.
+:::
 
-Before trusting any average from a Markov chain, eyeball the ACF and ask:
+:::{tip} **Going further: the error of a correlated average**
+:class: dropdown
 
-1. **Does it decay toward zero?** If it plateaus, the chain is non-ergodic on your run length — throw the average away.
-2. **How fast?** A short $\tau$ means cheap independent samples; a long $\tau$ means you're paying for correlated ones.
-3. **Is $N \gg \tau$?** Rule of thumb: you want at least $\sim 100\,\tau$ samples after burn-in, otherwise error bars are meaningless.
-4. **Does the tail look noisy?** The ACF estimator becomes unreliable at large lags; truncate the $\tau_{\text{int}}$ sum with a window proportional to $\tau$ itself (Sokal's automated windowing).
+**Write the variance of the mean** $\bar A = \frac1n\sum_tA_t$ as a double sum over pairs of states:
 
-```{code-cell} python
-:tags: [hide-input]
-def autocorr(x):
-    """Normalized autocorrelation function rho(n) of a 1D series.
+$$
+\mathrm{var}(\bar A) = \frac{1}{n^2}\sum_{s=1}^{n}\sum_{t=1}^{n}\big(\langle A_sA_t\rangle - \langle A\rangle^2\big) = \frac{\sigma^2}{n^2}\sum_{s,t}\rho(|s - t|)
+$$
 
-    Uses the *biased* estimator (divide by N, not N-k): noisier tail but far
-    more stable than the unbiased form — this is what Sokal and most MCMC
-    textbooks recommend. Computed with an FFT, which is O(N log N).
-    """
-    x = np.asarray(x, dtype=float)
-    x = x - x.mean()
-    n = len(x)
-    f = np.fft.rfft(x, 2 * n)                    # zero-padded, so the lags do not wrap around
-    acf = np.fft.irfft(f * np.conj(f))[:n]
-    return acf / acf[0]
+For independent samples only the $n$ terms with $s = t$ survive, and the result is $\sigma^2/n$.
 
-def tau_int_sokal(acf, c=5.0):
-    """Integrated autocorrelation time with Sokal's automated windowing.
+**Count the pairs at each separation.** There are $n$ pairs with $s = t$ and $2(n - t)$ pairs a distance $t$ apart:
 
-    Truncates the sum at the first M such that M >= c * tau_int(M).
-    Returns (tau_int, window_M).
-    """
-    tau = 0.5
-    for M in range(1, len(acf)):
-        tau += acf[M]
-        if M >= c * tau:
-            return tau, M
-    return tau, len(acf) - 1
-```
+$$
+\mathrm{var}(\bar A) = \frac{\sigma^2}{n}\Big[1 + 2\sum_{t=1}^{n-1}\Big(1 - \frac tn\Big)\rho(t)\Big]
+$$
 
-```{code-cell} python
-:tags: [hide-input]
-def tau_exp_fit(acf, n_fit=None):
-    """Exponential autocorrelation time by linear fit of log|acf|.
+**Take a run much longer than the memory.** For $n \gg \tau$ the factor $1 - t/n$ is 1 wherever $\rho(t)$ is not negligible:
 
-    Fits only up to the first zero-crossing (or n_fit, whichever is smaller)
-    to avoid the noisy tail. Returns tau_exp.
-    """
-    zc = np.argmax(acf <= 0) if np.any(acf <= 0) else len(acf)   # first zero-crossing
-    end = zc if n_fit is None else min(zc, n_fit)
-    end = max(end, 3)  # need at least a few points
-    lags = np.arange(end)
-    log_acf = np.log(acf[:end])
-    slope, _ = np.polyfit(lags, log_acf, 1)
-    return -1.0 / slope
-```
+$$
+\mathrm{var}(\bar A) = \frac{\sigma^2}{n}\Big[1 + 2\sum_{t=1}^{\infty}\rho(t)\Big] = \frac{\sigma^2}{n}\,2\tau
+$$
 
-Run two simulations, well above $T_c$ and near $T_c$, recording $M$ after every step so that the lag is measured in single-flip steps:
-
-```{code-cell} python
-:tags: [hide-input]
-N = 40
-n_steps = 200_000
-
-spins_hi = init_spins(N)
-_, _, E_hi, M_hi = run_ising2d(spins_hi, T=4.0,  J=1, B=0, n_steps=n_steps, out_freq=1)
-
-spins_cr = init_spins(N)
-_, _, E_cr, M_cr = run_ising2d(spins_cr, T=2.27, J=1, B=0, n_steps=n_steps, out_freq=1)
-
-# Discard burn-in (first 10%)
-burn = n_steps // 10
-M_hi, M_cr = M_hi[burn:], M_cr[burn:]
-print(f'T=4.00 : <|M|> = {np.abs(M_hi).mean():.3f}')
-print(f'T=2.27 : <|M|> = {np.abs(M_cr).mean():.3f}  (near Tc)')
-```
+**In practice** the sum is cut off at a lag of a few $\tau$, since $\rho(t)$ measured from a finite run is noise beyond that. A run shorter than about $100\,\tau$ does not give a reliable $\tau$, nor a reliable error bar.
+:::
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: mcmc_acf
-# Three ACFs side by side: white noise, Ising well above Tc, Ising near Tc.
-max_lag = 2000
-noise = np.random.randn(len(M_hi))
+def autocorrelation(a):
+    """Normalized autocorrelation function rho(t) of a series, by fast Fourier transform."""
+    a = np.asarray(a, dtype=float) - np.mean(a); n = len(a)
+    f = np.fft.rfft(a, 2 * n)                                  # padded with zeros, so that lags do not wrap around
+    c = np.fft.irfft(f * np.conj(f))[:n]
+    return c / c[0]
 
-rho_noise = autocorr(noise)[:max_lag]
-rho_hi    = autocorr(M_hi)[:max_lag]
-rho_cr    = autocorr(M_cr)[:max_lag]
+def autocorrelation_time(a, window=6.0):
+    """tau = 1/2 + sum of rho(t), with the sum cut off at the first lag t > window * tau."""
+    rho = autocorrelation(a); tau = 0.5
+    for t in range(1, len(rho)):
+        tau += rho[t]
+        if t >= window * tau:
+            break
+    return tau
 
-fig, ax = plt.subplots(figsize=(8, 4.2))
-ax.plot(rho_noise, lw=1.2, label='white noise',         color='gray')
-ax.plot(rho_hi,    lw=1.2, label='Ising, $T=4.0$',      color='steelblue')
-ax.plot(rho_cr,    lw=1.2, label='Ising, $T=2.27$ (≈ $T_c$)', color='crimson')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('lag $n$ (single-flip steps)')
-ax.set_ylabel(r'$\rho_M(n)$')
-ax.set_title('Magnetization autocorrelation: the signature of critical slowing down')
-ax.legend(frameon=False)
-ax.grid(alpha=0.3)
-plt.tight_layout()
+seed_numba(5)
+L = 32; runs = {}
+for T, n in [(3.0, 20_000), (Tc, 80_000)]:
+    s = np.ones((L, L), dtype=np.int64)
+    metropolis(s, T, 0.0, n // 10)                             # equilibrate
+    _, M = metropolis(s, T, 0.0, n)
+    runs[T] = np.abs(M) / L**2
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.5, 3.5), gridspec_kw={"wspace": 0.28})
+for T, col, name in [(3.0, TEAL, "$k_BT = 3J$"), (Tc, CARDINAL, "$T_c$")]:
+    a = runs[T]; tau = autocorrelation_time(a)
+    ax.plot(a[:4000], color=col, lw=0.9)
+    bx.plot(autocorrelation(a)[:600], color=col, label=name)
+    naive = a.std() / np.sqrt(len(a))
+    print(f"{'T_c' if T == Tc else 'k_BT = 3J'}: <|m|> = {a.mean():.3f}, sigma = {a.std():.3f}, tau = {tau:.1f} sweeps, n = {len(a):,}")
+    print(f"    error {naive:.4f} if independent, {naive * np.sqrt(2 * tau):.4f} with tau")
+ax.set_xlabel("sweeps"); ax.set_ylabel("$|m|$"); ax.set_ylim(0, 1)
+bx.axhline(0, color=GRAY, lw=0.8); bx.set_xlabel("lag, $t$ (sweeps)"); bx.set_ylabel("autocorrelation, $\\rho(t)$")
+bx.legend(loc="upper center", bbox_to_anchor=(-0.18, 1.2), ncol=2, columnspacing=2)
 plt.show()
 ```
 
-For each chain, compute $\tau_{\text{int}}$ (Sokal) and $\tau_{\text{exp}}$ (log-linear fit), then compare naive and autocorrelation-corrected error bars on $\langle M\rangle$:
+Fig. The magnetization $|m|$ of a $32\times 32$ lattice along a Metropolis run. Left: the first 4000 sweeps at $k_BT = 3J$ (teal) and at $T_c$ (red). Right: the autocorrelation functions of the two runs.
+
+- **Above $T_c$ the memory lasts a few sweeps.** Each sweep is nearly a new sample.
+- **At $T_c$ the magnetization drifts** over hundreds of sweeps, and $\rho(t)$ decays as slowly.
+- **The fluctuations are also largest at $T_c$.** A large $\sigma$ and a long $\tau$ together make the critical point the most expensive place to simulate.
+
+:::{note} **Example: an honest error bar**
+
+The run at $T_c$ recorded $|m|$ for $n = 80{,}000$ sweeps and found, in round numbers, $\sigma = 0.19$ and $\tau = 220$ sweeps. What is the error of $\langle|m|\rangle$, and what would it be if the sweeps were taken as independent?
+
+**Solution.** Taken as independent, the error would be $\sigma/\sqrt n = 0.0007$. With the memory of the chain,
+
+$$
+\varepsilon = \sigma\sqrt{\frac{2\tau}{n}} = 0.19\sqrt{\frac{440}{80{,}000}} = 0.014, \qquad n_{\rm eff} = \frac{n}{2\tau} = 180
+$$
+
+The run is worth 180 independent samples and not 80,000. The naive error bar is too small by a factor of $\sqrt{2\tau} = 21$.
+:::
+
+### Critical slowing down and cluster moves
+
+Near $T_c$ the lattice holds correlated patches of size $\xi$. A single flip changes a patch at its edge only, so a patch is rearranged by a slow diffusion of its boundary, and the time needed grows with its size. On a finite lattice at $T_c$ the patches are as large as the lattice.
+
+:::{important} **Critical slowing down**
+
+$$
+\tau \sim \xi^{\,z} \qquad\text{and at } T_c\text{:}\qquad \tau \sim L^{z}
+$$
+
+- $z$: the **dynamic exponent**. It belongs to the algorithm as well as to the model.
+- **Single flips, square lattice:** $z \approx 2.17$, close to the 2 of diffusion.
+- **Cost of one independent sample:** $L^2$ flips per sweep times $\tau$ sweeps, or $L^{2 + z} \approx L^{4.2}$. Doubling $L$ costs 18 times more.
+- **Wolff cluster moves:** $z \approx 0.25$.
+:::
+
+The cure is a move that matches the patches. The **Wolff algorithm** grows a cluster of parallel spins and flips it as a whole:
+
+1. Pick a spin at random. It is the seed of the cluster.
+2. Look at each neighbor of a spin in the cluster. If it is parallel to the seed and not yet in the cluster, add it with probability $p = 1 - e^{-2J/k_BT}$.
+3. Repeat step 2 for every spin that was added, until no new spins are added.
+4. Flip the whole cluster. The move is always accepted.
 
 ```{code-cell} python
 :tags: [hide-input]
-def report(label, M):
-    acf = autocorr(M)
-    tau_i, window = tau_int_sokal(acf, c=5.0)
-    try:
-        tau_e = tau_exp_fit(acf)
-    except Exception:
-        tau_e = float('nan')
-    N = len(M)
-    N_eff = N / (2 * tau_i)
-    mean = M.mean()
-    sigma = M.std(ddof=1)
-    err_naive = sigma / np.sqrt(N)
-    err_true  = sigma / np.sqrt(N_eff)
-    print(f'--- {label} ---')
-    print(f'  tau_int = {tau_i:7.1f}  (window M = {window})')
-    print(f'  tau_exp = {tau_e:7.1f}')
-    print(f'  N       = {N}')
-    print(f'  N_eff   = {N_eff:7.1f}')
-    print(f'  <M>     = {mean:+.4f}')
-    print(f'  err (naive, ignoring tau) = {err_naive:.5f}')
-    print(f'  err (true,  using tau)    = {err_true:.5f}')
-    print(f'  inflation factor          = {err_true/err_naive:.1f}x')
-    print()
-
-report('Ising T = 4.0',              M_hi)
-report('Ising T = 2.27 (near T_c)',  M_cr)
+@njit
+def wolff(s, T, n_clusters):
+    """Wolff cluster moves for the Ising model at h = 0. Returns M and the cluster size after every move."""
+    L = s.shape[0]; N = L * L
+    p = 1.0 - np.exp(-2.0 / T)                                 # probability to add a parallel neighbor
+    si = np.empty(N, dtype=np.int64); sj = np.empty(N, dtype=np.int64)
+    M = np.empty(n_clusters); size = np.empty(n_clusters)
+    m = s.sum()
+    for t in range(n_clusters):
+        i = np.random.randint(L); j = np.random.randint(L)
+        s0 = s[i, j]; s[i, j] = -s0                            # flip on the way: a flipped spin cannot be added twice
+        si[0] = i; sj[0] = j; top = 1; c = 1
+        while top > 0:                                         # grow the cluster from a stack of its newest spins
+            top -= 1; a = si[top]; b = sj[top]
+            for d in range(4):
+                if d == 0: x = (a + 1) % L; y = b
+                elif d == 1: x = (a - 1) % L; y = b
+                elif d == 2: x = a; y = (b + 1) % L
+                else: x = a; y = (b - 1) % L
+                if s[x, y] == s0 and np.random.random() < p:
+                    s[x, y] = -s0; si[top] = x; sj[top] = y; top += 1; c += 1
+        m -= 2 * s0 * c
+        M[t] = m; size[t] = c
+    return M, size
 ```
 
-Back to Müller-Brown, for a warning. The chain trapped at low $T$ has the *shorter* autocorrelation time: inside its one basin it decorrelates quickly, and nothing in its ACF reveals that two basins were never visited. The medium-$T$ chain decays slowly because it hops between basins. A short $\tau$ certifies the sampling only of the region the chain has seen.
-
 ```{code-cell} python
 :tags: [hide-input]
-samples_trap, _ = metropolis_2d(muller_brown, N=200_000, beta=0.1,  delta=0.15)
-samples_mix,  _ = metropolis_2d(muller_brown, N=200_000, beta=0.02, delta=0.15)
+# fig: mcmc_wolff
+seed_numba(9)
+s = np.ones((64, 64), dtype=np.int64)
+wolff(s, Tc, 3000)
+before = s.copy()
+for _ in range(50):                                            # take a cluster of typical size for the picture
+    before = s.copy(); _, size = wolff(s, Tc, 1)
+    if 0.2 < size[0] / s.size < 0.5:
+        break
+cluster = before != s
 
-burn = 10_000
-x_trap = samples_trap[burn:, 0]
-x_mix  = samples_mix[burn:, 0]
+sizes = [8, 12, 16, 24, 32]
+n_sweeps = {8: 40_000, 12: 40_000, 16: 50_000, 24: 70_000}
+tau_metro, tau_wolff = [], []
+for L in sizes:
+    if L == 32:
+        tau_metro.append(autocorrelation_time(runs[Tc]))        # the run of the previous figure
+    else:
+        s = np.ones((L, L), dtype=np.int64)
+        metropolis(s, Tc, 0.0, n_sweeps[L] // 10)
+        _, M = metropolis(s, Tc, 0.0, n_sweeps[L]); tau_metro.append(autocorrelation_time(np.abs(M)))
+    s = np.ones((L, L), dtype=np.int64)
+    wolff(s, Tc, 2000)
+    M, size = wolff(s, Tc, 20_000)
+    tau_wolff.append(autocorrelation_time(np.abs(M)) * size.mean() / L**2)       # in sweeps: N flipped spins
+z_metro, z_wolff = 2.17, 0.25                                  # the accepted exponents; only the prefactors are fitted
+a_metro = np.exp(np.mean(np.log(tau_metro) - z_metro * np.log(sizes)))
+a_wolff = np.exp(np.mean(np.log(tau_wolff) - z_wolff * np.log(sizes)))
 
-max_lag = 5000
-rho_trap = autocorr(x_trap)[:max_lag]
-rho_mix  = autocorr(x_mix)[:max_lag]
-
-fig, ax = plt.subplots(figsize=(8, 4.2))
-ax.plot(rho_trap, color='crimson',   lw=1.2, label=r'low $T$ ($\beta=0.1$) — trapped')
-ax.plot(rho_mix,  color='steelblue', lw=1.2, label=r'medium $T$ ($\beta=0.02$) — mixing')
-ax.axhline(0, color='k', lw=0.5)
-ax.set_xlabel('lag $n$')
-ax.set_ylabel(r'$\rho_x(n)$')
-ax.set_title('Müller-Brown: autocorrelation of $x$ along the chain')
-ax.legend(frameon=False)
-ax.grid(alpha=0.3)
-plt.tight_layout()
+fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.4), gridspec_kw={"width_ratios": [1, 1, 1.45], "wspace": 0.1})
+axes[0].imshow(before, cmap=ListedColormap(["#e9f1f4", TEAL]), interpolation="nearest")
+shown = np.where(cluster, 2, (before + 1) // 2)
+axes[1].imshow(shown, cmap=ListedColormap(["#e9f1f4", TEAL, ORANGE]), interpolation="nearest", vmin=0, vmax=2)
+for ax, label in zip(axes[:2], ["a state at $T_c$", "one Wolff cluster"]):
+    ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(label)
+cx = axes[2]
+Lf = np.array([7, 37])
+cx.loglog(sizes, tau_metro, "o", color=CARDINAL); cx.loglog(Lf, a_metro * Lf**z_metro, color=CARDINAL, lw=1.4)
+cx.loglog(sizes, tau_wolff, "o", color=TEAL); cx.loglog(Lf, a_wolff * Lf**z_wolff, color=TEAL, lw=1.4)
+cx.text(7.4, 120, "single flips, $L^{2.17}$", color=CARDINAL, fontsize=12.5); cx.text(13, 2.3, "Wolff clusters, $L^{0.25}$", color=TEAL, fontsize=12.5)
+cx.set_xticks(sizes); cx.set_xticklabels([str(L) for L in sizes]); cx.minorticks_off()
+cx.set_xlabel("side of the lattice, $L$"); cx.set_ylabel("$\\tau$ (sweeps)")
+pos = cx.get_position(); cx.set_position([pos.x0 + 0.06, pos.y0, pos.width - 0.06, pos.height])
 plt.show()
+print("L:            " + "  ".join(f"{L:6d}" for L in sizes))
+print("single flips: " + "  ".join(f"{t:6.1f}" for t in tau_metro) + "  sweeps")
+print("Wolff:        " + "  ".join(f"{t:6.2f}" for t in tau_wolff) + "  sweeps")
+print(f"lines: {a_metro:.2f} L^2.17 and {a_wolff:.2f} L^0.25")
 ```
 
-## Takeaways
+Fig. Left: a state of a $64\times 64$ lattice at $T_c$. Middle: the cluster that the next Wolff move flips (orange). Right: the autocorrelation time of $|m|$ at $T_c$ against the size of the lattice, for single flips (red) and Wolff moves (teal). The lines have the accepted exponents, $z = 2.17$ and $z = 0.25$. For Wolff moves a sweep is counted as $N$ flipped spins.
 
-- A Markov chain whose moves obey **detailed balance** settles into the Boltzmann distribution, for any symmetric proposal, as long as the chain is ergodic.
-- **Metropolis** is the simplest such chain: propose a local move and accept it with probability $\min(1, e^{-\beta \Delta E})$. For the Ising model $\Delta E$ involves only the four neighbors of the flipped spin.
-- Averages along the chain give $\langle E\rangle$, $\langle M\rangle$, $C_V$ and $\chi$; a histogram of a coordinate gives the free energy $F(q) = -k_BT\ln p(q)$.
-- Successive samples are **correlated**: honest error bars use $N_{\text{eff}} = N/2\tau_{\text{int}}$, and $\tau$ grows sharply near $T_c$.
-- A chain that cannot cross its barriers reports one basin as if it were everything, and its short $\tau$ gives no warning.
+- **A Wolff cluster is a correlated patch.** At $T_c$ it has every size, up to a large part of the lattice.
+- **Single flips slow down steeply**, from about 10 sweeps at $L = 8$ to about 200 at $L = 32$, along the line $L^{2.17}$.
+- **Wolff moves stay near one sweep** at every size. At $L = 32$ they are already more than a hundred times faster.
 
-## Problems
+:::{tip} **Going further: why the Wolff move is always accepted**
+:class: dropdown
 
-### Problem-1
+The Wolff move is a Metropolis-Hastings move whose proposal is so well chosen that the acceptance is 1.
 
-Revisit the example MCMC simulation for determining the value of $\pi$. Vary the size of the displacement to determine the optimal size that generates the quickest convergence to the value of $\pi$.
+**Two states.** Let state $\mu$ and state $\nu$ differ by the flip of one cluster. Look at the bonds that cross the boundary of the cluster. In $\mu$, $m$ of them join the cluster to parallel spins outside. In $\nu$, after the flip, the other $n$ boundary bonds are the parallel ones.
 
-### Problem-2
+**Proposal ratio.** Growing this cluster from $\mu$ requires that none of the $m$ parallel boundary bonds was used, which has probability $(1 - p)^m$. Growing it from $\nu$ requires the same of $n$ bonds. Everything inside the cluster is the same in the two directions, so
 
-Carry out MC simulation of the 2D Ising spin model for various lattice sizes $N= 16, 32, 64$ at temperatures above and below critical, e.g. $T<T_c$ and $T>T_c$.
+$$
+\frac{\alpha(\mu\to\nu)}{\alpha(\nu\to\mu)} = (1 - p)^{m - n}
+$$
 
-- How long does it take to equilibrate the system as a function of size and as a function of $T$?
-- Plot some observables as a function of the number of sampled states to show that the system is carrying out some sort of random walk in the configurational space.
-- How do profiles of energy vs $T$, magnetization vs $T$, heat capacity vs $T$, and susceptibility vs $T$ change as a function of the size of our lattice?
-- Does $J>0$ vs $J<0$ change the nature of the phase transition?
+**Energy.** The flip breaks $m$ parallel bonds and makes $n$ new ones: $E_\nu - E_\mu = 2J(m - n)$.
 
-### Problem-3
+**Detailed balance** with the Hastings rule asks for
 
-Compute correlation functions of the spin variable, that is, how correlated are spins as a function of distance $L$ on a lattice: $C(L)=\langle s_i s_{i+L}\rangle -\langle s_i\rangle \langle s_{i+L}\rangle$. Make sure to account for the periodic boundary conditions!
+$$
+\frac{A(\mu\to\nu)}{A(\nu\to\mu)} = \frac{\alpha(\nu\to\mu)}{\alpha(\mu\to\nu)}\,e^{-\beta(E_\nu - E_\mu)} = \big[(1 - p)\,e^{2\beta J}\big]^{\,n - m}
+$$
 
-> Note that you can pick a special tagged spin and calculate the correlation function of the tagged spin ($s_{13}$ for instance) with any other as a function of lattice separation by averaging over the produced MC configurations. Or you can take advantage of the fact that there are no privileged spins and average over many spins as well as over MC configurations, e.g. $s_1, s_2, ...$. For example, you can pick a horizontal line of spins and run a summation for each fixed distance $r_{ab}$.
+**Choose $p$.** With $1 - p = e^{-2\beta J}$ the bracket is 1 for every cluster, and both moves can be accepted with probability 1. The bias of the proposal exactly pays for the energy of the boundary.
 
-### Problem-4
+At high temperature $p \to 0$ and the clusters are single spins. At low temperature $p \to 1$ and a cluster is nearly a whole domain. At $T_c$ the clusters are the critical patches themselves.
+:::
 
-Take a 20 by 20 lattice and equilibrate the system with a value of the external field $B$ equal to $+1$.
-Now slowly change $B$ to $-1$ in discrete steps; during each of these steps, use the previously equilibrated configuration as the input for the system to undergo equilibration again.
+Cluster moves exist for a few models only. For molecules with continuous coordinates there is in general no such move, and slow relaxation is fought by other means: larger and smarter moves, several temperatures at once, or a bias along a slow coordinate. One slowness cannot be removed by any local move. Below $T_c$ in zero field, a large lattice stays in one of its two phases, since reversing the magnetization takes a wall across the whole lattice and a time of order $e^{2JL/k_BT}$. This is spontaneous symmetry breaking as a simulation sees it, and it is why $\langle|M|\rangle$ is measured in place of $\langle M\rangle$.
 
-Calculate average and variance quantities (e.g. $E$, $M$, $C$, etc.). Notice anything interesting :)
+### Summary
+
+:::{list-table}
+:header-rows: 1
+:widths: 22 38 40
+
+* - idea
+  - key equation
+  - what it says
+* - Markov chain
+  - $p_i(t + 1) = \sum_jT_{ij}\,p_j(t)$
+  - the next state depends on the present one only
+* - detailed balance
+  - $T_{ij}\,\pi_j = T_{ji}\,\pi_i$
+  - equal flow in both directions makes $\pi$ stationary
+* - Metropolis rule
+  - $A = \min(1, e^{-\beta\Delta E})$
+  - only energy differences, never $Z$
+* - spin flip
+  - $\Delta E = 2s_i\big(J\sum_js_j + h\big)$
+  - local: four neighbors
+* - response
+  - $\chi_T = \dfrac{\langle M^2\rangle - \langle|M|\rangle^2}{Nk_BT}$
+  - fluctuations along the chain
+* - correlated samples
+  - $\varepsilon = \sigma\sqrt{2\tau/n}$
+  - a run is worth $n/2\tau$ samples
+* - critical slowing down
+  - $\tau \sim L^z$
+  - $z \approx 2.2$ for single flips, $0.25$ for clusters
+:::
+
+Simulation gives numbers and pictures. [Lecture 4.4](03_MF.md) returns to pencil and paper: mean-field theory replaces the neighbors of a spin by their average and gives a first theory of the transition.
+
+### Problems
+
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
+
+#### Problem 1: A chain with two states
+
+A system has two states, 1 with energy 0 and 2 with energy $\Delta > 0$. A Metropolis chain always proposes the other state. (a) Write the transition matrix, with $a = e^{-\beta\Delta}$. (b) Check that the Boltzmann distribution is stationary. (c) The chain starts in state 1. Find the probability of state 2 after $t$ steps. (d) For $\beta\Delta = 1$, after how many steps is it within 1% of its limit?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) From state 1 the move to 2 is uphill and accepted with probability $a$. From 2 the move to 1 is downhill and always accepted. With $T_{ij}$ the probability of $i$ given $j$,
+
+$$
+T = \begin{pmatrix}1 - a & 1\\ a & 0\end{pmatrix}
+$$
+
+(b) The Boltzmann distribution is $\pi = (1, a)/(1 + a)$. Then $(T\pi)_1 = [(1 - a) + a]/(1 + a) = \pi_1$ and $(T\pi)_2 = a/(1 + a) = \pi_2$.
+
+(c) The master equation for state 2 is $p_2(t + 1) = a\,p_1(t) = a\,[1 - p_2(t)]$. Writing $p_2 = \pi_2 + \delta$ gives $\delta(t + 1) = -a\,\delta(t)$, so with $p_2(0) = 0$
+
+$$
+p_2(t) = \frac{a}{1 + a}\big[1 - (-a)^t\big]
+$$
+
+The second eigenvalue of $T$ is $-a$. The chain approaches the Boltzmann distribution from alternating sides.
+
+(d) $a = e^{-1} = 0.368$, and $a^t < 0.01$ for $t \geq 5$. The memory of the start is lost in five steps.
+:::
+
+#### Problem 2: Flips in an ordered lattice
+
+A $32\times 32$ Ising lattice at $k_BT = J$ and $h = 0$ starts with all spins up. (a) With what probability is one attempted flip accepted? (b) How many flips are accepted in one sweep, on average? (c) A spin has just flipped. With what probability is the flip of one of its neighbors accepted, and of the spin itself, back? (d) Estimate the magnetization per spin and compare with Onsager's $m = (1 - \sinh^{-4}2K)^{1/8}$.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) All four neighbors are parallel, so $\Delta E = 8J$ and the probability is $e^{-8} = 3.4\times 10^{-4}$.
+
+(b) A sweep is 1024 attempts: $1024\times 3.4\times 10^{-4} = 0.34$ accepted flips. One flip is accepted every three sweeps.
+
+(c) A neighbor of the flipped spin has three parallel neighbors and one antiparallel: $\Delta E = 4J$, probability $e^{-4} = 0.018$. The flipped spin itself has $\Delta E = -8J$ and flips back with certainty the next time it is chosen. Down spins are isolated and short-lived.
+
+(d) A spin is down with probability about $e^{-8} = 3.4\times 10^{-4}$, the Boltzmann factor of an isolated flip. So $m \approx 1 - 2e^{-8} = 0.9993$. Onsager: $\sinh 2 = 3.63$, $\sinh^{-4}2 = 0.0058$, and $m = 0.9942^{1/8} = 0.9993$.
+:::
+
+#### Problem 3: Which rules sample the Boltzmann distribution?
+
+Single flips are proposed at random, and accepted with one of four rules. For each, decide whether the chain samples the Boltzmann distribution at temperature $T$, and say what it does if not. (a) $A = 1/(1 + e^{\beta\Delta E})$. (b) $A = \tfrac12\min(1, e^{-\beta\Delta E})$. (c) $A = 1$ if $\Delta E \leq 0$, and 0 otherwise. (d) $A = 1$ if $\Delta E \leq 0$, and $e^{-\beta\Delta E/2}$ otherwise.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+The test is $A(\Delta E)/A(-\Delta E) = e^{-\beta\Delta E}$.
+
+(a) Yes. $A(\Delta E)/A(-\Delta E) = (1 + e^{-\beta\Delta E})/(1 + e^{\beta\Delta E}) = e^{-\beta\Delta E}$. This is the heat bath rule.
+
+(b) Yes. The factor $\tfrac12$ cancels in the ratio. The chain is correct and twice as slow, since half of the acceptable moves are thrown away.
+
+(c) No. The ratio is zero for every uphill move. The chain only goes downhill and stops in a state where no flip lowers the energy. This is a quench to zero temperature, and it does not even find the ground state: it can stop with frozen stripes.
+
+(d) No. The ratio is $e^{-\beta\Delta E/2}$, which is detailed balance for $\beta/2$. The chain samples the Boltzmann distribution at twice the temperature.
+:::
+
+#### Problem 4: How long a run?
+
+A Metropolis run of a lattice near $T_c$ records $|m|$ once per sweep for $10^5$ sweeps. The standard deviation of $|m|$ is 0.20 and its autocorrelation time is 250 sweeps. (a) Find the error of $\langle|m|\rangle$. (b) How many independent samples is the run worth? (c) How long a run gives an error of 0.001? (d) Would recording $|m|$ ten times per sweep help?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $\varepsilon = \sigma\sqrt{2\tau/n} = 0.20\sqrt{500/10^5} = 0.014$. Taken as independent, the samples would give $0.20/\sqrt{10^5} = 0.0006$, too small by a factor of 22.
+
+(b) $n_{\rm eff} = n/2\tau = 200$.
+
+(c) An error of 0.001 needs $n_{\rm eff} = (0.20/0.001)^2 = 4\times 10^4$ independent samples, or $n = 2\tau n_{\rm eff} = 2\times 10^7$ sweeps.
+
+(d) No. In units of the new recording interval $\tau$ is ten times larger and $n$ is ten times larger, so $n/2\tau$ is the same. The run is worth what its length in autocorrelation times says, however often it is recorded.
+:::
+
+#### Problem 5: The price of a larger lattice
+
+At $T_c$ the autocorrelation time of single-flip Metropolis is $\tau = 0.1\,L^{2.17}$ sweeps, and that of Wolff moves is $\tau = 0.6\,L^{0.25}$ sweeps. (a) Find the number of spin flips attempted for 1000 independent samples of a $32\times 32$ lattice with Metropolis. (b) Repeat for $256\times 256$. (c) By what factor does the cost grow, and how does it scale with $L$? (d) What does Wolff need at $L = 256$?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) $\tau = 0.1\times 32^{2.17} = 184$ sweeps. A thousand independent samples take $2\tau\times 1000 = 3.7\times 10^{5}$ sweeps of 1024 spins: $3.8\times 10^{8}$ attempted flips.
+
+(b) $\tau = 0.1\times 256^{2.17} = 1.7\times 10^{4}$ sweeps. The run is $3.4\times 10^{7}$ sweeps of 65,536 spins: $2.2\times 10^{12}$ attempted flips.
+
+(c) The cost grew by a factor of 5800 for a lattice 8 times larger: $8^{2 + 2.17} = 5800$. The cost of an independent sample scales as $L^{d + z}$.
+
+(d) $\tau = 0.6\times 256^{0.25} = 2.4$ sweeps, so 4800 sweeps or $3.1\times 10^{8}$ flips. That is 7000 times fewer than Metropolis at this size, and about what Metropolis needed at $L = 32$.
+:::
+
+#### Problem 6: Correlations in space
+
+Simulate a $64\times 64$ lattice at $k_BT/J = 3.5$, 3.0, 2.6 and 2.4. (a) Measure the correlation function $G(r) = \langle s_is_{i+r}\rangle - \langle s_i\rangle\langle s_{i+r}\rangle$ along a row, averaging over all spins and over the run. Mind the periodic boundaries: the largest distance is $L/2$. (b) Fit $G(r) \sim e^{-r/\xi}$ and plot $\xi$ against temperature. (c) Compare with $\xi \sim |t|^{-\nu}$ and $\nu = 1$. (d) What limits $\xi$ as $T \to T_c$, and what happens to the autocorrelation time of the run on the way?
+
+#### Problem 7: Hysteresis
+
+Take a $32\times 32$ lattice at $k_BT = 1.8J$. (a) Equilibrate at $h = +1$, then lower the field to $-1$ in 40 steps, running 50 sweeps at each step and starting each from the last state of the one before. Raise the field back in the same way and plot $m$ against $h$. (b) Repeat with 500 and with 5000 sweeps per step. How does the loop change? (c) Repeat at $k_BT = 3J$. (d) What would the loop be for an infinitely slow sweep? Relate what you see to the trapped walk on the Müller-Brown surface.
+
+#### Problem 8: Project: finite-size scaling and critical slowing down
+
+(a) Simulate lattices with $L = 8$, 16, 32 and 64 at 30 temperatures around $T_c$, and plot $\chi_T$ against $T$. (b) Plot the height of the peak of $\chi_T$ against $L$ on logarithmic axes and find $\gamma/\nu$. The exact value is $7/4$. (c) Plot $\chi_TL^{-7/4}$ against $(T - T_c)L$ for all sizes on one graph. What do you see, and what does it say about the role of $\xi/L$? (d) Measure the autocorrelation time of $|m|$ at $T_c$ for each size with single flips and with the Wolff algorithm, and find the two dynamic exponents. (e) Estimate the computer time for 1000 independent samples of a $512\times 512$ lattice at $T_c$ with each algorithm.

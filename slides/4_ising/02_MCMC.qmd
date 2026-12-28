@@ -1,5 +1,5 @@
 ---
-title: "Ising Models and the Metropolis Algorithm"
+title: "The Metropolis Algorithm and the Ising Model"
 subtitle: "Chem 5630 · Lecture 4.3"
 author: "Davit Potoyan"
 format:
@@ -21,227 +21,328 @@ resources:
   - ../../4_ising/figs
 ---
 
-## The Ising model
+## A walk that finds the important states
+
+![](../../4_ising/figs/mcmc_ising_run.png){.nostretch width="90%" fig-align="center"}
+
+- Lecture 4.2: independent samples of the Boltzmann distribution are out of reach
+- Give up independence. Change the state **a little at a time**
+- $64\times 64$ lattice at $k_BT = 2J$: two opposite starts arrive at the same energy
+
+## Predict: a move uphill
+
+A chain is in a state of energy $E$. A move to a state of energy $E + 2k_BT$ is proposed. How often should it be accepted, if the chain is to sample the Boltzmann distribution?
+
+- **A.** Never: the chain should go to low energy
+- **B.** Always: every state must be reachable
+- **C.** With probability $e^{-2} = 0.14$
+- **D.** With probability $1/2$
+
+::: {.fragment}
+**C.** Never would freeze the chain in a minimum. Always would sample all states equally. The Boltzmann ratio of the two states is $e^{-2}$
+:::
+
+## Markov chains
+
+The next state depends on the present one only: $\;p_i(t + 1) = \sum_jT_{ij}\,p_j(t)$, the **master equation**
 
 ::: {.keyeq}
-$$H([s]) = -J\sum_{\langle ij\rangle} s_i s_j \;-\; h\sum_i s_i, \qquad Z = \sum_{[s]} e^{-H([s])/k_BT}$$
+$$T_{ij}\,\pi_j = T_{ji}\,\pi_i \qquad\Longrightarrow\qquad \frac{T_{ij}}{T_{ji}} = \frac{\pi_i}{\pi_j} = e^{-\beta(E_i - E_j)}$$
 :::
 
-- Each spin is $s_i = \pm 1$. A **microstate** $[s]$ is one configuration of all the spins
-- $J$: coupling of **nearest neighbors** $\langle ij\rangle$. $\ h$: external field
-- $J > 0$ rewards aligned neighbors, temperature scrambles them
+- $T_{ij}$: the probability of state $i$ next, given state $j$ now
+- **Detailed balance:** equal flow between every pair of states, in both directions
+- Then $\pi$ is **stationary**. An **ergodic** chain converges to it from any start
+- Only ratios of $\pi$ enter. $Z$ cancels
 
-## Why not sample at random?
+## Derivation: why detailed balance is enough {.derive}
 
-$$\langle A\rangle = \sum_i A_i\,P(E_i), \qquad P(E_i) = \frac{e^{-\beta E_i}}{Z}$$
+**1. Stationarity.** Sum detailed balance over $j$, with $\sum_jT_{ji} = 1$
 
-- An $L\times L$ lattice has $2^{L^2}$ microstates: $L = 8$ already gives $2^{64}\approx 10^{19}$
-- Nearly all of them carry a **negligible** Boltzmann weight
-- Uniform random sampling spends its time where $P$ is essentially zero
-- Sample **from** $P$ instead, and the average is a plain mean over the samples
+$$\sum_jT_{ij}\,\pi_j = \sum_jT_{ji}\,\pi_i = \pi_i$$
 
-## What we measure
+. . .
 
-**Order**: magnetization per spin
+**2. Convergence.** Detailed balance makes $\pi_i^{-1/2}T_{ij}\pi_j^{1/2}$ symmetric: real eigenvalues $1 = \lambda_1 > |\lambda_2| \geq \dots$ for an ergodic chain
 
-$$m = \frac{1}{N}\sum_i s_i$$
+$$p(t) = \pi + \sum_{k \geq 2}c_k\,\lambda_k^{\,t}\,v_k \;\longrightarrow\; \pi$$
 
-**Response**: fluctuations of the same run give the derivatives
+. . .
 
-$$C_V = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}, \qquad \chi = \frac{\langle M^2\rangle - \langle M\rangle^2}{k_BT}$$
+**3. The rate.** The slowest term sets the time to forget the start
 
-- Both peak at a critical point, and diverge in the thermodynamic limit
+$$\lambda_2^{\,t} = e^{-t/\tau_{\rm relax}}, \qquad \tau_{\rm relax} = -\frac{1}{\ln\lambda_2}$$
 
-## A local move: flip one spin
+. . .
 
-:::: {.columns}
-::: {.column width="46%"}
-![](../../4_ising/figs/mcmc_pbc.png){width="100%"}
-:::
-::: {.column width="54%"}
+- Sufficient, not necessary: a chain may carry a steady circulation and still have $\pi$ stationary
 
-Only the four bonds of the flipped spin change
+## A chain relaxing to equilibrium
 
-$$\Delta E = 2\,s_i\Big(J\sum_{\text{nn}} s_j + h\Big)$$
+![](../../4_ising/figs/mcmc_relaxation.png){.nostretch width="66%" fig-align="center"}
 
-- No need to recompute the total energy
-- **Periodic boundaries**: the neighbor of the last column is the first, `(j + 1) % L`
-- The lattice becomes a torus, with no edges
-:::
-::::
+- A walker hopping in a double well. The master equation iterated exactly
+- Two stages: fill the first well, then leak over the barrier
+- The relaxation time grows nearly as $e^{\beta\Delta E}$. Correct in principle can be useless in practice
 
-## From independent samples to a chain
+## The Metropolis rule
 
-Generate each state from the previous one, with a **transition probability** $T(X'|X)$
-
-$$P(X_N,\dots,X_1) = P_1(X_1)\prod_{i=1}^{N-1} T(X_{i+1}|X_i)$$
-
-- **Cost**: successive samples are correlated
-- **Gain**: the chain stays where the probability is
-- Which $T$ makes the chain settle into the Boltzmann distribution?
-
-## The master equation
-
-$$P(X, t+\Delta t) = \sum_{X'} T_{XX'}\,P(X', t)$$
-
-With rates $w_{X'X} = T_{X'X}/\Delta t$ as $\Delta t\to 0$:
+Transition = **propose** $\times$ **accept**. With a symmetric proposal only the acceptance carries the Boltzmann ratio
 
 ::: {.keyeq}
-$$\frac{\partial P(X,t)}{\partial t} = \underbrace{\sum_{X'} w_{XX'}\,P(X',t)}_{\text{flow in}} \;-\; \underbrace{\sum_{X'} w_{X'X}\,P(X,t)}_{\text{flow out}}$$
+$$A(\text{old}\to\text{new}) = \min\big(1,\;e^{-\beta\Delta E}\big), \qquad \Delta E = E_{\rm new} - E_{\rm old}$$
 :::
 
-- A continuity equation for probability
+- Downhill: always accepted. Uphill: accepted with probability $e^{-\beta\Delta E}$
+- To accept with probability $A$: draw $r$ uniformly in $[0, 1]$, accept if $r < A$
+- **A rejected move counts:** the old state is recorded again
+- Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, 1953
 
-## Detailed balance
+## Derivation: the Metropolis rule obeys detailed balance {.derive}
 
-Stationary: flow in equals flow out. Two ways to get there
+**1. Take two states with $E_i \geq E_j$.** The move from $j$ to $i$ is uphill
 
-- **Steady state**: the sums cancel, but currents still circulate
-- **Equilibrium**: every pair of states balances on its own
+$$T_{ij} = \alpha_{ij}\,e^{-\beta(E_i - E_j)}$$
+
+. . .
+
+**2. The move back is downhill**
+
+$$T_{ji} = \alpha_{ji}\cdot 1$$
+
+. . .
+
+**3. Take the ratio**, with $\alpha_{ij} = \alpha_{ji}$
+
+$$\frac{T_{ij}}{T_{ji}} = e^{-\beta(E_i - E_j)} = \frac{\pi_i}{\pi_j}$$
+
+. . .
+
+- Any $A$ with $A(\Delta E)/A(-\Delta E) = e^{-\beta\Delta E}$ works. Heat bath: $A = 1/(1 + e^{\beta\Delta E})$
+- Asymmetric proposal (Hastings): $A_{ij} = \min\big(1,\;\alpha_{ji}\pi_i/\alpha_{ij}\pi_j\big)$
+
+## The algorithm
+
+1. **Propose** a small change of the present state
+2. **Compute** $\Delta E$
+3. **Accept or reject**, and record the state that results
+
+Repeat. After the chain has forgotten its start, a thermal average is a plain average over the recorded states
+
+$$\langle A\rangle \approx \frac1n\sum_{t=1}^{n}A(X_t)$$
+
+- Never needs $Z$, never visits the states that do not matter
+- The size of the proposed change is free. It sets the efficiency
+
+## A particle on an energy surface
+
+![](../../4_ising/figs/mcmc_mb_temperatures.png){.nostretch width="76%" fig-align="center"}
+
+- Müller-Brown surface, 200,000 steps from the deepest minimum. Barrier: 106 units
+- $k_BT = 10$: the walk never leaves. It samples one basin and reports nothing about the others
+- A trapped walk gives **no warning**: steady averages, small error bars
+
+## Energy change of a spin flip
 
 ::: {.keyeq}
-$$w_{ij}\,p_j = w_{ji}\,p_i \qquad\Longrightarrow\qquad \frac{w_{ij}}{w_{ji}} = \frac{p_i}{p_j} = e^{-\beta(E_i - E_j)}$$
+$$\Delta E = 2\,s_i\Big(J\sum_{j\,\in\,{\rm nn}(i)}s_j + h\Big)$$
 :::
 
-- Any rates with this ratio have the Boltzmann distribution as their stationary state
+- Only the bonds of the flipped spin change: the move is **local**
+- Square lattice, $h = 0$: only five values, $-8J, -4J, 0, 4J, 8J$
+- A **sweep** is $N$ attempted flips
+- Periodic boundaries: every spin has four neighbors, no edges
 
-## The Metropolis choice
-
-Transition = propose, then accept: $\ T(X'\leftarrow X) = \alpha_{X'X}\,A_{X'X}$
-
-- Propose one random spin flip: $\alpha = 1/L^2$ both ways, so it cancels
-
-::: {.keyeq}
-$$P_{\text{accept}}(X\to X') = \min\!\left(1,\; e^{-\beta\,\Delta E}\right)$$
-:::
-
-- **Downhill**: always accept. **Uphill**: accept with probability $e^{-\beta\Delta E}$
-- High $T$: the chain wanders. Low $T$: it settles into minima
-
-## Example: why min(1, ·) works
+## Example: accepting a spin flip
 
 ::: {.worked}
-Take two states with $\Delta E = E(X') - E(X) \geq 0$. Show that the Metropolis rule obeys detailed balance.
+At $k_BT_c = 2.269\,J$ and $h = 0$, a spin points up like all four neighbors. With what probability is its flip accepted? And with one neighbor down?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$X\to X': \; A = e^{-\beta\Delta E} \qquad\qquad X'\to X: \; A = 1$$
-
-$$p(X)\,e^{-\beta\Delta E} = p(X')\cdot 1 \quad\Longrightarrow\quad \frac{p(X')}{p(X)} = e^{-\beta\Delta E}$$
+$$\Delta E = 8J:\quad e^{-8/2.269} = 0.029 \qquad\qquad \Delta E = 4J:\quad e^{-4/2.269} = 0.17$$
 :::
 
-- The Boltzmann ratio, for any symmetric proposal and an ergodic chain
+- Two neighbors of each kind: $\Delta E = 0$, always accepted
+- The edges of domains move freely. Their interiors are stable
 
 ::::
 
-## The algorithm
-
-1. **Initialize**: any configuration (it only sets the burn-in time)
-2. **Propose**: flip a random spin, compute $\Delta E$ from its four neighbors
-3. **Accept or reject**: a rejected move **counts the old state again**
-4. **Loop**, then average over the chain after burn-in
-
-```python
-i, j = np.random.randint(N), np.random.randint(N)        # propose
-S  = spins[i, j]
-nn = spins[(i+1)%N, j] + spins[(i-1)%N, j] + spins[i, (j+1)%N] + spins[i, (j-1)%N]
-dE = 2.0 * S * (J * nn + B)
-if dE <= 0 or np.random.rand() < np.exp(-dE / T):        # accept
-    spins[i, j] = -S
-```
-
-## A test landscape: Müller-Brown
-
-:::: {.columns}
-::: {.column width="58%"}
-![](../../4_ising/figs/mcmc_mb_surface.png){width="100%"}
-:::
-::: {.column width="42%"}
-
-- Three minima, two saddle points
-- A cartoon of a molecular landscape: metastable states behind barriers
-- Same recipe: propose a small displacement, compute $\Delta V$, accept or reject
-:::
-::::
-
-## Temperature controls barrier crossing
-
-![](../../4_ising/figs/mcmc_mb_temperatures.png){.nostretch width="100%" fig-align="center"}
-
-- **Low $T$**: trapped in the basin it started in
-- **High $T$**: crosses freely, and spreads over the whole surface
-
-## Free energy from a histogram
-
-The chain samples $p(x,y)\propto e^{-\beta V}$, so a histogram of a coordinate $q$ is its projected density
-
-::: {.keyeq}
-$$F(q) = -k_BT\ln p(q)$$
-:::
-
-- $F$ is **not** $V$: a wide shallow basin can beat a narrow deep one. Entropy, made visible
-- Umbrella sampling, WHAM and metadynamics all estimate this same histogram
-
-## When F(q) is a lie
-
-![](../../4_ising/figs/mcmc_mb_trapped.png){.nostretch width="92%" fig-align="center"}
-
-- The trapped chain never visits two of the basins: its curve is the free energy of **one** basin
-- The **rare-event problem**: the default in molecular simulation, not the exception
-
-## Ising: one run at T = 2
-
-![](../../4_ising/figs/mcmc_ising_run.png){.nostretch width="68%" fig-align="center"}
-
-- Random start, then domains coarsen until one sign wins
-- Discard this **burn-in** before averaging
-
-## Live: Metropolis on the lattice
+## Live: Metropolis at work
 
 ```{=html}
-<div id="im-live" style="width: 1100px; margin: 0 auto;"></div>
+<div id="im-live-mc" style="width: 1100px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/ising_metropolis.mjs";
-  const opts = { fontSize: "19px", L: 64, T: 2.0, note: false };
-  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("im-live") });
+  const opts = { fontSize: "19px", L: 64, T: 2.27, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("im-live-mc") });
 </script>
 ```
 
-## Sweeping the temperature
+## Observables from a chain
 
-:::: {.columns}
-::: {.column width="60%"}
-![](../../4_ising/figs/mcmc_ising_sweep.png){width="100%"}
-:::
-::: {.column width="40%"}
-
-- Cool from $T = 4$ to $1$, each run starting from the last configuration
-- $\langle|M|\rangle$ follows **Onsager's** exact curve
-- $C_V$ and $\chi$ peak at $T_c = 2.269$
-- Peaks sharpen as the lattice grows
-:::
-::::
-
-## Samples are correlated
-
-$$\rho_A(n) = \frac{\big\langle (A_t - \langle A\rangle)(A_{t+n} - \langle A\rangle)\big\rangle}{\big\langle (A_t - \langle A\rangle)^2\big\rangle}$$
+Discard the **equilibration**, average the rest. Responses come from fluctuations
 
 ::: {.keyeq}
-$$\tau_{\text{int}} = \frac{1}{2} + \sum_{n\geq 1}\rho_A(n), \qquad N_{\text{eff}} = \frac{N}{2\,\tau_{\text{int}}}, \qquad \text{error} = \frac{\sigma}{\sqrt{N_{\text{eff}}}}$$
+$$C = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}, \qquad \chi_T = \frac{\langle M^2\rangle - \langle|M|\rangle^2}{Nk_BT}$$
 :::
 
-- Ignoring $\tau$ makes error bars look artificially tight
-- Want at least $\sim 100\,\tau$ samples after burn-in
+- Equilibration: two runs with opposite starts must agree before averaging begins
+- $\langle|M|\rangle$ stands in for the spontaneous magnetization: $\langle M\rangle = 0$ on a finite lattice
+- One run per temperature
+
+## Metropolis against Onsager
+
+![](../../4_ising/figs/mcmc_ising_sweep.png){.nostretch width="100%" fig-align="center"}
+
+- The energy is on the exact curve (dashed) already at $L = 16$
+- The magnetization of a finite lattice is rounded above $T_c$
+- The peaks of $C$ and $\chi_T$ sharpen and grow with $L$: $\chi_T^{\rm max} \sim L^{7/4}$
+
+## Predict: what is a run worth?
+
+A $32\times 32$ lattice at $T_c$ is run for 80,000 sweeps, and $|m|$ is recorded after each sweep. How many independent samples of $|m|$ does the run hold?
+
+- **A.** 80,000
+- **B.** About 8,000
+- **C.** About 180
+- **D.** About 10
+
+::: {.fragment}
+**C.** The magnetization keeps its memory for hundreds of sweeps
+:::
+
+## Correlated samples
+
+$\rho(t)$: the autocorrelation function of the observable, 1 at $t = 0$ and zero when the chain has forgotten
+
+::: {.keyeq}
+$$\varepsilon = \sigma\sqrt{\frac{2\tau}{n}}, \qquad \tau = \frac12 + \sum_{t=1}^{\infty}\rho(t)$$
+:::
+
+- $\tau$: the **autocorrelation time**. For $\rho = e^{-t/\tau}$ the sum gives this $\tau$
+- $n_{\rm eff} = n/2\tau$: the number of independent samples the run is worth
+- Independent samples: $\tau = 1/2$, and $\varepsilon = \sigma/\sqrt n$ again
+
+## Derivation: the error of a correlated average {.derive}
+
+**1. Write the variance of the mean as a double sum** over pairs of states
+
+$$\mathrm{var}(\bar A) = \frac{1}{n^2}\sum_{s,t}\big(\langle A_sA_t\rangle - \langle A\rangle^2\big) = \frac{\sigma^2}{n^2}\sum_{s,t}\rho(|s - t|)$$
+
+. . .
+
+**2. Count the pairs at each separation:** $n$ with $s = t$, and $2(n - t)$ a distance $t$ apart
+
+$$\mathrm{var}(\bar A) = \frac{\sigma^2}{n}\Big[1 + 2\sum_{t=1}^{n-1}\Big(1 - \frac tn\Big)\rho(t)\Big]$$
+
+. . .
+
+**3. Take a run much longer than the memory**, $n \gg \tau$
+
+$$\mathrm{var}(\bar A) = \frac{\sigma^2}{n}\Big[1 + 2\sum_{t=1}^{\infty}\rho(t)\Big] = \frac{\sigma^2}{n}\,2\tau$$
+
+. . .
+
+- A run shorter than about $100\,\tau$ gives neither a reliable $\tau$ nor a reliable error bar
+
+## Memory along the chain
+
+![](../../4_ising/figs/mcmc_acf.png){.nostretch width="70%" fig-align="center"}
+
+- $|m|$ of a $32\times 32$ lattice. Above $T_c$ the memory lasts a few sweeps
+- At $T_c$ it lasts hundreds, and the fluctuations are largest too
+- The critical point is the most expensive place to simulate
+
+## Example: an honest error bar
+
+::: {.worked}
+At $T_c$: $n = 80{,}000$ sweeps, $\sigma = 0.19$, $\tau = 220$ sweeps. Find the error of $\langle|m|\rangle$
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\varepsilon = 0.19\sqrt{\frac{440}{80{,}000}} = 0.014, \qquad n_{\rm eff} = \frac{n}{2\tau} = 180$$
+:::
+
+- Taken as independent: $\sigma/\sqrt n = 0.0007$, too small by a factor of $\sqrt{2\tau} = 21$
+- Recording more often does not help. A run is worth its length in units of $\tau$
+
+::::
 
 ## Critical slowing down
 
-![](../../4_ising/figs/mcmc_acf.png){.nostretch width="64%" fig-align="center"}
+A single flip changes a correlated patch at its edge only. Rearranging a patch of size $\xi$ is a slow diffusion
 
-- White noise forgets at once. The magnetization does not
-- Near $T_c$ the memory is longest: clusters of every size relax slowly
+::: {.keyeq}
+$$\tau \sim \xi^{\,z} \qquad\text{and at } T_c\text{:}\qquad \tau \sim L^{z}$$
+:::
 
-# Takeaway {.center}
+- $z$: the **dynamic exponent**, a property of the algorithm as well as the model
+- Single flips, square lattice: $z \approx 2.17$
+- One independent sample costs $L^{2 + z} \approx L^{4.2}$ flips. Doubling $L$ costs 18 times more
 
-> A Markov chain whose moves obey detailed balance settles into the Boltzmann distribution. Metropolis is the simplest such chain: propose a local move and accept it with probability $\min(1, e^{-\beta\Delta E})$. Averages over the chain give $\langle E\rangle$, $\langle M\rangle$, $C_V$ and $\chi$, and a histogram gives the free energy $-k_BT\ln p$. The samples are correlated, so the honest error bar uses $N/2\tau_{\text{int}}$ samples, and a chain that cannot cross its barriers reports one basin as if it were everything.
+## The Wolff cluster move
+
+A move that matches the patches: grow a cluster of parallel spins, flip it as a whole
+
+1. Pick a spin at random: the seed
+2. Add each parallel neighbor of a cluster spin with probability $p = 1 - e^{-2J/k_BT}$
+3. Repeat for every spin that was added
+4. Flip the cluster. **Always accepted**
+
+- High $T$: single spins. Low $T$: nearly a whole domain. At $T_c$: the critical patches
+- $z \approx 0.25$
+
+## Clusters against single flips
+
+![](../../4_ising/figs/mcmc_wolff.png){.nostretch width="88%" fig-align="center"}
+
+- Single flips: $\tau$ from 10 sweeps at $L = 8$ to about 200 at $L = 32$
+- Wolff: about one sweep at every size
+
+## Derivation: why the Wolff move is always accepted {.derive}
+
+**1. Two states** $\mu$, $\nu$ differ by one cluster. Parallel bonds across its boundary: $m$ in $\mu$, $n$ in $\nu$. None of them was used
+
+$$\frac{\alpha(\mu\to\nu)}{\alpha(\nu\to\mu)} = \frac{(1 - p)^{m}}{(1 - p)^{n}}$$
+
+. . .
+
+**2. Energy.** The flip breaks $m$ parallel bonds and makes $n$
+
+$$E_\nu - E_\mu = 2J(m - n)$$
+
+. . .
+
+**3. Detailed balance with the Hastings rule**
+
+$$\frac{A(\mu\to\nu)}{A(\nu\to\mu)} = \frac{\alpha(\nu\to\mu)}{\alpha(\mu\to\nu)}\,e^{-\beta(E_\nu - E_\mu)} = \big[(1 - p)\,e^{2\beta J}\big]^{\,n - m}$$
+
+. . .
+
+- With $1 - p = e^{-2\beta J}$ the bracket is 1: both directions accepted with certainty
+- The bias of the proposal pays exactly for the energy of the boundary
+
+## What no local move can fix
+
+- **Below $T_c$, $h = 0$:** reversing $M$ takes a wall across the lattice, a time of order $e^{2JL/k_BT}$
+- Spontaneous symmetry breaking, as a simulation sees it. Hence $\langle|M|\rangle$
+- **Molecules:** no cluster moves in general. Barriers trap the walk, as on the Müller-Brown surface
+- The cures: larger moves, several temperatures at once, a bias along a slow coordinate. Lecture 5.4
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Markov chain | $p_i(t + 1) = \sum_jT_{ij}\,p_j(t)$ | the next state depends on the present one only |
+| detailed balance | $T_{ij}\,\pi_j = T_{ji}\,\pi_i$ | equal flow both ways makes $\pi$ stationary |
+| Metropolis rule | $A = \min(1, e^{-\beta\Delta E})$ | only energy differences, never $Z$ |
+| spin flip | $\Delta E = 2s_i(J\sum_js_j + h)$ | local: four neighbors |
+| correlated samples | $\varepsilon = \sigma\sqrt{2\tau/n}$ | a run is worth $n/2\tau$ samples |
+| critical slowing down | $\tau \sim L^z$ | $z \approx 2.2$ single flips, $0.25$ clusters |
+
+Next: mean-field theory, a first theory of the transition on paper
