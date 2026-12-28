@@ -1,5 +1,5 @@
 ---
-title: "Monte Carlo and the Power of Randomness"
+title: "Monte Carlo Sampling"
 subtitle: "Chem 5630 · Lecture 4.2"
 author: "Davit Potoyan"
 format:
@@ -21,33 +21,33 @@ resources:
   - ../../4_ising/figs
 ---
 
-## Estimate π with pebbles
+## A sum too large to do
 
-:::: {.columns}
-::: {.column width="44%"}
-![](../../4_ising/figs/mc_pi.png){width="100%"}
-:::
-::: {.column width="56%"}
+![](../../4_ising/figs/mc_states.png){.nostretch width="50%" fig-align="center"}
 
-Throw pebbles at random into a square that holds a circle
+- $\langle A\rangle = \sum_iA_ie^{-\beta E_i}/Z$ is a sum over $2^{L^2}$ microstates
+- Lecture 4.1 did it for $4\times 4$. A $10\times 10$ lattice has $10^{30}$ states
+- Give up on visiting every state. Visit a **random sample**
 
-$$\frac{V_{\text{circle}}}{V_{\text{square}}} = \frac{\pi r^2}{(2r)^2} = \frac{\pi}{4}$$
+## Throwing pebbles
 
-- Count the fraction that lands inside: $\;\pi \approx 4\,n_{\text{in}}/N$
-- No formula for the circle was needed, only a yes/no test
-:::
-::::
+![](../../4_ising/figs/mc_pi.png){.nostretch width="70%" fig-align="center"}
+
+- The fraction inside the circle estimates the ratio of the areas: $\pi \approx 4\,n_{\rm in}/n$
+- Only a yes or no test is needed. No formula for the area
+- Ulam and von Neumann, Los Alamos, 1940s. Named after the casino
 
 ## Predict: one more digit
 
-100,000 pebbles gave $\pi \approx 3.1395$: two correct decimals.
+100,000 pebbles gave $\pi \approx 3.145$: two correct digits after the point. How many pebbles for one more correct digit?
 
-**How many more pebbles for one more correct digit?**
+- **A.** Twice as many
+- **B.** 10 times as many
+- **C.** 100 times as many
+- **D.** 1000 times as many
 
 ::: {.fragment}
-- **100 times more.** The error shrinks only as $1/\sqrt{N}$
-- Ten times the accuracy costs a hundred times the work
-- Slow, but watch what it does **not** depend on
+**C.** The error falls as $1/\sqrt n$. Ten times the accuracy costs a hundred times the work
 :::
 
 ## Live: throw the pebbles
@@ -61,164 +61,255 @@ $$\frac{V_{\text{circle}}}{V_{\text{square}}} = \frac{\pi r^2}{(2r)^2} = \frac{\
 </script>
 ```
 
-## Any area: hit or miss
-
-![](../../4_ising/figs/mc_hit_or_miss.png){.nostretch width="62%" fig-align="center"}
-
-- Cover the curve with a rectangle of area $A = L_xL_y$
-- $I \approx A\,n_{\text{in}}/N$: the same pebbles, a shape with no simple formula
-
 ## An integral is an average
 
-**1. Insert** any probability density $p(x)$
-
-$$I = \int f(x)\,dx = \int \frac{f(x)}{p(x)}\,p(x)\,dx = \mathbb{E}_p\!\left[\frac{f}{p}\right]$$
-
-**2. Sample** $x_i \sim p$ and average: the law of large numbers does the rest
+Choose a density $p(x)$ that is nonzero wherever $f$ is: $\;\int f\,dx = \int\dfrac{f}{p}\,p\,dx = \Big\langle\dfrac fp\Big\rangle_p$
 
 ::: {.keyeq}
-$$I \approx \frac{1}{n}\sum_{i=1}^{n}\frac{f(x_i)}{p(x_i)}, \qquad x_i \sim p(x)$$
+$$I = \int f(x)\,dx \approx \frac1n\sum_{i=1}^{n}\frac{f(x_i)}{p(x_i)}, \qquad x_i \text{ drawn from } p$$
 :::
 
-## Uniform sampling: the average height
+- $p$: the **sampling distribution**
+- Uniform on $[a, b]$: $I \approx (b - a)\,\bar f$, the width times the average height
+- Pebbles: $f$ is 1 inside and 0 outside
+- Nothing here refers to the number of dimensions
 
-Take $p(x) = 1/(b-a)$ on $[a, b]$:
+## The error of an estimate
+
+The estimate is a sample mean of $n$ independent values of $g = f/p$
 
 ::: {.keyeq}
-$$\int_a^b f(x)\,dx \approx (b-a)\cdot\frac{1}{n}\sum_{i=1}^{n} f(x_i) = (b-a)\,\bar{f}_n$$
+$$\varepsilon = \frac{\sigma}{\sqrt n}, \qquad \sigma^2 = \langle g^2\rangle_p - \langle g\rangle_p^2$$
 :::
 
-- Width of the interval times the **average height** of the function
-- No rectangle, no rejected pebbles: every sample contributes
-- For the curve of the last slide: $2.285$ against the exact $2.290$, with $10^5$ samples
+- $\varepsilon$: the standard deviation of the estimate around the exact value
+- $\sigma$: the standard deviation of one value of $g$, estimated from the same samples
+- **Two ways to reduce the error:** more samples, or a $p$ with a smaller $\sigma$
 
-## The error does not know the dimension
+## Derivation: where $\sigma/\sqrt n$ comes from {.derive}
 
-Central limit theorem for the average of $g = f/p$:
+**1. The estimate is a mean of independent values** $g_i = f(x_i)/p(x_i)$, each with mean $I$ and variance $\sigma^2$
 
-::: {.keyeq}
-$$\varepsilon = \frac{\sigma}{\sqrt{n}}, \qquad \sigma^2 = \mathbb{E}_p[g^2] - \mathbb{E}_p[g]^2$$
-:::
+$$\bar g = \frac1n\sum_{i=1}^{n}g_i, \qquad \langle\bar g\rangle = I$$
 
-- **Monte Carlo**: $n^{-1/2}$, in any number of dimensions
-- **Grid** of order $k$: $n^{-k/d}$, and $n^d$ points to keep the spacing
-- A grid with 10 points per axis in $d = 100$: $10^{100}$ points
+. . .
+
+**2. Variances of independent variables add**
+
+$$\mathrm{var}(\bar g) = \frac{1}{n^2}\sum_{i=1}^{n}\mathrm{var}(g_i) = \frac{\sigma^2}{n}$$
+
+. . .
+
+**3. Take the square root**
+
+$$\varepsilon = \frac{\sigma}{\sqrt n}$$
+
+. . .
+
+- Step 2 needs independence. Correlated samples (Lecture 4.3) have a larger error for the same $n$
+- A single run reports its own error bar, $s/\sqrt n$
 
 ## Watching it converge
 
-![](../../4_ising/figs/mc_convergence.png){.nostretch width="80%" fig-align="center"}
+![](../../4_ising/figs/mc_convergence.png){.nostretch width="74%" fig-align="center"}
 
-- 1000 independent runs: the band narrows as $1/\sqrt{n}$
-- Four times the samples, half the width
+- $f(x) = x\cos 71x + \sin 13x$, sampled uniformly. 60 runs, and the limits holding 95% of 2000 runs
+- The oscillations do no harm: random points do not resonate with anything
+- The spread follows $\sigma/\sqrt n$ from the first few samples on
 
-## Example: how many pebbles for π?
+## Example: the third digit of $\pi$
 
 ::: {.worked}
-Each pebble is a yes/no trial with $p = \pi/4$. How many pebbles give $\pi$ with a standard error of $0.0005$ (three decimals)?
+How many pebbles give $\pi$ with an error of 0.001?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\sigma = 4\sqrt{p(1-p)} = 4\sqrt{0.785\times 0.215} = 1.64$$
-
-$$\frac{\sigma}{\sqrt{N}} = 0.0005 \quad\Longrightarrow\quad N = \left(\frac{1.64}{0.0005}\right)^2 \approx 1.1\times 10^{7}$$
+$$\sigma = 4\sqrt{p(1 - p)} = 1.64, \qquad n = \Big(\frac{1.64}{0.001}\Big)^2 = 2.7\times 10^{6}$$
 :::
 
-- Eleven million pebbles for three decimals: brute force is expensive
+- One pebble contributes 4 or 0, with $p = \pi/4 = 0.785$
+- The sixth digit takes $2.7\times 10^{12}$ pebbles. The value of the method lies elsewhere
 
 ::::
 
-## Averages in statistical mechanics
+## Why not a grid?
 
-:::: {.columns}
-::: {.column width="52%"}
-![](../../4_ising/figs/mc_boltzmann.png){width="100%"}
-:::
-::: {.column width="48%"}
-
-Sample microstates from the Boltzmann distribution, $x_i \sim e^{-\beta E(x)}/Z$
+A grid of $n$ points in $d$ dimensions has $n^{1/d}$ points along each axis: spacing $\Delta \propto n^{-1/d}$, error $\Delta^2$
 
 ::: {.keyeq}
-$$\langle E\rangle \approx \frac{1}{n}\sum_{i=1}^{n} E(x_i)$$
+$$\varepsilon_{\rm grid} \sim n^{-2/d}, \qquad \varepsilon_{\rm MC} = \frac{\sigma}{\sqrt n}$$
 :::
 
-- Harmonic well: $0.502$ against $k_BT/2 = 0.5$
-:::
-::::
-
-## Two dimensions: peaks are easy to miss
-
-![](../../4_ising/figs/mc_gmm.png){.nostretch width="74%" fig-align="center"}
-
-- Only about 15% of the uniform samples land where $f > 0.1$
-- The rest contribute almost nothing, yet they still cost a function call
+- $d = 1$: the grid wins, $n^{-2}$ against $n^{-1/2}$
+- $d = 4$: the same rate. Above that, random sampling converges faster
+- Ten points per axis in 300 dimensions is $10^{300}$ points: the **curse of dimensionality**
 
 ## The sphere vanishes inside the cube
 
-![](../../4_ising/figs/mc_hypersphere.png){.nostretch width="88%" fig-align="center"}
+![](../../4_ising/figs/mc_hypersphere.png){.nostretch width="76%" fig-align="center"}
 
-- $d = 15$: one pebble in $10^5$ lands inside. Relative error $\sqrt{(1-p)/(pN)}$
-- The rate is still $1/\sqrt{N}$. It is $\sigma$ that uniform sampling ruins
-
-## Two knobs
-
-$$\varepsilon = \frac{\sigma}{\sqrt{n}}$$
-
-| Knob | What it does | How |
-|:--|:--|:--|
-| Increase $n$ | shrink $1/\sqrt{n}$ | throw more samples (brute force) |
-| Decrease $\sigma$ | shrink the prefactor | sample where the integrand matters |
-
-- A Boltzmann factor at low $T$ is sharply peaked: uniform samples land where $e^{-\beta E}\approx 0$
-- The second knob is **importance sampling**
+- In 15 dimensions one pebble in $10^{5}$ lands inside. The volume of a cube is in its corners
+- Relative error $\sqrt{(1 - p)/pn}$: the rate is intact, the **prefactor** has exploded
+- Uniform sampling fails when the integrand lives in a small part of the volume
 
 ## Importance sampling
 
-**1. Want** an average under $p$, which is hard to sample
-
-**2. Multiply and divide** by an easy density $q$
-
-$$I = \int h(x)\,p(x)\,dx = \int h(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx$$
-
-**3. Sample** from $q$ and reweight
+Draw the samples where the integrand is large, from a **proposal** $q$, and correct with a weight
 
 ::: {.keyeq}
-$$I \approx \frac{1}{n}\sum_{i=1}^{n}\frac{p(y_i)}{q(y_i)}\,h(y_i), \qquad y_i \sim q$$
+$$\langle h\rangle_p \approx \frac1n\sum_{i=1}^{n}w_i\,h(x_i), \qquad w_i = \frac{p(x_i)}{q(x_i)}, \quad x_i \text{ drawn from } q$$
 :::
 
-## A better proposal, a smaller σ
+- $q$: easy to sample, and nonzero wherever $hp$ is
+- Error $\sigma/\sqrt n$, with $\sigma$ the standard deviation of $wh$ under $q$
+- $p$ known up to a constant: $\langle h\rangle_p \approx \sum_iw_ih_i\big/\sum_iw_i$
 
-![](../../4_ising/figs/mc_importance.png){.nostretch width="80%" fig-align="center"}
+## Derivation: the best proposal {.derive}
 
-- Same $n$, same answer on average. Spread of the weights: **4.7** (uniform) against **1.3** (Gaussian)
-- The best $q$ looks like the integrand: the weights $p/q$ become nearly constant
+**1. Write the variance of one weighted sample**, for $h \geq 0$. Its mean is $I$ for every $q$
+
+$$\sigma_q^2 = \int\frac{h^2p^2}{q}\,dx - I^2$$
+
+. . .
+
+**2. Minimize over $q$** with a Lagrange multiplier for $\int q\,dx = 1$
+
+$$-\frac{h^2p^2}{q^2} + \lambda = 0 \qquad\Longrightarrow\qquad q(x) \propto h(x)\,p(x)$$
+
+. . .
+
+**3. Normalize**
+
+$$q^* = \frac{hp}{I}, \qquad wh = I \text{ for every sample}, \qquad \sigma = 0$$
+
+. . .
+
+- It needs the answer $I$, so it cannot be used. It says what to aim for
+- For a thermal average, sample the Boltzmann distribution itself: all weights are 1
+
+## A better proposal, a smaller $\sigma$
+
+![](../../4_ising/figs/mc_importance.png){.nostretch width="70%" fig-align="center"}
+
+- $Z = \int e^{-y^4 + y^2}dy$ with a uniform proposal on $[-5, 5]$ and with a Gaussian
+- Uniform: two thirds of the samples land where the target is zero. $\sigma = 4.67$
+- Gaussian: $\sigma = 1.34$, about twelve times fewer samples for the same error
+
+## Predict: random spin states
+
+A $16\times 16$ Ising lattice at $k_BT = 4J$, well above $T_c$. Draw 20,000 microstates uniformly at random. How do their energies compare with the thermal ones?
+
+- **A.** The same distribution: above $T_c$ the lattice is disordered
+- **B.** The two distributions overlap in part
+- **C.** They do not overlap at all
+- **D.** Random states have the lower energy
+
+::: {.fragment}
+**C.** Random states are the states of **infinite** temperature. Their energy per spin is $0 \pm 0.09\,J$, and the thermal one is $-0.56\,J$
+:::
+
+## Random states miss the thermal ones
+
+![](../../4_ising/figs/mc_overlap.png){.nostretch width="76%" fig-align="center"}
+
+- Left: energies of random states (gray) and of thermal states at $k_BT/J = 4.0$, 2.27, 1.5
+- The states that carry the Boltzmann weight are never drawn
+- Right: the fraction of random samples that count, for three lattice sizes
+
+## Sampling a thermal average
+
+Importance sampling with the uniform proposal $q = 1/\Omega$ and weights $w_i \propto e^{-\beta E_i}$
+
+::: {.keyeq}
+$$\langle A\rangle \approx \frac{\sum_{i}A_i\,e^{-\beta E_i}}{\sum_{i}e^{-\beta E_i}}, \qquad \frac{n_{\rm eff}}{n} = \frac{Z(\beta)^2}{\Omega\,Z(2\beta)} = e^{-cN}$$
+:::
+
+- $n_{\rm eff} = (\sum_iw_i)^2/\sum_iw_i^2$: the **effective number of samples**
+- $c > 0$ depends on the temperature and not on $N$
+- The useful fraction falls **exponentially** with the size of the system
+
+## Derivation: how many uniform samples count {.derive}
+
+**1. Effective number of samples.** It is $n$ for equal weights and 1 when one weight dominates
+
+$$n_{\rm eff} = \frac{\big(\sum_iw_i\big)^2}{\sum_iw_i^2}, \qquad w_i = e^{-\beta E_i}$$
+
+. . .
+
+**2. Replace the sample sums by their means** over the $\Omega$ microstates. Squaring a Boltzmann factor doubles $\beta$
+
+$$\frac1n\sum_iw_i \to \frac{Z(\beta)}{\Omega}, \qquad \frac1n\sum_iw_i^2 \to \frac{Z(2\beta)}{\Omega} \qquad\Longrightarrow\qquad \frac{n_{\rm eff}}{n} = \frac{Z(\beta)^2}{\Omega\,Z(2\beta)}$$
+
+. . .
+
+**3. Use extensivity:** $\Omega = 2^N$ and $Z(\beta) = e^{-N\beta f(\beta)}$
+
+$$\frac{n_{\rm eff}}{n} = e^{-cN}, \qquad c = \ln 2 + 2\beta f(\beta) - 2\beta f(2\beta)$$
+
+. . .
+
+- A **large deviation**: a random state with a thermal energy is exponentially rare
+
+## Example: a $10\times 10$ lattice from random states
+
+::: {.worked}
+A $10\times 10$ Ising lattice at $k_BT = 3J$, where $c = 0.400$. Random microstates are drawn at one per nanosecond. How long for the equivalent of one equally weighted sample?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{n_{\rm eff}}{n} = e^{-0.400\times 100} = 4\times 10^{-18}, \qquad n = 2.4\times 10^{17} \text{ states}$$
+:::
+
+- At one state per nanosecond that is $2.4\times 10^{8}$ s, almost eight years
+- A $32\times 32$ lattice: $e^{-0.400\times 1024} = 10^{-178}$
+- A faster computer does not change this. The samples must come from the Boltzmann distribution
+
+::::
 
 ## Rejection sampling
 
+Throw pebbles into a box around the graph of the unnormalized density $\pi(x)$. Keep those under the curve
+
 ::: {.keyeq}
-$$x \sim U(0, L_x),\quad y \sim U(0, L_y): \qquad \text{accept } x \text{ if } y \leq f(x)$$
+$$P(\text{accept } x) = \frac{\pi(x)}{M\,q(x)}, \qquad \text{acceptance rate} = \frac{\int\pi(x)\,dx}{M}$$
 :::
 
-:::: {.columns}
-::: {.column width="52%"}
-![](../../4_ising/figs/mc_rejection.png){width="100%"}
-:::
-::: {.column width="48%"}
+- $q$: the proposal for the candidates. $M$: a constant with $Mq \geq \pi$ everywhere
+- To accept with probability $P$: draw $r$ uniformly in $[0, 1]$, accept if $r < P$
+- The accepted samples are independent and exactly distributed as $\pi/\int\pi\,dx$
 
-- The accepted $x$ are distributed as $f(x)$
-- $f$ may be unnormalized
-- Acceptance rate: area under $f$ over area of the box
-:::
-::::
+## Rejection sampling of a double well
 
-## Where this leads
+![](../../4_ising/figs/mc_rejection.png){.nostretch width="80%" fig-align="center"}
 
-- Uniform sampling: fine in low dimension, hopeless for $10^{23}$ coordinates
-- Importance sampling: needs a good $q$, which is the hard part
-- Rejection sampling: the acceptance rate collapses in high dimension
-- **Next**: let a Markov chain find the important region by itself, the **Metropolis algorithm**
+- $E(x) = (x^2 - 1)^2$ at $\beta = 3$. The accepted points fill the area under the curve
+- The normalization was never needed
+- The price: 72% of the candidates are rejected, and more at lower temperature
 
-# Takeaway {.center}
+## The same wall in many dimensions
 
-> A Monte Carlo estimate is an average over random samples: $\int f\,dx \approx \frac{1}{n}\sum_i f(x_i)/p(x_i)$ with $x_i \sim p$. Its error is $\sigma/\sqrt{n}$ in any dimension, which is why it beats grids that need $n^d$ points, and why one more digit costs a hundred times more samples. The prefactor $\sigma$ is ours to reduce: sample where the integrand is large and reweight by $p/q$. Uniform sampling fails when the integrand lives in a tiny part of the volume, and that failure is the reason for Markov chain Monte Carlo.
+A Gaussian in $d$ dimensions, candidates uniform in the cube $[-5, 5]^d$
+
+$$\text{acceptance rate} = \Big(\frac{\sqrt{2\pi}}{10}\Big)^d = 0.25^{\,d}$$
+
+- $d = 10$: $10^{-6}$. $d = 100$: $10^{-60}$
+- For a lattice of spins the rate is $e^{-cN}$ again
+- What survives: **accepting a candidate with a probability**
+- Lecture 4.3 applies it to small changes of the current state
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Monte Carlo estimate | $\int f\,dx \approx \frac1n\sum_if(x_i)/p(x_i)$ | an integral is an average over random samples |
+| error | $\varepsilon = \sigma/\sqrt n$ | the same rate in any dimension |
+| grid against sampling | $\varepsilon_{\rm grid} \sim n^{-2/d}$ | random sampling wins above four dimensions |
+| importance sampling | $w_i = p(x_i)/q(x_i)$ | sample where the integrand is large |
+| uniform microstates | $n_{\rm eff}/n = e^{-cN}$ | random states are useless for thermal averages |
+| rejection sampling | $P(\text{accept}) = \pi(x)/Mq(x)$ | exact samples from an unnormalized density |
+
+Next: Markov chains, the Metropolis algorithm and the Ising model
