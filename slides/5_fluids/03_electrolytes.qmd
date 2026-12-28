@@ -1,0 +1,405 @@
+---
+title: "Electrolytes and Debye-Hückel Theory"
+subtitle: "Chem 5630 · Lecture 5.3"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../5_fluids/figs
+---
+
+## Salt water is not a dilute gas
+
+![](../../5_fluids/figs/el_sqrt.png){.nostretch width="60%" fig-align="center"}
+
+- Against $c$: a vertical tangent at the origin. No finite $B_2$ fits
+- Against $\sqrt{c}$: a straight line. No expansion in the density has this power
+- The slope depends on the charges, not on the chemistry of the ions
+
+## Three questions
+
+- 1 mM NaCl is as dilute as a gas at 0.05 atm, and still 3.5% from ideal
+- Non-ideality in solution: $\mu_i = \mu_i^\circ + k_BT\ln(\gamma_i c_i)$, with $\gamma_\pm$ the mean over the salt
+- Why does the virial expansion fail for charges, and what replaces it?
+- What does an ion see around it, and how far does its charge reach?
+- Where does $\sqrt{c}$ come from, and when does the theory stop working?
+
+## Predict: the second virial coefficient of ions
+
+Two ions interact by Coulomb's law, $u(r) \propto 1/r$. Their second virial coefficient $B_2 = -2\pi\int(e^{-u/k_BT} - 1)\,r^2dr$ is
+
+- **A.** Positive for like charges, negative for opposite charges
+- **B.** Zero, because the solution is neutral
+- **C.** Finite, and small in a good solvent
+- **D.** Infinite
+
+::: {.fragment}
+**D.** At large $r$ the integrand falls off too slowly. The term linear in $u$ cancels by neutrality, the quadratic term $\int(\ell_B/r)^2r^2dr$ grows without limit
+:::
+
+## The Bjerrum length
+
+::: {.keyeq}
+$$\frac{u_{ij}(r)}{k_BT} = z_iz_j\,\frac{\ell_B}{r}, \qquad \ell_B = \frac{e^2}{4\pi\varepsilon_0\varepsilon_rk_BT}$$
+:::
+
+- Ions as charged spheres in a continuum with the dielectric constant of the solvent
+- $\ell_B$: the distance at which two unit charges have the energy $k_BT$
+- Water at 25 °C: 0.71 nm. Vacuum: 56 nm
+- Closer than $\ell_B$ electrostatics wins, farther out thermal motion does
+
+## Why the virial series fails
+
+$$e^{-u_{ij}/k_BT} - 1 = -z_iz_j\frac{\ell_B}{r} + \frac{z_i^2z_j^2}{2}\frac{\ell_B^2}{r^2} - \cdots$$
+
+- First term: cancels between cations and anions, by neutrality
+- Second term: $\int_0^R(\ell_B/r)^2r^2dr = \ell_B^2R$, without limit
+- The potential falls as $1/r$, the number of ions within $r$ grows as $r^3$
+- An ion never meets one partner at a time: the series must be summed as a whole
+
+## Example: why salt dissolves in water and not in oil
+
+::: {.worked}
+Two opposite unit charges touch at 0.4 nm. Find their energy in water ($\varepsilon_r = 78.4$) and in a hydrocarbon ($\varepsilon_r = 2$).
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\ell_B^{\rm water} = 0.71\ \mathrm{nm}, \qquad \ell_B^{\rm oil} = 0.71\ \mathrm{nm}\times\frac{78.4}{2} = 28\ \mathrm{nm}$$
+
+$$\frac{u}{k_BT} = -\frac{0.71}{0.4} = -1.8\ \text{in water}, \qquad -\frac{28}{0.4} = -70\ \text{in oil}$$
+:::
+
+- Water: thermal motion separates the pair. Oil: the ions stay in the crystal
+- The dielectric constant decides whether a solvent holds free ions
+
+::::
+
+## The ion atmosphere
+
+- Fix one ion at the origin. $\psi(r)$: the mean electrostatic potential around it
+- **Electrostatics:** $\nabla^2\psi = -\rho(r)/\varepsilon_0\varepsilon_r$, with the other ions as the source
+- **Statistical mechanics:** density of species $i$ is $n_i\,e^{-w_{0i}(r)/k_BT}$, Lecture 5.2
+- **Debye and Hückel:** $w_{0i}(r) = z_ie\,\psi(r)$. An ion feels the average field
+- A mean-field closure, the same step as in Lecture 4.4
+
+## The Poisson-Boltzmann equation
+
+::: {.keyeq}
+$$\nabla^2\psi = -\frac{e}{\varepsilon_0\varepsilon_r}\sum_iz_i\,n_i\,e^{-z_ie\psi/k_BT}$$
+:::
+
+- Each species is enriched or depleted by its Boltzmann factor in the mean potential
+- Neutrality far from the ion: $\sum_iz_in_i = 0$
+- Closed, and nonlinear
+- Where $z_ie\psi \ll k_BT$: expand the exponential. The constant term vanishes
+
+## The Debye length
+
+::: {.keyeq}
+$$\nabla^2\psi = \kappa^2\psi, \qquad \kappa^2 = 4\pi\ell_B\sum_in_iz_i^2 = 8\pi\ell_BN_AI$$
+:::
+
+- $1/\kappa$: the **Debye length**. $I = \tfrac12\sum_ic_iz_i^2$: the **ionic strength**
+- 1:1 salt: $I = c$. 2:1 salt: $3c$. 2:2 salt: $4c$
+- Water at 25 °C: $1/\kappa = 0.304\ \mathrm{nm}/\sqrt{I}$, with $I$ in mol/L
+- More salt, higher charges, lower dielectric constant: a shorter Debye length
+
+## Debye lengths in water
+
+| solution at 25 °C | ionic strength | Debye length |
+|---|---|---|
+| pure water, pH 7 | $10^{-7}$ mol/L | 960 nm |
+| 1 mM NaCl | 0.001 mol/L | 9.6 nm |
+| 10 mM NaCl | 0.01 mol/L | 3.0 nm |
+| blood plasma, cytosol | about 0.15 mol/L | 0.8 nm |
+| 1 M NaCl | 1 mol/L | 0.30 nm |
+| 0.1 M MgSO$_4$ | 0.4 mol/L | 0.48 nm |
+
+## The screened Coulomb potential
+
+::: {.keyeq}
+$$\frac{w_{ij}(r)}{k_BT} = z_iz_j\,\ell_B\,\frac{e^{-\kappa(r - d)}}{(1 + \kappa d)\,r} \;\;\xrightarrow{\;d\to0\;}\;\; z_iz_j\,\ell_B\,\frac{e^{-\kappa r}}{r}$$
+:::
+
+- $d$: the diameter of an ion, the closest approach of two centers
+- Closer than $1/\kappa$: Coulomb's law. Farther: nothing
+- The cloud carries exactly the opposite charge, mostly near $r = 1/\kappa$
+- Long-ranged has become short-ranged
+
+## Derivation: the potential around an ion {.derive}
+
+**1. Spherical symmetry:** $\nabla^2\psi = \frac1r\frac{d^2}{dr^2}(r\psi)$
+
+$$\frac{d^2}{dr^2}\big(r\psi\big) = \kappa^2\,r\psi \quad\Longrightarrow\quad \psi(r) = A\,\frac{e^{-\kappa r}}{r}$$
+
+. . .
+
+**2. Gauss's law at the surface:** the sphere of radius $d$ holds only $z_0e$
+
+$$-\psi'(d) = \frac{z_0e}{4\pi\varepsilon_0\varepsilon_rd^2} \quad\Longrightarrow\quad A = \frac{z_0e}{4\pi\varepsilon_0\varepsilon_r}\,\frac{e^{\kappa d}}{1 + \kappa d}$$
+
+. . .
+
+**3. The result**, a Yukawa potential
+
+$$\psi(r) = \frac{z_0e}{4\pi\varepsilon_0\varepsilon_r}\,\frac{e^{-\kappa(r - d)}}{(1 + \kappa d)\,r}$$
+
+## Derivation: the charge of the cloud {.derive}
+
+**1. Charge density from Poisson's equation:** opposite to the ion, everywhere
+
+$$\rho(r) = -\varepsilon_0\varepsilon_r\,\kappa^2\,\psi(r)$$
+
+. . .
+
+**2. Add it up:** the cloud neutralizes the ion exactly
+
+$$\int_d^\infty\rho(r)\,4\pi r^2dr = -z_0e\,\frac{\kappa^2e^{\kappa d}}{1 + \kappa d}\int_d^\infty r\,e^{-\kappa r}\,dr = -z_0e$$
+
+. . .
+
+**3. The potential of the cloud at the ion:** charge $-z_0e$ at the distance $d + 1/\kappa$
+
+$$\psi_{\rm cloud} = -\frac{z_0e}{4\pi\varepsilon_0\varepsilon_r}\,\frac{\kappa}{1 + \kappa d}$$
+
+## Screening in water
+
+![](../../5_fluids/figs/el_screening.png){.nostretch width="60%" fig-align="center"}
+
+- Without salt two charges feel each other across many nanometers
+- In 100 mM salt the interaction is gone at 2 nm
+- The cloud is a shell at the Debye length: one unit of counter-charge under each curve
+
+## Example: the Debye length in a cell
+
+::: {.worked}
+Cytosol: 140 mM K$^+$, 10 mM Na$^+$, 10 mM Mg$^{2+}$, balanced by monovalent anions. Find $I$ and $1/\kappa$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$I = \tfrac12\big[0.140 + 0.010 + 0.010\times2^2 + 0.170\big]\ \mathrm{mol/L} = 0.18\ \mathrm{mol/L}$$
+
+$$\frac1\kappa = \frac{0.304\ \mathrm{nm}}{\sqrt{0.18}} = 0.72\ \mathrm{nm}$$
+:::
+
+- Two or three water molecules. A protein is 4 nm across, DNA 2 nm thick
+- In a cell, charges on two macromolecules meet only within a nanometer
+
+::::
+
+## Live: the cloud around an ion
+
+```{=html}
+<div id="ds-live" style="width: 1150px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/debye_screening.mjs";
+  const opts = { fontSize: "18px", salt: "11", logc: -1 };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("ds-live") });
+</script>
+```
+
+## Predict: a different salt
+
+A solution of 100 mM NaCl is replaced by 100 mM MgSO$_4$. The Debye length
+
+- **A.** Stays the same: the concentration is the same
+- **B.** Is halved
+- **C.** Drops to a quarter
+- **D.** Doubles
+
+::: {.fragment}
+**B.** The ionic strength counts charges squared: $I = 4c$ for a 2:2 salt. $1/\kappa \propto 1/\sqrt{I}$, so 0.96 nm becomes 0.48 nm
+:::
+
+## Testing the theory by simulation
+
+![](../../5_fluids/figs/el_gr.png){.nostretch width="60%" fig-align="center"}
+
+- Monte Carlo of charged hard spheres: the exact structure of the model
+- 0.1 mol/L: no adjustable parameter, and the theory passes through the points
+- 1 mol/L: the Debye length is shorter than an ion, and the theory starts to slip
+
+## The Debye-Hückel limiting law
+
+::: {.keyeq}
+$$\ln\gamma_\pm = -\frac{|z_+z_-|\,\ell_B\,\kappa}{2}$$
+
+$$\log_{10}\gamma_\pm = -0.509\,|z_+z_-|\,\sqrt{I} \quad\text{in water at 25 °C}$$
+:::
+
+- $k_BT\ln\gamma$: the free energy of an ion in its cloud. Negative
+- $\kappa \propto \sqrt{I}$: the square root of the opening figure
+- Only charges, dielectric constant and temperature: a law for all salts
+- Extended law for ions of diameter $d$: divide by $1 + \kappa d$
+
+## Derivation: charging an ion in its cloud {.derive}
+
+**1. Scale the charge of one ion**, $\lambda z_ie$. The cloud follows
+
+$$\psi_{\rm cloud}(\lambda) = -\frac{\lambda z_ie}{4\pi\varepsilon_0\varepsilon_r}\,\frac{\kappa}{1 + \kappa d}$$
+
+. . .
+
+**2. Add up the work** of bringing the charge in
+
+$$\mu_i^{\rm ex} = \int_0^1\psi_{\rm cloud}(\lambda)\,z_ie\,d\lambda = -\frac{z_i^2e^2}{8\pi\varepsilon_0\varepsilon_r}\,\frac{\kappa}{1 + \kappa d}$$
+
+. . .
+
+**3. Divide by $k_BT$:** $\mu_i^{\rm ex} = k_BT\ln\gamma_i$
+
+$$\ln\gamma_i = -\frac{z_i^2\,\ell_B\,\kappa}{2\,(1 + \kappa d)}$$
+
+## Derivation: free energy and osmotic pressure {.derive}
+
+**1. Scale all charges**, $e \to \lambda e$, so $\kappa \to \lambda\kappa$
+
+$$\frac{U^{\rm ex}(\lambda)}{V} = -\sum_in_i\,\frac{(\lambda z_i)^2\,\ell_B\,\lambda\kappa}{2}\,k_BT = -\frac{k_BT\,\kappa^3}{8\pi}\,\lambda^3$$
+
+. . .
+
+**2. Integrate over the coupling:** $dF/d\lambda = 2U^{\rm ex}/\lambda$
+
+$$\frac{F^{\rm ex}}{V} = -\frac{k_BT\,\kappa^3}{12\pi}$$
+
+. . .
+
+**3. Pressure:** $F^{\rm ex} \propto V^{-1/2}$
+
+$$\frac{\Pi}{k_BT} = \sum_in_i - \frac{\kappa^3}{24\pi} \qquad \text{order } n^{3/2}\text{: between } n \text{ and } B_2n^2$$
+
+## Derivation: a Gaussian partition function {.derive}
+
+**1. Charge density waves**, $\rho_{\mathbf k} = \sum_jz_j\,e^{-i\mathbf{k}\cdot\mathbf{r}_j}$. Ideal gas: Gaussian
+
+$$P_0(\rho_{\mathbf k}) \propto \exp\Big[-\frac{|\rho_{\mathbf k}|^2}{2V\sum_in_iz_i^2}\Big]$$
+
+. . .
+
+**2. The Coulomb energy is quadratic too**
+
+$$\frac{U}{k_BT} = \frac{1}{2V}\sum_{\mathbf k}\frac{4\pi\ell_B}{k^2}\,|\rho_{\mathbf k}|^2 - \text{(self-energy)}$$
+
+. . .
+
+**3. Multiply the weights:** the charge structure factor
+
+$$\frac{\langle|\rho_{\mathbf k}|^2\rangle}{V\sum_in_iz_i^2} = \frac{k^2}{k^2 + \kappa^2} \;\to\; 0 \quad\text{as } k \to 0$$
+
+## Derivation: a Gaussian partition function, continued {.derive}
+
+**4. Do the Gaussian integrals**, one for each wave
+
+$$\frac{F^{\rm ex}}{k_BT} = \frac12\sum_{\mathbf k}\Big[\ln\Big(1 + \frac{\kappa^2}{k^2}\Big) - \frac{\kappa^2}{k^2}\Big] = -\frac{V\kappa^3}{12\pi}$$
+
+. . .
+
+- The same free energy as from charging
+- Debye-Hückel is mean field plus quadratic fluctuations
+- Exact at low concentration. It fails when charge fluctuations stop being Gaussian
+- Screening for the whole solution: no charge fluctuation at long wavelengths
+
+## The limiting law against experiment
+
+![](../../5_fluids/figs/el_activity.png){.nostretch width="60%" fig-align="center"}
+
+- Three salts, three slopes, in the ratio 1 : 2 : 4, from the charges alone
+- The limiting law is a tangent. The size of the ions bends the data upward
+- ZnSO$_4$ starts below its line: its ions form pairs
+
+## Example: salting in
+
+::: {.worked}
+AgCl has $K_{sp} = 1.8\times10^{-10}$. Find its solubility in pure water and in 0.10 M KNO$_3$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$s_0 = \sqrt{K_{sp}} = 1.34\times10^{-5}\ \mathrm{M}, \qquad \log_{10}\gamma_\pm = -\frac{0.509\sqrt{0.10}}{1.42} = -0.114$$
+
+$$s = \frac{\sqrt{K_{sp}}}{\gamma_\pm} = \frac{1.34\times10^{-5}}{0.77} = 1.74\times10^{-5}\ \mathrm{M}$$
+:::
+
+- An inert salt makes silver chloride 30% more soluble
+- The cloud stabilizes the dissolved ions and leaves the crystal as it was
+
+::::
+
+## Where the theory ends
+
+![](../../5_fluids/figs/el_limits.png){.nostretch width="57%" fig-align="center"}
+
+- Two conditions: $|z_+z_-|\,\ell_B/d \lesssim 2$ and $\kappa d \lesssim 1$
+- 1:1 salt in water: good to about 10% up to 1 mol/L
+- 2:2 salt: bound by 7 $k_BT$ at contact. Not a cloud: **ion pairs**
+
+## Beyond weak coupling
+
+- **Ion pairing** (Bjerrum): ions closer than $|z_+z_-|\ell_B/2$ count as a neutral pair
+- None for 1:1 salts in water. The rule in battery electrolytes, $\varepsilon_r \approx 20$
+- **Concentrated solutions:** a dense liquid of Lecture 5.2, with charge oscillations
+- Above 1 mol/L the chemistry of the ions matters: Na$^+$ and K$^+$ differ
+- **Highly charged objects:** DNA has a charge every 0.17 nm. Counter-ions condense on it
+
+## Screening at work
+
+::: {.keyeq}
+$$\frac{w(r)}{k_BT} = Z^2\,\ell_B\Big(\frac{e^{\kappa R}}{1 + \kappa R}\Big)^2\frac{e^{-\kappa r}}{r}$$
+:::
+
+- Two spheres of radius $R$ and charge $Ze$: the electrostatic half of DLVO theory
+- Protein crystallization: salt lowers $B_2$ into the window of Lecture 5.1
+- Condensates held by opposite charges dissolve in salt, Lecture 4.7
+- DNA duplexes melt at higher temperature in more salt
+- Like-charged ions react faster in salt: the kinetic salt effect
+
+## Example: salt lets proteins touch
+
+::: {.worked}
+Lysozyme: radius 1.6 nm, charge $+8e$. Find the electrostatic energy of two molecules in contact in 10 mM and in 150 mM NaCl.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{w(2R)}{k_BT} = \frac{Z^2\,\ell_B}{2R\,(1 + \kappa R)^2}, \qquad Z^2\ell_B = 45.7\ \mathrm{nm}$$
+
+$$\frac{45.7}{3.2\times(1.53)^2} = 6.1\ \text{at 10 mM}, \qquad \frac{45.7}{3.2\times(3.04)^2} = 1.5\ \text{at 150 mM}$$
+:::
+
+- Low salt: contact is 500 times less likely than for neutral spheres
+- Physiological salt: short-ranged attractions can bring the molecules together
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Bjerrum length | $\ell_B = e^2/4\pi\varepsilon_0\varepsilon_rk_BT$ | Coulomb energy equals $k_BT$ |
+| mean-field closure | $w_{0i}(r) = z_ie\,\psi(r)$ | ions feel the average potential |
+| Debye length | $\kappa^2 = 8\pi\ell_BN_AI$ | $0.30\ \mathrm{nm}/\sqrt{I}$ in water |
+| screening | $w_{ij}/k_BT = z_iz_j\ell_B\,e^{-\kappa r}/r$ | the cloud cancels the charge |
+| limiting law | $\ln\gamma_\pm = -\lvert z_+z_-\rvert\,\ell_B\kappa/2$ | $\sqrt{I}$, for all salts alike |
+| free energy | $F^{\rm ex}/V = -k_BT\,\kappa^3/12\pi$ | order $n^{3/2}$: no virial series |
+| limits | $\lvert z_+z_-\rvert\ell_B/d \lesssim 2$, $\;\kappa d \lesssim 1$ | beyond: ion pairs, ionic liquids |
+
+Next: Lecture 5.4 follows the molecules in time. Molecular dynamics
