@@ -715,7 +715,7 @@ Thermodynamics says which phases coexist at equilibrium. It does not say how a u
 
 ### Two routes: spinodal decomposition and nucleation
 
-- **Inside the spinodal** the uniform state is unstable, $f'' < 0$. Any small ripple in concentration lowers the free energy and grows, everywhere at once. This is **spinodal decomposition**, and the [Cahn–Hilliard equation of the mean-field lecture](03_MF.md) describes it: uphill diffusion, a fastest-growing wavelength, and an interconnected pattern that coarsens.
+- **Inside the spinodal** the uniform state is unstable, $f'' < 0$. Any small ripple in concentration lowers the free energy and grows, everywhere at once. This is **spinodal decomposition**, and the Cahn–Hilliard equation describes it: uphill diffusion, a fastest-growing wavelength, and an interconnected pattern that coarsens.
 - **Between the binodal and the spinodal** the uniform state is metastable, $f'' > 0$. Small ripples decay. Only a large enough fluctuation, a droplet of the dense phase bigger than a critical size, can grow. This is **nucleation**, and it is a rare event.
 
 For long chains the dilute branch of the binodal lies many decades in concentration below the spinodal (look again at the logarithmic panel of the phase diagrams). A dilute solution brought just past $c_{\rm sat}$ is therefore metastable, and it has to nucleate.

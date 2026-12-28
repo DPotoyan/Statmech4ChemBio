@@ -1,5 +1,5 @@
 ---
-title: "Mean Field Theory"
+title: "Mean-Field and Landau Theory"
 subtitle: "Chem 5630 · Lecture 4.4"
 author: "Davit Potoyan"
 format:
@@ -21,77 +21,82 @@ resources:
   - ../../4_ising/figs
 ---
 
-## The idea: replace neighbors by their average
+## A theory on one page
 
-$$\langle s_i s_j\rangle \;\approx\; \langle s_i\rangle\langle s_j\rangle = m^2$$
+![](../../4_ising/figs/mf_vs_exact.png){.nostretch width="92%" fig-align="center"}
 
-- Each spin stops seeing its fluctuating neighbors and sees only the **average** magnetization $m$
-- A many-body problem becomes a **one-spin** problem in an effective field $Jqm + h$
-- $q$: number of nearest neighbors (4 on the square lattice, 6 on the cubic)
-- The price: every **correlation** between spins is thrown away
+- Onsager's solution took years. Simulation gives numbers, and no formula
+- **Mean field:** let each spin feel the average of its neighbors
+- The picture is right, the numbers are off, and it improves with the number of neighbors $q$
 
-## One spin in a mean field
+## Predict: mean field for the chain
 
-**1. Effective field** on any spin: $\;Jqm + h$
+Mean-field theory gives $k_BT_c = qJ$ for a lattice in which every spin has $q$ neighbors. What does it say about the Ising chain, and is it right?
 
-**2. One-spin partition function**: $\;z = e^{\beta(Jqm + h)} + e^{-\beta(Jqm + h)}$
-
-**3. Its average** must be the $m$ we started from
-
-::: {.keyeq}
-$$m = \tanh\big(\beta(Jqm + h)\big)$$
-:::
-
-- A **self-consistent** equation: $m$ appears on both sides
-
-## Free energy of a macrostate m
-
-Fix the magnetization $m$: a fraction $p_\pm = (1 \pm m)/2$ of spins point up or down
-
-- **Energy**: $\;E = -N\left[\tfrac{1}{2}Jq\,m^2 + hm\right]$
-- **Entropy**: the mixing entropy of $p_+$ and $p_-$
-
-::: {.keyeq}
-$$\frac{F}{Nk_BT} = -\frac{Jq}{2k_BT}m^2 - \frac{h}{k_BT}m + \sum_{\pm}\frac{1 \pm m}{2}\ln\frac{1 \pm m}{2}$$
-:::
-
-- Energy wants $|m| = 1$, entropy wants $m = 0$
-
-## The shape of f(m) decides the phase
-
-![](../../4_ising/figs/mf_free_energy.png){.nostretch width="50%" fig-align="center"}
-
-- **Above $T_c$**: one minimum at $m = 0$, a paramagnet
-- **Below $T_c$**: two equal minima at $\pm m^*$, and the system must choose one
-
-## The critical temperature
-
-The curvature at $m = 0$ changes sign
-
-$$\frac{\partial^2 f}{\partial m^2}\bigg|_{m=0} = 1 - \frac{Jq}{k_BT} = 0$$
-
-::: {.keyeq}
-$$T_c = \frac{qJ}{k_B}$$
-:::
-
-- More neighbors or a stronger coupling: order survives to a higher temperature
-
-## Predict: is the true T~c~ higher or lower?
-
-Mean field says $k_BT_c = 4J$ for the square lattice. The Monte Carlo of last lecture knows the exact answer.
+- **A.** $T_c = 0$, and that is right
+- **B.** $k_BT_c = 2J$, and that is right
+- **C.** $k_BT_c = 2J$, and that is wrong
+- **D.** It gives no answer for the chain
 
 ::: {.fragment}
-- **Lower**: Onsager's exact value is $k_BT_c = 2.269\,J$
-- Fluctuations, which mean field ignores, work against order
-- In 1D they win completely: mean field predicts $T_c = 2J/k_B$, and there is **no transition** at all
+**C.** The chain has $q = 2$, and Lecture 4.1 showed that it never orders. The argument uses only $q$. It never asks about dimension
 :::
 
-## Solving it graphically
+## The mean-field approximation
 
-![](../../4_ising/figs/mf_graphical.png){.nostretch width="82%" fig-align="center"}
+Write each spin as average plus fluctuation, $s_j = m + \delta s_j$, and **drop** $\delta s_i\,\delta s_j$
 
-- Solutions are the **crossings** of $y = m$ and $y = \tanh(T_c m/T)$
-- Below $T_c$ the slope at the origin exceeds 1: three crossings, and $m = 0$ turns unstable
+::: {.keyeq}
+$$H_{\rm MF} = -h_{\rm eff}\sum_is_i + \frac{NqJm^2}{2}, \qquad h_{\rm eff} = qJm + h$$
+:::
+
+- $h_{\rm eff}$: the **effective field**, the applied field plus $J$ times the average of $q$ neighbors
+- The spins no longer interact: $N$ independent two-level systems
+- $m = \langle s_i\rangle$ is not known in advance
+- The constant corrects for bonds counted twice
+
+## Derivation: from the bonds to the effective field {.derive}
+
+**1. One bond**, with $s_i = m + \delta s_i$ and $s_j = m + \delta s_j$
+
+$$s_is_j = m\,s_i + m\,s_j - m^2 + \delta s_i\,\delta s_j$$
+
+. . .
+
+**2. Sum over the $Nq/2$ bonds.** Every spin belongs to $q$ of them
+
+$$\sum_{\langle ij\rangle}s_is_j \approx qm\sum_is_i - \frac{Nq}{2}m^2$$
+
+. . .
+
+**3. Insert into** $H = -J\sum_{\langle ij\rangle}s_is_j - h\sum_is_i$
+
+$$H_{\rm MF} = -(qJm + h)\sum_is_i + \frac{NqJ}{2}m^2$$
+
+. . .
+
+- Dropped: $\langle\delta s_i\,\delta s_j\rangle = \langle s_is_j\rangle - m^2$, the correlation of neighbors
+- Good for many neighbors. Bad near $T_c$, where correlations reach far
+
+## Self-consistency
+
+One spin in a field (Lecture 3.2): $\langle s\rangle = \tanh\beta h_{\rm eff}$. But the field contains the average
+
+::: {.keyeq}
+$$m = \tanh\!\big[\beta\,(qJm + h)\big], \qquad k_BT_c = qJ$$
+:::
+
+- $h = 0$: $m = 0$ always solves it. Below $T_c$ two more solutions, $\pm m_0$, and they are the stable ones
+- $T_c$: where the slope of $\tanh(\beta qJm)$ at the origin equals 1
+- In reduced units, $m = \tanh(m\,T_c/T)$: one curve for all lattices
+
+## The graphical solution
+
+![](../../4_ising/figs/mf_graphical.png){.nostretch width="67%" fig-align="center"}
+
+- Above $T_c$ the curve is flatter than the line: one crossing
+- Below $T_c$ two new crossings move out **continuously** from $m = 0$
+- A field removes the transition: $m \neq 0$ at every temperature
 
 ## Live: the mean-field Ising model
 
@@ -99,131 +104,271 @@ Mean field says $k_BT_c = 4J$ for the square lattice. The Monte Carlo of last le
 <div id="mi-live" style="width: 1100px; margin: 0 auto;"></div>
 <script type="module">
   import widget from "../../widgets/meanfield_ising.mjs";
-  const opts = { fontSize: "19px", T: 1.3, h: 0, note: false };
+  const opts = { fontSize: "19px", T: 0.8, h: 0, note: false };
   widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("mi-live") });
 </script>
 ```
 
-## Example: the magnetization just below T~c~
+## Example: the magnetization just below $T_c$
 
 ::: {.worked}
-At $h = 0$ the condition reads $\tanh^{-1}(m) = \dfrac{T_c}{T}\,m$. How does $m$ grow as $T$ drops below $T_c$?
+How does $m$ grow just below $T_c$? Expand $\tanh x \approx x - x^3/3$ with $x = m\,T_c/T$
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\tanh^{-1}(m) \approx m + \tfrac{1}{3}m^3 \quad\Longrightarrow\quad \Big(1 - \frac{T_c}{T}\Big)m + \tfrac{1}{3}m^3 = 0$$
-
-$$m = \pm\sqrt{\frac{3(T_c - T)}{T_c}} \;\sim\; (T_c - T)^{1/2}$$
+$$m = \frac{T_c}{T}m - \frac13\Big(\frac{T_c}{T}\Big)^3m^3 \quad\Longrightarrow\quad m^2 = 3\,\frac{T_c - T}{T_c}, \qquad m = \sqrt3\,(-t)^{1/2}$$
 :::
 
-- The exponent $\beta = \tfrac{1}{2}$: continuous at $T_c$, with an infinite slope
+- The exponent is $\beta = 1/2$, with $t = (T - T_c)/T_c$
+- At $T = 0.9\,T_c$: $m = 0.55$, against 0.53 from the full equation
 
 ::::
 
-## The phase diagram
+## The best independent spins
 
-![](../../4_ising/figs/mf_phase_diagram.png){.nostretch width="74%" fig-align="center"}
-
-- Below $T_c$ the line $h = 0$ is **first order**: $m$ jumps from $-m^*$ to $+m^*$
-- The line ends at the **critical point**, where the jump shrinks to zero
-
-## Landau theory: the universal form
-
-:::: {.columns}
-::: {.column width="50%"}
-![](../../4_ising/figs/mf_landau.png){width="100%"}
-:::
-::: {.column width="50%"}
-
-Expand $f(m)$ around $m = 0$
+Dropping a term is uncontrolled. A principle gives the same result: take any solvable $H_0$ as a **trial**
 
 ::: {.keyeq}
-$$f(\phi) = \tfrac{1}{2}a(T)\,\phi^2 + \tfrac{1}{4}b\,\phi^4$$
+$$F \;\leq\; F_{\rm var} = F_0 + \langle H - H_0\rangle_0$$
 :::
 
-- $a \propto (T - T_c)$ changes sign at the transition
-- Needs only the **symmetry** of $\phi$ and a smooth $f$
+- **Gibbs-Bogoliubov inequality.** $\langle\cdot\rangle_0$: an average over the Boltzmann distribution of $H_0$
+- An upper bound for every trial. The best trial minimizes $F_{\rm var}$
+- Independent spins in a field $\lambda$: the minimum is at $\lambda = qJm + h$. **Mean-field theory**
+
+## Derivation: the Gibbs-Bogoliubov inequality {.derive}
+
+**1. Write $Z$ as an average over the trial system**
+
+$$Z = \sum_{\rm states}e^{-\beta H_0}\,e^{-\beta(H - H_0)} = Z_0\,\big\langle e^{-\beta(H - H_0)}\big\rangle_0$$
+
+. . .
+
+**2. The exponential is convex:** $\langle e^x\rangle \geq e^{\langle x\rangle}$, Jensen's inequality
+
+$$Z \;\geq\; Z_0\,e^{-\beta\langle H - H_0\rangle_0}$$
+
+. . .
+
+**3. Take the logarithm** and multiply by $-k_BT$
+
+$$F \;\leq\; F_0 + \langle H - H_0\rangle_0$$
+
+. . .
+
+- The gap: $k_BT$ times the relative entropy between trial and true distributions
+- In inference the same bound is the evidence lower bound. Lecture 7.3
+
+## Derivation: the best field {.derive}
+
+**1. Trial system:** independent spins in a field $\lambda$
+
+$$F_0 = -Nk_BT\ln(2\cosh\beta\lambda), \qquad m = \tanh\beta\lambda$$
+
+. . .
+
+**2. Averages.** Independent spins have $\langle s_is_j\rangle_0 = m^2$
+
+$$\langle H\rangle_0 = -\frac{NqJ}{2}m^2 - Nhm, \qquad \langle H_0\rangle_0 = -N\lambda m$$
+
+. . .
+
+**3. Minimize** $F_{\rm var} = F_0 + \langle H\rangle_0 - \langle H_0\rangle_0$ over $\lambda$
+
+$$\frac{1}{N}\frac{dF_{\rm var}}{d\lambda} = (\lambda - qJm - h)\,\frac{dm}{d\lambda} = 0 \quad\Longrightarrow\quad \lambda = qJm + h$$
+
+. . .
+
+- The best field is the effective field, and $m = \tanh\beta\lambda$ is self-consistency
+- $-k_BT\ln(2\cosh\beta\lambda) + \lambda m = -Ts(m)$: a Legendre transform
+
+## The free energy as a function of $m$
+
+::: {.keyeq}
+$$f(m) = -\frac{qJ}{2}m^2 - hm - T\,s(m)$$
 :::
+
+- Energy: $Nq/2$ bonds, each $-Jm^2$. It favors order
+- $s(m) = -k_B\sum_\pm\frac{1 \pm m}{2}\ln\frac{1 \pm m}{2}$: the mixing entropy of independent spins. It favors $m = 0$
+- **Equilibrium is the lowest minimum.** $f'(m) = 0$ is the self-consistency equation
+- A higher minimum is **metastable**. A maximum is unstable
+
+## One minimum or two
+
+![](../../4_ising/figs/mf_free_energy.png){.nostretch width="64%" fig-align="center"}
+
+- Above $T_c$: one minimum. At $T_c$ the bottom is flat: fluctuations of $m$ cost little
+- Below $T_c$: two minima of equal depth. The system must choose: **broken symmetry**
+- A field tilts the curve. Reversing it makes $m$ jump: a first-order transition
+
+## Derivation: $f(m)$ is a rate function {.derive}
+
+**1. A model that mean field solves exactly:** every spin coupled to every other
+
+$$H = -\frac{qJ}{2N}M^2 - hM, \qquad M = \sum_is_i = Nm$$
+
+. . .
+
+**2. Count the states at fixed $m$.** A binomial coefficient, by Stirling
+
+$$\Omega(m) = e^{Ns(m)/k_B}$$
+
+. . .
+
+**3. The distribution of $m$:** number of states times Boltzmann factor
+
+$$P(m) \propto \Omega(m)\,e^{-\beta H} = \exp\!\Big[-\frac{N f(m)}{k_BT}\Big]$$
+
+. . .
+
+- $[f(m) - f_{\rm min}]/k_BT$ is the **rate function** of $m$. Laplace: $F = N\min_mf(m)$
+- Two zeros below $T_c$: the law of large numbers has two answers
+
+## Landau theory
+
+Near $T_c$, $m$ is small. Expand: $s/k_B = \ln 2 - m^2/2 - m^4/12 - \dots$
+
+::: {.keyeq}
+$$f(m) = f_0 + a\,t\,m^2 + b\,m^4 - hm, \qquad t = \frac{T - T_c}{T_c}$$
+:::
+
+- Ising: $a = k_BT_c/2$, $b = k_BT_c/12$. In general, constants of the material
+- **Symmetry** $m \to -m$ forbids odd powers at $h = 0$. **Stability** needs $b > 0$
+- The coefficient of $m^2$ changes sign at $T_c$. That alone makes the transition
+- Any smooth free energy with this symmetry has this form
+
+## The pitchfork
+
+![](../../4_ising/figs/mf_landau.png){.nostretch width="82%" fig-align="center"}
+
+- The minimum splits in two at $t = 0$, and $m$ grows as $\sqrt{-t}$
+- $\chi_T$ diverges as $1/|t|$ on both sides, twice as large above $T_c$ as below
+- Nothing here depends on the lattice or on $q$: **universality**, in its mean-field form
+
+## Derivation: the exponents of Landau theory {.derive}
+
+**1. Equilibrium** is $\partial f/\partial m = 0$
+
+$$2at\,m + 4b\,m^3 = h$$
+
+. . .
+
+**2. Order parameter.** $h = 0$, $t < 0$
+
+$$m^2 = -\frac{at}{2b} \quad\Longrightarrow\quad m \sim (-t)^{1/2}, \qquad \beta = \tfrac12$$
+
+. . .
+
+**3. Susceptibility.** Differentiate step 1 with respect to $h$
+
+$$\chi_T = \frac{1}{2at + 12bm^2} = \frac{1}{2at}\;\;(t > 0), \qquad \frac{1}{4a|t|}\;\;(t < 0), \qquad \gamma = 1$$
+
+. . .
+
+**4. Critical isotherm.** $t = 0$
+
+$$h = 4b\,m^3 \quad\Longrightarrow\quad m \sim h^{1/3}, \qquad \delta = 3$$
+
+## Landau against the exact exponents
+
+| exponent | Landau | plane, exact | three dimensions |
+|---|---|---|---|
+| $\beta$: $\;m \sim (-t)^{\beta}$ | $1/2$ | $1/8$ | $0.326$ |
+| $\gamma$: $\;\chi_T \sim \lvert t\rvert^{-\gamma}$ | $1$ | $7/4$ | $1.237$ |
+| $\delta$: $\;m \sim h^{1/\delta}$ | $3$ | $15$ | $4.79$ |
+| $\alpha$: $\;C \sim \lvert t\rvert^{-\alpha}$ | $0$, a jump of $\tfrac32k_B$ | $0$, a logarithm | $0.110$ |
+
+- With $a = k_BT_c/2$: $\chi_T = 1/k_B(T - T_c)$, the **Curie-Weiss law**
+- The same exponents for every model of this form, and for the van der Waals fluid
+- Wrong in two and three dimensions. Exact above four
+
+## Predict: reversing the field
+
+A magnet at $T = 0.8\,T_c$ sits in the state $m = +m_0$. The field is turned slowly to a small negative value. What does mean-field theory say about the state $m > 0$?
+
+- **A.** It disappears as soon as $h < 0$
+- **B.** It stays the equilibrium state
+- **C.** It survives as a metastable minimum up to a finite field
+- **D.** It survives at any field
+
+::: {.fragment}
+**C.** The minimum at $m > 0$ is higher than the other one, and still a minimum. It disappears at $|h| = 0.062\,k_BT_c$, the spinodal
+:::
+
+## Field-driven transitions and metastability
+
+![](../../4_ising/figs/mf_phase_diagram.png){.nostretch width="67%" fig-align="center"}
+
+- Equilibrium $m$ jumps at $h = 0$: a **first-order** line that ends at the critical point
+- A phase can outlive its stability. It leaves by a large fluctuation, a **nucleus**: hysteresis
+- At the **spinodal** the barrier is gone, $\partial h/\partial m = 0$
+
+## Where mean field fails
+
+- **$T_c$ is too high.** Fluctuations help disorder, and mean field leaves them out
+- **A chain orders.** The argument never asks about dimension. Peierls's does
+- **The exponents are wrong** below four dimensions: near $T_c$ the fluctuations of $m$ over a correlated region are as large as $m$
+- **No energy above $T_c$:** $u = -qJm^2/2$. Real neighbors stay correlated
+
+. . .
+
+Still the right first theory
+
+- Exact for many neighbors and long-range forces
+- It gets the structure right: which phases, the order of the transitions, the form of the phase diagram
+- What replaces the exponents: the renormalization group, an optional lecture
+
+## The same theory for a mixture
+
+Lattice gas: A and B molecules in place of up and down spins, $\phi = (1 + m)/2$
+
+::: {.keyeq}
+$$\frac{f(\phi)}{k_BT} = \phi\ln\phi + (1 - \phi)\ln(1 - \phi) + \chi\,\phi(1 - \phi), \qquad \chi = \frac{2qJ}{k_BT}$$
+:::
+
+- Entropy of mixing plus energy. $\chi$: the cost of an unlike contact in units of $k_BT$
+- **Critical point:** $\chi_c = 2$ at $\phi_c = \tfrac12$, which is $k_BT_c = qJ$
+- **Binodal:** the two minima. **Spinodal:** $f'' = 0$, or $\phi(1 - \phi) = 1/2\chi$
+
+## Binodal and spinodal
+
+![](../../4_ising/figs/mf_mixture.png){.nostretch width="66%" fig-align="center"}
+
+- $\chi < 2$: convex, the components mix in any proportion
+- $\chi > 2$: two minima. A mixture between them splits along the **common tangent**
+- The binodal is $m_0(T)$ turned on its side. Between binodal and spinodal: metastable
+
+## Example: where does a mixture demix?
+
+::: {.worked}
+A symmetric mixture has $\chi = 2.5$. Find the spinodal and the binodal compositions
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\text{spinodal:}\quad \phi(1 - \phi) = \frac{1}{2\chi} = 0.2 \quad\Longrightarrow\quad \phi = 0.28,\; 0.72$$
+
+$$\text{binodal:}\quad m = \tanh\frac{\chi m}{2},\;\; m_0 = 0.71 \quad\Longrightarrow\quad \phi = \frac{1 \mp m_0}{2} = 0.14,\; 0.86$$
+:::
+
+- $\phi = 0.2$ is metastable: it separates by nucleation
+- $\phi = 0.4$ is unstable: it separates everywhere at once
+
 ::::
 
-## Mean-field exponents
+## Summary
 
-::: {.keyeq}
-$$\beta = \tfrac{1}{2}, \qquad \gamma = 1, \qquad \alpha = 0, \qquad \delta = 3$$
-:::
+| idea | key equation | what it says |
+|---|---|---|
+| effective field | $h_{\rm eff} = qJm + h$ | neighbors replaced by their average |
+| self-consistency | $m = \tanh\beta(qJm + h)$ | order below $k_BT_c = qJ$ |
+| variational bound | $F \leq F_0 + \langle H - H_0\rangle_0$ | the best independent-spin model |
+| free energy | $f = -\tfrac12qJm^2 - hm - Ts(m)$ | minima are phases |
+| Landau theory | $f = f_0 + atm^2 + bm^4 - hm$ | symmetry fixes the form |
+| exponents | $\beta = \tfrac12$, $\gamma = 1$, $\delta = 3$ | universal, wrong below $d = 4$ |
+| mixture | $\chi_c = 2$, $\phi(1 - \phi) = 1/2\chi$ | binodal and spinodal |
 
-- $m \sim (T_c - T)^{\beta}$, $\ \chi \sim |T - T_c|^{-\gamma}$, and $m \sim h^{1/\delta}$ on the critical isotherm
-- The **same** for magnets, alloys and polymer solutions: any $a\phi^2 + b\phi^4$ gives them
-- Quantitatively wrong near the critical point, where the neglected fluctuations dominate
-
-## Dynamics: Cahn–Hilliard
-
-Add a gradient penalty $\tfrac{1}{2}\varepsilon^2|\nabla\phi|^2$ and let $\phi$ flow down the free energy
-
-::: {.keyeq}
-$$\partial_t\phi = \nabla^2\mu, \qquad \mu = \frac{\delta F}{\delta\phi} = -\varepsilon^2\nabla^2\phi + a\phi + b\phi^3$$
-:::
-
-- The outer Laplacian **conserves** the total $\phi$: material moves, it is not created
-- In code, two lines per time step:
-
-```python
-mu = -epsilon**2 * laplacian(phi_field) + f_prime_land(phi_field)
-phi_field += dt * laplacian(mu)
-```
-
-## Spinodal decomposition
-
-![](../../4_ising/figs/mf_cahn_hilliard.png){.nostretch width="92%" fig-align="center"}
-
-- Noise grows into a pattern with one wavelength, then saturates at the two minima
-- Interfaces cost free energy, so the domains **coarsen**
-
-## Flory–Huggins: mean field for a mixture
-
-Order parameter: the volume fraction $\phi$ of species A. Mixing entropy plus a contact energy $\chi\,\phi(1 - \phi)$
-
-::: {.keyeq}
-$$\frac{f(\phi)}{k_BT} = \phi\ln\phi + (1 - \phi)\ln(1 - \phi) + \chi\,\phi(1 - \phi)$$
-:::
-
-- $\chi$: how much A dislikes B, and $\chi \sim 1/T$
-- One well for small $\chi$, two wells beyond the critical point $\chi_c = 2$, $\phi_c = \tfrac{1}{2}$
-
-## Where is the mean field?
-
-![](../../4_ising/figs/mf_random_mixing.png){.nostretch width="78%" fig-align="center"}
-
-- **Random mixing**: every site independent, so a bond is A–B with probability $2\phi(1 - \phi)$
-- A real mixture near demixing has far fewer unlike contacts than that
-
-## From f(φ) to coexistence
-
-::: {.keyeq}
-$$f'(\phi_1) = f'(\phi_2) = \frac{f(\phi_2) - f(\phi_1)}{\phi_2 - \phi_1}$$
-:::
-
-:::: {.columns}
-::: {.column width="46%"}
-![](../../4_ising/figs/mf_common_tangent.png){width="100%"}
-:::
-::: {.column width="54%"}
-
-- **Binodal**: the common tangent, the coexisting compositions
-- **Spinodal**: $f''(\phi) = 0$, where the mixture turns unstable
-- In between: **metastable**, needs nucleation
-:::
-::::
-
-## The phase diagram emerges
-
-![](../../4_ising/figs/mf_chi_sweep.png){.nostretch width="72%" fig-align="center"}
-
-- Raising $\chi$ is cooling: $T/T_c = \chi_c/\chi$
-- Each double well contributes one horizontal slice of the miscibility gap
-
-# Takeaway {.center}
-
-> Mean field replaces every neighbor by the average, so a many-body problem becomes one spin in a field it helps create: $m = \tanh(\beta(Jqm + h))$. The same result follows from minimizing a free energy $f(m)$ whose single well splits in two at $T_c = qJ/k_B$. Near the transition every such theory reduces to Landau's $a\phi^2 + b\phi^4$, which is why magnets and mixtures share the exponents $\beta = \tfrac{1}{2}$, $\gamma = 1$, $\delta = 3$. For a mixture the recipe is Flory–Huggins: the common tangent gives the binodal, $f'' = 0$ the spinodal, and Cahn–Hilliard the dynamics between them. Mean field overestimates order because it ignores fluctuations, but it is the first tool for any new phase transition.
+Next: molecules of unequal size, where the common tangent means equal chemical potentials
