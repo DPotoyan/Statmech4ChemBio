@@ -6,7 +6,7 @@ site:
   hide_title_block: false
 ---
 
-### Spring 2028 schedule
+### Spring 2027 schedule
 
 Each row is one module: the lecture notes and the slide deck for each lecture. The meeting dates and the homework due each Monday are on the [schedule page](schedule.md).
 
