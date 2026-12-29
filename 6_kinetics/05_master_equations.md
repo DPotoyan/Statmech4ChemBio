@@ -409,7 +409,7 @@ $$
 
 - **Near equilibrium** $J \approx k\,\Delta\mu/9k_BT$. The current is proportional to the force, the linear response of [Lecture 6.3](03_linear_response.md).
 - **Far from equilibrium** $J \to k/3$. The other steps limit the turnover, as in the Michaelis-Menten law.
-- **Forward and backward.** The current is the difference of a forward and a backward flux, $J = J_+ - J_-$, with $J_+/J_- = e^{\Delta\mu/k_BT}$. Lecture 6.6 turns this ratio into a theorem.
+- **Forward and backward.** The current is the difference of a forward and a backward flux, $J = J_+ - J_-$, with $J_+/J_- = e^{\Delta\mu/k_BT}$. [Lecture 6.6](06_fluctuation_theorems.md) turns this ratio into a theorem.
 :::
 
 ```{code-cell} python
@@ -824,7 +824,7 @@ $$
 \text{Prob}(\tau > t) = \text{Prob}\big(u_1 < e^{-a_0t}\big) = e^{-a_0t}
 $$
 
-- This is the inversion method of [Lecture 4.2](../4_ising/01_MC.md).
+- The time is drawn by inverting its cumulative distribution, the change of variables of [Lecture 1.2](../1_stats/Random_Variables.md).
 - The Metropolis algorithm of Lecture 4.3 proposes moves and rejects some of them. The Gillespie algorithm rejects nothing, and its clock is the physical time.
 :::
 

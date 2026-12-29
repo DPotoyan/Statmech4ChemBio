@@ -21,142 +21,328 @@ resources:
   - ../../6_kinetics/figs
 ---
 
-## The second law, for one molecule
+## The same experiment, six times
 
-::: {.keyeq}
-$$W \ge \Delta F$$
-:::
+![](../../6_kinetics/figs/ft_trajectories.png){.nostretch width="64%" fig-align="center"}
 
-- A mole of gas: the work is **one number**, the same every time
-- A bead in an optical trap, one RNA hairpin, a protein in a simulation: energies of a few $k_BT$
-- Repeat the same protocol and the work is **different every time**
-- Today: what the second law means then, and what can be said **exactly**, far from equilibrium
+- A trap drags a bead over 4 trap widths in 8 relaxation times, with $\Delta F = 0$
+- Six repetitions, six different amounts of work. On average the bead lags and $W > 0$
+- One repetition ends with $W < \Delta F$: less work than the second law seems to allow
+
+## Three questions
+
+- **What do work and heat mean** for one noisy trajectory?
+- **If the work is a random variable**, what does the second law constrain?
+- **Can anything exact be said** about a process driven far from equilibrium?
+
+The answer to the third is yes: two equalities that hold at any speed and contain the second law
 
 ## Work and heat along one trajectory
 
-A Brownian particle in a potential $U(x, \lambda)$; the experimenter changes $\lambda(t)$
+A potential $U(x, \lambda)$ with a **control parameter** $\lambda(t)$ set by the experimenter
 
 ::: {.keyeq}
-$$dU = \underbrace{\frac{\partial U}{\partial \lambda}\,d\lambda}_{\text{work}} \;+\; \underbrace{\frac{\partial U}{\partial x}\,dx}_{\text{heat}}$$
+$$dU = \underbrace{\frac{\partial U}{\partial\lambda}\,d\lambda}_{\text{work } dW} + \underbrace{\frac{\partial U}{\partial x}\,dx}_{\text{heat } dQ} \qquad\qquad \Delta U = W + Q$$
 :::
 
-- **Work**: the potential moves, the particle stays
-- **Heat**: the particle moves, the potential stays
-- $\Delta U = W + Q$ for **every single trajectory**
+- **Work:** the potential changes while the particle sits where it is
+- **Heat:** the particle moves in the potential as it stands, pushed by friction and noise
+- The first law holds for each trajectory. $W$ and $Q$ are random variables
+- Work is the force of the trap over the displacement of the **trap**, not of the particle
 
-## The experiment: a trap dragged through water
+## Derivation: Sekimoto's first law from the Langevin equation {.derive}
 
-$$U(x, \lambda) = \tfrac{1}{2}k\,(x - \lambda)^2, \qquad \lambda(t) = L\,t/\tau, \qquad \Delta F = 0$$
+**1. The Langevin equation is a balance of forces**
+
+$$0 = -\frac{\partial U}{\partial x} + \big[-m\gamma\,\dot x + R(t)\big]$$
+
+. . .
+
+**2. The bracket is the force of the bath.** Its work on the particle is heat
+
+$$dQ = \big[-m\gamma\,\dot x + R(t)\big]\,dx = \frac{\partial U}{\partial x}\,dx$$
+
+. . .
+
+**3. Complete the differential.** What is left is the work
+
+$$dU = \frac{\partial U}{\partial x}\,dx + \frac{\partial U}{\partial\lambda}\,d\lambda = dQ + dW$$
+
+The same step turns Newton's equation into the conservation of energy: multiply by a displacement
+
+## Work step, heat step
 
 ```python
-for lam_old, lam_new in zip(lam[:-1], lam[1:]):
-    W += U(x, lam_new) - U(x, lam_old)       # work step: the trap moves, x is frozen
-    x = relax(x, lam_new, rng)               # heat step: x moves, the trap is frozen
+def switch_work(U, relax, lam, x, rng):
+    W = np.zeros_like(x)
+    for lam_old, lam_new in zip(lam[:-1], lam[1:]):
+        W += U(x, lam_new) - U(x, lam_old)   # work: the potential changes
+        x = relax(x, lam_new, rng)           # heat: the particle moves
+    return W
 ```
 
-- Units: $k_BT$, trap width $\sigma = \sqrt{k_BT/k}$, relaxation time $\tau_r = m\gamma/k$
-- 1 μm bead, 1 pN/μm trap: $\sigma \approx 64$ nm, $\tau_r \approx 9$ ms
+- A protocol is a list $\lambda_0, \lambda_1, \dots, \lambda_n$. Each step splits into the two terms of the first law
+- `x` holds thousands of trajectories at once, all started at equilibrium at $\lambda_0$
+- Every simulation of this lecture is this loop
 
-## Same protocol, six different works
-
-![](../../6_kinetics/figs/ft_trajectories.png){.nostretch width="88%" fig-align="center"}
-
-- On average the bead **lags** behind the trap: the trap does work on it
-
-## Predict: can the work be less than ΔF?
-
-The trap is dragged $4\sigma$ in $8\,\tau_r$, and $\Delta F = 0$. Can a single trajectory end with $W < 0$? If so, how often?
-
-::: {.fragment}
-- **Yes.** A bead kicked ahead of the trap is pushed back by it, and the trap gains energy
-- At this speed: **17%** of all trajectories
-- Sometimes called "violations of the second law". They are not
-:::
-
-## The work is a random variable
-
-![](../../6_kinetics/figs/ft_work_dragged.png){.nostretch width="62%" fig-align="center"}
-
-- Gaussian, with $\;\sigma_W^2 = 2k_BT\,\langle W\rangle$: more dissipation, more spread
-- Every curve has a tail below $\Delta F$
-
-## Example: dragging at a given speed
+## Example: the bookkeeping of one jump
 
 ::: {.worked}
-The trap is dragged $L = 4\sigma$ in $\tau = 2\tau_r$. Find the mean work, its spread, and the fraction of trajectories with $W < \Delta F = 0$.
+A bead sits 30 nm to the right of the center of a trap with $\kappa = 0.002$ pN/nm. The trap jumps 100 nm to the right, and the bead then relaxes. Find the work, and the mean heat afterward. $k_BT = 4.1$ pN nm.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\langle W\rangle = \frac{m\gamma L^2}{\tau}\left[1 - \frac{\tau_r}{\tau}\big(1 - e^{-\tau/\tau_r}\big)\right] = 8 \times 0.568 = 4.5\,k_BT$$
-
-$$\sigma_W = \sqrt{2k_BT\langle W\rangle} = 3.0\,k_BT, \qquad P(W<0) = \Phi\!\left(-\tfrac{4.5}{3.0}\right) = 6.6\%$$
+$$W = \tfrac12\kappa\,\big[(70\ \text{nm})^2 - (30\ \text{nm})^2\big] = 4.0\ \text{pN nm} = 0.98\,k_BT$$
 :::
+
+- The jump is all work: the bead does not move while the trap does
+- Then the energy relaxes from 4.9 to $\tfrac12k_BT = 2.05$ pN nm: $\langle Q\rangle = -0.70\,k_BT$, all heat
+- A bead that started 60 nm to the right ends closer to the center: negative work
 
 ::::
 
-## The second law is about the mean
+## Predict: the sign of the work
 
-![](../../6_kinetics/figs/ft_mean_work.png){.nostretch width="84%" fig-align="center"}
+A trap is dragged to the right at a constant speed. During one short interval a kick of the solvent has put the bead **ahead** of the trap center. The work done on the bead in that interval is
 
-- $\langle W\rangle \ge \Delta F$ at every speed. Dissipated work: $\;W_{\text{diss}} = \langle W\rangle - \Delta F$
-- Near equilibrium, almost **half** of the trajectories fall below $\Delta F$
+- **A.** Positive, because the trap is still moving forward
+- **B.** Negative
+- **C.** Zero, because the bead moved by itself
+- **D.** Positive or negative, depending on the velocity of the bead
+
+::: {.fragment}
+**B.** $dW = (\partial U/\partial\lambda)\,d\lambda = -\kappa\,(x - \lambda)\,d\lambda < 0$ for $x > \lambda$. Moving the trap toward the bead lowers its energy. The velocity of the bead enters the heat, not the work
+:::
+
+## A trap dragged through water
+
+$U = \tfrac12\kappa\,(x - \lambda)^2$, with $\lambda = Lt/\tau$. The work is Gaussian, with
+
+::: {.keyeq}
+$$\langle W\rangle = \frac{m\gamma L^2}{\tau}\left[1 - \frac{\tau_r}{\tau}\big(1 - e^{-\tau/\tau_r}\big)\right] \qquad\qquad \sigma_W^2 = 2k_BT\,\langle W\rangle$$
+:::
+
+- $\tau_r = m\gamma/\kappa$: the relaxation time of the bead in the trap. $\sigma = \sqrt{k_BT/\kappa}$: its width
+- **Slow:** $\langle W\rangle \to m\gamma L^2/\tau$, Stokes drag times distance. It vanishes as $1/\tau$
+- **Sudden:** $\langle W\rangle \to \tfrac12\kappa L^2$, a bead left behind at the distance $L$
+- The variance is tied to the mean: more dissipation, larger fluctuations
+
+## Derivation: the mean and the variance of the work {.derive}
+
+**1. The lag** $y = x - vt$, with $v = L/\tau$, feels a constant force
+
+$$m\gamma\,\dot y = -\kappa\,y - m\gamma\,v + R(t) \;\Rightarrow\; \langle y(t)\rangle = -v\,\tau_r\big(1 - e^{-t/\tau_r}\big)$$
+
+. . .
+
+**2. The mean work** is $-\kappa v\int_0^\tau\langle y\rangle\,dt$
+
+$$\langle W\rangle = m\gamma\,v^2\Big[\tau - \tau_r\big(1 - e^{-\tau/\tau_r}\big)\Big]$$
+
+. . .
+
+**3. The fluctuations** of $y$ are those of the trap at rest (Lecture 6.3)
+
+$$\langle\delta y(t)\,\delta y(t')\rangle = \frac{k_BT}{\kappa}\,e^{-|t - t'|/\tau_r} \;\Rightarrow\; \sigma_W^2 = \kappa^2v^2\!\iint\langle\delta y\,\delta y'\rangle\,dt\,dt' = 2k_BT\,\langle W\rangle$$
+
+A response and an equilibrium fluctuation, tied together: fluctuation-dissipation again
+
+## The work is a distribution
+
+![](../../6_kinetics/figs/ft_work_dragged.png){.nostretch width="44%" fig-align="center"}
+
+- Slow dragging: narrow and close to $\Delta F$. Fast dragging: broad and far above it
+- Every distribution has a tail below $\Delta F$. At $\tau = 32\,\tau_r$ it holds a third of the trajectories
+- First measured on a dragged colloidal bead in 2002
+
+## Example: dragging a real bead
+
+::: {.worked}
+A bead of diameter 1 μm in water, in a trap of stiffness 1 pN/μm at 300 K. The trap moves 0.26 μm in 75 ms. Find the mean work and the fraction of repetitions with $W < 0$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$m\gamma = 6\pi\eta a = 8.4\times10^{-9}\ \text{kg/s} \qquad \sigma = 64\ \text{nm} \qquad \tau_r = \frac{m\gamma}{\kappa} = 8.4\ \text{ms}$$
+:::
+
+- $L = 4.0\,\sigma$ and $\tau = 8.9\,\tau_r$, so $\langle W\rangle = 1.80\,[1 - 1/8.9]\,k_BT = 1.60\,k_BT$
+- $\sigma_W = \sqrt{2\times1.60} = 1.79\,k_BT$. Zero lies 0.89 standard deviations below the mean
+- One repetition in five takes energy out of the water
+
+::::
+
+## The second law is a statement about the mean
+
+![](../../6_kinetics/figs/ft_mean_work.png){.nostretch width="64%" fig-align="center"}
+
+- $\langle W\rangle \ge \Delta F$ at every speed. $W_{\rm diss} = \langle W\rangle - \Delta F$ is the dissipated work
+- A gentle protocol puts almost half of the trajectories below $\Delta F$
+- A violent protocol puts few there, and never none
+
+## Two limits you already know
+
+Both are routes to a free-energy difference in Lecture 5.6
+
+- **Infinitely slow: thermodynamic integration.** The same work every time, $W = \Delta F$
+- **Instantaneous: free-energy perturbation.** No time to move, $\langle e^{-\beta W}\rangle_0 = Z_1/Z_0$
+
+At one end the work is $\Delta F$. At the other its exponential average gives $\Delta F$
+
+Jarzynski, 1997: the second statement is true at every speed in between
 
 ## The Jarzynski equality
 
-Start in equilibrium. Switch $\lambda_0 \to \lambda_1$ by **any** protocol, at **any** speed
-
 ::: {.keyeq}
-$$\big\langle e^{-\beta W}\big\rangle = e^{-\beta\,\Delta F}$$
+$$\big\langle e^{-\beta W}\big\rangle = e^{-\beta\Delta F} \qquad\qquad \Delta F = -k_BT\ln\frac{Z(\lambda_1)}{Z(\lambda_0)}$$
 :::
 
-- Left: measured arbitrarily far from equilibrium. Right: two equilibrium states
-- Infinitely slow: $W = \Delta F$, **thermodynamic integration**
-- Instantaneous: $\langle e^{-\beta\Delta U}\rangle_0 = e^{-\beta\Delta F}$, **free-energy perturbation**
+- Start at equilibrium at $\lambda_0$. Change $\lambda$ to $\lambda_1$ by **any** protocol, at any speed
+- Left: measured far from equilibrium. Right: a ratio of two partition functions
+- The system need not be at equilibrium at the end
+- An equality. The second law, an inequality, follows from it
 
-## Why it holds
+## Derivation: the Jarzynski equality for Hamiltonian dynamics {.derive}
 
-Isolated system, canonical start: no heat, so $W = H_1(\Gamma_\tau) - H_0(\Gamma_0)$
+**1. System and bath together:** start from $e^{-\beta H(\Gamma_0, \lambda_0)}/Z_0$, then Hamilton's equations
 
-$$\big\langle e^{-\beta W}\big\rangle = \int d\Gamma_0\,\frac{e^{-\beta H_0(\Gamma_0)}}{Z_0}\,e^{-\beta[H_1(\Gamma_\tau) - H_0(\Gamma_0)]} = \frac{1}{Z_0}\int d\Gamma_0\; e^{-\beta H_1(\Gamma_\tau)}$$
+$$W = H(\Gamma_\tau, \lambda_1) - H(\Gamma_0, \lambda_0)$$
+
+. . .
+
+**2. Average.** The starting Boltzmann factor cancels
+
+$$\big\langle e^{-\beta W}\big\rangle = \int d\Gamma_0\,\frac{e^{-\beta H(\Gamma_0, \lambda_0)}}{Z_0}\,e^{-\beta W} = \frac{1}{Z_0}\int d\Gamma_0\,e^{-\beta H(\Gamma_\tau, \lambda_1)}$$
+
+. . .
+
+**3. Liouville:** the motion conserves phase-space volume, $d\Gamma_0 = d\Gamma_\tau$
+
+$$\big\langle e^{-\beta W}\big\rangle = \frac{1}{Z_0}\int d\Gamma_\tau\,e^{-\beta H(\Gamma_\tau, \lambda_1)} = \frac{Z_1}{Z_0}$$
+
+Two ingredients: a canonical start, and dynamics that conserves volume
+
+## Derivation: the second law, and how rare a violation is {.derive}
+
+**1. Jensen's inequality** for the convex exponential
+
+$$e^{-\beta\Delta F} = \big\langle e^{-\beta W}\big\rangle \ge e^{-\beta\langle W\rangle} \;\Rightarrow\; \langle W\rangle \ge \Delta F$$
+
+. . .
+
+**2. Keep only the trajectories with** $W < \Delta F - \zeta$
+
+$$e^{-\beta\Delta F} = \big\langle e^{-\beta W}\big\rangle \ge e^{-\beta(\Delta F - \zeta)}\,P(W < \Delta F - \zeta)$$
+
+. . .
+
+**3. A bound on the violations**
+
+$$P(W < \Delta F - \zeta) \le e^{-\beta\zeta}$$
+
+Below $\Delta F$ by a few $k_BT$: common. By many $k_BT$: exponentially rare. For $N$ molecules: $e^{-cN}$
+
+## Predict: a world without violations
+
+Write the equality as $\langle e^{-\beta(W - \Delta F)}\rangle = 1$. Suppose a protocol dissipates, and **no** trajectory ever has $W < \Delta F$. Then the average on the left would be
+
+- **A.** Equal to 1 all the same
+- **B.** Smaller than 1
+- **C.** Larger than 1
+- **D.** Undefined
 
 ::: {.fragment}
-**Liouville**: phase-space volume is conserved, $d\Gamma_0 = d\Gamma_\tau$
+**B.** Every term would be at most 1, and some smaller. The equality needs trajectories with $W < \Delta F$ to make up the difference. The second law does not forbid them. It requires them
+:::
+
+## Example: a Gaussian work distribution
+
+::: {.worked}
+In a pulling experiment the work is Gaussian with the mean $12\,k_BT$ and the standard deviation $3\,k_BT$. Find $\Delta F$ and the dissipated work.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\big\langle e^{-\beta W}\big\rangle = e^{-\beta\langle W\rangle + \beta^2\sigma_W^2/2} \;\Rightarrow\; \Delta F = \langle W\rangle - \frac{\beta\sigma_W^2}{2} = 12 - 4.5 = 7.5\,k_BT$$
+:::
+
+- $W_{\rm diss} = \beta\sigma_W^2/2 = 4.5\,k_BT$: dissipation from the width alone
+- For the dragged trap $\sigma_W^2 = 2k_BT\langle W\rangle$, and the formula returns $\Delta F = 0$ at every speed
+- True for any slow process, where the work is nearly Gaussian
+
+::::
+
+## Which trajectories carry the average
+
+![](../../6_kinetics/figs/ft_dominant.png){.nostretch width="64%" fig-align="center"}
+
+- Teal: the work that is sampled. Red: $P(W)e^{-\beta W}$, the integrand of the average
+- For the dragged trap the red curve is the mirror image, centered at $-\langle W\rangle$
+- Fast dragging: the average lives where the simulation has almost no trajectories
+
+## The price of the exponential average
+
+![](../../6_kinetics/figs/ft_convergence.png){.nostretch width="64%" fig-align="center"}
+
+- Eight experiments. Each starts at the work of one trajectory and falls in jumps
+- Each jump is one rare trajectory with low work. The number needed: $N \sim e^{\beta W_{\rm diss}}$
+- At $15\,k_BT$ that is $3\times10^6$. Exact at any speed, useful for a few $k_BT$ of dissipation
+
+## A free-energy difference: tightening the trap
+
+![](../../6_kinetics/figs/ft_stiffness.png){.nostretch width="42%" fig-align="center"}
+
+- $U = \tfrac12\lambda x^2$, $\;\kappa_0 \to 4\kappa_0$, and $Z = \sqrt{2\pi k_BT/\kappa}$: $\;\Delta F = \tfrac12k_BT\ln4 = 0.69\,k_BT$
+- The work is never negative and not Gaussian. Its mean falls from 1.5 to $0.70\,k_BT$
+- The exponential average returns 0.691, 0.693, 0.693 at the three speeds
+
+## The Crooks fluctuation theorem
+
+**Forward:** equilibrium at $\lambda_0$, then $\lambda_0 \to \lambda_1$. **Reverse:** equilibrium at $\lambda_1$, the protocol run backward
 
 ::: {.keyeq}
-$$\big\langle e^{-\beta W}\big\rangle = \frac{Z_1}{Z_0} = e^{-\beta\Delta F}$$
-:::
-:::
-
-## The second law is a corollary
-
-**Jensen**: $\;\langle e^{-\beta W}\rangle \ge e^{-\beta\langle W\rangle}$, so
-
-::: {.keyeq}
-$$\langle W\rangle \ge \Delta F, \qquad P(W < \Delta F - \zeta) \le e^{-\beta\zeta}$$
+$$\frac{P_F(W)}{P_R(-W)} = e^{\beta(W - \Delta F)}$$
 :::
 
-- Below $\Delta F$ by a few $k_BT$: common
-- Below $\Delta F$ by many $k_BT$: exponentially rare
-- One nanojoule is $2\times10^{11}\,k_BT$: for a piston, never
+- $W$ forward is more likely than $-W$ in reverse, exponentially in the dissipated work
+- **The two distributions cross at $W = \Delta F$.** No exponential average is needed
+- Multiply by $P_R(-W)\,e^{-\beta W}$ and integrate: the Jarzynski equality
 
-## Predict: which trajectories carry the average?
+## Crooks, checked
 
-Fast dragging: $\langle W\rangle = 6.8\,k_BT$ and $\Delta F = 0$. Which work values contribute most to $\langle e^{-\beta W}\rangle$?
+![](../../6_kinetics/figs/ft_crooks.png){.nostretch width="64%" fig-align="center"}
 
-::: {.fragment}
-![](../../6_kinetics/figs/ft_dominant.png){.nostretch width="70%" fig-align="center"}
+- Tightening and loosening, each in the time $\tau_r$. Neither distribution is Gaussian
+- They cross at $\Delta F$, and the log ratio is the line $\beta(W - \Delta F)$. Nothing is fitted
+- The crossing lies where both histograms have data
 
-- Those near $W = -\langle W\rangle$: 2 trajectories out of 20 000
+## Example: reading a pair of histograms
+
+::: {.worked}
+An RNA hairpin is unfolded by pulling and refolded by the reverse protocol. The histogram of the unfolding work and that of minus the refolding work cross at $110\,k_BT$. Find $\Delta F$ in kJ/mol at 298 K, and the ratio of the two histograms at $113\,k_BT$.
 :::
 
-## Exact, but hard to converge
+:::: {.fragment}
 
-![](../../6_kinetics/figs/ft_convergence.png){.nostretch width="90%" fig-align="center"}
+::: {.soln}
+$$\Delta F = 110\times2.48\ \text{kJ/mol} = 273\ \text{kJ/mol} \qquad \frac{P_F(W)}{P_R(-W)} = e^{3} = 20$$
+:::
 
-- Needs $N \gg e^{\beta W_{\text{diss}}}$ trajectories; with fewer, the estimate is too high
-- Useful when the dissipation is a few $k_BT$, not fifteen
+- The crossing point is the free energy, read by eye
+- It includes the stretching of the handles and of the unfolded strand, to be subtracted
+
+::::
+
+## Free energies from experiments far from equilibrium
+
+- **Pulling single molecules.** RNA hairpins between two beads: the Jarzynski average in 2002, the crossing of unfolding and refolding histograms in 2005
+- **Steered molecular dynamics.** A restraint is moved along a coordinate, a ligand out of its pocket. Pulls are fast, dissipation is large, convergence is the limit
+- **One family.** Thermodynamic integration is the slow member, free-energy perturbation the instantaneous one
+- **Use both directions.** The Bennett acceptance ratio of Lecture 5.6 is the best way to combine forward and reverse work
 
 ## Live: the work histogram of a switched trap
 
@@ -169,66 +355,204 @@ Fast dragging: $\langle W\rangle = 6.8\,k_BT$ and $\Delta F = 0$. Which work val
 </script>
 ```
 
-## The Crooks fluctuation theorem
+## Microscopic reversibility
 
-**Forward**: equilibrium at $\lambda_0$, then $\lambda_0 \to \lambda_1$. $\quad$ **Reverse**: equilibrium at $\lambda_1$, then $\lambda_1 \to \lambda_0$
-
-::: {.keyeq}
-$$\frac{P_F(W)}{P_R(-W)} = e^{\beta(W - \Delta F)}$$
-:::
-
-- The two distributions **cross at** $W = \Delta F$
-- $\ln[P_F/P_R]$ against $W$: a straight line of slope $\beta$
-- Integrate over $W$: the Jarzynski equality
-
-## Crooks, checked: tightening a trap
-
-![](../../6_kinetics/figs/ft_crooks.png){.nostretch width="78%" fig-align="center"}
-
-- Stiffness $k_0 \to 4k_0$: $\;\Delta F = \tfrac{1}{2}k_BT\ln 4 = 0.69\,k_BT$, purely entropic
-- Neither distribution is Gaussian. No fitted parameter
-
-## Where it comes from: microscopic reversibility
-
-One Langevin step $x \to x'$ against its reverse, then a whole path against the reversed path
+Where does Crooks come from? From detailed balance, applied to whole paths
 
 ::: {.keyeq}
-$$\frac{P(x \to x')}{P(x' \to x)} = e^{-\beta[U(x') - U(x)]} \qquad\Longrightarrow\qquad \frac{\mathcal{P}_F[\text{path}]}{\mathcal{P}_R[\text{reversed path}]} = e^{-\beta Q}$$
+$$\frac{\mathcal{P}_F[\,x(t)\mid x(0)\,]}{\mathcal{P}_R[\,\tilde x(t)\mid\tilde x(0)\,]} = e^{-\beta Q[x(t)]}$$
 :::
 
-- **Detailed balance**, the rule behind Metropolis, for a driven trajectory
-- Detailed balance → microscopic reversibility → Crooks → Jarzynski → second law
+- $\tilde x(t) = x(\tau - t)$: the same path run backward, under the reversed protocol
+- A path that gives heat to the bath is more probable than its reverse
+- The exponent is the entropy gained by the bath, $-Q/T$, in units of $k_B$
+- With a fixed potential: the uphill and downhill paths of Lecture 6.4
+
+## Derivation: one step and its reverse {.derive}
+
+**1. One short step** with the force $f = -\partial U/\partial x$ and $D = k_BT/m\gamma$
+
+$$P(x \to x') \propto \exp\left[-\frac{\big(x' - x - f(x)\,\Delta t/m\gamma\big)^2}{4D\,\Delta t}\right]$$
+
+. . .
+
+**2. Divide by the reverse step.** The squares cancel, the cross terms add
+
+$$\frac{P(x \to x')}{P(x' \to x)} = \exp\left[\beta\,\frac{f(x) + f(x')}{2}\,(x' - x)\right]$$
+
+. . .
+
+**3. Mean force times displacement** is minus the change of the potential
+
+$$\frac{P(x \to x')}{P(x' \to x)} = e^{-\beta[U(x') - U(x)]} = e^{-\beta Q}$$
+
+The Einstein relation is what makes the ratio a Boltzmann factor. Chain the steps: the heats add
+
+## Derivation: from microscopic reversibility to Crooks {.derive}
+
+**1. A forward path** starts at equilibrium at $\lambda_0$, the reversed one at $\lambda_n$
+
+$$\mathcal{P}_F = \frac{e^{-\beta U(x_0, \lambda_0)}}{Z_0}\prod_jT_{\lambda_{j+1}}(x_j \to x_{j+1}) \qquad \mathcal{P}_R = \frac{e^{-\beta U(x_n, \lambda_n)}}{Z_n}\prod_jT_{\lambda_{j+1}}(x_{j+1} \to x_j)$$
+
+. . .
+
+**2. Divide.** Heat steps give $e^{-\beta Q}$, the prefactors give $e^{\beta(\Delta U - \Delta F)}$
+
+$$\frac{\mathcal{P}_F[\text{path}]}{\mathcal{P}_R[\text{reversed path}]} = e^{\beta(\Delta U - \Delta F)}\,e^{-\beta Q} = e^{\beta(W - \Delta F)}$$
+
+. . .
+
+**3. Collect the paths with the same work.** The reversed path has the work $-W$
+
+$$P_F(W) = e^{\beta(W - \Delta F)}\,P_R(-W)$$
+
+Detailed balance, paths, Crooks, Jarzynski, the second law: each step discards information
 
 ## Dissipation is relative entropy
 
+$W - \Delta F = -Q + T\Delta S = T\,\Delta S_{\rm tot}$: dissipated work is entropy produced
+
 ::: {.keyeq}
-$$\langle W\rangle - \Delta F = k_BT\; D_{\mathrm{KL}}\big(\mathcal{P}_F \,\|\, \mathcal{P}_R\big) \;\ge\; 0$$
+$$\langle W\rangle - \Delta F = k_BT\,D\big(\mathcal{P}_F\,\big\|\,\mathcal{P}_R\big) \ge 0$$
 :::
 
-- How well a movie of the process can be told from its **reverse**
-- Reversible process: the two movies look alike, nothing is dissipated
-- Given a movie with work $W$: $\;P(\text{forward}) = \dfrac{1}{1 + e^{-\beta(W - \Delta F)}}$
+- The average of the logarithm of the Crooks ratio is a relative entropy (Lecture 1.4)
+- It measures how easily a movie of the process is told from its reverse played backward
+- Reversible: the two look the same, nothing is dissipated
+- Jarzynski becomes $\langle e^{-\Delta S_{\rm tot}/k_B}\rangle = 1$, and the second law $\langle\Delta S_{\rm tot}\rangle \ge 0$
+
+## The arrow of time
+
+![](../../6_kinetics/figs/ft_arrow.png){.nostretch width="64%" fig-align="center"}
+
+- Left: dissipation from the mean work and from the two histograms. They agree
+- Right: a movie with the work $W$ is the forward one with $P = 1/(1 + e^{-\beta(W - \Delta F)})$
 - The arrow of time is blurred over a few $k_BT$
 
-## Free energies from pulling
+## Predict: which way does the movie run?
 
-- **Single molecules**: unfold an RNA hairpin with optical tweezers, many times, far from equilibrium
-- Jarzynski average of the work (Liphardt et al., 2002); crossing of unfolding and refolding histograms (Collin et al., 2005)
-- **Steered MD**: pull a ligand out of its pocket; very fast, so very dissipative
-- Best estimators combine forward and reverse work: **Bennett acceptance ratio**
+A coin decides whether you see the forward process, or the reverse process played backward. In your movie $W - \Delta F = -2\,k_BT$. The probability that it shows the forward process is
 
-## Information is a thermodynamic resource
+- **A.** 0.88
+- **B.** 0.50
+- **C.** 0.12
+- **D.** Zero. The second law forbids it
 
-Measure the system, then choose the protocol: **feedback**, Maxwell's demon
+::: {.fragment}
+**C.** $1/(1 + e^{2}) = 0.12$. Negative dissipation points to a reversed movie, without certainty. For a piston and a mole of gas the exponent would be $10^{23}$, and the answer D would be right
+:::
+
+## Steady states
+
+A motor steps forward with the rate $k_+$ and backward with $k_-$, where $k_+/k_- = e^{\Delta\mu/k_BT}$. It never reaches equilibrium. $n$: the net number of steps in the time $t$
+
+::: {.keyeq}
+$$\frac{P_t(n)}{P_t(-n)} = e^{n\,\Delta\mu/k_BT} \qquad\qquad I(-j) - I(j) = \frac{\Delta\mu}{k_BT}\,j$$
+:::
+
+- $n\,\Delta\mu/T$: the entropy produced by a net advance of $n$ steps
+- $I(j)$: the rate function of the current $j = n/t$, with $P_t(n) \asymp e^{-t\,I(n/t)}$
+- Entropy production grows with time, so runs against the driving die out exponentially
+
+## Derivation: a symmetry of the rate function {.derive}
+
+**1. Two Poisson counts,** $n = n_+ - n_-$
+
+$$\big\langle e^{qn}\big\rangle = e^{t\,\psi(q)} \qquad \psi(q) = k_+\,(e^{q} - 1) + k_-\,(e^{-q} - 1)$$
+
+. . .
+
+**2. A symmetry.** With $A = \Delta\mu/k_BT$ and $k_+ = k_-\,e^{A}$, the two terms change places
+
+$$\psi(-q - A) = \psi(q)$$
+
+. . .
+
+**3. Legendre transform** to the rate function, and substitute $q = -q' - A$
+
+$$I(j) = \max_q\big[q\,j - \psi(q)\big] \;\Rightarrow\; I(-j) = I(j) + A\,j$$
+
+$\psi$ is a free energy, $I$ an entropy, $t$ the system size. At $q = -A$: $\;\langle e^{-n\Delta\mu/k_BT}\rangle = 1$
+
+## A motor, forward and backward
+
+![](../../6_kinetics/figs/ft_steady.png){.nostretch width="64%" fig-align="center"}
+
+- $\Delta\mu = 1\,k_BT$ for each step. The distribution moves forward and spreads
+- Net backward runs shrink from 10% to 0.1% of the histories
+- The ratio falls on the same line at all three times: only the entropy produced counts
+
+## Predict: a longer look
+
+A motor is watched for a time $t$, and then for $2t$. How does $P(n = 5)/P(n = -5)$ change?
+
+- **A.** It doubles
+- **B.** It is squared
+- **C.** It stays the same
+- **D.** It is halved
+
+::: {.fragment}
+**C.** The ratio is $e^{5\Delta\mu/k_BT}$ at any time. Both probabilities change, and their ratio does not. What grows with time is the typical $n$, and with it the certainty of the direction
+:::
+
+## Example: backward steps of a motor
+
+::: {.worked}
+A motor takes 100 forward steps for each backward step, and steps 50 times a second. How much free energy does it dissipate in one step, and how much heat does it produce in a second at 300 K?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{k_+}{k_-} = e^{\Delta\mu/k_BT} = 100 \;\Rightarrow\; \Delta\mu = k_BT\ln100 = 4.6\,k_BT$$
+:::
+
+- Heat: 49.5 net steps a second, $228\,k_BT$ a second, $9.4\times10^{-19}$ W
+- Counting backward steps measures entropy production, with no calorimeter
+- A motor that dissipated nothing would step backward as often as forward
+
+::::
+
+## Information and Maxwell's demon
+
+A protocol that depends on a measurement is **feedback**. It can beat the second law, by the information gained
 
 ::: {.keyeq}
 $$\langle W\rangle \ge \Delta F - k_BT\,I$$
 :::
 
-- $I$: mutual information gained by the measurement. **Szilard engine**: $I = \ln 2$, work $k_BT\ln 2$ per cycle
-- **Landauer**: erasing the bit costs at least $k_BT\ln 2$. The books balance
-- Driven steady states, molecular motors: dissipation never stops
+- $I$: the mutual information between outcome and state (Lecture 1.4)
+- **Szilard's engine:** one molecule, one perfect binary measurement, $k_BT\ln2$ of work in a cycle. Built with a single colloidal particle
+- **Landauer:** erasing one bit costs at least $k_BT\ln2$. The reset of the memory pays it back
 
-# Takeaway {.center}
+## Example: the price of a bit
 
-> For a small system work is a random variable, and the second law, $\langle W\rangle \ge \Delta F$, constrains only its mean. The Jarzynski equality $\langle e^{-\beta W}\rangle = e^{-\beta\Delta F}$ holds at any switching speed and recovers equilibrium free energies from non-equilibrium work, at the price of an average dominated by rare trajectories. The Crooks theorem, $P_F(W)/P_R(-W) = e^{\beta(W - \Delta F)}$, puts $\Delta F$ at the crossing of the forward and reverse work distributions. Both follow from microscopic reversibility, the path version of detailed balance, and the dissipated work is $k_BT$ times the relative entropy between a process and its reverse.
+::: {.worked}
+How much work can a Szilard engine extract from one perfect measurement at 300 K? Compare the least heat needed to erase one gigabyte with the energy of one ATP, $20\,k_BT$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$k_BT\ln2 = (4.14\times10^{-21}\ \text{J})(0.693) = 2.9\times10^{-21}\ \text{J} = 1.7\ \text{kJ/mol}$$
+:::
+
+- One gigabyte, $8\times10^{9}$ bits: $2.3\times10^{-11}$ J, the energy of $2.8\times10^{8}$ ATP molecules
+- Real memory dissipates many orders of magnitude more
+- One GTP spent on proofreading is about 30 times the price of one bit
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| first law for a trajectory | $dU = \partial_\lambda U\,d\lambda + \partial_xU\,dx$ | work moves the potential, heat the particle |
+| second law | $\langle W\rangle \ge \Delta F$ | about the mean, not one trajectory |
+| Jarzynski | $\langle e^{-\beta W}\rangle = e^{-\beta\Delta F}$ | exact at any speed, $N \sim e^{\beta W_{\rm diss}}$ |
+| Crooks | $P_F(W)/P_R(-W) = e^{\beta(W - \Delta F)}$ | the histograms cross at $\Delta F$ |
+| microscopic reversibility | $\mathcal{P}_F/\mathcal{P}_R = e^{-\beta Q}$ | detailed balance for paths |
+| entropy production | $\langle W\rangle - \Delta F = k_BT\,D(\mathcal{P}_F\Vert\mathcal{P}_R)$ | a movie against its reverse |
+| steady state | $P_t(n)/P_t(-n) = e^{n\Delta\mu/k_BT}$ | a symmetry of the rate function |
+
+This closes the core of the course. Optional module 7: the same relative entropies and Langevin dynamics, used for inference and for generating samples

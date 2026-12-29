@@ -8,4 +8,4 @@ Until now every question had the same form: what is the probability of a state a
 - **Lecture 6.3, Time Correlation Functions and Linear Response.** How equilibrium fluctuations decay, and why the same decay governs the response to a small perturbation. Transport coefficients and spectra follow.
 - **Lecture 6.4, Reaction Rates.** Transition state theory and Kramers' theory of barrier crossing, and why rare events are hard to simulate.
 - **Lecture 6.5, Master Equations and Chemical Kinetics.** Networks of states and the rates between them, detailed balance, cycles driven by ATP, kinetic proofreading, the noise of small numbers of molecules, and the Gillespie algorithm.
-- **Lecture 6.6, Fluctuation Theorems and Entropy Production.** Work as a random variable, the Jarzynski and Crooks relations, and the second law as a statement about averages.
+- **Lecture 6.6, Fluctuation Theorems and Entropy Production.** Work and heat along one trajectory, the Jarzynski and Crooks relations, the second law as a statement about averages, and the entropy production of a steady state.
