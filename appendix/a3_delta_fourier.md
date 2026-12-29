@@ -224,7 +224,7 @@ A single step has its most probable waiting time at zero. Two steps give a densi
 Two more places where the delta function appears.
 
 - **Integer constraints.** For integers the constraint is the Kronecker delta, $\delta_{n,m} = \int_0^{2\pi}\frac{d\theta}{2\pi}\,e^{i(n - m)\theta}$. A sum over occupation numbers at fixed total $N$ is hard because of the constraint. Lifting it with a factor $e^{\beta\mu N}$ and summing over all $N$ is the step to the grand canonical ensemble of [Lecture 3.4](../3_ensembles/npt.md).
-- **White noise.** The random force of the Langevin equation ([Lecture 6.1](../6_kinetics/01_langevin_fp.md)) has $\langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$: no memory from one instant to the next. Its Fourier transform is flat, with equal power at every frequency, which is why it is called white.
+- **White noise.** The random force of the Langevin equation ([Lecture 6.1](../6_kinetics/01_langevin.md)) has $\langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$: no memory from one instant to the next. Its Fourier transform is flat, with equal power at every frequency, which is why it is called white.
 
 ::::{tip} **Going further: why the waves add up to a delta function**
 :class: dropdown
@@ -275,9 +275,9 @@ For a quantity that depends only on the distance from a point, the delta functio
 | [1.3 Limit theorems](../1_stats/RandomWalk.md) | characteristic functions, the random walk by Fourier transform |
 | [3.1 Counting](../3_ensembles/nve.md), [3.6 Quantum statistics](../3_ensembles/quantum_stat.md) | densities of states |
 | [5.2 Liquid structure](../5_fluids/02_liquids.md) | $g(r)$ and the structure factor |
-| [5.4 Molecular dynamics](../5_fluids/04_MD.md), [6.1 Langevin](../6_kinetics/01_langevin_fp.md) | the white noise of a thermostat and of the Langevin equation |
-| [6.2 Linear response](../6_kinetics/02_linear_response.md) | spectra as Fourier transforms of correlation functions |
-| [6.3 Reaction rates](../6_kinetics/03_rates.md) | the flux through a dividing surface, $\langle\delta(x - x^\ddagger)\,\dot{x}\,\theta(\dot{x})\rangle$ |
+| [5.4 Molecular dynamics](../5_fluids/04_MD.md), [6.1 Langevin](../6_kinetics/01_langevin.md) | the white noise of a thermostat and of the Langevin equation |
+| [6.3 Linear response](../6_kinetics/03_linear_response.md) | spectra as Fourier transforms of correlation functions |
+| [6.4 Reaction rates](../6_kinetics/04_rates.md) | the flux through a dividing surface, $\langle\delta(x - x^\ddagger)\,\dot{x}\,\theta(\dot{x})\rangle$ |
 
 ### Summary
 

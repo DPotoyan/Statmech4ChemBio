@@ -30,7 +30,7 @@ resources:
 | **Hard because** | barriers: waiting times $\propto e^{\beta \Delta U}$ | no formula for $p$, in $10^4$ dimensions |
 
 - Test case today: a tilted double well with a $10\,k_BT$ barrier, $P_R = 0.236$
-- Langevin dynamics crosses it once per **28,000 vibrations** (Kramers, lecture 6.3)
+- Langevin dynamics crosses it once per **28,000 vibrations** (Kramers, lecture 6.4)
 
 ## A generative model is a map from noise
 
@@ -100,7 +100,7 @@ $$w(x) = \frac{e^{-\beta U(x)}}{q_\theta(x)}, \qquad \langle A \rangle_p = \frac
 
 - Importance sampling (lecture 4.2) with a **learned** proposal. The mean weight is $Z$ itself
 - Effective sample size: $N_{\rm eff} = \big(\sum_i w_i\big)^2 / \sum_i w_i^2$
-- With $w \propto e^{-\beta W}$: $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$. A **free-energy perturbation** (lecture 6.4) whose end states were made to overlap by a learned change of coordinates
+- With $w \propto e^{-\beta W}$: $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$. A **free-energy perturbation** (lecture 6.6) whose end states were made to overlap by a learned change of coordinates
 
 ## What reweighting fixes, and what it cannot
 
@@ -210,7 +210,7 @@ $$L(\theta) = \Big\langle \big(\varepsilon_\theta(x_t, t) - \varepsilon\big)^2 \
 ## The thermodynamic reading
 
 - **Noising** is relaxation: free energy is dissipated. **Generation** is a driven process that restores it. The protocol is what the network learns
-- The training loss bounds a relative entropy between forward and reversed films, as dissipated work does in lecture 6.4:
+- The training loss bounds a relative entropy between forward and reversed films, as dissipated work does in lecture 6.6:
 
 ::: {.keyeq}
 $$D_{\rm KL}(p_{\rm data} \,\|\, q_\theta) \;\le\; D_{\rm KL}(p_{t_{\rm end}} \,\|\, \mathcal{N}) + D \int_0^{t_{\rm end}} \big\langle (s_\theta - s)^2 \big\rangle_{p_t}\, dt$$
@@ -239,9 +239,9 @@ Before trusting a generated ensemble, ask:
 | $p = e^{-\beta U}/Z$, and $Z$ is hard | 3. Ensembles | the score never needs $Z$ |
 | Importance sampling | 4. Monte Carlo | reweighting a generator |
 | Potential of mean force | 5. Fluids | the score is its force |
-| Ornstein–Uhlenbeck, probability current | 6.1 | forward and reverse process |
-| Barriers cost $e^{\beta\Delta U}$ | 6.3 | why generators; why they collapse |
-| $\langle e^{-\beta W} \rangle = e^{-\beta\Delta F}$ | 6.4 | weights; the training loss |
+| Ornstein–Uhlenbeck, probability current | 6.1, 6.2 | forward and reverse process |
+| Barriers cost $e^{\beta\Delta U}$ | 6.4 | why generators; why they collapse |
+| $\langle e^{-\beta W} \rangle = e^{-\beta\Delta F}$ | 6.6 | weights; the training loss |
 
 # Takeaway {.center}
 

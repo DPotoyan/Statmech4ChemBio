@@ -6,7 +6,7 @@ kernelspec:
 
 # Fluctuation Theorems and Entropy Production
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/04_fluctuation_theorems.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/06_fluctuation_theorems.html)
 
 :::{admonition} **What you will learn**
 
@@ -43,7 +43,7 @@ The answer to the third question is yes, and it is one of the main results of st
 
 ### Work and heat along a path
 
-Take the overdamped Brownian particle of [Lecture 6.1](01_langevin_fp.md), now in a potential $U(x, \lambda)$ that depends on a **control parameter** $\lambda$ which the experimenter changes in time according to a **protocol** $\lambda(t)$:
+Take the overdamped Brownian particle of [Lecture 6.1](01_langevin.md), now in a potential $U(x, \lambda)$ that depends on a **control parameter** $\lambda$ which the experimenter changes in time according to a **protocol** $\lambda(t)$:
 
 $$
 m \gamma\, \dot{x} = -\frac{\partial U(x, \lambda(t))}{\partial x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T \, \delta(t - t').
@@ -391,7 +391,7 @@ $$
 \Delta F = \langle W \rangle - \frac{\beta\, \sigma_W^2}{2} .
 $$
 
-For the dragged trap $\sigma_W^2 = 2 k_B T \langle W \rangle$, and the right side is exactly zero at every dragging speed, as it must be. The relation $W_{\text{diss}} = \beta \sigma_W^2 / 2$ between the mean dissipation and the size of the fluctuations holds for any slow process, because for slow switching the work distribution is Gaussian to a good approximation. It is a **fluctuation–dissipation relation**, and the near-equilibrium results of the [linear response lecture](02_linear_response.md) are the small-driving limit of the fluctuation theorems.
+For the dragged trap $\sigma_W^2 = 2 k_B T \langle W \rangle$, and the right side is exactly zero at every dragging speed, as it must be. The relation $W_{\text{diss}} = \beta \sigma_W^2 / 2$ between the mean dissipation and the size of the fluctuations holds for any slow process, because for slow switching the work distribution is Gaussian to a good approximation. It is a **fluctuation–dissipation relation**, and the near-equilibrium results of the [linear response lecture](03_linear_response.md) are the small-driving limit of the fluctuation theorems.
 
 ### Which trajectories carry the average
 
@@ -774,7 +774,7 @@ The second law survives because the demon's memory must be reset before the next
 
 ## Steady states that never stop dissipating
 
-Everything so far concerned a system driven from one equilibrium state to another. Many systems of interest never get to equilibrium at all. A Brownian particle on a ring pushed by a constant force $f$, the last example of the [Fokker–Planck lecture](01_langevin_fp.md), settles into a **non-equilibrium steady state**: its probability distribution no longer changes, but a current flows around the ring and heat is dissipated into the bath at the rate $f \langle v \rangle$, forever. On a ring without a potential that is $f^2/m\gamma$, and the entropy of the bath grows at the rate $f^2/(m\gamma T)$.
+Everything so far concerned a system driven from one equilibrium state to another. Many systems of interest never get to equilibrium at all. A Brownian particle on a ring pushed by a constant force $f$, the last example of the [Fokker-Planck lecture](02_fokker_planck.md), settles into a **non-equilibrium steady state**: its probability distribution no longer changes, but a current flows around the ring and heat is dissipated into the bath at the rate $f \langle v \rangle$, forever. On a ring without a potential that is $f^2/m\gamma$, and the entropy of the bath grows at the rate $f^2/(m\gamma T)$.
 
 Detailed balance is broken in such a state: a trajectory once around the ring in the direction of the force is more probable than its reverse by $e^{\beta f \ell}$, with $\ell$ the circumference, exactly as microscopic reversibility prescribes. Molecular motors are the biological version. A kinesin walking along a microtubule is driven around a cycle of chemical states by the hydrolysis of ATP, which supplies a free energy of roughly $20\, k_B T$ per molecule under cellular conditions. A forward step is more probable than a backward step by the exponential of the entropy produced, and a motor that dissipated nothing would step backwards as often as forwards. Directed motion, like the direction of time itself, is paid for in dissipation.
 

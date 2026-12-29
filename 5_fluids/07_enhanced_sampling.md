@@ -155,7 +155,7 @@ $$
 
 :::
 
-The top of the barrier in the figure has a probability density $e^{-8} = 3\times10^{-4}$ of that at the bottom. A simulation that samples the equilibrium distribution faithfully almost never goes there, and the wait for a crossing grows as $e^{\beta U_b}$ (Lecture 6.3 derives it). This is the **rare-event problem**. It is the overlap problem of Lecture 5.6 in another form: the run does not visit the configurations that decide the answer.
+The top of the barrier in the figure has a probability density $e^{-8} = 3\times10^{-4}$ of that at the bottom. A simulation that samples the equilibrium distribution faithfully almost never goes there, and the wait for a crossing grows as $e^{\beta U_b}$ (Lecture 6.4 derives it). This is the **rare-event problem**. It is the overlap problem of Lecture 5.6 in another form: the run does not visit the configurations that decide the answer.
 
 :::{note} **Example: populations from a profile**
 
@@ -860,7 +860,7 @@ The methods of the two lectures answer different questions.
   - large systems, entropic barriers
 ```
 
-None of these methods gives a rate. A profile gives the exponential factor of a rate constant, and Lecture 6.3 supplies the rest. Lecture 6.4 shows that the system need not even stay at equilibrium: the Jarzynski equality gives $\Delta F$ from the work of switching $\lambda$ at any speed.
+None of these methods gives a rate. A profile gives the exponential factor of a rate constant, and Lecture 6.4 supplies the rest. Lecture 6.6 shows that the system need not even stay at equilibrium: the Jarzynski equality gives $\Delta F$ from the work of switching $\lambda$ at any speed.
 
 ### Summary
 
@@ -893,7 +893,7 @@ None of these methods gives a rate. A profile gives the exponential factor of a 
 
 Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 7; G. M. Torrie and J. P. Valleau, J. Comput. Phys. **23**, 187 (1977); S. Kumar and coworkers, J. Comput. Chem. **13**, 1011 (1992); A. Laio and M. Parrinello, Proc. Natl. Acad. Sci. USA **99**, 12562 (2002); A. Barducci, G. Bussi and M. Parrinello, Phys. Rev. Lett. **100**, 020603 (2008); Y. Sugita and Y. Okamoto, Chem. Phys. Lett. **314**, 141 (1999).
 
-Module 5 ends here. Everything so far was about equilibrium, where time enters only as a way to take averages. Module 6 turns to time itself, and [Lecture 6.1](../6_kinetics/01_langevin_fp.md) starts with the Langevin equation that served here as a thermostat.
+Module 5 ends here. Everything so far was about equilibrium, where time enters only as a way to take averages. Module 6 turns to time itself, and [Lecture 6.1](../6_kinetics/01_langevin.md) starts with the Langevin equation that served here as a thermostat.
 
 ### Problems
 

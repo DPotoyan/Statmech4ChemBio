@@ -47,7 +47,7 @@ The standard first example is the bias of a coin. Here we use an example from th
 
 ### A rate constant from lifetimes
 
-A single molecule hops between two conformations, and an experiment records how long it stays in one of them before leaving: the **lifetimes** (or dwell times) $t_1, \dots, t_N$. The [reaction rates lecture](../6_kinetics/03_rates.md) showed that when barrier crossing is a rare event the lifetimes are exponentially distributed,
+A single molecule hops between two conformations, and an experiment records how long it stays in one of them before leaving: the **lifetimes** (or dwell times) $t_1, \dots, t_N$. The [reaction rates lecture](../6_kinetics/04_rates.md) showed that when barrier crossing is a rare event the lifetimes are exponentially distributed,
 
 $$
 p(t \mid k) = k\, e^{-k t},
@@ -654,7 +654,7 @@ $$
 w_i = \frac{w_i^0\, e^{-\lambda f(x_i)}}{\sum_j w_j^0\, e^{-\lambda f(x_j)}} .
 $$
 
-The minimal correction is an **exponential tilt** of the weights, with one Lagrange multiplier $\lambda$ per measured average, fixed by the moment-matching condition of the previous section. Physically the tilt is a change of the potential energy by $\Delta U(x) = k_B T\, \lambda\, f(x)$: the smallest correction to the force field, in the sense of relative entropy, is linear in the observables that were measured. The normalization in the denominator is $\langle e^{-\beta \Delta U} \rangle_0$, so the free energy cost of the correction is the [free-energy perturbation](../6_kinetics/04_fluctuation_theorems.md) formula of Zwanzig, $\Delta F = -k_B T \ln \langle e^{-\beta \Delta U} \rangle_0$.
+The minimal correction is an **exponential tilt** of the weights, with one Lagrange multiplier $\lambda$ per measured average, fixed by the moment-matching condition of the previous section. Physically the tilt is a change of the potential energy by $\Delta U(x) = k_B T\, \lambda\, f(x)$: the smallest correction to the force field, in the sense of relative entropy, is linear in the observables that were measured. The normalization in the denominator is $\langle e^{-\beta \Delta U} \rangle_0$, so the free energy cost of the correction is the [free-energy perturbation](../6_kinetics/06_fluctuation_theorems.md) formula of Zwanzig, $\Delta F = -k_B T \ln \langle e^{-\beta \Delta U} \rangle_0$.
 
 The test below uses a double well. The "force field" is the symmetric potential $U_0 = (x^2 - 1)^2$. The "true" system has an additional tilt, $U = U_0 - 0.2\,x$, which favors the right-hand well, and the "experiment" reports its exact average position.
 

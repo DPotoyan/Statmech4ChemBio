@@ -239,7 +239,7 @@ $$
 - Integrating both sides over $u$ gives back the perturbation formula.
 - The two distributions cross at $u = \Delta F$, and $\ln(P_1/P_0)$ is a straight line of slope $-\beta$. Two histograms give $\Delta F$ by eye.
 - $P_1$ is $P_0$ tilted by an exponential, the construction of large deviation theory ([Appendix A6](../appendix/a6_large_deviations.md)). The free energy is the cumulant generating function, and the tilted distribution shows which fluctuations dominate it.
-- The same relation for the work done in a switch of finite duration is the Crooks theorem of Lecture 6.4.
+- The same relation for the work done in a switch of finite duration is the Crooks theorem of Lecture 6.6.
 
 :::
 
@@ -403,7 +403,7 @@ $$
 
 - The gap is $k_BT$ times the relative entropy of the two distributions, which is zero only if they are the same. It measures the lack of overlap in units of $k_BT$.
 - A finite sample misses the rare configurations with the largest weights. The estimate is then pulled toward the bound of its own direction.
-- Switching the potential suddenly costs the work $\langle\Delta U\rangle_0$ on average. The gap is the work dissipated, and the bound is the second law (Lecture 6.4).
+- Switching the potential suddenly costs the work $\langle\Delta U\rangle_0$ on average. The gap is the work dissipated, and the bound is the second law (Lecture 6.6).
 
 :::
 

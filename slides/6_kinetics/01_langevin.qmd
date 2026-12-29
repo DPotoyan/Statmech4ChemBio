@@ -1,0 +1,420 @@
+---
+title: "Brownian Motion and the Langevin Equation"
+subtitle: "Chem 5630 · Lecture 6.1"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## A grain under the microscope
+
+![](../../6_kinetics/figs/lg_brownian.png){.nostretch width="64%" fig-align="center"}
+
+- A bead of radius $0.5\ \mu$m in water, marked every 30 s, as in Perrin's experiment of 1908
+- One path is erratic. The mean of $x^2$ over many beads grows as $2Dt$, with $D = 0.49\ \mu\text{m}^2/\text{s}$
+
+## Three questions
+
+- **What equation does the density** of many such particles obey?
+- **What equation does one particle obey**, and what sets the strength of the random force in it?
+- **How does a particle held by a force**, as in an optical trap, come to equilibrium?
+
+Modules 1 to 5 asked for the probability of a state at equilibrium. Module 6 asks how a system moves
+
+## A process without memory
+
+::: {.keyeq}
+$$p(x_3, t_3 \mid x_1, t_1) = \int p(x_3, t_3 \mid x_2, t_2)\; p(x_2, t_2 \mid x_1, t_1)\, dx_2$$
+:::
+
+:::: {.columns}
+
+::: {.column width="36%"}
+![](../../6_kinetics/figs/CK-visual.png){.nostretch width="100%"}
+:::
+
+::: {.column width="64%"}
+- **Markov process**: the next step depends on where the walker is, not on how it got there
+- The two legs are independent, so they multiply
+- The intermediate points exclude one another, so they add
+- The **Chapman-Kolmogorov equation**: the product rule and the sum rule of Lecture 1.1
+:::
+
+::::
+
+## The diffusion equation
+
+A walker reaches $x$ only from $x - \ell$ or $x + \ell$, with probability $\tfrac12$ each
+
+$$p(x, t + \tau) = \tfrac{1}{2}\,p(x - \ell, t) + \tfrac{1}{2}\,p(x + \ell, t)$$
+
+Expand for small steps: the first derivatives cancel (Lecture 1.3)
+
+::: {.keyeq}
+$$\frac{\partial p}{\partial t} = D\,\frac{\partial^2 p}{\partial x^2}, \qquad D = \frac{\ell^2}{2\tau}$$
+:::
+
+- The density changes at a rate set by its **curvature**: peaks sink and valleys fill
+- Released at the origin: a Gaussian of variance $2Dt$
+
+## The same equation from two laws
+
+- **Particles are conserved.** The number in a slab changes by the flux in minus the flux out
+
+$$\frac{\partial\rho}{\partial t} = -\frac{\partial J}{\partial x} \qquad \text{(continuity)}$$
+
+- **The flux runs down the gradient.** More particles cross from the crowded side
+
+$$J = -D\,\frac{\partial\rho}{\partial x} \qquad \text{(Fick's law)}$$
+
+- Together: the diffusion equation. Lecture 6.2 keeps the first law and adds a force to the second
+- Still open: what one particle does, where $D$ comes from, what a force changes
+
+## The Langevin equation
+
+Newton's equation for one particle. The bath acts in two ways
+
+::: {.keyeq}
+$$m\ddot{x} = -\frac{dU}{dx} - m\gamma\dot{x} + R(t), \qquad \langle R(t)\rangle = 0$$
+:::
+
+- **Friction** $-m\gamma\dot{x}$: a moving particle is hit harder from the front. $1/\gamma$ is the memory time of the velocity
+- **Random force** $R(t)$: there even at rest. A sum of many collisions, so Gaussian
+- Stokes' law for a sphere of radius $a$: $\;m\gamma = 6\pi\eta a$
+- Lecture 5.4 used this equation as a thermostat. Here it is the model of Brownian motion
+
+## Example: how long does a bead remember its velocity?
+
+::: {.worked}
+Bead of radius $0.5\ \mu$m, density $1.05\ \text{g/cm}^3$, in water at 298 K ($\eta = 0.89$ mPa s). Find $1/\gamma$, the thermal speed, and the distance covered in one memory time
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$m = 5.5\times10^{-16}\ \text{kg}, \qquad m\gamma = 6\pi\eta a = 8.4\times10^{-9}\ \text{kg/s}, \qquad \frac{1}{\gamma} = 66\ \text{ns}$$
+
+$$\sqrt{\frac{k_BT}{m}} = 2.7\ \text{mm/s} \qquad\Longrightarrow\qquad 2.7\ \text{mm/s}\times 66\ \text{ns} = 0.18\ \text{nm}$$
+:::
+
+- Less than the diameter of a water molecule. Between two of Perrin's marks the bead turned about $10^{9}$ times
+
+::::
+
+## Predict: a noise that is too strong
+
+The friction is kept, and the random force is made twice as strong, $\langle RR\rangle \to 2\times$. The particles then
+
+- **A.** Reach the same temperature, twice as fast
+- **B.** Settle at twice the temperature
+- **C.** Settle at $\sqrt2$ times the temperature
+- **D.** Heat up without limit
+
+::: {.fragment}
+**B.** Friction removes energy in proportion to $\langle v^2\rangle$, the noise supplies it at a fixed rate. The balance point doubles. Only one strength gives the temperature of the bath
+:::
+
+## The fluctuation-dissipation theorem
+
+::: {.keyeq}
+$$\langle R(t)\,R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$$
+:::
+
+- **Delta function**: collisions last a picosecond, so the force has no memory. **White noise**
+- **Strength**: fixed by the friction and the temperature. It is not a free parameter
+- Friction takes energy out, the random force puts it back. They balance at $\tfrac12 m\langle v^2\rangle = \tfrac12 k_BT$
+- Fluctuation and dissipation are two effects of the same collisions
+
+## Derivation: the strength of the noise {.derive}
+
+Free particle, $\dot v + \gamma v = R/m$, with $\langle R(t)R(t')\rangle = C\,\delta(t - t')$. Which $C$ gives the temperature $T$?
+
+**1. Solve** with the integrating factor $e^{\gamma t}$
+
+$$v(t) = v(0)\,e^{-\gamma t} + \frac1m\int_0^t e^{-\gamma(t - s)}R(s)\,ds$$
+
+. . .
+
+**2. Average the square.** The cross term vanishes, and the delta function removes one integral
+
+$$\langle v^2(t)\rangle = v^2(0)\,e^{-2\gamma t} + \frac{C}{2m^2\gamma}\left(1 - e^{-2\gamma t}\right)$$
+
+. . .
+
+**3. Long times and equipartition,** $\langle v^2\rangle = k_BT/m$
+
+$$\frac{C}{2m^2\gamma} = \frac{k_BT}{m} \qquad\Longrightarrow\qquad C = 2m\gamma k_BT$$
+
+## Testing the theorem
+
+![](../../6_kinetics/figs/lg_fdt.png){.nostretch width="64%" fig-align="center"}
+
+- 20 000 free particles started at rest, with noise of half, once and twice the right strength
+- The kinetic energy relaxes at the rate $2\gamma$. All three end Gaussian, and one ends at $T$
+
+## Predict: how far in a time $t$?
+
+A free Langevin particle starts with a thermal velocity. Its mean squared displacement grows as
+
+- **A.** $t$ at all times
+- **B.** $t^2$ at all times
+- **C.** $t^2$ at first, then $t$
+- **D.** $t$ at first, then $t^2$
+
+::: {.fragment}
+**C.** Before $1/\gamma$ it keeps its velocity: distance $\propto t$, square $\propto t^2$. Afterward its path is a random walk with steps of duration $1/\gamma$
+:::
+
+## Mean squared displacement
+
+::: {.keyeq}
+$$\big\langle[x(t) - x(0)]^2\big\rangle = \frac{2k_BT}{m\gamma^2}\left(\gamma t - 1 + e^{-\gamma t}\right), \qquad D = \frac{k_BT}{m\gamma}$$
+:::
+
+- $\gamma t \ll 1$: $\;(k_BT/m)\,t^2$, thermal speed times time. **Ballistic**
+- $\gamma t \gg 1$: $\;2Dt$. **Diffusive**
+- **Einstein relation** $D = k_BT/m\gamma$: spreading is tied to friction
+- With Stokes' law, $D = k_BT/6\pi\eta a$: large particles diffuse slowly
+
+## Derivation: the mean squared displacement {.derive}
+
+**1. Velocity correlation.** Multiply the solution for $v(t)$ by $v(0)$ and average, with $\langle v(0)^2\rangle = k_BT/m$
+
+$$\langle v(0)\,v(t)\rangle = \frac{k_BT}{m}\,e^{-\gamma|t|}$$
+
+. . .
+
+**2. The displacement is the integral of the velocity**
+
+$$\big\langle[x(t) - x(0)]^2\big\rangle = \int_0^t\!\!\int_0^t\langle v(s)\,v(s')\rangle\,ds\,ds' = \frac{2k_BT}{m}\int_0^t ds\int_0^s e^{-\gamma(s - s')}\,ds'$$
+
+. . .
+
+**3. Do the two integrals**
+
+$$\big\langle[x(t) - x(0)]^2\big\rangle = \frac{2k_BT}{m\gamma}\int_0^t\left(1 - e^{-\gamma s}\right)ds = \frac{2k_BT}{m\gamma^2}\left(\gamma t - 1 + e^{-\gamma t}\right)$$
+
+. . .
+
+- For $t\to\infty$: $\;D = \int_0^\infty\langle v(0)v(t)\rangle\,dt$. Lecture 6.3 shows that this holds for any liquid
+
+## Ballistic, then diffusive
+
+![](../../6_kinetics/figs/lg_msd.png){.nostretch width="64%" fig-align="center"}
+
+- Below $1/\gamma$ the paths are nearly straight. Above it they wander
+- 5000 particles follow the formula over four decades of time. Crossover at $\gamma t\approx1$
+
+## Live: Brownian motion
+
+```{=html}
+<div id="bm-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/brownian_msd.mjs";
+  const opts = { fontSize: "18px", gamma: 1.0, kT: 1.0, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("bm-live") });
+</script>
+```
+
+## Example: a second to cross its own diameter
+
+::: {.worked}
+The bead of radius $0.5\ \mu$m in water at 298 K. Find $D$, and the time to diffuse $1\ \mu$m along one direction
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$D = \frac{k_BT}{m\gamma} = \frac{4.11\times10^{-21}}{8.4\times10^{-9}} = 4.9\times10^{-13}\ \text{m}^2/\text{s} = 0.49\ \mu\text{m}^2/\text{s}$$
+
+$$t = \frac{x^2}{2D} = \frac{(1\ \mu\text{m})^2}{2\times0.49\ \mu\text{m}^2/\text{s}} = 1.0\ \text{s}$$
+:::
+
+- The ballistic stretch lasted 66 ns. Every observation of this bead sees diffusion and nothing else
+
+::::
+
+## Example: counting molecules with a microscope
+
+::: {.worked}
+Spheres of radius $0.50\ \mu$m in water at 298 K move $5.4\ \mu$m (rms, along $x$) in 30 s. With $R = 8.314$ J/(mol K) from gases, find Avogadro's number
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$D = \frac{\langle\Delta x^2\rangle}{2t} = \frac{(5.4\ \mu\text{m})^2}{2\times30\ \text{s}} = 0.486\ \mu\text{m}^2/\text{s}$$
+
+$$N_A = \frac{RT}{6\pi\eta a\,D} = \frac{8.314\times298}{(8.39\times10^{-9})(4.86\times10^{-13})} = 6.1\times10^{23}\ \text{mol}^{-1}$$
+:::
+
+- A microscope, a stopwatch and a viscometer count molecules: the grain shares their energy $k_BT = RT/N_A$
+
+::::
+
+## The overdamped limit
+
+On times longer than $1/\gamma$ the velocity is already forgotten: drop $m\ddot x$
+
+::: {.keyeq}
+$$m\gamma\,\dot{x} = -\frac{dU}{dx} + R(t), \qquad \langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$$
+:::
+
+- **Drift**: force times the **mobility** $1/m\gamma$. **Noise**: strength $2D$
+- First order: the state is the position alone. **Brownian dynamics**
+- Valid when friction beats the trap frequency, $\gamma \gg \omega_0 = \sqrt{\kappa/m}$
+
+## The simplest integrator
+
+$$x_{n+1} = x_n - \frac{U'(x_n)}{m\gamma}\,\Delta t + \sqrt{2D\Delta t}\;g_n, \qquad g_n\ \text{Gaussian, mean 0, variance 1}$$
+
+```python
+def euler_maruyama(x, force, kT, dt, n_steps, rng, m_gamma=1.0):
+    D = kT / m_gamma
+    for _ in range(n_steps):
+        x = x + force(x) / m_gamma * dt + np.sqrt(2 * D * dt) * rng.standard_normal(x.size)
+    return x
+```
+
+- **Euler-Maruyama**: a deterministic step plus a Gaussian displacement of variance $2D\Delta t$
+- The noise grows as $\sqrt{\Delta t}$, not $\Delta t$: over short times it wins over the drift
+- In a trap the sampled variance is too large by $1/(1 - \Delta t/2\tau)$: use $\Delta t < 0.02\,\tau$
+
+## When is the overdamped equation enough?
+
+![](../../6_kinetics/figs/lg_overdamped.png){.nostretch width="64%" fig-align="center"}
+
+- Low friction: the particle oscillates in the trap, and the overdamped equation fails
+- $\gamma = 10\,\omega_0$: the mean follows $e^{-t/\tau}$ with $\tau = m\gamma/\kappa$
+
+## One trajectory is random. The ensemble is not.
+
+![](../../6_kinetics/figs/lg_ensemble.png){.nostretch width="64%" fig-align="center"}
+
+- 10 000 overdamped particles released at $x_0 = 2$ in the trap $U = \tfrac12\kappa x^2$
+- Every trajectory is different. The histogram is smooth and reproducible
+
+## Predict: the histogram in the trap
+
+All particles start at $x_0$. What do the **mean** and the **width** of the histogram do?
+
+- **A.** The mean stays, the width grows as $\sqrt{2Dt}$ forever
+- **B.** The mean slides to the center, the width grows and then saturates
+- **C.** The mean slides to the center, the width stays zero
+- **D.** Both oscillate
+
+::: {.fragment}
+**B.** The mean moves as if there were no noise. The width starts as free diffusion and stops at $\sqrt{k_BT/\kappa}$, the Boltzmann width
+:::
+
+## The Ornstein-Uhlenbeck process
+
+Harmonic trap: $\;\dot x = -x/\tau + R(t)/m\gamma\;$ with one time scale, $\tau = m\gamma/\kappa$
+
+::: {.keyeq}
+$$\langle x(t)\rangle = x_0\,e^{-t/\tau}, \qquad \sigma^2(t) = \frac{k_BT}{\kappa}\left(1 - e^{-2t/\tau}\right)$$
+:::
+
+- Linear equation, Gaussian noise: $p(x, t)$ is a **Gaussian** at all times
+- Early: free diffusion, $\sigma^2\approx2Dt$. Late: equipartition, $\sigma^2 = k_BT/\kappa$
+- As $t\to\infty$ the memory of $x_0$ is lost, and $p$ is the Boltzmann distribution
+
+## Derivation: the mean and the variance in the trap {.derive}
+
+**1. Solve** with the integrating factor $e^{t/\tau}$
+
+$$x(t) = x_0\,e^{-t/\tau} + \frac{1}{m\gamma}\int_0^t e^{-(t - s)/\tau}R(s)\,ds$$
+
+. . .
+
+**2. The mean:** the noise averages to zero, $\;\langle x(t)\rangle = x_0\,e^{-t/\tau}$
+
+. . .
+
+**3. The variance:** the delta function in $\langle R(s)R(s')\rangle$ removes one integral
+
+$$\sigma^2(t) = \frac{2m\gamma k_BT}{(m\gamma)^2}\int_0^t e^{-2(t - s)/\tau}\,ds = \frac{k_BT\,\tau}{m\gamma}\left(1 - e^{-2t/\tau}\right) = \frac{k_BT}{\kappa}\left(1 - e^{-2t/\tau}\right)$$
+
+. . .
+
+- The friction cancels from the limit: it decides how fast equilibrium is reached, not where it is
+- The velocity of a free particle is an Ornstein-Uhlenbeck process too, with $1/\tau\to\gamma$
+
+## Ensemble against the exact solution
+
+![](../../6_kinetics/figs/lg_ou.png){.nostretch width="64%" fig-align="center"}
+
+- Points: 10 000 simulated particles. Lines: the formulas
+- The variance relaxes twice as fast as the mean
+
+## Example: a bead in an optical trap
+
+::: {.worked}
+The bead of radius $0.5\ \mu$m in water at 298 K, in a trap of stiffness $\kappa = 0.05$ pN/nm. How far does it wander, how fast does it forget, and is it overdamped?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\sqrt{\langle x^2\rangle} = \sqrt{\frac{k_BT}{\kappa}} = 9.1\ \text{nm}, \qquad \tau = \frac{m\gamma}{\kappa} = \frac{8.4\times10^{-9}}{5\times10^{-5}} = 0.17\ \text{ms}$$
+
+$$\frac{\gamma}{\omega_0} = \frac{1.5\times10^{7}\ \text{s}^{-1}}{3.0\times10^{5}\ \text{s}^{-1}} = 50$$
+:::
+
+- Far on the overdamped side
+- Measuring $\langle x^2\rangle$ calibrates the trap: $\kappa = k_BT/\langle x^2\rangle$
+
+::::
+
+## Predict: a slow camera
+
+The trapped bead is tracked at 30 frames per second. From the record one can find
+
+- **A.** The stiffness of the trap and the friction coefficient
+- **B.** The stiffness only
+- **C.** The friction coefficient only
+- **D.** Neither
+
+::: {.fragment}
+**B.** A frame every 33 ms is 200 relaxation times: successive frames are independent Boltzmann samples. The variance gives $\kappa$. The friction needs a detector faster than $1/\tau$
+:::
+
+## Two descriptions of the same motion
+
+| | one particle | the ensemble |
+|---|---|---|
+| object | a trajectory $x(t)$ | a density $p(x, t)$ |
+| equation | Langevin: stochastic | Fokker-Planck: deterministic |
+| free particle | ballistic, then a random walk | the diffusion equation |
+| in a trap | Ornstein-Uhlenbeck process | a Gaussian that slides and widens |
+| at long times | never settles | the Boltzmann distribution |
+
+- The trap could be solved because its force is linear. For any other potential we need the equation for $p(x, t)$
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Chapman-Kolmogorov | $p_{31} = \int p_{32}\,p_{21}\,dx_2$ | no memory: go through an intermediate point |
+| diffusion equation | $\partial_tp = D\,\partial_x^2p$ | the density spreads by its curvature |
+| Langevin equation | $m\ddot x = -U' - m\gamma\dot x + R(t)$ | Newton with friction and a random force |
+| fluctuation-dissipation | $\langle RR'\rangle = 2m\gamma k_BT\,\delta(t - t')$ | friction and temperature fix the noise |
+| Einstein relation | $D = k_BT/m\gamma$ | ballistic for $t < 1/\gamma$, then diffusion |
+| Ornstein-Uhlenbeck | $\sigma^2 = \frac{k_BT}{\kappa}\big(1 - e^{-2t/\tau}\big)$ | the trap is reached in $\tau = m\gamma/\kappa$ |
+
+Next: Lecture 6.2 derives the equation for the density, the Fokker-Planck equation

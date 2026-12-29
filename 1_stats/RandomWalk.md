@@ -405,7 +405,7 @@ Fig. A small protein in a cell, $D = 10\ \mu$m$^2$/s. Left: the density of its p
 - **Diffusion is fast over small distances and hopeless over large ones.** The same protein that crosses a bacterium in 50 ms would need 1600 years to travel down a one-meter nerve. Large cells move their cargo with motors and flows.
 - **This answers the opening question.** The protein moves at 10 m/s, but it reverses so often that only $\sqrt{N}$ of its $N$ steps add up.
 
-The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. The first dropdown below gets it from the walk in three lines, and Lecture 6.1 starts from it and adds forces. The second dropdown uses the same argument to find how long a walker takes to reach a boundary.
+The Gaussian $p(x, t)$ is also the solution of a differential equation, the diffusion equation $\partial p/\partial t = D\,\partial^2 p/\partial x^2$. The first dropdown below gets it from the walk in three lines, and Lectures 6.1 and 6.2 start from it and add forces. The second dropdown uses the same argument to find how long a walker takes to reach a boundary.
 
 :::{tip} **Going further: the diffusion equation from the jump rule**
 :class: dropdown
@@ -432,7 +432,7 @@ $$
 - **With bias** the density also drifts at the velocity $v$ of Problem 4, and the solution is the same Gaussian centered at $vt$.
 - **It is a conservation law.** Written as $\partial p/\partial t = -\partial J/\partial x$ with the current $J = v\,p - D\,\partial p/\partial x$, it says that probability is moved and never created or lost. The second part of $J$ is Fick's law: diffusion carries probability from where there is more to where there is less.
 
-The limit is taken with $\ell$ and $\tau$ going to zero at fixed $D$ and $v$, which requires a small bias, $p_+ - p_- = v\ell/2D$. Lecture 6.1 lets the drift velocity depend on position through a force and obtains the Smoluchowski equation, of which this is the simplest case. The derivation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
+The limit is taken with $\ell$ and $\tau$ going to zero at fixed $D$ and $v$, which requires a small bias, $p_+ - p_- = v\ell/2D$. Lecture 6.2 lets the drift velocity depend on position through a force and obtains the Smoluchowski equation, of which this is the simplest case. The derivation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
 :::
 
 :::{tip} **Going further: how long until a walker reaches a boundary?**
@@ -459,7 +459,7 @@ This is an ordinary differential equation, and the boundary conditions say what 
 
 Every answer is a number times $b^2/D$. The scaling follows from the units alone, and the number takes the calculation. For the protein of the figure, $D = 10\ \mu$m$^2$/s, in a bacterium with $b = 1\ \mu$m: 8 ms from a random start to either pole, and 50 ms from one pole to the other.
 
-Lecture 6.3 adds a force to the same equation. The mean first-passage time over an energy barrier is then the inverse of the rate of a chemical reaction. The calculation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
+Lecture 6.4 adds a force to the same equation. The mean first-passage time over an energy barrier is then the inverse of the rate of a chemical reaction. The calculation follows U. Schwarz, *Theoretical Statistical Physics* (lecture notes, Heidelberg University).
 :::
 
 :::{tip} **Going further: the random walk by Fourier transform**

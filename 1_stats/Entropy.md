@@ -275,7 +275,7 @@ $$
 k_B T\ln 2 = 2.9\times 10^{-21}\ \text{J at 298 K}, \qquad \text{or } 1.7\ \text{kJ per mole of bits}
 $$
 
-The entropy that the demon removes from the gas reappears when its memory is reset. The bit of this lecture and the $k_B\ln 2$ of thermodynamics are the same quantity. Experiments with single colloidal particles in optical traps have measured the Landauer limit, and Lecture 6.4 returns to them.
+The entropy that the demon removes from the gas reappears when its memory is reset. The bit of this lecture and the $k_B\ln 2$ of thermodynamics are the same quantity. Experiments with single colloidal particles in optical traps have measured the Landauer limit, and Lecture 6.6 returns to them.
 ::::
 
 ### The maximum entropy principle
@@ -548,7 +548,7 @@ Fig. A random walker in a box of 50 sites with reflecting walls. Left: the distr
 
 - **Every starting distribution relaxes to the same uniform one**, and its relative entropy to equilibrium falls at every step, whatever the start.
 - **Here the equilibrium is uniform, so $D = \ln \Omega - S$**: the fall of the relative entropy is the rise of the entropy.
-- **With forces the equilibrium is not uniform**, and the entropy of the system alone can fall, as when a gas condenses. The relative entropy to equilibrium still decreases. Lecture 6.1 proves this and shows that $k_BT\,D(p_t\|p_{\text{eq}})$ is the free energy of the system above its equilibrium value.
+- **With forces the equilibrium is not uniform**, and the entropy of the system alone can fall, as when a gas condenses. The relative entropy to equilibrium still decreases. Lecture 6.2 proves this and shows that $k_BT\,D(p_t\|p_{\text{eq}})$ is the free energy of the system above its equilibrium value.
 
 The irreversibility of the macroscopic world is this one-way decrease. No microscopic step is forbidden from running backward. A distribution far from equilibrium is one of very few, and relaxation carries it toward the one that all the others approach.
 

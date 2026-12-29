@@ -139,7 +139,7 @@ $$
 
 :::{note} **Example: the average of an exponential**
 
-The work done in pulling a molecule apart is Gaussian with mean $\langle W\rangle$ and variance $\sigma_W^2$. The free energy change follows from the average $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ of [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md). Find $\Delta F$.
+The work done in pulling a molecule apart is Gaussian with mean $\langle W\rangle$ and variance $\sigma_W^2$. The free energy change follows from the average $e^{-\beta\Delta F} = \langle e^{-\beta W}\rangle$ of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md). Find $\Delta F$.
 
 **Solution.** The average is the generating function at $k = -\beta$:
 
@@ -248,7 +248,7 @@ Fig. The relative error of the two forms of Stirling's formula for $\ln N!$.
 | [1.3 Random walks](../1_stats/RandomWalk.md) | the central limit theorem and the spreading Gaussian of diffusion |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | momentum integrals, the thermal wavelength, equipartition, Maxwell-Boltzmann |
 | [3.1 Counting](../3_ensembles/nve.md), [1.1 Probability](../1_stats/Probabilities_Counting.md), [4.4 Mean field](../4_ising/03_MF.md), [4.5 Polymers](../4_ising/04_polymers.md) | Stirling's formula for multiplicities and entropies |
-| [5.6 Free energy calculations](../5_fluids/06_free_energy.md), [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | averages of exponentials of Gaussian variables |
+| [5.6 Free energy calculations](../5_fluids/06_free_energy.md), [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | averages of exponentials of Gaussian variables |
 
 ### Summary
 

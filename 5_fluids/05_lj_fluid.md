@@ -636,7 +636,7 @@ D = \frac13\int_0^\infty\langle\mathbf v(0)\cdot\mathbf v(s)\rangle\,ds
 \end{gathered}
 $$
 
-- The diffusion coefficient is the integral of the velocity correlation function. This is a **Green-Kubo relation**, the subject of Lecture 6.2.
+- The diffusion coefficient is the integral of the velocity correlation function. This is a **Green-Kubo relation**, the subject of Lecture 6.3.
 - The steps are those of the error of a time average in Lecture 5.4, with the velocity in place of $\delta A$.
 - In a dense liquid $C_v$ turns negative after the first collision: the atom bounces back from its cage. That lowers $D$ below the value for uncorrelated collisions.
 

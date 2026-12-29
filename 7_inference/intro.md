@@ -1,7 +1,7 @@
-Inference and Machine Learning
+Inference and Machine Learning (optional)
 =======================
 
-Statistical mechanics starts from an energy function and asks what configurations it produces. Inference and machine learning run the same mathematics in the other direction: they start from data and ask what distribution produced it. In this last module every tool of the course reappears under a second name.
+Statistical mechanics starts from an energy function and asks what configurations it produces. Inference and machine learning run the same mathematics in the other direction: they start from data and ask what distribution produced it. In this last module every tool of the course reappears under a second name. The module is optional: its lectures are not part of the core sequence, and each can be read on its own after Modules 1 to 6.
 
 - **Bayesian inference and maximum entropy**: the posterior as a Boltzmann distribution, the evidence as a partition function, and maximum entropy as the principle behind the ensembles.
 - **Hopfield networks and Boltzmann machines**: Ising models whose couplings are learned from data, with memories as energy minima.

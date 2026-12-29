@@ -191,12 +191,12 @@ $$
 - The most probable path between two states plays the part of the classical trajectory. For weak noise its action gives the rate of a rare transition.
 :::
 
-This is the bridge to [Module 6](../6_kinetics/01_langevin_fp.md). The Fokker-Planck equation is a Schrödinger equation in imaginary time, the ratio of the weights of a path and of its reverse is the fluctuation theorem of [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md), and the diffusion models of [Lecture 7.4](../7_inference/04_generative.md) generate samples by running such paths backwards.
+This is the bridge to [Module 6](../6_kinetics/02_fokker_planck.md). The Fokker-Planck equation is a Schrödinger equation in imaginary time, the ratio of the weights of a path and of its reverse is the fluctuation theorem of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md), and the diffusion models of [Lecture 7.4](../7_inference/04_generative.md) generate samples by running such paths backwards.
 
 ### What it is used for
 
 - **Nuclear quantum effects in simulations.** Path integral molecular dynamics runs classical dynamics on the ring polymers of all nuclei. It explains why heavy water melts 3.8 K above ordinary water, and it corrects the too-rigid hydrogen bonds of classical water models.
-- **Proton and hydride transfer.** Rates of reactions that move a hydrogen have large isotope effects. The ring of the proton straddles the barrier, and the rate is set by the free energy of the ring's center at the barrier top ([Lecture 6.3](../6_kinetics/03_rates.md)).
+- **Proton and hydride transfer.** Rates of reactions that move a hydrogen have large isotope effects. The ring of the proton straddles the barrier, and the rate is set by the free energy of the ring's center at the barrier top ([Lecture 6.4](../6_kinetics/04_rates.md)).
 - **Quantum liquids.** For bosons the rings of different atoms can link into longer rings. In liquid helium below 2.2 K the linked rings span the whole sample, which is Feynman's picture of superfluidity.
 - **A test of classical simulations.** One bead is the classical simulation. If more beads change the answer, the classical treatment of that degree of freedom was not adequate.
 
@@ -274,9 +274,9 @@ For fermions each permutation carries a sign, and the terms nearly cancel. This 
 |:--|:--|
 | [3.6 Quantum statistics](../3_ensembles/quantum_stat.md) | liquids that need quantum methods, hydrogen and helium |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md) | the classical simulation as the one-bead limit |
-| [6.1 Langevin and Fokker-Planck](../6_kinetics/01_langevin_fp.md) | Brownian paths and the equation for their density |
-| [6.3 Reaction rates](../6_kinetics/03_rates.md) | tunneling and isotope effects in rates |
-| [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | probabilities of whole trajectories |
+| [6.1 Langevin](../6_kinetics/01_langevin.md), [6.2 Fokker-Planck](../6_kinetics/02_fokker_planck.md) | Brownian paths and the equation for their density |
+| [6.4 Reaction rates](../6_kinetics/04_rates.md) | tunneling and isotope effects in rates |
+| [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | probabilities of whole trajectories |
 | [7.4 Generative models](../7_inference/04_generative.md) | stochastic paths run forwards and backwards |
 
 ### Summary

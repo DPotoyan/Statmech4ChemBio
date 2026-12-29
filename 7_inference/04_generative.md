@@ -36,7 +36,7 @@ $$
 z \sim \mathcal{N}(0, 1) \quad \longrightarrow \quad x = g_\theta(z).
 $$
 
-Every sample is independent of the last one: there is no correlation time and no barrier to wait for. All the difficulty has moved into finding the map $g_\theta$, whose parameters $\theta$ are fitted by optimisation. This lecture builds the map in two ways. A **normalizing flow** is a single invertible function. A **diffusion model** is a map assembled from many small steps of a stochastic process, and that process is the Brownian motion of [lecture 6.1](../6_kinetics/01_langevin_fp.md), run backward.
+Every sample is independent of the last one: there is no correlation time and no barrier to wait for. All the difficulty has moved into finding the map $g_\theta$, whose parameters $\theta$ are fitted by optimisation. This lecture builds the map in two ways. A **normalizing flow** is a single invertible function. A **diffusion model** is a map assembled from many small steps of a stochastic process, and that process is the Brownian motion of [lecture 6.1](../6_kinetics/01_langevin.md), run backward.
 
 The test case throughout is a particle in a tilted double well at a temperature where the barrier is $10\, k_B T$.
 
@@ -63,7 +63,7 @@ cdf_target = np.cumsum(p_target) * dxq                  # cumulative distributio
 P_R = p_target[xq > 0].sum() * dxq                      # population of the right well
 dF_exact = -np.log(P_R / (1 - P_R))                     # (F_R - F_L) / k_B T
 
-# how long would Langevin dynamics wait for one crossing? Kramers' formula of lecture 6.3 at gamma = 1
+# how long would Langevin dynamics wait for one crossing? Kramers' formula of lecture 6.4 at gamma = 1
 w0, wb, gamma = np.sqrt(8), 2.0, 1.0
 k_kramers = (np.sqrt(gamma**2 / 4 + wb**2) - gamma / 2) / wb * w0 / (2 * np.pi) * np.exp(-1 / kBT)
 
@@ -72,7 +72,7 @@ print(f'population of the right well P_R = {P_R:.4f}    (F_R - F_L) / k_B T = {d
 print(f'Kramers: one barrier crossing per {1 / k_kramers:.0f} time units, or {w0 / (2 * np.pi) / k_kramers:.0f} vibrations in the well')
 ```
 
-A [Langevin trajectory](../6_kinetics/03_rates.md) needs tens of thousands of vibrations to cross once, and many crossings to measure the two populations. The numbers printed above, obtained here by quadrature, are what a generator has to reproduce without ever crossing the barrier.
+A [Langevin trajectory](../6_kinetics/04_rates.md) needs tens of thousands of vibrations to cross once, and many crossings to measure the two populations. The numbers printed above, obtained here by quadrature, are what a generator has to reproduce without ever crossing the barrier.
 
 ## Normalizing flows: a map with a known density
 
@@ -265,7 +265,7 @@ One technical remark. The limits imposed on the parameters matter for training b
 
 ### Mode collapse is the rare-event problem again
 
-Why did energy training fail? A generator trained by energy learns about $U$ only where it already puts samples. To discover the second well it would have to move some probability there, and every intermediate map on the way puts samples on the barrier, where the energy term costs $e^{\beta \Delta U}$ more than anything gained. The signal that a second well exists is exponentially small, by the same factor that makes [barrier crossing rare](../6_kinetics/03_rates.md) in dynamics. This is the mode-seeking behaviour of $D_{\mathrm{KL}}(q \,\|\, p)$ from the [previous lecture](03_variational.md), and for a multimodal target it is called **mode collapse**.
+Why did energy training fail? A generator trained by energy learns about $U$ only where it already puts samples. To discover the second well it would have to move some probability there, and every intermediate map on the way puts samples on the barrier, where the energy term costs $e^{\beta \Delta U}$ more than anything gained. The signal that a second well exists is exponentially small, by the same factor that makes [barrier crossing rare](../6_kinetics/04_rates.md) in dynamics. This is the mode-seeking behaviour of $D_{\mathrm{KL}}(q \,\|\, p)$ from the [previous lecture](03_variational.md), and for a multimodal target it is called **mode collapse**.
 
 The barrier height decides whether it happens. Repeat the energy training at a series of temperatures, keeping the tilt at $1.2\, k_B T$ and starting from Gaussians of three different widths in the right well:
 
@@ -391,17 +391,17 @@ Three things are worth reading off.
 - **The price is statistical.** The 50:50 generator keeps about three quarters of its samples as effective ones, and the refined one nearly all. In a system with many degrees of freedom the weights spread over many orders of magnitude and $N_{\text{eff}}/N$ falls quickly with dimension (Problem 2), which is the main obstacle to scaling this method up.
 - **Reweighting cannot repair a generator that misses a state.** The two collapsed generators have $N_{\text{eff}}/N \approx 1$: nearly every weight is the same, which looks perfect. Their partition function is wrong by exactly the factor $P_{\text{well}}$, and they give no free-energy difference at all. A weight can only correct samples that exist. A high effective sample size is necessary, never sufficient.
 
-The weights also connect this lecture to the [fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md). Write the weight as $w = \sqrt{2\pi}\, e^{-\beta W}$ with
+The weights also connect this lecture to the [fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md). Write the weight as $w = \sqrt{2\pi}\, e^{-\beta W}$ with
 
 $$
 \beta W(z) = \beta U\big(g_\theta(z)\big) - \ln g_\theta'(z) - \tfrac{1}{2} z^2 .
 $$
 
-Then $\langle e^{-\beta W} \rangle = Z/\sqrt{2\pi} = e^{-\beta \Delta F}$, where $\Delta F$ is the free-energy difference between the target and the Gaussian reference. This has the form of the Jarzynski equality for an instantaneous switch, that is, [free-energy perturbation](../6_kinetics/04_fluctuation_theorems.md), with one change: the configuration is moved by the map while the energy function is switched, and $W$ includes the entropy the map supplies. Training by energy minimises the average, $\langle \beta W \rangle \ge \beta \Delta F$, which is the second law. A Boltzmann generator is a free-energy perturbation whose endpoints have been made to overlap by a learned change of coordinates.
+Then $\langle e^{-\beta W} \rangle = Z/\sqrt{2\pi} = e^{-\beta \Delta F}$, where $\Delta F$ is the free-energy difference between the target and the Gaussian reference. This has the form of the Jarzynski equality for an instantaneous switch, that is, [free-energy perturbation](../6_kinetics/06_fluctuation_theorems.md), with one change: the configuration is moved by the map while the energy function is switched, and $W$ includes the entropy the map supplies. Training by energy minimises the average, $\langle \beta W \rangle \ge \beta \Delta F$, which is the second law. A Boltzmann generator is a free-energy perturbation whose endpoints have been made to overlap by a learned change of coordinates.
 
 ## Diffusion models
 
-A flow has to do everything in one invertible step, and designing flexible invertible maps in thousands of dimensions is hard. A diffusion model avoids the problem by never writing the map down. It is defined by a process, and the process comes from [lecture 6.1](../6_kinetics/01_langevin_fp.md).
+A flow has to do everything in one invertible step, and designing flexible invertible maps in thousands of dimensions is hard. A diffusion model avoids the problem by never writing the map down. It is defined by a process, and the process comes from [lecture 6.1](../6_kinetics/01_langevin.md).
 
 ### Forward: the data relaxes into noise
 
@@ -491,7 +491,7 @@ plt.show()
 print(f'relative entropy from the Gaussian: {kl_t[0]:.3f} nats at t = {ts[0]:.3f}, {kl_t[-1]:.1e} nats at t = {ts[-1]:.0f}')
 ```
 
-The right panel is the statement of lecture 6.1 that the [free energy of a relaxing ensemble](../6_kinetics/01_langevin_fp.md) can only decrease. Measured from the equilibrium of the trap it is the relative entropy $D_{\mathrm{KL}}(p_t \,\|\, \mathcal{N})$, in units of $k_B T$. It starts at about 1.5 nats, which is all that distinguishes this data set from noise, and decays as $e^{-2t}$ at late times. By $t = 4$ nothing measurable is left. Noising is ordinary relaxation to equilibrium, and it destroys the information in the data in the same way that any relaxation dissipates free energy.
+The right panel is the statement of lecture 6.2 that the [free energy of a relaxing ensemble](../6_kinetics/02_fokker_planck.md) can only decrease. Measured from the equilibrium of the trap it is the relative entropy $D_{\mathrm{KL}}(p_t \,\|\, \mathcal{N})$, in units of $k_B T$. It starts at about 1.5 nats, which is all that distinguishes this data set from noise, and decays as $e^{-2t}$ at late times. By $t = 4$ nothing measurable is left. Noising is ordinary relaxation to equilibrium, and it destroys the information in the data in the same way that any relaxation dissipates free energy.
 
 ### The score is a force
 
@@ -534,7 +534,7 @@ Read from late times to early ones (yellow to purple), the potential of mean for
 
 ### Reversing time
 
-Suppose we film the forward process and play the film backward. Points start as featureless noise and assemble themselves into the data distribution. Is the reversed film the film of some other Brownian motion that we could simulate? It is, and the argument takes three lines with the probability current of lecture 6.1.
+Suppose we film the forward process and play the film backward. Points start as featureless noise and assemble themselves into the data distribution. Is the reversed film the film of some other Brownian motion that we could simulate? It is, and the argument takes three lines with the probability current of lecture 6.2.
 
 For an overdamped particle in the trap the current is $J = -\dfrac{U_{\text{trap}}'}{m\gamma}\, p_t - D\, \partial_x p_t$. In the reversed film the density runs through the same $p_t$ in the opposite order, so its current must be $-J$. A diffusion with the same noise strength $D$ and an unknown drift velocity $v_{\text{rev}}$ has the current $v_{\text{rev}}\, p_t - D\, \partial_x p_t$. Setting this equal to $-J$ gives $v_{\text{rev}} = U_{\text{trap}}'/(m\gamma) + 2D\, \partial_x \ln p_t$.
 
@@ -556,12 +556,12 @@ Three remarks.
 
 - **Only the score is needed.** Everything else in the equation is known in advance. Whoever knows $\partial_x \ln p_t(x)$ for all $t$ can turn Gaussian noise into data.
 - **It is Brownian motion in a moving potential.** With $D = k_B T/(m\gamma)$ the drift is $-\dfrac{1}{m\gamma} \dfrac{\partial}{\partial x} \big[ 2 w_t(x) - U_{\text{trap}}(x) \big]$: the reversed process is ordinary overdamped Langevin dynamics, at the same temperature, in the time-dependent potential $2 w_t - U_{\text{trap}}$ of the right panel above. It starts as the trap itself and ends as two steep wells.
-- **At equilibrium nothing changes.** If the ensemble is already the Boltzmann distribution of the trap, $w_t = U_{\text{trap}}$ and the reversed process is the forward process: an equilibrium film looks the same in both directions. This is [detailed balance](../6_kinetics/01_langevin_fp.md), and it is why the two directions differ only when the ensemble is out of equilibrium, as noised data are.
+- **At equilibrium nothing changes.** If the ensemble is already the Boltzmann distribution of the trap, $w_t = U_{\text{trap}}$ and the reversed process is the forward process: an equilibrium film looks the same in both directions. This is [detailed balance](../6_kinetics/02_fokker_planck.md), and it is why the two directions differ only when the ensemble is out of equilibrium, as noised data are.
 
 :::{admonition} **Derivation: from the Fokker–Planck equation, and the equation without noise**
 :class: dropdown
 
-The forward density obeys the Smoluchowski equation of [lecture 6.1](../6_kinetics/01_langevin_fp.md). Write $v(x) = -U_{\text{trap}}'(x)/(m\gamma)$ for the drift velocity:
+The forward density obeys the Smoluchowski equation of [lecture 6.2](../6_kinetics/02_fokker_planck.md). Write $v(x) = -U_{\text{trap}}'(x)/(m\gamma)$ for the drift velocity:
 
 $$
 \frac{\partial p_t}{\partial t} = -\frac{\partial}{\partial x}\big[ v\, p_t \big] + D\, \frac{\partial^2 p_t}{\partial x^2} .
@@ -839,9 +839,9 @@ The logic above is the logic of every diffusion model. The scale is not.
 
 The first paper on diffusion models (Sohl-Dickstein and co-workers, 2015) was titled *Deep unsupervised learning using nonequilibrium thermodynamics*, and the connection is more than a metaphor.
 
-**Noising is relaxation; generation is a driven process.** The forward process is the spontaneous relaxation of an ensemble in a trap, and the free energy it dissipates is the relative entropy plotted above. The reversed process restores that free energy. It can do so because it is not autonomous: its potential $2 w_t - U_{\text{trap}}$ changes in time along a prescribed protocol, like the moving trap of the [fluctuation-theorem lecture](../6_kinetics/04_fluctuation_theorems.md). The information needed to un-mix the data was not destroyed. It was stored in the protocol, which is what the network learns.
+**Noising is relaxation; generation is a driven process.** The forward process is the spontaneous relaxation of an ensemble in a trap, and the free energy it dissipates is the relative entropy plotted above. The reversed process restores that free energy. It can do so because it is not autonomous: its potential $2 w_t - U_{\text{trap}}$ changes in time along a prescribed protocol, like the moving trap of the [fluctuation-theorem lecture](../6_kinetics/06_fluctuation_theorems.md). The information needed to un-mix the data was not destroyed. It was stored in the protocol, which is what the network learns.
 
-**The training loss is a relative entropy between films.** Lecture 6.4 showed that the dissipated work of a driven process is $k_B T$ times the relative entropy between the ensemble of forward trajectories and the ensemble of reversed ones, $\langle W \rangle - \Delta F = k_B T\, D_{\mathrm{KL}}(\mathcal{P}_F \,\|\, \mathcal{P}_R)$. The same quantity controls a diffusion model. Let $\mathcal{P}$ be the ensemble of trajectories of the noising process, and $\mathcal{P}_\theta$ that of the generating process run with a learned score $s_\theta$ from exact Gaussian noise. The two are diffusions with the same noise and drifts that differ by $2D(s_\theta - \partial_x \ln p_t)$, and their relative entropy is
+**The training loss is a relative entropy between films.** Lecture 6.6 showed that the dissipated work of a driven process is $k_B T$ times the relative entropy between the ensemble of forward trajectories and the ensemble of reversed ones, $\langle W \rangle - \Delta F = k_B T\, D_{\mathrm{KL}}(\mathcal{P}_F \,\|\, \mathcal{P}_R)$. The same quantity controls a diffusion model. Let $\mathcal{P}$ be the ensemble of trajectories of the noising process, and $\mathcal{P}_\theta$ that of the generating process run with a learned score $s_\theta$ from exact Gaussian noise. The two are diffusions with the same noise and drifts that differ by $2D(s_\theta - \partial_x \ln p_t)$, and their relative entropy is
 
 $$
 D_{\mathrm{KL}}(p_0 \,\|\, q_\theta) \;\le\; D_{\mathrm{KL}}(\mathcal{P} \,\|\, \mathcal{P}_\theta) = D_{\mathrm{KL}}(p_{t_{\text{end}}} \,\|\, \mathcal{N}) + D \int_0^{t_{\text{end}}} \Big\langle \big( s_\theta(x, t) - \partial_x \ln p_t(x) \big)^2 \Big\rangle_{p_t}\, dt .
@@ -864,7 +864,7 @@ print(f'bound from the integrated error of the score:                           
 
 The inequality holds with room to spare, as it should: a bound on whole trajectories is not tight for their endpoints.
 
-**Annealed importance sampling is the Jarzynski equality.** A Boltzmann generator jumps from the Gaussian to the target in one step and corrects with a weight $e^{-\beta W}$. One can instead go in many small steps through intermediate distributions, letting the sample relax by a few Monte Carlo moves after each one, and accumulate the work of every switch exactly as in the discrete protocol of lecture 6.4. The average of $e^{-\beta W}$ over such runs is $Z_{\text{target}}/Z_{\text{reference}}$. Statisticians call this annealed importance sampling (Neal, 2001), and it is the Jarzynski equality, found independently at about the same time. Slower protocols dissipate less and give weights of lower variance, for the same reason as in the trap experiments. Current research combines the two ideas: flows and diffusions as the transport between distributions, and non-equilibrium work weights to make the result exact.
+**Annealed importance sampling is the Jarzynski equality.** A Boltzmann generator jumps from the Gaussian to the target in one step and corrects with a weight $e^{-\beta W}$. One can instead go in many small steps through intermediate distributions, letting the sample relax by a few Monte Carlo moves after each one, and accumulate the work of every switch exactly as in the discrete protocol of lecture 6.6. The average of $e^{-\beta W}$ over such runs is $Z_{\text{target}}/Z_{\text{reference}}$. Statisticians call this annealed importance sampling (Neal, 2001), and it is the Jarzynski equality, found independently at about the same time. Slower protocols dissipate less and give weights of lower variance, for the same reason as in the trap experiments. Current research combines the two ideas: flows and diffusions as the transport between distributions, and non-equilibrium work weights to make the result exact.
 
 ## Run it live
 
@@ -901,9 +901,9 @@ This lecture used something from every module, which is a fair summary of the co
 | [4. Monte Carlo](../4_ising/01_MC.md) | importance sampling; the curse of dimensionality | reweighting a generator; why bumps on a grid do not scale |
 | [4. Mean field](../4_ising/03_MF.md) | a tractable trial distribution | a flow is a far more flexible one |
 | [5. Fluids](../5_fluids/02_liquids.md) | potential of mean force | the score is its force |
-| [6.1 Fokker–Planck](../6_kinetics/01_langevin_fp.md) | Ornstein–Uhlenbeck process; probability current; $F[p]$ decreases | the forward process; the reverse-time equation |
-| [6.3 Rates](../6_kinetics/03_rates.md) | crossing a barrier costs $e^{\beta \Delta U}$ | why we want generators; why energy training collapses |
-| [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$; dissipation is a relative entropy of paths | importance weights; the training loss of a diffusion model |
+| [6.1 Langevin](../6_kinetics/01_langevin.md), [6.2 Fokker-Planck](../6_kinetics/02_fokker_planck.md) | Ornstein–Uhlenbeck process; probability current; $F[p]$ decreases | the forward process; the reverse-time equation |
+| [6.4 Rates](../6_kinetics/04_rates.md) | crossing a barrier costs $e^{\beta \Delta U}$ | why we want generators; why energy training collapses |
+| [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$; dissipation is a relative entropy of paths | importance weights; the training loss of a diffusion model |
 | [7.1 Inference](01_bayes_maxent.md) | fitting a model is maximising a likelihood | training by example |
 | [7.2 Energy-based models](02_energy_models.md) | learn an energy, sample it by Monte Carlo | learn the force instead, and no sampling is needed to train |
 | [7.3 Variational methods](03_variational.md) | $F[q] \ge F$ | training by energy |
@@ -943,7 +943,7 @@ This lecture used something from every module, which is a fair summary of the co
    (a) Verify that $-\ln \langle e^{-\beta W} \rangle$ equals $-\ln Z$ from quadrature for $n = 1, 10, 100, 1000$ (the normalised $\mathcal{N}$ has partition function 1), and that $\langle \beta W \rangle$ is always larger, as the second law requires.
    (b) The case $n = 1$ is free-energy perturbation from the Gaussian. What is its effective sample size, and how does $N_{\text{eff}}$ grow with $n$?
    (c) Check the populations of the two wells in the weighted sample against $P_R$. At $10\, k_B T$ the Metropolis moves cannot cross the barrier at $\lambda = 1$. Why does the method work anyway, and for which protocols would it fail?
-   (d) Which quantity in the [fluctuation-theorem lecture](../6_kinetics/04_fluctuation_theorems.md) plays the role of the number of steps $n$?
+   (d) Which quantity in the [fluctuation-theorem lecture](../6_kinetics/06_fluctuation_theorems.md) plays the role of the number of steps $n$?
 
 ## References
 

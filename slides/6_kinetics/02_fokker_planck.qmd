@@ -1,0 +1,426 @@
+---
+title: "The Fokker-Planck Equation"
+subtitle: "Chem 5630 · Lecture 6.2"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## One equation for the whole ensemble
+
+![](../../6_kinetics/figs/fp_double_well.png){.nostretch width="50%" fig-align="center"}
+
+- $U = (x^2 - 1)^2$, barrier $4\,k_BT$. Bars: 20 000 Langevin trajectories from $x_0 = -1.5$
+- Red line: the solution of a deterministic equation, with no adjustable number
+
+## Three questions
+
+- **What equation does the density obey**, and why is its final state the Boltzmann distribution?
+- **Is a state that no longer changes** always an equilibrium state?
+- **Why are there two time scales**, and what measures how far the ensemble still has to go?
+
+Lecture 6.1: one Langevin trajectory is random, the histogram of many is not
+
+## Probability is conserved
+
+::: {.keyeq}
+$$\frac{\partial p}{\partial t} = -\frac{\partial J}{\partial x}$$
+:::
+
+The density changes at a point only because probability flows in or out. Each term of the Langevin equation moves probability
+
+- **Drift**: the force carries the density along, $\;J_{\text{drift}} = -\dfrac{U'(x)}{m\gamma}\,p$
+- **Diffusion**: the noise spreads it out (Fick's law), $\;J_{\text{diff}} = -D\,\dfrac{\partial p}{\partial x}$
+
+## The Smoluchowski equation
+
+::: {.keyeq}
+$$\frac{\partial p}{\partial t} = -\frac{\partial J}{\partial x}, \qquad J = -\frac{1}{m\gamma}\frac{dU}{dx}\,p - D\,\frac{\partial p}{\partial x}$$
+:::
+
+- The **Fokker-Planck equation** of overdamped motion. $J(x, t)$ is the **probability current**
+- $U = 0$: the diffusion equation
+- Langevin gives one random $x(t)$. Fokker-Planck gives the deterministic $p(x, t)$
+- Linear in $p$, first order in time: the density now fixes the density later
+
+## Derivation: from one short step to Fokker-Planck {.derive}
+
+**1. Chapman-Kolmogorov for one step.** $w(\Delta\mid x)$: density of a displacement $\Delta$ in $\Delta t$, starting at $x$
+
+$$p(x, t + \Delta t) = \int p(x - \Delta, t)\,w(\Delta\mid x - \Delta)\,d\Delta$$
+
+. . .
+
+**2. Expand in the starting point and integrate over $\Delta$**
+
+$$p(x, t + \Delta t) - p(x, t) = \sum_{n\ge1}\frac{(-1)^n}{n!}\frac{\partial^n}{\partial x^n}\Big[\langle\Delta^n\rangle_x\;p(x, t)\Big]$$
+
+. . .
+
+**3. Moments from the Langevin step,** $\Delta = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\;g$
+
+$$\langle\Delta\rangle_x = -\frac{U'(x)}{m\gamma}\,\Delta t, \qquad \langle\Delta^2\rangle_x = 2D\,\Delta t, \qquad \langle\Delta^{n\ge3}\rangle_x = \mathcal{O}(\Delta t^2)$$
+
+. . .
+
+**4. Divide by $\Delta t$:** two terms survive (the **Kramers-Moyal** expansion stops)
+
+$$\frac{\partial p}{\partial t} = \frac{\partial}{\partial x}\left[\frac{U'(x)}{m\gamma}\,p\right] + D\,\frac{\partial^2p}{\partial x^2}$$
+
+## With inertia: the Klein-Kramers equation
+
+The density $P(x, v, t)$ in phase space: Newton's flow, plus friction and noise on the velocity
+
+$$\frac{\partial P}{\partial t} = -v\frac{\partial P}{\partial x} + \frac{U'}{m}\frac{\partial P}{\partial v} + \gamma\frac{\partial}{\partial v}\left(vP + \frac{k_BT}{m}\frac{\partial P}{\partial v}\right)$$
+
+- First two terms: Liouville's equation. Last term: an Ornstein-Uhlenbeck process in $v$
+- Stationary solution: the canonical distribution, $P_{\rm eq}\propto e^{-\beta(mv^2/2 + U)}$
+- Large $\gamma$: integrate over $v$ and recover the Smoluchowski equation
+- Lecture 6.4 needs it for reaction rates at moderate and low friction
+
+## Predict: the stationary density
+
+Treat the mobility $1/m\gamma$ and the diffusion coefficient $D$ as two independent numbers. A confined particle then settles into
+
+- **A.** $e^{-U/k_BT}$, whatever $D$ is
+- **B.** $e^{-U/m\gamma D}$
+- **C.** A uniform density
+- **D.** No stationary state
+
+::: {.fragment}
+**B.** Zero current: $D\,p' = -U'p/m\gamma$. It is the Boltzmann distribution only if $m\gamma D = k_BT$
+:::
+
+## Equilibrium is zero current
+
+::: {.keyeq}
+$$J(x) = 0\ \text{ for all } x \quad\Longleftrightarrow\quad p_{\rm eq}(x) = \frac{e^{-\beta U(x)}}{Z}, \qquad D = \frac{k_BT}{m\gamma}$$
+:::
+
+- Confined and stationary: $J$ is constant, and zero at infinity, so zero everywhere
+- The **Einstein relation** is the condition for reaching Boltzmann at the temperature $T$
+- $J = -D\,e^{-\beta U}\,\partial_x\big(e^{\beta U}p\big)$: zero exactly when $e^{\beta U}p$ is constant
+- $J = -(p/m\gamma)\,\partial_x\mu$ with $\mu = U + k_BT\ln p$: flow down the chemical potential
+
+## Zero current is detailed balance
+
+![](../../6_kinetics/figs/fp_current.png){.nostretch width="64%" fig-align="center"}
+
+- Drift pushes downhill, diffusion spreads back uphill
+- At equilibrium they cancel **at every point**, as in Metropolis: $p_i\,w_{i\to j} = p_j\,w_{j\to i}$
+
+## Example: how high does a suspension reach?
+
+::: {.worked}
+Polystyrene beads, radius $0.5\ \mu$m, density $1.05\ \text{g/cm}^3$, in water at 298 K. Find the stationary density above the bottom, and the settling speed far from it
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$m_b = \tfrac43\pi a^3(1050 - 997)\ \text{kg/m}^3 = 2.8\times10^{-17}\ \text{kg}$$
+
+$$p(z)\propto e^{-z/\ell}, \qquad \ell = \frac{k_BT}{m_bg} = \frac{4.11\times10^{-21}}{(2.8\times10^{-17})(9.81)} = 15\ \mu\text{m}$$
+
+$$v_d = \frac{m_bg}{m\gamma} = \frac{2.7\times10^{-16}}{8.4\times10^{-9}} = 32\ \text{nm/s}$$
+:::
+
+- $D/v_d = \ell$: the Einstein relation again. Perrin counted grains at different heights
+
+::::
+
+## Predict: a constant force on a ring
+
+A bead on a circular track, $U(x) = U_0\cos x$, pushed around by a constant force $f$. Its stationary state is
+
+- **A.** The Boltzmann distribution of $U$
+- **B.** The Boltzmann distribution of $U - fx$
+- **C.** Not a Boltzmann distribution, and it carries a current
+- **D.** There is no stationary state
+
+::: {.fragment}
+**C.** $U - fx$ is not periodic: once around, the force does the work $fL$. Stationary needs only $J = $ constant
+:::
+
+## A steady state that is not equilibrium
+
+::: {.keyeq}
+$$J = \frac{f - U'(x)}{m\gamma}\,p - D\,\frac{\partial p}{\partial x} = \text{constant} \ne 0, \qquad \langle v\rangle = JL$$
+:::
+
+- The density is stationary, and it is the Boltzmann distribution of no potential
+- **Detailed balance is broken**: more probability crosses every point forward than backward
+- Work at the rate $f\langle v\rangle$ goes to the bath as heat. Entropy production $f\langle v\rangle/T$
+- A colloid in a circular trap, or a motor stepping along a periodic track
+
+## Derivation: the current on the ring {.derive}
+
+Tilted potential $V(x) = U(x) - fx$, with $V(x + L) = V(x) - fL$
+
+**1. The current with the Einstein relation**
+
+$$J = -D\,e^{-\beta V(x)}\,\frac{d}{dx}\Big(e^{\beta V(x)}\,p(x)\Big)$$
+
+. . .
+
+**2. Integrate over one turn,** with $J$ constant, $p$ periodic and $V$ not
+
+$$p(x) = \frac{J}{D}\;\frac{1}{1 - e^{-\beta fL}}\int_x^{x + L}e^{\beta[V(y) - V(x)]}\,dy$$
+
+. . .
+
+**3. Normalize**
+
+$$J = \frac{D\left(1 - e^{-\beta fL}\right)}{\displaystyle\int_0^Ldx\int_x^{x + L}dy\;e^{\beta[V(y) - V(x)]}}$$
+
+. . .
+
+- $f = 0$: no current. $U = 0$: $\langle v\rangle = f/m\gamma$. Weak force: the barriers cut the mobility exponentially
+
+## A steady state with a current
+
+![](../../6_kinetics/figs/fp_ring.png){.nostretch width="64%" fig-align="center"}
+
+- The force pushes the density against the uphill side of the well
+- Noise lets the bead move even when $f$ is below the largest slope $U_0$
+
+## Example: the ring without a potential
+
+::: {.worked}
+A bead with $m\gamma = 8.4\times10^{-9}$ kg/s is dragged around a ring by 0.1 pN, at 298 K, with no potential. Find its speed and the heat dissipated per second
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p = \frac1L, \qquad \langle v\rangle = JL = \frac{f}{m\gamma} = \frac{1.0\times10^{-13}}{8.4\times10^{-9}} = 12\ \mu\text{m/s}$$
+
+$$f\langle v\rangle = 1.2\times10^{-18}\ \text{W} = 290\ k_BT\ \text{per second}$$
+:::
+
+- Nothing in the state of the bead changes, and no free energy falls. The heat is the work of the source
+
+::::
+
+## Hops on a grid
+
+::: {.keyeq}
+$$\frac{dP_i}{dt} = \sum_{j = i\pm1}\Big[k_{j\to i}\,P_j - k_{i\to j}\,P_i\Big], \qquad k_{i\to j} = \frac{D}{h^2}\,e^{-\beta(U_j - U_i)/2}$$
+:::
+
+- A **master equation**: probabilities of discrete states, rates of jumps between them
+- $U = 0$: the diffusion equation with the second derivative as a difference
+- $k_{i\to j}/k_{j\to i} = e^{-\beta(U_j - U_i)}$: **detailed balance**, so Boltzmann is stationary for any $h$
+- $h\to0$: the Smoluchowski equation
+
+## The rate matrix in code
+
+```python
+dU = U[1:] - U[:-1] - f * h                            # energy change of a hop to the right
+L  = np.diag(D / h**2 * np.exp(-dU / (2 * kT)), -1)    # rate of the hop i -> i+1
+L += np.diag(D / h**2 * np.exp(+dU / (2 * kT)), +1)    # rate of the hop i+1 -> i
+L -= np.diag(L.sum(axis=0))                            # columns sum to zero
+```
+
+$$\frac{d\mathbf P}{dt} = \mathbf L\,\mathbf P$$
+
+- Columns that sum to zero: probability is conserved
+- The red lines of the first figure and the densities on the ring come from this matrix
+- In Lecture 6.5 the states are chemical ones, and the master equation is the model itself
+
+## Relaxation is a sum of modes
+
+::: {.keyeq}
+$$p(x, t) = p_{\rm eq}(x) + \sum_{k\ge1}c_k\,e^{-\lambda_kt}\,r_k(x), \qquad 0 = \lambda_0 < \lambda_1\le\lambda_2\le\dots$$
+:::
+
+- $\mathbf L\,\mathbf r_k = -\lambda_k\,\mathbf r_k$: each **mode** $r_k$ decays on its own, at its **relaxation rate** $\lambda_k$
+- $\lambda_0 = 0$: the Boltzmann distribution, which does not decay
+- Detailed balance makes all rates real and not negative: no oscillations
+- At long times only the slowest mode is left
+
+## Derivation: Fokker-Planck as a Schrödinger equation {.derive}
+
+**1. Write it with the Einstein relation**
+
+$$\frac{\partial p}{\partial t} = D\,\frac{\partial}{\partial x}\left(\beta U'p + \frac{\partial p}{\partial x}\right)$$
+
+. . .
+
+**2. Divide out the square root of the Boltzmann factor,** $p = e^{-\beta U/2}\,\psi$
+
+$$\frac{\partial\psi}{\partial t} = D\,\frac{\partial^2\psi}{\partial x^2} - W(x)\,\psi, \qquad W(x) = D\left[\frac{(\beta U')^2}{4} - \frac{\beta U''}{2}\right]$$
+
+. . .
+
+**3. Read it as quantum mechanics,** $\partial_t\psi = -\hat H\psi$ with $\hat H = -D\,\partial_x^2 + W$
+
+$$\hat H\,\psi_k = \lambda_k\,\psi_k, \qquad r_k(x) = e^{-\beta U(x)/2}\,\psi_k(x)$$
+
+. . .
+
+- Ground state $\psi_0 = e^{-\beta U/2}$, $\lambda_0 = 0$. A Hamiltonian has real levels: real rates
+- Double well: the small tunneling splitting of the two lowest levels is the rate of barrier crossing
+
+## Example: the modes of the trap
+
+::: {.worked}
+In the harmonic trap the mean decays as $e^{-t/\tau}$ and the variance relaxes as $e^{-2t/\tau}$. Explain both with the rates of the trap, $\lambda_n = n/\tau$
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$r_1\propto x\,p_{\rm eq}\ \ \text{shifts the Gaussian}: \qquad \lambda_1 = \frac1\tau$$
+
+$$r_2\propto(x^2 - \sigma^2)\,p_{\rm eq}\ \ \text{widens it}: \qquad \lambda_2 = \frac2\tau$$
+:::
+
+- The harmonic $W$ gives equally spaced levels: no gap, and no single rate dominates
+- On the grid: 0.00, 1.00, 2.00, 3.00, 4.00 in units of $1/\tau$
+
+::::
+
+## Predict: how long to fill the right well?
+
+The particles settled into the left well by $t\approx0.5$. The barrier is $4\,k_BT$. The right well holds its half of the particles after about
+
+- **A.** $t = 1$
+- **B.** $t = 4$
+- **C.** $t = 100$
+- **D.** $t = 10^{4}$
+
+::: {.fragment}
+**C.** The slowest rate is $\lambda_1 = 0.030$, so $1/\lambda_1 = 34$. In between: a **local equilibrium**, Boltzmann inside one well
+:::
+
+## Two time scales
+
+![](../../6_kinetics/figs/fp_timescales.png){.nostretch width="64%" fig-align="center"}
+
+- Fast: relaxation inside a well. Slow: exchange between the wells
+- The slow step is a single exponential, as for $A\rightleftharpoons B$
+
+## The spectrum of relaxation rates
+
+![](../../6_kinetics/figs/fp_spectrum.png){.nostretch width="78%" fig-align="center"}
+
+- $r_1$ moves population between the wells. The **gap** after $\lambda_1$ is what a rate constant means
+- $\lambda_1\propto e^{-\Delta U/k_BT}$: an Arrhenius law. Lecture 6.4 calculates it (Kramers)
+
+## Example: two rate constants from one relaxation rate
+
+::: {.worked}
+A tilted double well has $\lambda_1 = 0.040$. At equilibrium the right well holds three times the population of the left. Find the rate constants and the free-energy difference
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$k_{LR} + k_{RL} = \lambda_1 = 0.040, \qquad \frac{k_{LR}}{k_{RL}} = \frac{p_R^{\rm eq}}{p_L^{\rm eq}} = 3$$
+
+$$k_{LR} = 0.030,\quad k_{RL} = 0.010, \qquad F_R - F_L = -k_BT\ln3 = -1.1\,k_BT$$
+:::
+
+- Relaxation measures the sum. Equilibrium fixes the ratio, whatever the dynamics
+
+::::
+
+## Free energy can only decrease
+
+::: {.keyeq}
+$$F[p] = \int p\,U\,dx + k_BT\int p\ln p\,dx, \quad\; \frac{dF}{dt} = -m\gamma\int\frac{J^2}{p}\,dx\le0$$
+:::
+
+- Mean energy minus $T$ times the Gibbs-Shannon entropy, for **any** density
+- Smallest at equilibrium, where $F = -k_BT\ln Z$
+- Falls as long as any current flows: the second law for a system in a bath
+- $J^2/p$: friction times velocity squared. The lost free energy is heat in the bath
+
+## Derivation: the H-theorem {.derive}
+
+**1. The excess is a relative entropy.** Insert $U = -k_BT\ln p_{\rm eq} - k_BT\ln Z$
+
+$$F[p] - F_{\rm eq} = k_BT\int p\,\ln\frac{p}{p_{\rm eq}}\,dx = k_BT\,D_{\rm KL}\big(p\,\|\,p_{\rm eq}\big)\;\ge\;0$$
+
+. . .
+
+**2. Differentiate,** with $\mu = U + k_BT\ln p$ and $p$ normalized
+
+$$\frac{dF}{dt} = \int\frac{\partial p}{\partial t}\,\mu\,dx = -\int\frac{\partial J}{\partial x}\,\mu\,dx = \int J\,\frac{\partial\mu}{\partial x}\,dx$$
+
+. . .
+
+**3. Insert the current,** $J = -(p/m\gamma)\,\partial_x\mu$
+
+$$\frac{dF}{dt} = -m\gamma\int\frac{J^2}{p}\,dx\;\le\;0$$
+
+. . .
+
+- On the ring the boundary term of step 2 stays: a current can flow forever at constant $F$
+
+## Free energy of the double-well ensemble
+
+![](../../6_kinetics/figs/fp_free_energy.png){.nostretch width="64%" fig-align="center"}
+
+- Fast stage: energy is lost. Slow stage: $k_BT\ln2$ of **entropy** is still to be gained
+- One well filled out of two is exactly $\ln2$ from equilibrium
+
+## The free energy is a rate function
+
+$N$ independent particles at equilibrium. The probability that their histogram looks like $p$:
+
+::: {.keyeq}
+$$P(\text{density } p)\;\asymp\;e^{-N\,D_{\rm KL}(p\,\|\,p_{\rm eq})} = e^{-N\beta\,(F[p] - F_{\rm eq})}$$
+:::
+
+- Sanov's theorem (Appendix A6): the relative entropy is the **rate function** of the density
+- Equilibrium statistical mechanics: $F$ ranks the densities by how likely they are
+- Kinetics: the Fokker-Planck equation moves the density **down** the same function
+- The most probable density is where the motion stops
+
+## Live: relaxation to Boltzmann
+
+```{=html}
+<div id="fk-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/fokker_planck.mjs";
+  const opts = { fontSize: "18px", kT: 0.3, potential: "double", note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("fk-live") });
+</script>
+```
+
+## Running diffusion backward
+
+- The Ornstein-Uhlenbeck process turns **any** distribution into a Gaussian
+- Start from data instead of a point: data becomes noise
+- The reversed process is again a diffusion, with an extra drift $\propto\partial_x\ln p(x, t)$
+- **Diffusion generative models** learn that drift, then integrate a Langevin equation from noise back to data (optional Lecture 7.4)
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Smoluchowski equation | $\partial_tp = -\partial_xJ$, $\;J = -\frac{U'}{m\gamma}p - D\,\partial_xp$ | probability moves by drift and diffusion |
+| equilibrium | $J = 0 \iff p = e^{-\beta U}/Z$ | detailed balance, and it needs $D = k_BT/m\gamma$ |
+| steady state with a current | $J = \text{const}\ne0$, $\;\dot Q = f\langle v\rangle$ | a driven ring dissipates heat forever |
+| master equation on a grid | $\dot P_i = \sum_j[k_{j\to i}P_j - k_{i\to j}P_i]$ | hops with detailed balance |
+| relaxation modes | $p = p_{\rm eq} + \sum_kc_k\,e^{-\lambda_kt}\,r_k$ | a gap after $\lambda_1$ makes a rate constant |
+| free energy of a density | $F[p] - F_{\rm eq} = k_BT\,D_{\rm KL}(p\,\|\,p_{\rm eq})$ | it can only decrease |
+
+Next: Lecture 6.3 asks how fluctuations at equilibrium decay in time

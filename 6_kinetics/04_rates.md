@@ -6,7 +6,7 @@ kernelspec:
 
 # Reaction Rates: Transition State Theory and Kramers
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/03_rates.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/04_rates.html)
 
 :::{admonition} **What you will learn**
 
@@ -25,7 +25,7 @@ Everything so far in this course answers the question *where*: the Boltzmann dis
 The rate is decided by the least likely configurations along the way, those at the top of the barrier that separates reactant from product. This lecture computes how often a system reaches them and what happens next. Two theories answer the question at different levels:
 
 - **Transition state theory** uses only equilibrium statistical mechanics. It counts how often the barrier top is crossed.
-- **Kramers theory** adds the dynamics of [Langevin and Fokker–Planck](01_langevin_fp.md). It asks how many of those crossings succeed.
+- **Kramers theory** adds the dynamics of the [Langevin equation](01_langevin.md). It asks how many of those crossings succeed.
 
 ### Two-state kinetics
 
@@ -106,7 +106,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-The particle obeys the Langevin equation of [Lecture 6.1](01_langevin_fp.md),
+The particle obeys the Langevin equation of [Lecture 6.1](01_langevin.md),
 
 $$
 m \ddot{x} = -U'(x) - m \gamma \dot{x} + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t'),
@@ -406,7 +406,7 @@ The **transmission coefficient** $\kappa$ is the fraction of forward crossings t
 Two consequences follow.
 
 - **The best dividing surface is the one with the smallest flux.** Since any choice gives an upper bound, one can vary the surface to minimize $k_{\rm TST}$; this is **variational transition state theory**, and it is how the reaction coordinate is optimized in practice.
-- **$\kappa$ is a dynamical quantity.** It depends on the friction, and it is the one number that equilibrium statistical mechanics cannot supply. It can be computed from short trajectories started at the barrier top (the **reactive flux** method, an application of the time correlation functions of [lecture 6.2](02_linear_response.md)), or, for a particle in a bath, from Kramers theory.
+- **$\kappa$ is a dynamical quantity.** It depends on the friction, and it is the one number that equilibrium statistical mechanics cannot supply. It can be computed from short trajectories started at the barrier top (the **reactive flux** method, an application of the time correlation functions of [lecture 6.3](03_linear_response.md)), or, for a particle in a bath, from Kramers theory.
 
 Detailed balance survives all of this. The forward and backward TST rates share the same flux at the dividing surface and differ only in the reactant population in the denominator, so $k_f / k_b = K$ exactly, and recrossing multiplies both by the same $\kappa$.
 
@@ -416,7 +416,7 @@ In 1940 Kramers asked what the rate is for a Brownian particle, where the dynami
 
 ### Strong friction: the mean first-passage time
 
-When the friction is strong the velocity relaxes instantly, and the particle follows the overdamped Langevin equation $m\gamma \dot{x} = -U'(x) + R(t)$. Its probability density obeys the **Smoluchowski equation** of [lecture 6.1](01_langevin_fp.md),
+When the friction is strong the velocity relaxes instantly, and the particle follows the overdamped Langevin equation $m\gamma \dot{x} = -U'(x) + R(t)$. Its probability density obeys the **Smoluchowski equation** of [Lecture 6.2](02_fokker_planck.md),
 
 $$
 \frac{\partial p}{\partial t} = D\, \frac{\partial}{\partial x} \left[ e^{-\beta U}\, \frac{\partial}{\partial x} \big( e^{\beta U} p \big) \right], \qquad D = \frac{k_B T}{m \gamma} .

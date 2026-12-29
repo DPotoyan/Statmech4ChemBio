@@ -490,7 +490,7 @@ The widget stretches the same chain live. Pull it slowly, faster and suddenly, a
 
 - **The teal area is the same every time.** It is $\Delta F = 18.75$ pN nm, the work the chain stores and can give back.
 - **The orange area is the price of haste.** When the force runs ahead of the chain, the extra work, $W - \Delta F$, is dissipated as heat: 0.7 pN nm for the slow pull, 5.1 for the faster one and 11.25 for the sudden one.
-- **For one small molecule the work also fluctuates.** A single pull of a real chain can even come in below $\Delta F$; the theorem is a statement about the average, and its exact form is the Jarzynski equality of Lecture 6.4.
+- **For one small molecule the work also fluctuates.** A single pull of a real chain can even come in below $\Delta F$; the theorem is a statement about the average, and its exact form is the Jarzynski equality of Lecture 6.6.
 
 #### Minimum free energy at fixed T and V
 
@@ -933,5 +933,5 @@ The numerical transform $g(p) = \max_x[px - f(x)]$ works for any $f$, convex or 
 
 :::{seealso}
 - Lecture 3.1 derives the Helmholtz free energy from the canonical partition function, $F = -k_BT\ln Z$, and Lecture 3.6 recovers the photon gas.
-- Lecture 6.4 sharpens the reversible work theorem into the Jarzynski equality, $\langle e^{-W/k_BT}\rangle = e^{-\Delta F/k_BT}$, and uses the same trap widget.
+- Lecture 6.6 sharpens the reversible work theorem into the Jarzynski equality, $\langle e^{-W/k_BT}\rangle = e^{-\Delta F/k_BT}$, and uses the same trap widget.
 :::

@@ -223,7 +223,7 @@ The entropy is the Legendre transform of $\ln Z$, as $\ln Z$ was the Legendre tr
 | [3.1 Counting to Boltzmann](../3_ensembles/nve.md) | $\Omega$, $Z$ and $F$, and the Gaussian distribution of the energy |
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | the entropy of a well: a basin replaced by its harmonic approximation |
 | [Summary of ensembles](../3_ensembles/ensemble_overview.md) | every change of ensemble |
-| [6.3 Reaction rates](../6_kinetics/03_rates.md) | the integrals over the well and over the barrier top |
+| [6.4 Reaction rates](../6_kinetics/04_rates.md) | the integrals over the well and over the barrier top |
 | [7.1 Bayesian inference](../7_inference/01_bayes_maxent.md) | the Laplace approximation of a posterior and its error bars |
 
 ### Summary

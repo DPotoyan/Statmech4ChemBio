@@ -129,7 +129,7 @@ Fig. Left: two paths between the same states A and B of one mole of an ideal gas
 - **Heat and work depend on the path.** Path 2 takes in 2.49 kJ of heat and path 1 only 1.73 kJ, and the work differs by the same amount.
 - **The energy and the entropy do not.** $\Delta E = 0$ and $\Delta S = R\ln 2 = 5.76$ J/K along both, although the heat is different: on path 2 more heat enters, at higher temperatures.
 
-This is also why free energies can be computed along paths that no experiment could follow. A free energy is a state function, so thermodynamic integration and alchemical transformations ([Lecture 5.6](../5_fluids/06_free_energy.md)) are free to choose the most convenient path. The work is not a state function, and its dependence on the path is the subject of [Lecture 6.4](../6_kinetics/04_fluctuation_theorems.md).
+This is also why free energies can be computed along paths that no experiment could follow. A free energy is a state function, so thermodynamic integration and alchemical transformations ([Lecture 5.6](../5_fluids/06_free_energy.md)) are free to choose the most convenient path. The work is not a state function, and its dependence on the path is the subject of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md).
 
 ### Four rules
 
@@ -309,7 +309,7 @@ With three or more variables this is no longer true. A differential such as $dz 
 | [2.3 Using the potentials](../2_thermo/03_Potentials.md) | Maxwell relations, response functions, $C_p - C_V$ |
 | [3.1 to 3.4 Ensembles](../3_ensembles/nve.md) | derivatives of $\ln Z$ and $\ln\Xi$, each with its own fixed variables |
 | [5.6 Free energy calculations](../5_fluids/06_free_energy.md) | path independence of free energy differences |
-| [6.4 Fluctuation theorems](../6_kinetics/04_fluctuation_theorems.md) | work as a quantity that depends on the path |
+| [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | work as a quantity that depends on the path |
 
 ### Summary
 

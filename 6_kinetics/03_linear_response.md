@@ -6,7 +6,7 @@ kernelspec:
 
 # Time Correlation Functions and Linear Response
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/02_linear_response.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/03_linear_response.html)
 
 :::{admonition} **What you will learn**
 
@@ -120,7 +120,7 @@ at **every** lag. The error is roughly constant while the function decays, so th
 
 ## Velocity autocorrelation of a Brownian particle
 
-The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of [Lecture 6.1](01_langevin_fp.md), with the same convention: $\gamma$ is a friction **rate**,
+The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of [Lecture 6.1](01_langevin.md), with the same convention: $\gamma$ is a friction **rate**,
 
 $$
 m \dot{v} = -\frac{dU}{dx} - m \gamma v + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t') .
@@ -879,7 +879,7 @@ $$
 
 **An infrared absorption spectrum is the Fourier transform of the dipole autocorrelation function.** Run an equilibrium simulation, save the total dipole moment, Fourier transform its autocorrelation function, and the result has a peak for every vibration that modulates the dipole, with a width set by how quickly that vibration loses its phase in the liquid. The oscillator above is the model of one such band: a charged mass on a spring, damped by its surroundings. Real spectra need more care than this sketch suggests: the dipole moment has to come from a good model of the electronic structure, and nuclear quantum effects are added as frequency-dependent correction factors.
 
-The theorem of this page holds near equilibrium. The [fluctuation theorems](04_fluctuation_theorems.md) at the end of the module are its extension to systems driven arbitrarily far from equilibrium.
+The theorem of this page holds near equilibrium. The [fluctuation theorems](06_fluctuation_theorems.md) at the end of the module are its extension to systems driven arbitrarily far from equilibrium.
 
 ## Takeaways
 
