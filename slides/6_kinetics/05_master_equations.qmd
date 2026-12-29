@@ -1,0 +1,547 @@
+---
+title: "Master Equations and Chemical Kinetics"
+subtitle: "Chem 5630 · Lecture 6.5"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../6_kinetics/figs
+---
+
+## Molecules come in whole numbers
+
+![](../../6_kinetics/figs/me_counts.png){.nostretch width="64%" fig-align="center"}
+
+- A molecule made at the rate $k$, each copy degraded at the rate $g$. Red: the rate equation
+- With 10 copies no single cell follows the rate equation. With 1000 it does
+- In a bacterium 1 nM is less than one molecule
+
+## Three questions
+
+- **What replaces the rate equation** when the state is discrete: a number of molecules, or a conformation of one molecule?
+- **What does equilibrium demand of the rate constants**, and what can a system do when a supply of free energy breaks that demand?
+- **How large is the noise**, and how are such histories simulated?
+
+Lecture 6.4 gave one rate constant for one barrier. Today: many states, and the rate constants between them
+
+## States and rate constants
+
+- A **state** $i$: a well of the free-energy landscape, a chemical state of an enzyme, or a number of molecules
+- A **rate constant** $k_{i\to j}$: the probability per unit time of the jump $i \to j$
+- It exists when the system stays in a state long enough to forget how it arrived (Lecture 6.4)
+- The jumps are then a **Markov process**: the Markov chain of Lecture 4.3 in continuous time
+
+$P_i(t)$: the probability of state $i$, or the fraction of many independent copies found in it
+
+## The master equation
+
+::: {.keyeq}
+$$\frac{dP_i}{dt} = \sum_{j\ne i}\big[\,k_{j\to i}\,P_j - k_{i\to j}\,P_i\,\big]$$
+:::
+
+- **Gain** from every other state, **loss** to every other state. $\sum_iP_i = 1$ at all times
+- Matrix form $\dot{\mathbf P} = \mathbf L\mathbf P$, with $L_{ij} = k_{j\to i}$ and columns that sum to zero
+- Solution $\mathbf P(t) = e^{\mathbf Lt}\mathbf P(0)$: one eigenvalue zero, the others are relaxation rates
+- The equation of Lecture 6.2, now on a network of any shape
+
+## Derivation: from jump probabilities to the master equation {.derive}
+
+**1. Total rate of leaving** state $i$: $\;k_i = \sum_{j\ne i}k_{i\to j}$
+
+. . .
+
+**2. The time spent in a state is exponential**
+
+$$S(t + dt) = S(t)\,(1 - k_i\,dt) \;\Rightarrow\; S(t) = e^{-k_it}, \qquad \langle t\rangle = \frac{1}{k_i}$$
+
+. . .
+
+**3. The destination** is chosen in proportion to the rates: $\;k_{i\to j}/k_i$
+
+. . .
+
+**4. Balance over one time step:** stay, or jump in
+
+$$P_i(t + dt) = P_i(t)\,(1 - k_i\,dt) + \sum_{j\ne i}P_j(t)\,k_{j\to i}\,dt$$
+
+Steps 2 and 3 simulate one history. They return as the Gillespie algorithm
+
+## One molecule jumps, the ensemble relaxes
+
+![](../../6_kinetics/figs/me_network.png){.nostretch width="64%" fig-align="center"}
+
+- A protein with three states in a row, U $\rightleftharpoons$ I $\rightleftharpoons$ N, started in U
+- The intermediate rises and decays: two relaxation rates, 1.6 and 0.21 per ms
+- The molecule keeps jumping after the probabilities have stopped changing
+
+## Example: a lifetime and a yield
+
+::: {.worked}
+An excited dye emits a photon with $k_r = 2.0\times10^8\ \text{s}^{-1}$ or relaxes without one with $k_{nr} = 0.5\times10^8\ \text{s}^{-1}$. Find the lifetime and the fraction of excitations that give a photon.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\tau = \frac{1}{k_r + k_{nr}} = \frac{1}{2.5\times10^8\ \text{s}^{-1}} = 4.0\ \text{ns} \qquad \Phi = \frac{k_r}{k_r + k_{nr}} = 0.80$$
+:::
+
+- Exits add as rates, not as times
+- A quencher adds a third exit: shorter lifetime, lower yield, by the same factor
+
+::::
+
+## Detailed balance
+
+::: {.keyeq}
+$$k_{i\to j}\,P_i^{\rm eq} = k_{j\to i}\,P_j^{\rm eq} \qquad\Longrightarrow\qquad \frac{k_{i\to j}}{k_{j\to i}} = e^{-\beta(G_j - G_i)}$$
+:::
+
+- $P_i^{\rm eq}\propto e^{-\beta G_i}$ with $G_i = -k_BT\ln Z_i$: a state is a basin with its own partition function
+- Stationary needs only that the flows into a state add up to the flows out
+- **Equilibrium asks for more:** a movie run backward looks the same, so every link is balanced on its own
+- Thermodynamics fixes the **ratio** of two rate constants. The barrier sets their size
+
+## Predict: a current at equilibrium?
+
+Three states are joined in a triangle. The probabilities are stationary, and probability circulates steadily, $1 \to 2 \to 3 \to 1$. Can this system be at equilibrium?
+
+- **A.** Yes. Stationary probabilities are all that equilibrium means
+- **B.** No. At equilibrium every link carries zero net flow
+- **C.** Yes, if the three states have the same free energy
+- **D.** Only at high temperature
+
+::: {.fragment}
+**B.** A steady circulation is stationary and is not equilibrium. Something must pay for it. With equal free energies the three probabilities are equal, and the flows still vanish link by link
+:::
+
+## The cycle condition
+
+Multiply the ratios around a closed loop. The free-energy differences add to zero:
+
+::: {.keyeq}
+$$\frac{k_{1\to2}\,k_{2\to3}\,k_{3\to1}}{k_{2\to1}\,k_{3\to2}\,k_{1\to3}} = e^{-\beta[(G_2 - G_1) + (G_3 - G_2) + (G_1 - G_3)]} = 1$$
+:::
+
+- The product of the rate constants around any loop is the same in both directions
+- $N$ states and $M$ links: $M - N + 1$ loops, so $N - 1$ free ratios, the free-energy differences
+- A chain or a tree has no loops. Any rate constants obey detailed balance there
+- Chemistry: the thermodynamic box, Wegscheider's condition
+
+## Example: the fourth constant of a thermodynamic box
+
+::: {.worked}
+A receptor has an inactive form R and an active form R\*, with $[\text{R*}]/[\text{R}] = 0.01$ without ligand. The ligand binds R with $K_d = 10$ μM and R\* with $K_d^* = 0.1$ μM. What is the ratio when the ligand is bound?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{[\text{R*L}]}{[\text{RL}]} = \frac{[\text{R*}]}{[\text{R}]}\times\frac{K_d}{K_d^*} = 0.01\times\frac{10}{0.1} = 1$$
+:::
+
+- Four states in a loop: three ratios are free, the fourth follows
+- The allosteric linkage of Lecture 3.5, read as a statement about rate constants
+- Measured rate constants that violate the box: an energy source is hidden in the cycle
+
+::::
+
+## A cell breaks the cycle condition
+
+- An enzyme with three states in a loop: it binds ATP in one step and releases ADP and P$_i$ in the others
+- A binding rate is proportional to a concentration, as $\mu = \mu^\circ + k_BT\ln c$ demands
+- Metabolism holds the concentrations far from their equilibrium ratio. One turn takes from the solution
+
+$$\Delta\mu = \mu_{\rm ATP} - \mu_{\rm ADP} - \mu_{\rm P_i} \approx 20\,k_BT \approx 50\ \text{kJ/mol}$$
+
+- Each link still balances, against its own reservoir: $\;k_{i\to j}/k_{j\to i} = e^{-\beta(G_j - G_i - \mu)}$
+
+## A driven cycle
+
+::: {.keyeq}
+$$\frac{k_{1\to2}\,k_{2\to3}\,k_{3\to1}}{k_{2\to1}\,k_{3\to2}\,k_{1\to3}} = e^{\Delta\mu/k_BT}$$
+:::
+
+- $\Delta\mu$: the free energy the surroundings give up in one forward turn. With a load $f$ and a step $d$: $\Delta\mu - fd$
+- The stationary state carries a **current** $J$, turns per unit time, with the sign of $\Delta\mu$
+- Each turn dissipates $\Delta\mu$. **Entropy production** $J\Delta\mu/T \ge 0$
+- Motors, pumps and proofreading are driven cycles
+
+## Derivation: the current of a three-state cycle {.derive}
+
+**1. Stationary state:** the same current on every link
+
+$$J = k_{1\to2}P_1 - k_{2\to1}P_2 = k_{2\to3}P_2 - k_{3\to2}P_3 = k_{3\to1}P_3 - k_{1\to3}P_1$$
+
+. . .
+
+**2. Solve** with $P_1 + P_2 + P_3 = 1$: $\;P_i = w_i/\Sigma$, each $w_i$ a sum of three pairs of jumps into $i$
+
+$$w_1 = k_{2\to1}k_{3\to1} + k_{2\to3}k_{3\to1} + k_{3\to2}k_{2\to1}$$
+
+. . .
+
+**3. The current**
+
+$$J = \frac{k_{1\to2}k_{2\to3}k_{3\to1} - k_{2\to1}k_{3\to2}k_{1\to3}}{\Sigma} = J_+ - J_-, \qquad \frac{J_+}{J_-} = e^{\Delta\mu/k_BT}$$
+
+. . .
+
+**4. Example:** all rate constants $k$, except $k_{1\to2} = k\,x$ with $x = e^{\Delta\mu/k_BT}$: $\;J = k\,\dfrac{x - 1}{6 + 3x}$
+
+## Current against driving
+
+![](../../6_kinetics/figs/me_cycle.png){.nostretch width="64%" fig-align="center"}
+
+- No driving: a random walk with no drift. Driving: a drift, the stepping record of a motor
+- Near equilibrium $J = k\,\Delta\mu/9k_BT$, the linear response of Lecture 6.3
+- Far from equilibrium $J \to k/3$: the other steps limit the turnover
+
+## Predict: more ATP
+
+A motor runs at $\Delta\mu = 20\,k_BT$. The concentration of ATP is raised tenfold, which adds $2.3\,k_BT$. What happens to its speed?
+
+- **A.** It rises tenfold, in proportion to the ATP
+- **B.** It doubles
+- **C.** It hardly changes
+- **D.** It rises by 2.3/20, about 12%
+
+::: {.fragment}
+**C.** Far from equilibrium the binding of ATP is no longer the slow step. The current is set by the other steps, as in the Michaelis-Menten law at saturating substrate. A holds only close to equilibrium or at very low ATP
+:::
+
+## Example: the stall force of kinesin
+
+::: {.worked}
+Kinesin takes steps of 8 nm and hydrolyzes one ATP for each step, with $\Delta\mu = 20\,k_BT$ at 300 K. What is the largest load it can walk against? How efficient is it at the measured stall force of 7 pN?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Delta\mu = 20\times4.14\ \text{pN nm} = 83\ \text{pN nm} \qquad f_{\rm max} = \frac{\Delta\mu}{d} = \frac{83}{8} = 10\ \text{pN}$$
+
+$$\text{efficiency} = \frac{fd}{\Delta\mu} = \frac{7\times8}{83} = 0.67$$
+:::
+
+- The current changes sign where $\Delta\mu - fd$ does
+- The rest, about $7\,k_BT$ for each step near stall, is dissipated as heat
+
+::::
+
+## The accuracy problem
+
+- A ribosome picks the right tRNA among similar wrong ones. A polymerase picks the right nucleotide
+- The wrong substrate binds more weakly, by the free energy $\Delta$
+- **At equilibrium** the wrong complex is $e^{-\Delta/k_BT}$ times as likely as the right one, about 1/100 for one mismatched base pair
+- No arrangement of states changes this: equilibrium probabilities depend on free energies alone
+- **Measured errors:** near $10^{-4}$ for each amino acid, near $10^{-9}$ for each base in replication
+
+## Predict: a second look, for free
+
+An enzyme at equilibrium gets an extra state: after binding, the complex passes to a second state from which the substrate can also leave. No energy is supplied. What happens to the error $e^{-\Delta/k_BT}$?
+
+- **A.** It is squared: the substrate is checked twice
+- **B.** It is halved
+- **C.** It depends on the rate constants of the new state
+- **D.** It does not change
+
+::: {.fragment}
+**D.** At equilibrium both complexes have their Boltzmann weights, whatever the rate constants. The second state fills directly from the free enzyme, unchecked. Checking twice needs a step that runs one way
+:::
+
+## Kinetic proofreading
+
+$$\text{E} + \text{S} \;\rightleftharpoons\; \text{ES} \;\xrightarrow{\ \text{GTP}\ }\; \text{ES*} \;\longrightarrow\; \text{product}, \qquad \text{ES*} \;\longrightarrow\; \text{E} + \text{S}$$
+
+::: {.keyeq}
+$$f_{\rm eq} = e^{-\Delta/k_BT} \qquad\longrightarrow\qquad f = e^{-2\Delta/k_BT} = f_{\rm eq}^{\,2}$$
+:::
+
+- E, ES, ES\*: a driven cycle (Hopfield 1974, Ninio 1975)
+- The driven step uses the same $\Delta$ twice. With $n$ such steps: $f_{\rm eq}^{\,n+1}$
+- The price: GTP spent on right substrates that are discarded, and time
+
+## Derivation: the error of a proofreading cycle {.derive}
+
+**1. The wrong substrate leaves faster, from both complexes:** $\;k_{\rm off}^{\rm w} = k_{\rm off}\,e^{\Delta/k_BT}$, $\;\ell^{\rm w} = \ell\,e^{\Delta/k_BT}$
+
+. . .
+
+**2. First check.** ES: binding against leaving and activation $m$
+
+$$\frac{P_{\rm ES}}{P_{\rm E}} = \frac{k_{\rm on}}{k_{\rm off} + m} \;\Rightarrow\; \frac{P_{\rm ES}^{\rm w}}{P_{\rm ES}^{\rm r}} = \frac{k_{\rm off} + m}{k_{\rm off}\,e^{\Delta/k_BT} + m}$$
+
+. . .
+
+**3. Second check.** ES\* is fed from ES alone, emptied by discard $\ell$ and product $w$
+
+$$\frac{P_{\rm ES*}}{P_{\rm ES}} = \frac{m}{\ell + w}$$
+
+. . .
+
+**4. The error**
+
+$$f = \frac{k_{\rm off} + m}{k_{\rm off}\,e^{\Delta/k_BT} + m}\times\frac{\ell + w}{\ell\,e^{\Delta/k_BT} + w} \;\longrightarrow\; e^{-2\Delta/k_BT} \quad (m \ll k_{\rm off},\; w \ll \ell)$$
+
+## Accuracy has a price
+
+![](../../6_kinetics/figs/me_proofreading.png){.nostretch width="64%" fig-align="center"}
+
+- At $\Delta\mu = 0$ the error is the equilibrium value, whatever the rate constants
+- Driving lowers it a hundredfold. The gain is complete beyond about $12\,k_BT$
+- One GTP for each product: no proofreading. Two: within a factor of two of the limit
+
+## Counting molecules: birth and death
+
+::: {.keyeq}
+$$\frac{dP_n}{dt} = k\,P_{n-1} + g\,(n+1)\,P_{n+1} - (k + g\,n)\,P_n$$
+
+$$P_n^{\rm ss} = \frac{\bar n^{\,n}}{n!}\,e^{-\bar n}, \qquad \bar n = \frac{k}{g}$$
+:::
+
+- The state is the copy number $n$. Synthesis at the rate $k$, degradation at the rate $g\,n$
+- Stationary state: the **Poisson distribution**, $\sigma_n^2 = \bar n$
+- Relative fluctuations $1/\sqrt{\bar n}$: 32% for 10 copies, 3% for 1000
+
+## Derivation: the Poisson distribution from the balance of each link {.derive}
+
+**1. A chain has no loops**, so every link is balanced in the stationary state
+
+$$k\,P_{n-1} = g\,n\,P_n$$
+
+. . .
+
+**2. Iterate and normalize**
+
+$$P_n = \frac{\bar n}{n}\,P_{n-1} = \frac{\bar n^{\,n}}{n!}\,P_0, \qquad \sum_n\frac{\bar n^{\,n}}{n!} = e^{\bar n} \;\Rightarrow\; P_0 = e^{-\bar n}$$
+
+. . .
+
+**3. The grand canonical ensemble again** (Lecture 3.4): $\;P_n = \dfrac{(q\,e^{\beta\mu})^n}{n!\;\Xi}$, with $\bar n = q\,e^{\beta\mu}$
+
+. . .
+
+**4. Large numbers:** with $c = n/\bar n$ and Stirling's formula
+
+$$P_n \asymp e^{-\bar n\,I(c)}, \qquad I(c) = c\ln c - c + 1$$
+
+The rate function is zero at $c = 1$, the solution of the rate equation
+
+## Poisson noise
+
+![](../../6_kinetics/figs/me_poisson.png){.nostretch width="64%" fig-align="center"}
+
+- Left: time spent at each copy number for $\bar n = 10$, one long simulation
+- Right: the noise falls as $1/\sqrt{\bar n}$. A hundred times more molecules, ten times less noise
+- At one copy on average the cell has none 37% of the time
+
+## Rate equations are a law of large numbers
+
+Multiply the master equation by $n$ and by $n^2$, and sum:
+
+$$\frac{d\langle n\rangle}{dt} = k - g\,\langle n\rangle \qquad\qquad \frac{d\sigma_n^2}{dt} = k + g\,\langle n\rangle - 2g\,\sigma_n^2$$
+
+- Linear rates: the rate equation is exact for the mean. Every event adds variance, degradation removes it
+- Large $\bar n$: an **Ornstein-Uhlenbeck process** (Lecture 6.1), with the variance $2k/2g = \bar n$
+- Reaction of two copies, $2\text{X}\to\text{X}_2$: the rate is $c\,\langle n(n-1)\rangle$, not $c\,\langle n\rangle^2$
+- The rate equation is then an approximation, with an error of relative size $1/\langle n\rangle$
+
+## Example: one nanomolar in a bacterium
+
+::: {.worked}
+An *E. coli* cell has a volume of $1\ \mu\text{m}^3$. How many molecules are 1 nM? A repressor is present at 20 nM. How large are the Poisson fluctuations of its number?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$n = (10^{-9}\ \text{mol/L})(6.02\times10^{23}\ \text{mol}^{-1})(10^{-15}\ \text{L}) = 0.6$$
+
+$$\bar n = 20\times0.6 = 12 \qquad \frac{\sigma_n}{\bar n} = \frac{1}{\sqrt{12}} = 0.29$$
+:::
+
+- Two identical cells in the same medium differ in their repressor number by 30%
+- The cell with fewer repressors expresses the repressed gene more strongly
+
+::::
+
+## The Gillespie algorithm
+
+::: {.keyeq}
+$$\text{when:}\quad \tau = -\frac{\ln u_1}{a_0} \qquad\quad \text{which:}\quad \text{reaction } r \text{ with probability } \frac{a_r}{a_0}$$
+:::
+
+- $a_r$: the rate of reaction $r$ now. Synthesis $k$, degradation $g\,n$, A + B $\to$ C: $c\,n_An_B$
+- $a_0 = \sum_ra_r$: the total rate. $u_1$: uniform between 0 and 1
+- Advance the time, change the copy numbers, compute the rates again, repeat
+- **Exact:** no time step, no discretization error. The cost is one step for each event
+
+## Derivation: why the two rules are exact {.derive}
+
+**1. Nothing happens for a time $\tau$**
+
+$$S(\tau) = \prod_re^{-a_r\tau} = e^{-a_0\tau}$$
+
+. . .
+
+**2. Then reaction $r$ fires in $d\tau$**
+
+$$p(\tau, r)\,d\tau = e^{-a_0\tau}\,a_r\,d\tau$$
+
+. . .
+
+**3. Factor it:** the time and the identity of the next event are independent
+
+$$p(\tau, r) = \underbrace{a_0\,e^{-a_0\tau}}_{\text{when}}\times\underbrace{\frac{a_r}{a_0}}_{\text{which}}$$
+
+. . .
+
+**4. Inversion** (Lecture 4.2): $\;\text{Prob}(\tau > t) = \text{Prob}(u_1 < e^{-a_0t}) = e^{-a_0t}$
+
+## The whole algorithm
+
+```python
+def gillespie(n, changes, rates, t_max, rng):
+    """n: copy numbers. changes[r]: what reaction r adds to n.
+    rates(n): the array of the rates a_r in the state n."""
+    t, history = 0.0, [(0.0, n.copy())]
+    while True:
+        a = rates(n)
+        a0 = a.sum()
+        t += rng.exponential(1 / a0)          # when
+        if t > t_max:
+            return history
+        r = rng.choice(len(a), p=a / a0)      # which
+        n = n + changes[r]
+        history.append((t, n.copy()))
+```
+
+- Metropolis (Lecture 4.3) proposes and rejects. Gillespie rejects nothing, and its clock is the physical time
+- Slow when a fast reversible reaction fires millions of times between two slow events
+
+## Example: one step by hand
+
+::: {.worked}
+An mRNA is made at $k = 2\ \text{min}^{-1}$ and each copy is degraded with $g = 0.5\ \text{min}^{-1}$. The cell has 4 copies. The random numbers are $u_1 = 0.30$ and $u_2 = 0.80$. What happens next, and when?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$a_1 = k = 2, \quad a_2 = g\,n = 2, \quad a_0 = 4\ \text{min}^{-1} \qquad \tau = -\frac{\ln0.30}{4} = 0.30\ \text{min}$$
+:::
+
+- Synthesis if $u_2 < a_1/a_0 = 0.5$. Here $u_2 = 0.80$: one copy is degraded
+- New state: $n = 3$ at $t = 0.30$ min, with $a_1 = 2$ and $a_2 = 1.5\ \text{min}^{-1}$
+
+::::
+
+## Proteins are made in bursts
+
+- Gene $\to$ mRNA at the rate $k_m$. Each mRNA lives a few minutes, $1/g_m$, and is translated at the rate $k_p$
+- Each protein is lost at the rate $g_p$, in an hour or more. Each mRNA makes $b = k_p/g_m$ proteins: a **burst**
+
+::: {.keyeq}
+$$\bar n = \frac{k_m}{g_p}\,b \qquad\qquad \frac{\sigma_n^2}{\bar n} = 1 + \frac{b}{1 + g_p/g_m} \approx 1 + b$$
+:::
+
+- $k_m/g_p$: bursts in one protein lifetime. $\sigma_n^2/\bar n$: the **Fano factor**, 1 for Poisson
+- Relative noise $(1 + b)/\bar n$: few mRNAs and many proteins from each is the noisy way to make a protein
+
+## Derivation: the noise of the two-stage model {.derive}
+
+**1. Means** (linear rates, the moment equations close): $\;\bar m = k_m/g_m$, $\;\bar n = k_p\bar m/g_p$
+
+. . .
+
+**2. The mRNA** is a birth and death process: $\;\sigma_m^2 = \bar m$
+
+. . .
+
+**3. Covariance:** more mRNA is followed by more protein
+
+$$\frac{d\langle\delta m\,\delta n\rangle}{dt} = k_p\,\sigma_m^2 - (g_m + g_p)\,\langle\delta m\,\delta n\rangle \;\Rightarrow\; \langle\delta m\,\delta n\rangle = \frac{k_p\,\bar m}{g_m + g_p}$$
+
+. . .
+
+**4. Protein variance:** its own births and deaths, plus the fluctuating number of templates
+
+$$\frac{d\sigma_n^2}{dt} = k_p\bar m + g_p\bar n + 2k_p\langle\delta m\,\delta n\rangle - 2g_p\,\sigma_n^2 \;\Rightarrow\; \sigma_n^2 = \bar n\left[1 + \frac{k_p}{g_m + g_p}\right]$$
+
+## Bursts widen the distribution
+
+![](../../6_kinetics/figs/me_bursts.png){.nostretch width="78%" fig-align="center"}
+
+- Bursts of 10, five in one protein lifetime. Gray: the same mean of 50 without bursts
+- Standard deviation 23 with bursts, 7 without. A long tail toward large numbers
+- Seen directly: single protein molecules appear in groups of geometric size
+
+## Predict: which gene is noisier?
+
+Two genes make the same protein number, 1000 on average. Gene 1 makes 10 mRNAs in a protein lifetime and 100 proteins from each. Gene 2 makes 100 mRNAs and 10 proteins from each. Which has the wider distribution?
+
+- **A.** Gene 1, by a factor of about 3 in the standard deviation
+- **B.** Gene 2, by a factor of about 3
+- **C.** Gene 1, by a factor of about 10
+- **D.** They are the same: the mean is the same
+
+::: {.fragment}
+**A.** $\sigma_n^2/\bar n = 1 + b$ is 101 for gene 1 and 11 for gene 2. The standard deviations are 318 and 105, a ratio of 3.0. Gene 2 pays for its precision with ten times more mRNA
+:::
+
+## Live: a gene, one event at a time
+
+```{=html}
+<div id="gg-gene" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/gillespie_gene.mjs";
+  const opts = { fontSize: "18px", mean: 50, burst: 10, note: false };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("gg-gene") });
+</script>
+```
+
+## Example: reading the burst size from a histogram
+
+::: {.worked}
+In a population of cells a stable protein has the mean number 500 and the variance $10\,500$. The cells divide every 50 minutes. Estimate the burst size and the time between bursts.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{\sigma_n^2}{\bar n} = \frac{10\,500}{500} = 21 = 1 + b \;\Rightarrow\; b = 20 \qquad \frac{k_m}{g_p} = \frac{\bar n}{b} = 25$$
+:::
+
+- 25 bursts in a lifetime of 50 minutes: one mRNA every 2 minutes
+- Two numbers from a histogram of cells give two kinetic parameters, without a time series
+- Assumes that all of the noise is intrinsic. Differences between cells add extrinsic noise
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| master equation | $\dot P_i = \sum_j[k_{j\to i}P_j - k_{i\to j}P_i]$ | gain minus loss |
+| detailed balance | $k_{i\to j}/k_{j\to i} = e^{-\beta(G_j - G_i)}$ | equilibrium balances every link |
+| driven cycle | $\Pi_+/\Pi_- = e^{\Delta\mu/k_BT}$ | free energy in, a current out |
+| kinetic proofreading | $f = f_{\rm eq}^{\,2}$ | a driven step uses $\Delta$ twice |
+| birth and death | $P_n = \bar n^{\,n}e^{-\bar n}/n!$, $\;\sigma_n/\bar n = 1/\sqrt{\bar n}$ | Poisson noise |
+| Gillespie algorithm | $\tau = -\ln u_1/a_0$, $\;r$ with $a_r/a_0$ | exact histories: when, and which |
+| bursts | $\sigma_n^2/\bar n = 1 + b$ | noise above Poisson |
+
+Next: Lecture 6.6, fluctuation theorems. What $J_+/J_- = e^{\Delta\mu/k_BT}$ says about single histories

@@ -920,7 +920,7 @@ More than two years for one event, and a rate needs hundreds of them. A barrier 
 The theory of this page points to two ways out.
 
 - **Compute the barrier instead of waiting.** The exponential factor is an equilibrium quantity, the probability of finding the system at the top. The methods of [Lecture 5.7](../5_fluids/07_enhanced_sampling.md) compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
-- **Use the rates and discard the vibrations.** Once the rate constants between states are known, the dynamics at long times is a random sequence of hops with exponential waiting times. Lecture 6.5 builds on this: a network of states connected by rates, simulated one hop at a time.
+- **Use the rates and discard the vibrations.** Once the rate constants between states are known, the dynamics at long times is a random sequence of hops with exponential waiting times. [Lecture 6.5](05_master_equations.md) builds on this: a network of states connected by rates, simulated one hop at a time.
 
 The widget runs the Langevin particle of this page in the same double well.
 
@@ -963,7 +963,7 @@ The widget runs the Langevin particle of this page in the same double well.
 
 Further reading: H. A. Kramers, Physica **7**, 284 (1940); H. Eyring, J. Chem. Phys. **3**, 107 (1935); P. Hänggi, P. Talkner and M. Borkovec, Rev. Mod. Phys. **62**, 251 (1990); D. Chandler, *Introduction to Modern Statistical Mechanics*, chapter 8; R. Zwanzig, *Nonequilibrium Statistical Mechanics*, chapters 4 and 5.
 
-A rate constant replaces the motion inside a well by one number. Lecture 6.5 takes many states and the rate constants between them and asks what the network does: how a chemical system relaxes, when it can carry a current, and how much noise a small number of molecules makes.
+A rate constant replaces the motion inside a well by one number. [Lecture 6.5](05_master_equations.md) takes many states and the rate constants between them and asks what the network does: how a chemical system relaxes, when it can carry a current, and how much noise a small number of molecules makes.
 
 ### Problems
 

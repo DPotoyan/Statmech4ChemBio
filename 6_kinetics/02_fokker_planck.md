@@ -479,7 +479,7 @@ Fig. A driven particle on a ring with $U_0 = 1$ and $k_BT = 0.5$. Left: the stat
 - **A current flows for any force.** Without noise the particle would be stuck until $f$ exceeds the largest slope $U_0$. Thermal noise lets it hop over the barriers below that threshold.
 - **At large force the potential stops mattering**, and the velocity approaches $f/m\gamma$.
 
-Lecture 6.5 meets the same structure in chemistry, where a cycle of reactions is driven by the hydrolysis of ATP. [Lecture 6.6](06_fluctuation_theorems.md) makes the link between currents and entropy production quantitative.
+[Lecture 6.5](05_master_equations.md) meets the same structure in chemistry, where a cycle of reactions is driven by the hydrolysis of ATP. [Lecture 6.6](06_fluctuation_theorems.md) makes the link between currents and entropy production quantitative.
 
 ### Hops on a grid
 
@@ -812,7 +812,7 @@ The widget follows 2000 overdamped particles released from one point. The slider
 
 Further reading: R. Zwanzig, *Nonequilibrium Statistical Mechanics*, chapters 2 and 4; H. Risken, *The Fokker-Planck Equation*, chapters 4 to 6; N. G. van Kampen, *Stochastic Processes in Physics and Chemistry*, chapter 8; U. Schwarz, *Theoretical Statistical Physics*, section 9.2.
 
-The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. Lecture 6.5 builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of [Lecture 7.4](../7_inference/04_generative.md).
+The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. [Lecture 6.5](05_master_equations.md) builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of [Lecture 7.4](../7_inference/04_generative.md).
 
 ### Problems
 
