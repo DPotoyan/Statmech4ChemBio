@@ -34,8 +34,8 @@ except Exception:
 :::{note} **What you need to know**
 
 - A system of $10^{23}$ molecules cannot be followed one molecule at a time. Statistical mechanics asks instead **how likely** each arrangement is, and the tools for that are probability and counting.
-- The **sample space** $\mathcal{S}$ is the set of all elementary outcomes of a trial. In statistical mechanics an elementary outcome is a **microstate**, and an event that collects many microstates is a **macrostate**.
-- When all microstates are equally likely, a probability is a fraction: $P(A) = n(A)/n(\mathcal{S})$. Four rules (positivity, normalization, addition, product) build every other probability from simple ones.
+- The **sample space** $\Omega$ is the set of all elementary outcomes of a trial. In statistical mechanics an elementary outcome is a **microstate**, and an event that collects many microstates is a **macrostate**.
+- When all microstates are equally likely, a probability is a fraction: $P(A) = n(A)/n(\Omega)$. Four rules (positivity, normalization, addition, product) build every other probability from simple ones.
 - **Bayes' theorem**, $P(A|B)\,P(B) = P(B|A)\,P(A)$, turns one conditional probability into the other. It is how data update a belief, and it explains why a positive result from a good test can still mean the disease is unlikely.
 - **Binomial and multinomial coefficients** count the microstates of a macrostate. For large $N$ the most even macrostate has overwhelmingly more microstates than any other: this is why a gas fills its box.
 - **Stirling's approximation**, $\ln N! \approx N\ln N - N$, turns the factorials of large systems into smooth functions that can be differentiated and maximized.
@@ -61,9 +61,9 @@ Following every atom cannot answer these questions, and does not need to. Each o
 
 ### Sample space, microstates and macrostates
 
-A **trial** is anything with an uncertain result: an experiment, a simulation, a snapshot of the gas. The **sample space** $\mathcal{S}$ is the set of all its elementary outcomes, the ones that cannot be broken into simpler outcomes. An **event** is any subset of $\mathcal{S}$.
+A **trial** is anything with an uncertain result: an experiment, a simulation, a snapshot of the gas. The **sample space** $\Omega$ is the set of all its elementary outcomes, the ones that cannot be broken into simpler outcomes. An **event** is any subset of $\Omega$.
 
-| trial | sample space $\mathcal{S}$ | size $n(\mathcal{S})$ | an event |
+| trial | sample space $\Omega$ | size $n(\Omega)$ | an event |
 | :-- | :-- | :-- | :-- |
 | roll a die | $\{1, 2, 3, 4, 5, 6\}$ | 6 | even: $\{2, 4, 6\}$ |
 | toss a coin | $\{H, T\}$ | 2 | heads: $\{H\}$ |
@@ -76,6 +76,7 @@ Statistical mechanics renames these objects:
 - **A microstate is one elementary outcome.** For the gas it is the full list of which atom is where.
 - **A macrostate is an event**, defined by what is measured: "$n$ atoms in the left half", "total energy $E$". It usually contains a great many microstates.
 - **The same macrostate can be reached in different numbers of ways.** For three coins, "three heads" has one microstate and "two heads" has three. That difference in counts is the whole subject of this lecture.
+- **One letter for the set and for the count.** The sample space is $\Omega$, and the number of microstates in a macrostate is written with the same letter and an argument, $\Omega(n)$ or $\Omega(E)$: the size of the part of the sample space that the macrostate selects.
 
 ### Probability by counting
 
@@ -84,11 +85,11 @@ If every elementary outcome is equally likely, the probability of an event is th
 :::{important} **Probability as a fraction of the sample space**
 
 $$
-P(A) = \frac{n(A)}{n(\mathcal{S})}
+P(A) = \frac{n(A)}{n(\Omega)}
 $$
 
 - $n(A)$: the number of elementary outcomes in the event $A$. Rolling an even number: $n(A) = 3$.
-- $n(\mathcal{S})$: the size of the sample space. One die: $n(\mathcal{S}) = 6$, so $P(\text{even}) = 1/2$.
+- $n(\Omega)$: the size of the sample space. One die: $n(\Omega) = 6$, so $P(\text{even}) = 1/2$.
 - Valid only when all elementary outcomes are **equally likely**. For a gas in equilibrium this is the assumption on which the course is built (Lecture 3.1).
 :::
 
@@ -117,7 +118,7 @@ ax.add_patch(Circle((3.75, 1.7), 1.05, fc=ORANGE, ec=ORANGE, alpha=0.18, lw=0))
 ax.add_patch(Circle((3.75, 1.7), 1.05, fc="none", ec=ORANGE, lw=2.2))
 for (x, y), face in zip([(1.6, 2.25), (1.5, 1.35), (2.2, 0.75), (3.15, 2.1), (3.15, 1.3), (4.3, 1.7)], "123456"):
     ax.text(x, y, face, ha="center", va="center", fontsize=17, weight="bold")
-ax.text(0.3, 0.35, r"$\mathcal{S}$", fontsize=16, color=GRAY, va="center")
+ax.text(0.3, 0.35, r"$\Omega$", fontsize=16, color=GRAY, va="center")
 ax.text(0.35, 3.12, r"$A$: not a six", fontsize=13, color=TEAL, va="center")
 ax.text(3.45, 3.12, r"$B$: more than three", fontsize=13, color=ORANGE, va="center")
 ax.text(3.15, 0.35, r"$A \cap B$", fontsize=13, ha="center", va="center")
@@ -126,7 +127,7 @@ ax.set_xlim(0, 6); ax.set_ylim(0, 3.4); ax.set_aspect("equal"); ax.axis("off")
 plt.show()
 ```
 
-Fig. One roll of a die. The six outcomes (black) fill the sample space $\mathcal{S}$; the event $A$ (teal) holds five of them, the event $B$ (orange) three, and two outcomes lie in both.
+Fig. One roll of a die. The six outcomes (black) fill the sample space $\Omega$; the event $A$ (teal) holds five of them, the event $B$ (orange) three, and two outcomes lie in both.
 
 - **Probabilities are areas counted in outcomes.** $P(A) = 5/6$, $P(B) = 3/6$, $P(A \cap B) = 2/6$.
 - **Overlapping events do not simply add.** The overlap would be counted twice: $P(A \cup B) = P(A) + P(B) - P(A \cap B) = 5/6 + 3/6 - 2/6 = 1$.
@@ -140,13 +141,13 @@ Counting works for dice, but most probabilities in physics are not found by list
 | rule | formula | for a die |
 | :-- | :-- | :-- |
 | positivity | $P(A) \ge 0$ | no event is less likely than impossible |
-| normalization | $P(\mathcal{S}) = 1$ | some face always comes up |
+| normalization | $P(\Omega) = 1$ | some face always comes up |
 | addition, for mutually exclusive events ($A_i \cap A_j = \emptyset$) | $P(A_1 \cup A_2 \cup \dots) = P(A_1) + P(A_2) + \dots$ | an even face: $\frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{1}{2}$ |
 | product, for independent events | $P(A_1 \cap A_2 \cap \dots) = P(A_1)\,P(A_2)\cdots$ | a 3 and then a 5: $\frac{1}{6}\cdot\frac{1}{6} = \frac{1}{36}$ |
 
 - **Mutually exclusive**: the events cannot happen together, so their probabilities add.
 - **Independent**: one event says nothing about the other, so their probabilities multiply.
-- **Complement** follows from the first three: $A$ and "not $A$" are exclusive and fill $\mathcal{S}$, so $P(\bar{A}) = 1 - P(A)$.
+- **Complement** follows from the first three: $A$ and "not $A$" are exclusive and fill $\Omega$, so $P(\bar{A}) = 1 - P(A)$.
 :::
 
 The product rule already answers the first question about the gas. Each atom is in the left half with probability $1/2$, independently of the others, so
@@ -275,7 +276,7 @@ $$
 
 - $\Omega(N, n)$: the number of ways to choose **which** $n$ of the $N$ molecules are in the first state.
 - $N!$ counts all orderings of the molecules; dividing by $n!$ and $(N - n)!$ removes the reorderings inside each group, which give the same microstate.
-- Summed over all macrostates, $\sum_n \Omega(N, n) = 2^N$: each molecule has two choices.
+- Summed over all macrostates, $\sum_n \Omega(N, n) = 2^N$, the size $n(\Omega)$ of the whole sample space: each molecule has two choices.
 - With equal odds for the two states, $P(n) = \Omega(N, n)/2^N$.
 :::
 
@@ -464,7 +465,7 @@ This way of doing an integral, by its highest point and the Gaussian around it, 
   - key equation
   - what it says
 * - probability by counting
-  - $P(A) = \dfrac{n(A)}{n(\mathcal{S})}$
+  - $P(A) = \dfrac{n(A)}{n(\Omega)}$
   - for equally likely microstates, a probability is a fraction of the sample space
 * - addition rule
   - $P(A_1 \cup A_2) = P(A_1) + P(A_2)$
@@ -515,7 +516,7 @@ A small magnetic cluster has 100 atoms, 10 of them with spin down. Ten atoms are
 :::{admonition} **Solution**
 :class: dropdown solution
 
-All choices of 10 atoms out of 100 are equally likely: $n(\mathcal{S}) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
+All choices of 10 atoms out of 100 are equally likely: $n(\Omega) = \binom{100}{10}$. The favorable choices take all 10 from the 90 atoms with spin up: $n(A) = \binom{90}{10}$.
 
 $$
 P = \frac{\binom{90}{10}}{\binom{100}{10}} = \frac{90!\,90!}{80!\,100!} = 0.33

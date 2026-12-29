@@ -97,7 +97,10 @@ Two systems, A and B, each obey $S = (NVE)^{1/3}$ in SI units. A has $V_A = 9\ti
 **Solution.** Let $X = E_A/80$ J be the fraction of the energy held by A, so that $E_A = 80X$ and $E_B = 80(1 - X)$. The total entropy is
 
 $$
-S(X) = (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} = 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
+\begin{aligned}
+S(X) &= (3 \times 9\times 10^{-6} \times 80X)^{1/3} + (2 \times 4\times 10^{-6} \times 80(1 - X))^{1/3} \\
+&= 0.129\,X^{1/3} + 0.086\,(1 - X)^{1/3}
+\end{aligned}
 $$
 
 Setting $dS/dX = 0$ gives $\left(\frac{1 - X}{X}\right)^{2/3} = \frac{0.086}{0.129} = \frac{2}{3}$, so $X^{eq} = 0.648$: $E_A = 51.8$ J and $E_B = 28.2$ J. As a check, $1/T = \partial S/\partial E = S/3E$ for this entropy, and $T = 3E/S$ comes out as 1390 K for both A and B.
@@ -308,7 +311,7 @@ $\mu^\circ(T)$ is the **standard chemical potential**, its value at $p^\circ = 1
 Join two copies of the same substance, one in state $(E, V)$ and one in state $(E', V')$, and let them exchange energy and volume. By the maximum principle the joint entropy can only rise above $S(E, V) + S(E', V')$. Scaling by extensivity turns this into a statement about the shape of $S$: for any $0 \leq \alpha \leq 1$,
 
 $$
-S\big(\alpha E + (1 - \alpha)E',\ \alpha V + (1 - \alpha)V'\big) \;\geq\; \alpha\,S(E, V) + (1 - \alpha)\,S(E', V')
+S\big(\alpha E + (1 - \alpha)E',\ \alpha V + (1 - \alpha)V'\big) \geq \alpha\,S(E, V) + (1 - \alpha)\,S(E', V')
 $$
 
 ```{code-cell} python
@@ -403,7 +406,7 @@ $$
 
 - The second derivative follows from $\partial S/\partial E = 1/T$: $\partial^2 S/\partial E^2 = -T^{-2}(\partial T/\partial E)_V$.
 - **Le Chatelier**: if a fluctuation puts extra energy into one part, $C_V > 0$ makes that part hotter, and heat flows back out. The fluctuation undoes itself.
-- Concavity in $V$ gives the mechanical counterpart, a positive isothermal compressibility $\kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial p}\right)_T > 0$, derived from $F$ below.
+- Concavity in $V$ gives the mechanical counterpart, a positive isothermal compressibility $\kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial p}\right)_T > 0$, derived from $F$ below, and together with $C_V > 0$ in a Going further box of the section on Legendre transforms.
 :::
 
 ### Free energies
@@ -546,6 +549,49 @@ $$
 - $F = E - TS$ shows the competition: low energy favors order, high entropy favors disorder, and $T$ sets the exchange rate between them.
 :::
 
+:::{tip} **Going further: the free energy as the cost of a fluctuation**
+:class: dropdown
+
+The minimum principle says where $\xi$ settles. Counting microstates, as in Lecture 1.4, says more: how likely the system is to be found away from the minimum.
+
+**Step 1: the entropy of system plus bath.** Hold the internal variable at $\xi$. The system then has the energy $E(\xi)$ and the entropy $S(\xi)$, and the bath has the rest of the total energy:
+
+$$
+S_{total}(\xi) = S(\xi) + S_{bath}\big(E_{tot} - E(\xi)\big)
+$$
+
+**Step 2: the bath is large.** The energy of the system is a small part of $E_{tot}$, so expand the entropy of the bath to first order, with $\partial S_{bath}/\partial E = 1/T$:
+
+$$
+S_{bath}\big(E_{tot} - E\big) = S_{bath}(E_{tot}) - \frac{E}{T}
+$$
+
+The next term is $-E^2/(2T^2C_{bath})$. It vanishes as the heat capacity of the bath grows: a bath is a body whose temperature does not notice the exchange.
+
+**Step 3: collect the terms that depend on $\xi$.** The first term of the bath's entropy is a constant, and the rest is the free energy of the system alone:
+
+$$
+S_{total}(\xi) = \text{const} - \frac{E(\xi) - TS(\xi)}{T} = \text{const} - \frac{F(\xi)}{T}
+$$
+
+**Step 4: count.** By Boltzmann's formula the number of microstates of system plus bath with the internal variable at $\xi$ is $e^{S_{total}(\xi)/k_B}$. When all of them are equally likely, the probability of $\xi$ is its share of the count:
+
+$$
+P(\xi) \;\propto\; e^{S_{total}(\xi)/k_B} \;\propto\; e^{-F(\xi)/k_BT}
+$$
+
+**Step 5: bring out the size of the system.** The free energy is extensive, $F(\xi) = N f(\xi)$, with $f$ the free energy per molecule. Measured from the minimum,
+
+$$
+P(\xi) \approx e^{-N\,I(\xi)}, \qquad I(\xi) = \frac{f(\xi) - f(\xi^{eq})}{k_BT}
+$$
+
+- **This is a large deviation principle, and the rate function is a free energy.** $I(\xi)$ is zero at the minimum of $F$ and positive everywhere else, the form of Lecture 1.3 ([Appendix A6](../appendix/a6_large_deviations.md)). In Lecture 1.4 the rate function of an isolated system was the entropy that a macrostate lacks; in a bath it is the free energy that the macrostate has in excess.
+- **The minimum principle is the limit of large $N$.** The width of $P(\xi)$ shrinks as $1/\sqrt{N}$, so for a mole of molecules every value of $\xi$ but the minimum is exponentially unlikely, and thermodynamics may speak of the equilibrium value.
+- **The molecules of the figure.** With $\varepsilon = k_BT$ the free energy per molecule is $f/k_BT = \xi + \xi\ln\xi + (1 - \xi)\ln(1 - \xi)$, with its minimum $-\ln(1 + e^{-1})$ at $\xi^{eq} = 1/(1 + e) = 0.27$. Subtracting gives $I(\xi) = \xi\ln(\xi/\xi^{eq}) + (1 - \xi)\ln[(1 - \xi)/(1 - \xi^{eq})]$: the rate function of Lecture 1.3 for $N$ molecules that are excited independently with probability $\xi^{eq}$.
+- **The normalization is the partition function.** The sum of $e^{-F(\xi)/k_BT}$ over all values of $\xi$ is dominated by the minimum, so its logarithm is $-F/k_BT$ at equilibrium. Lecture 3.1 names that sum $Z$ and turns the statement around: $F = -k_BT\ln Z$.
+:::
+
 #### Minimum free energy at fixed T and p
 
 In the laboratory a flask is usually open to the atmosphere. The atmosphere holds the pressure fixed, and it takes part in every change of volume, so not all of the work in the reversible work theorem is ours to use.
@@ -585,7 +631,7 @@ The work that is ours to supply or collect is bounded by the change of a new sta
 :::{important} **Gibbs free energy and useful work**
 
 $$
-W_{other} \;\geq\; \Delta G, \qquad G = E - TS + pV, \qquad \Delta G \leq 0 \ \text{ when } W_{other} = 0
+W_{other} \geq \Delta G, \quad G = E - TS + pV, \quad \Delta G \leq 0 \ \text{ when } W_{other} = 0
 $$
 
 - $G$: the **Gibbs free energy**, the free energy for fixed $T$ and $p$. Equilibrium at fixed $T$ and $p$ is the minimum of $G(T, p, N; \xi)$.
@@ -625,7 +671,7 @@ The differentials on the right are now $dT$, $dV$ and $dN$, so $F$ is a function
 :::{important} **Legendre transform of the energy**
 
 $$
-\Phi = E - \sum_i f_iX_i \qquad\Longrightarrow\qquad d\Phi = -\sum_{i\ \text{swapped}} X_i\,df_i \;+ \sum_{j\ \text{kept}} f_j\,dX_j
+\Phi = E - \sum_i f_iX_i \quad\Longrightarrow\quad d\Phi = -\sum_{i\ \text{swapped}} X_i\,df_i \;+ \sum_{j\ \text{kept}} f_j\,dX_j
 $$
 
 - Start from $dE = \sum_k f_k\,dX_k$, with the conjugate pairs $(f, X) = (T, S), (-p, V), (\mu, N)$, and pick the pairs to swap.
@@ -646,6 +692,49 @@ Swapping one, two or three pairs gives the potentials in use:
 
 - **Every derivative is a physical quantity.** $S = -(\partial F/\partial T)_V$, $p = -(\partial F/\partial V)_T$, $V = (\partial G/\partial p)_T$, and with the Euler relation, $G = \mu N$ and $\Psi = -pV$.
 - **Stability, again.** $F$ is convex in $V$ and concave in $T$: $(\partial^2 F/\partial V^2)_T = 1/(V\kappa_T) \geq 0$ gives $\kappa_T > 0$, and $-(\partial^2 F/\partial T^2)_V = C_V/T \geq 0$ gives $C_V > 0$ again.
+
+:::{tip} **Going further: both stability conditions from one quadratic form**
+:class: dropdown
+
+The stability box took one direction at a time. Letting two halves of a system exchange entropy and volume together gives $C_V > 0$ and $\kappa_T > 0$ in one step, and shows that no third condition is hiding.
+
+**Step 1: split the system and move a little across.** Cut a uniform system into two equal halves, each with entropy $S$ and volume $V$, and move $\delta S$ and $\delta V$ from one half to the other. The totals are fixed and the transfer is an internal variable, so by the energy minimum principle the energy of the pair cannot fall:
+
+$$
+\Delta E = E(S + \delta S, V + \delta V) + E(S - \delta S, V - \delta V) - 2E(S, V) \;\geq\; 0
+$$
+
+**Step 2: expand to second order.** The first-order terms cancel, because what one half gains the other loses. The second-order terms are the same in both halves and add:
+
+$$
+\Delta E = E_{SS}\,\delta S^2 + 2E_{SV}\,\delta S\,\delta V + E_{VV}\,\delta V^2
+$$
+
+Here $E_{SS} = \partial^2E/\partial S^2$, and likewise for the other two.
+
+**Step 3: write it with the conjugate variables.** The first derivatives of the energy are $T$ and $-p$. In the half that gained, the temperature therefore changes by $\delta T = E_{SS}\,\delta S + E_{SV}\,\delta V$ and the pressure by $\delta p = -E_{SV}\,\delta S - E_{VV}\,\delta V$. Multiplying the first by $\delta S$ and the second by $\delta V$ rebuilds the quadratic form:
+
+$$
+\Delta E = \delta T\,\delta S - \delta p\,\delta V \;\geq\; 0
+$$
+
+**Step 4: take $T$ and $V$ as the independent variables.** Then $\delta S = (C_V/T)\,\delta T + (\partial S/\partial V)_T\,\delta V$, because $C_V = T(\partial S/\partial T)_V$, and $\delta p = (\partial p/\partial T)_V\,\delta T + (\partial p/\partial V)_T\,\delta V$. The cross terms are $\delta T\,\delta V$ times $(\partial S/\partial V)_T - (\partial p/\partial T)_V$. That difference is zero: by $dF = -S\,dT - p\,dV$ both are the mixed second derivative of $F$, with the same sign (a Maxwell relation, Lecture 2.3). With $(\partial p/\partial V)_T = -1/(V\kappa_T)$ what remains is a sum of two squares:
+
+$$
+\Delta E = \frac{C_V}{T}\,\delta T^2 + \frac{1}{V\kappa_T}\,\delta V^2 \;\geq\; 0
+$$
+
+**Step 5: read off the conditions.** $\delta T$ and $\delta V$ can be chosen independently, so each coefficient has to be positive on its own:
+
+$$
+C_V \geq 0, \qquad \kappa_T \geq 0
+$$
+
+- **Two conditions, not three.** In the variables $S$ and $V$ a positive quadratic form needs $E_{SS} \geq 0$, $E_{VV} \geq 0$ and $E_{SS}E_{VV} \geq E_{SV}^2$. With one variable from each conjugate pair, here $T$ and $V$, the cross term is gone and two conditions say it all.
+- **Another choice gives other responses.** With $S$ and $p$ as the independent variables the same steps give $\Delta E = (T/C_p)\,\delta S^2 + V\kappa_S\,\delta p^2$: the heat capacity at constant pressure and the adiabatic compressibility $\kappa_S$ are positive too.
+- **This is Le Chatelier's principle with numbers.** A fluctuation that heats one half by $\delta T$ and compresses it by $\delta V$ costs the energy $\Delta E$, and the system returns. Where $1/\kappa_T$ falls to zero the volume term vanishes and density fluctuations cost nothing: the edge of stability, met in Lecture 2.3.
+- **In Module 3 each coefficient is a variance.** The energy of a system in a bath fluctuates with $\sigma_E^2 = k_BT^2C_V$ (Lecture 3.1), and the number of molecules in an open volume with $\sigma_N^2 = \langle N\rangle\,nk_BT\kappa_T$ (Lecture 3.4). A variance cannot be negative, which is the microscopic reason behind both conditions.
+:::
 
 #### The geometry of the transform
 
@@ -764,7 +853,10 @@ Black-body radiation in a cavity of volume $V$ has $E = aVT^4$ and $S = \tfrac{4
 **Solution.** Eliminate $T$: $T = (3S/4aV)^{1/3}$, so $E(S, V) = \left(\tfrac{3}{4}\right)^{4/3}a^{-1/3}V^{-1/3}S^{4/3}$, a convex function of $S$. Its slope $\partial E/\partial S = (3S/4aV)^{1/3}$ is indeed $T$. Then
 
 $$
-F(T, V) = E - TS = aVT^4 - \tfrac{4}{3}aVT^4 = -\tfrac{1}{3}aVT^4, \qquad p = -\left(\frac{\partial F}{\partial V}\right)_T = \tfrac{1}{3}aT^4 = \frac{E}{3V}
+\begin{aligned}
+F(T, V) &= E - TS = aVT^4 - \tfrac{4}{3}aVT^4 = -\tfrac{1}{3}aVT^4 \\
+p &= -\left(\frac{\partial F}{\partial V}\right)_T = \tfrac{1}{3}aT^4 = \frac{E}{3V}
+\end{aligned}
 $$
 
 Light pushes on the walls with one third of its energy density. Check: $-\partial F/\partial T = \tfrac{4}{3}aVT^3 = S$. Lecture 3.6 derives $E = aVT^4$ from the Planck distribution.
@@ -908,7 +1000,10 @@ $$
 (c) $p = -(\partial F/\partial V)_{T,N} = Nk_BT/V$: the ideal gas law. For $\mu = (\partial F/\partial N)_{T,V}$, differentiate the prefactor $N$ and the $-\ln N$ inside the bracket:
 
 $$
-\mu = \tfrac{3}{2}k_BT - k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0\right] + k_BT = -k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0 - \tfrac{5}{2}\right]
+\begin{aligned}
+\mu &= \tfrac{3}{2}k_BT - k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0\right] + k_BT \\
+&= -k_BT\left[\tfrac{3}{2}\ln\left(\tfrac{3}{2}k_BT\right) + \ln\frac{V}{N} + s_0 - \tfrac{5}{2}\right]
+\end{aligned}
 $$
 
 At fixed $T$ the only variable term is $-k_BT\ln(V/N) = k_BT\ln(p/k_BT)$, so $\mu = \mu^\circ(T) + k_BT\ln(p/p^\circ)$, as the Gibbs–Duhem relation gave.
