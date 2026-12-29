@@ -1,5 +1,5 @@
 ---
-title: "Reaction Rates: Transition State Theory and Kramers"
+title: "Reaction Rates"
 subtitle: "Chem 5630 · Lecture 6.4"
 author: "Davit Potoyan"
 format:
@@ -23,192 +23,397 @@ resources:
 
 ## Equilibrium says where, not how fast
 
-- The Boltzmann distribution gives the populations: $K = e^{-\beta \Delta F}$
-- It does not say how long it takes to get there: diamond is unstable, and stays diamond
-- The rate is set by the **least likely** configurations on the way: the top of the barrier
-- Today: how often the top is reached (**transition state theory**), and how often the crossing succeeds (**Kramers**)
+![](../../6_kinetics/figs/rt_trajectory.png){.nostretch width="78%" fig-align="center"}
+
+- A Langevin particle in a double well, barrier $4\,k_BT$, friction $\gamma = 3$
+- Two time scales: a vibration takes 2 time units, a hop comes once in 270
+- Not every visit to the top is a hop (right)
+
+## Three questions
+
+- **When can this motion be described by a rate constant**, and how is the constant measured?
+- **How much of a rate** is fixed by equilibrium statistical mechanics?
+- **What does the dynamics add**, and how does the rate depend on the friction?
+
+$K = e^{-\beta\Delta F}$ says where the populations end up. Diamond is less stable than graphite, and it stays diamond
 
 ## Two-state kinetics
 
-$$\frac{dp_A}{dt} = -k_f\, p_A + k_b\, p_B$$
-
 ::: {.keyeq}
-$$p_A(t) - p_A^{\rm eq} \propto e^{-(k_f + k_b)\,t}, \qquad \frac{k_f}{k_b} = K = e^{-\beta \Delta F}$$
+$$\frac{dp_A}{dt} = -k_f\,p_A + k_b\,p_B, \qquad \frac{k_f}{k_b} = K = e^{-\beta\Delta F}$$
+
+$$p_A(t) - p_A^{\rm eq} = \big[p_A(0) - p_A^{\rm eq}\big]\,e^{-(k_f + k_b)t}$$
 :::
 
-- A relaxation experiment measures the **sum** $k_f + k_b$
-- The **ratio** is thermodynamics: detailed balance
-- A theory of rates has to supply only one new number
-
-## The model: a particle in a double well
-
-:::: {.columns}
-::: {.column width="54%"}
-![](../../6_kinetics/figs/rt_potential.png){width="100%"}
-:::
-::: {.column width="46%"}
-
-- $U(x) = \Delta U\,(x^2/a^2 - 1)^2$
-- $\omega_0$: vibration in the well
-- $\omega_b$: sharpness of the barrier
-- Langevin bath: friction rate $\gamma$, noise $2m\gamma k_BT$
-- The bath **activates** the particle, and **traps** it on the other side
-:::
-::::
+- $k_f$, $k_b$: **rate constants**, probabilities per unit time
+- **A relaxation experiment measures the sum** $k_f + k_b$, the slowest rate $\lambda_1$ of Lecture 6.2
+- **The ratio is thermodynamics** (detailed balance). A theory of rates has to deliver one number
 
 ## A rate needs a separation of time scales
 
-![](../../6_kinetics/figs/rt_trajectory.png){.nostretch width="94%" fig-align="center"}
+- The rate law assumes: a molecule in A leaves with the probability $k\,dt$ in every interval, **whatever its history**
+- True when the particle forgets, between two hops, how it arrived. Every escape starts from the same local equilibrium
+- Fast motion in a well, rare hops between wells
 
-- Inside a well: a vibration takes 2 time units. Between hops: about 270
-- A hop is counted only once the particle is **trapped** on the other side
+A constant probability per unit time gives **exponential waiting times**
 
-## Predict: how are the waiting times distributed?
+$$P(t) = k\,e^{-kt}, \qquad \langle t\rangle = \frac1k, \qquad \sigma_t = \frac1k$$
 
-One hop per 270 time units on average. Is the typical wait close to 270?
+## Predict: when does a molecule react?
+
+A molecule isomerizes with the rate constant $k$. Many copies start in state A at $t = 0$. In which interval of length $dt$ do the most copies make their first hop?
+
+- **A.** Around $t = 1/k$
+- **B.** Around $t = \ln2/k$, the half-life
+- **C.** Right at the start, at $t = 0$
+- **D.** All intervals are equally likely
 
 ::: {.fragment}
-![](../../6_kinetics/figs/rt_waiting.png){.nostretch width="68%" fig-align="center"}
-
-- The well has no memory: constant probability $k\,dt$ of leaving, so $P(t) = k\,e^{-kt}$
-- Standard deviation equals the mean. Most hops come early
+**C.** $P(t) = k\,e^{-kt}$ is largest at $t = 0$. A molecule does not react after a time $1/k$: most hops come early, a few take many times longer
 :::
 
 ## One trajectory, or many molecules
 
-:::: {.columns}
-::: {.column width="56%"}
-![](../../6_kinetics/figs/rt_relaxation.png){width="100%"}
-:::
-::: {.column width="44%"}
+![](../../6_kinetics/figs/rt_waiting.png){.nostretch width="64%" fig-align="center"}
 
-- 3000 particles start in the left well
-- Rate law: $p_A = \tfrac{1}{2}\big(1 + e^{-2kt}\big)$
-- The line uses $k$ from **hop counting** on a single trajectory. No fit
-:::
-::::
+- Left: waiting times of one long trajectory. Right: 3000 trajectories started on the left
+- Both red lines use $k$ = hops / time of the single trajectory. Nothing is fitted
+- The ensemble relaxes at $2k = k_f + k_b$
 
-## Transition state theory: count the crossings
-
-One assumption: every trajectory that crosses the **dividing surface** forward becomes product
-
-::: {.keyeq}
-$$k_{\rm TST} = \frac{\big\langle \delta(x - x^\ddagger)\; \dot{x}\; \theta(\dot{x}) \big\rangle}{\big\langle \theta(x^\ddagger - x) \big\rangle}$$
-:::
-
-- Numerator: equilibrium **flux** through the surface, forward only
-- Denominator: population of the reactant
-- Only Boltzmann averages: no dynamics, no friction
-
-## TST in one dimension
-
-$$k_{\rm TST} = \sqrt{\frac{k_BT}{2\pi m}} \times \frac{e^{-\beta U(x^\ddagger)}}{\int_{\rm well} e^{-\beta U}\,dx}$$
-
-::: {.keyeq}
-$$k_{\rm TST} = \frac{\omega_0}{2\pi}\; e^{-\beta \Delta U}$$
-:::
-
-- **Attempt frequency** $\omega_0/2\pi$ times the fraction of attempts with enough energy
-- The **Arrhenius law**: $\ln k$ against $1/T$ is a line of slope $-\Delta U/k_B$
-
-## The Eyring equation
-
-Many degrees of freedom: the momentum along the reaction coordinate integrates to $k_BT/h$
-
-::: {.keyeq}
-$$k_{\rm TST} = \frac{k_BT}{h}\,\frac{Q^\ddagger}{Q_R}\,e^{-\beta E_0} = \frac{k_BT}{h}\; e^{-\Delta G^\ddagger/k_BT}$$
-:::
-
-- A rate is controlled by a **free energy** of activation, $\Delta G^\ddagger = \Delta H^\ddagger - T\Delta S^\ddagger$
-- A tight transition state ($\Delta S^\ddagger < 0$) is slow even over a low barrier
-- $k_BT/h \approx 6 \times 10^{12}\ \text{s}^{-1}$ at 300 K: the same for every reaction
-
-## Example: from a barrier to a rate
+## Example: how many hops does a rate need?
 
 ::: {.worked}
-A conformational change has $\Delta G^\ddagger = 60$ kJ/mol at 300 K. How often does it happen, and how many 2 fs MD steps is that?
+A rate is estimated by counting hops. How many hops give a relative error of 5%, and how long must the trajectory be at one hop in 270 time units?
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\frac{\Delta G^\ddagger}{RT} = \frac{60}{2.494} = 24.1, \qquad k = 6.25\times10^{12}\ \text{s}^{-1} \times e^{-24.1} \approx 220\ \text{s}^{-1}$$
+$$\frac{\sigma_k}{k} = \frac{1}{\sqrt N} = 0.05 \;\Rightarrow\; N = 400$$
+
+$$T = 400\times270 = 1.1\times10^5\ \text{time units} = 5.4\times10^6\ \text{steps of } 0.02$$
 :::
 
-- One event per 4.5 ms: $2 \times 10^{12}$ MD steps
-- Every 5.7 kJ/mol costs a factor of 10: 40 kJ/mol takes 1.5 μs, 80 kJ/mol takes 14 s
+- Hops are a Poisson process. The error depends on the number of events and on nothing else
 
 ::::
 
-## Predict: is TST right?
+## The double well
 
-Measure the rate in the double well at $\gamma = 3$. Compared with $k_{\rm TST}$, is it larger, equal or smaller?
+:::: {.columns}
 
-::: {.fragment}
-![](../../6_kinetics/figs/rt_arrhenius.png){.nostretch width="70%" fig-align="center"}
-
-- The slope is right: activation energy $0.98\,\Delta U$. The prefactor is too large by a factor of 2
+::: {.column width="46%"}
+![](../../6_kinetics/figs/rt_potential.png){.nostretch width="100%"}
 :::
 
-## Recrossing: TST is an upper bound
+::: {.column width="54%"}
+$$U(x) = \Delta U\left(\frac{x^2}{a^2} - 1\right)^2$$
+
+- $\omega_0 = \sqrt{U''(\pm a)/m}$: vibration in a well
+- $\omega_b = \sqrt{|U''(0)|/m}$: sharpness of the barrier
+- Units with $m = a = \Delta U = 1$
+- Then $\omega_0 = \sqrt8$ and $\omega_b = 2$
+- **Dividing surface**: the barrier top, $x^\ddagger = 0$
+:::
+
+::::
+
+## Transition state theory
 
 ::: {.keyeq}
-$$k = \kappa\, k_{\rm TST}, \qquad 0 < \kappa \le 1$$
+$$k_{\rm TST} = \frac{\omega_0}{2\pi}\,e^{-\beta\Delta U}$$
 :::
 
-- At the top the bath is still kicking: a trajectory can cross $x^\ddagger$ several times
-- TST counts **every** forward crossing, so it can only overcount
-- $\kappa$, the **transmission coefficient**: the fraction of crossings that succeed
-- Best dividing surface: the one with the smallest flux (**variational TST**)
-- $\kappa$ multiplies $k_f$ and $k_b$ alike: $K$ is untouched
+- **One assumption**: every trajectory that crosses the surface toward the product ends as product
+- The rate is the equilibrium flux through the surface, per reactant molecule
+- $\omega_0/2\pi$: the **attempt frequency**. $e^{-\beta\Delta U}$: the fraction of attempts that reach the top
+- The Arrhenius law follows. **The friction does not appear**: this is equilibrium, not dynamics
+
+## Derivation: the flux through a dividing surface {.derive}
+
+**1. The rate as a flux:** systems on the surface, moving forward, per reactant
+
+$$k_{\rm TST} = \frac{\big\langle\delta(x - x^\ddagger)\,\dot x\,\theta(\dot x)\big\rangle}{\big\langle\theta(x^\ddagger - x)\big\rangle}$$
+
+. . .
+
+**2. Velocity average** (independent of position)
+
+$$\big\langle\dot x\,\theta(\dot x)\big\rangle = \frac{\int_0^\infty v\,e^{-\beta mv^2/2}\,dv}{\int_{-\infty}^\infty e^{-\beta mv^2/2}\,dv} = \sqrt{\frac{k_BT}{2\pi m}}$$
+
+. . .
+
+**3. Position average, with Laplace's method for the well**
+
+$$\frac{e^{-\beta U(x^\ddagger)}}{\int_{-\infty}^{x^\ddagger}e^{-\beta U}\,dx} \approx \sqrt{\frac{m\omega_0^2}{2\pi k_BT}}\;e^{-\beta\Delta U}$$
+
+. . .
+
+**4. Multiply:** $\;k_{\rm TST} = \dfrac{\omega_0}{2\pi}\,e^{-\beta\Delta U}$. The mass and the temperature cancel from the prefactor
+
+## The Eyring equation
+
+::: {.keyeq}
+$$k_{\rm TST} = \frac{k_BT}{h}\,\frac{Q^\ddagger}{Q_R}\,e^{-\beta E_0} = \frac{k_BT}{h}\,e^{-\Delta G^\ddagger/k_BT}$$
+:::
+
+- $Q_R$: reactant. $Q^\ddagger$: the system held on the dividing surface, without the reaction coordinate
+- **A rate is controlled by a free energy**, $\Delta G^\ddagger = \Delta H^\ddagger - T\Delta S^\ddagger$
+- $k_BT/h = 6.2\times10^{12}\ \text{s}^{-1}$ at 298 K, for every reaction
+- One dimension: $Q_R = k_BT/\hbar\omega_0$, $Q^\ddagger = 1$ gives back $\omega_0/2\pi$. Planck's constant cancels
+
+## From a barrier to a rate
+
+| barrier (kJ/mol) | barrier / $RT$ | rate (1/s) | waiting time | MD steps per event |
+|---|---|---|---|---|
+| 10 | 4.0 | $1.1\times10^{11}$ | 8.8 ps | $4\times10^{3}$ |
+| 20 | 8.0 | $2.1\times10^{9}$ | 0.49 ns | $2\times10^{5}$ |
+| 40 | 16.0 | $6.8\times10^{5}$ | 1.5 μs | $7\times10^{8}$ |
+| 60 | 24.1 | $2.2\times10^{2}$ | 4.5 ms | $2\times10^{12}$ |
+| 80 | 32.1 | $7.4\times10^{-2}$ | 14 s | $7\times10^{15}$ |
+| 100 | 40.1 | $2.4\times10^{-5}$ | 11.5 h | $2\times10^{19}$ |
+
+- Eyring equation at 300 K. Every 5.7 kJ/mol costs a factor of ten
+
+## Example: from a rate to a barrier
+
+::: {.worked}
+A protein folds with $k = 1.0\times10^{3}\ \text{s}^{-1}$ at 298 K. What free energy of activation does the Eyring equation assign? How much lower must it be for a tenfold rate?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\Delta G^\ddagger = RT\ln\frac{k_BT/h}{k} = (2.48\ \text{kJ/mol})\ln\frac{6.21\times10^{12}}{1.0\times10^{3}} = 56\ \text{kJ/mol}$$
+
+$$RT\ln10 = 2.48\times2.30 = 5.7\ \text{kJ/mol}$$
+:::
+
+- About one hydrogen bond per factor of ten. Differences of $\Delta G^\ddagger$ are meaningful, its absolute value less so
+
+::::
+
+## Predict: is transition state theory right?
+
+The rate of the double well is measured at seven temperatures, with $\gamma = 3$. Compared with $k_{\rm TST}$ the simulation gives
+
+- **A.** The same rate, within the error
+- **B.** A lower rate, by about the same factor at every temperature
+- **C.** A higher rate
+- **D.** A different slope of $\ln k$ against $1/T$
+
+::: {.fragment}
+**B.** The exponential is right, the prefactor is too large. Some trajectories that cross the top turn back
+:::
+
+## Recrossing
+
+![](../../6_kinetics/figs/rt_arrhenius.png){.nostretch width="64%" fig-align="center"}
+
+- The rate falls by a factor of fifty with the slope $\Delta U$: the Arrhenius law holds
+- The measured rate is a little less than half of $k_{\rm TST}$ at every temperature
+- A particle at the top is still being kicked. It crosses $x = 0$ several times before it settles
+
+## Transition state theory is an upper bound
+
+::: {.keyeq}
+$$k = \kappa\,k_{\rm TST}, \qquad 0 < \kappa \le 1$$
+:::
+
+- $\kappa$: the **transmission coefficient**, the fraction of forward crossings that lead to reaction
+- Every reactive trajectory crosses at least once forward, so the flux can only overcount
+- **The best dividing surface has the smallest flux**: variational transition state theory
+- **$\kappa$ is the dynamical part of a rate.** Short trajectories started at the top give it (reactive flux)
+- Detailed balance survives: both directions get the same $\kappa$
 
 ## Kramers: the crossing as diffusion
 
-Strong friction: the particle diffuses, $D = k_BT/m\gamma$. How long until it first reaches the other side?
-
 ::: {.keyeq}
-$$\tau = \frac{1}{D}\int_{-a}^{b} dy\; e^{\beta U(y)} \int_{-\infty}^{y} dz\; e^{-\beta U(z)}$$
+$$\tau(-a\to b) = \frac1D\int_{-a}^{b}dy\;e^{\beta U(y)}\int_{-\infty}^{y}dz\;e^{-\beta U(z)}$$
 :::
 
-- The **mean first-passage time**, exact for the Smoluchowski equation of Lecture 6.2
-- Outer integrand: peaked at the **barrier top**. Inner integral: the weight of the **well**
+- Strong friction: the Smoluchowski equation of Lecture 6.2, with $D = k_BT/m\gamma$
+- $\tau$: the **mean first-passage time** from the well to a point $b$ beyond the barrier
+- Exact for overdamped motion, for any barrier height
+- Outer integrand: largest at the barrier top. Inner integral: the population of the well
 
-## Two Gaussians give the Kramers rate
+## Derivation: the mean first-passage time {.derive}
 
-![](../../6_kinetics/figs/rt_mfpt.png){.nostretch width="66%" fig-align="center"}
+**1. One short step.** $\tau(x)$: mean time to reach $b$ from $x$
+
+$$\tau(x) = \Delta t + \big\langle\tau(x + \delta x)\big\rangle$$
+
+. . .
+
+**2. Expand to second order,** with $\langle\delta x\rangle = -U'\Delta t/m\gamma$ and $\langle\delta x^2\rangle = 2D\,\Delta t$
+
+$$-\frac{U'(x)}{m\gamma}\,\frac{d\tau}{dx} + D\,\frac{d^2\tau}{dx^2} = -1 \quad\Longleftrightarrow\quad D\,e^{\beta U}\frac{d}{dx}\left[e^{-\beta U}\frac{d\tau}{dx}\right] = -1$$
+
+. . .
+
+**3. Integrate once.** No escape to the far left
+
+$$e^{-\beta U(y)}\,\frac{d\tau}{dy} = -\frac1D\int_{-\infty}^{y}e^{-\beta U(z)}\,dz$$
+
+. . .
+
+**4. Integrate again,** with $\tau(b) = 0$: the double integral. This is the **backward equation**, the adjoint of Fokker-Planck
+
+## Derivation: two Gaussian integrals give the Kramers rate {.derive}
+
+**1. Inner integral: the population of the well** (Laplace, Appendix A2)
+
+$$\int_{-\infty}^{y}e^{-\beta U(z)}\,dz \approx e^{-\beta U(-a)}\sqrt{\frac{2\pi k_BT}{m\omega_0^2}}$$
+
+. . .
+
+**2. Outer integral: the barrier top,** $U \approx U(0) - \tfrac12m\omega_b^2y^2$
+
+$$\int_{-a}^{b}e^{\beta U(y)}\,dy \approx e^{\beta U(0)}\sqrt{\frac{2\pi k_BT}{m\omega_b^2}}$$
+
+. . .
+
+**3. Multiply,** with $D = k_BT/m\gamma$
+
+$$\tau \approx \frac{m\gamma}{k_BT}\cdot\frac{2\pi k_BT}{m\,\omega_0\,\omega_b}\,e^{\beta\Delta U} = \frac{2\pi\gamma}{\omega_0\,\omega_b}\,e^{\beta\Delta U}$$
+
+. . .
+
+- It does not matter where in the well the walker starts, or where exactly $b$ is. The waiting dominates
+
+## The Kramers rate at strong friction
 
 ::: {.keyeq}
-$$k = \frac{1}{\tau} = \frac{\omega_0\,\omega_b}{2\pi\gamma}\; e^{-\beta \Delta U} = \frac{\omega_b}{\gamma}\; k_{\rm TST}$$
+$$k = \frac1\tau = \frac{\omega_0\,\omega_b}{2\pi\gamma}\,e^{-\beta\Delta U} = \frac{\omega_b}{\gamma}\,k_{\rm TST} \qquad (\gamma\gg\omega_b)$$
 :::
+
+- The exponential and the attempt frequency of transition state theory
+- $\kappa = \omega_b/\gamma$: the particle diffuses back and forth across the top, and only this fraction of crossings succeeds
+- **A flat barrier is slow**: a small $\omega_b$ is a wide region to diffuse across
+- With the diffusion coefficient: $k = \dfrac{D}{2\pi k_BT}\sqrt{U''(a)\,|U''(x^\ddagger)|}\;e^{-\beta\Delta U}$. The mass has dropped out
+
+## The first-passage time, tested
+
+![](../../6_kinetics/figs/rt_mfpt.png){.nostretch width="64%" fig-align="center"}
+
+- The two integrands peak in different places: the double integral becomes a product
+- Overdamped simulation follows the exact integral at every barrier height
+- Kramers is the high-barrier limit: 12% too short at $4\,k_BT$, 8% at $6\,k_BT$
+
+## Example: a bead between two optical traps
+
+::: {.worked}
+A bead with $D = 0.49\ \mu\text{m}^2/\text{s}$ in a double trap: curvature $1.0\ \text{pN}/\mu\text{m}$ at the minima, $-0.50\ \text{pN}/\mu\text{m}$ at the top, barrier $5\,k_BT$ at 298 K. How often does it hop?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{D}{2\pi k_BT} = \frac{0.49\ \mu\text{m}^2/\text{s}}{2\pi\,(4.11\times10^{-3}\ \text{pN}\,\mu\text{m})} = 19.0\ \frac{\mu\text{m}}{\text{pN s}}$$
+
+$$k = 19.0\times\sqrt{1.0\times0.50}\times e^{-5} = 19.0\times0.71\times6.7\times10^{-3} = 0.090\ \text{s}^{-1}$$
+:::
+
+- One hop in 11 s, slow enough for a camera. Such experiments test the Kramers formula with every quantity measured
+
+::::
+
+## The Arrhenius factor is a large deviation
+
+::: {.keyeq}
+$$\lim_{T\to0}\big(-k_BT\,\ln k\big) = \Delta U$$
+
+$$\Delta U = \min_{\text{paths up}}\;\frac{m\gamma}{4}\int\left(\dot x + \frac{U'(x)}{m\gamma}\right)^2dt$$
+:::
+
+- The probability of an overdamped path: $\exp$ of minus the integral, divided by $k_BT$
+- **The barrier is the cost of the cheapest path to the top.** $k_BT$ plays the role of $1/N$ (Appendix A6)
+- **The cheapest path up is the path down, run backward**
+- Friction and frequencies sit in the prefactor: Gaussian fluctuations around that path
+
+## Derivation: the most probable escape path {.derive}
+
+**1. The probability of a path.** Each step $\Delta x = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\,g$ has the weight $e^{-g^2/2}$
+
+$$P[x(t)]\propto\exp\left[-\frac{1}{4D}\int\left(\dot x + \frac{U'}{m\gamma}\right)^2dt\right]$$
+
+. . .
+
+**2. Complete the square the other way**
+
+$$\left(\dot x + \frac{U'}{m\gamma}\right)^2 = \left(\dot x - \frac{U'}{m\gamma}\right)^2 + \frac{4\,U'(x)\,\dot x}{m\gamma}$$
+
+. . .
+
+**3. The last term is a total derivative,** $U'\dot x = dU/dt$. From bottom to top, with $D = k_BT/m\gamma$
+
+$$\frac{1}{4D}\int\frac{4\,U'\dot x}{m\gamma}\,dt = \beta\,\Delta U$$
+
+. . .
+
+**4. The first term is never negative,** and vanishes for $\dot x = +U'/m\gamma$
+
+$$P[\text{any path up}]\le e^{-\beta\Delta U}$$
+
+## The way up is the way down, backward
+
+![](../../6_kinetics/figs/rt_escape.png){.nostretch width="64%" fig-align="center"}
+
+- Overdamped run at $k_BT = 0.15\,\Delta U$: 780 climbs from the bottom of the well
+- A climb is quick: a long wait, then up within a few tenths of a time unit
+- **The average climb is the average descent, run backward**, close to the noise-free path
 
 ## Moderate friction
 
 ::: {.keyeq}
-$$k = \frac{\lambda_+}{\omega_b}\;\frac{\omega_0}{2\pi}\; e^{-\beta \Delta U}, \qquad \lambda_+ = \sqrt{\frac{\gamma^2}{4} + \omega_b^2} - \frac{\gamma}{2}$$
+$$k = \frac{\lambda_+}{\omega_b}\;\frac{\omega_0}{2\pi}\,e^{-\beta\Delta U}, \qquad \lambda_+ = \sqrt{\frac{\gamma^2}{4} + \omega_b^2} - \frac\gamma2$$
 :::
 
-- $\lambda_+$: the rate at which a **damped** particle slides off the barrier top, $\ddot{x} = \omega_b^2 x - \gamma\dot{x}$
-- $\gamma \gg \omega_b$: $\;\kappa \to \omega_b/\gamma$, the diffusive result
-- $\gamma \ll \omega_b$: $\;\kappa \to 1$, transition state theory
-- $\gamma = 3 = \tfrac{3}{2}\omega_b$: $\;\kappa = \tfrac{1}{2}$, the factor of 2 in the simulation
+- Near the top $\ddot x = \omega_b^2x - \gamma\dot x$, with solutions $e^{\lambda_+t}$: the rate at which a damped particle slides off the barrier
+- $\gamma\gg\omega_b$: $\;\kappa\to\omega_b/\gamma$, the overdamped result
+- $\gamma\ll\omega_b$: $\;\kappa\to1$, transition state theory
+- $\gamma = 3 = \tfrac32\omega_b$: $\;\kappa = \tfrac12$, the gray line of the Arrhenius plot
 
 ## Predict: take the friction to zero
 
-Kramers' formula says $\kappa \to 1$ as $\gamma \to 0$. Does a particle with **no** bath react at the TST rate?
+At a fixed temperature the friction is lowered toward zero. The rate of barrier crossing
+
+- **A.** Approaches $k_{\rm TST}$ from below
+- **B.** Goes to zero
+- **C.** Exceeds $k_{\rm TST}$
+- **D.** Stays at half of $k_{\rm TST}$
 
 ::: {.fragment}
-- No. At constant energy a particle below the barrier **never** escapes
-- One above the barrier flies back and forth and is **never** trapped
-- Weak friction: the slow step is the supply of energy, and $k \propto \gamma$
-- Energy lost per oscillation: $\gamma I_b$, with $I_b = \oint p\,dx$. Weak means $\gamma I_b \ll k_BT$
+**B.** Without a bath the energy is constant. A particle below the barrier never escapes, one above it never settles. A reaction needs the bath twice
 :::
+
+## Weak friction: energy diffusion
+
+- The bath must **activate** the particle and **deactivate** it on the other side
+- Energy lost per oscillation near the top: $\gamma I_b$, with the action $I_b = \oint p\,dx$
+- $\gamma I_b\ll k_BT$: the energy performs a slow random walk. The states just below the top are emptied faster than the bath refills them
+
+$$k\sim\frac{\gamma\,I_b}{k_BT}\,k_{\rm TST} \qquad (\gamma\,I_b\ll k_BT)$$
+
+- The rate is **proportional to the friction**. For this double well $I_b = \tfrac83\sqrt{m\,\Delta U}\,a$
 
 ## The Kramers turnover
 
-![](../../6_kinetics/figs/rt_turnover.png){.nostretch width="58%" fig-align="center"}
+:::: {.columns}
 
-- Weak coupling: **activation** is slow. Strong coupling: **crossing** is slow
-- The maximum, $\kappa \approx 0.7$ near $\gamma = \omega_b/2$, stays below the TST ceiling
+::: {.column width="52%"}
+![](../../6_kinetics/figs/rt_turnover.png){.nostretch width="100%"}
+:::
+
+::: {.column width="48%"}
+- $\Delta U = 4\,k_BT$, friction over four decades
+- **Weak friction**: $k\propto\gamma$. Activation is slow
+- **Strong friction**: $k\propto1/\gamma$. Crossing is slow
+- **Maximum** near $\gamma\approx\omega_b/2$, and even there $\kappa\approx0.7$
+- Liquids: strong-coupling side. Dilute gases: weak-coupling side
+:::
+
+::::
 
 ## Live: hops in a double well
 
@@ -221,17 +426,44 @@ Kramers' formula says $\kappa \to 1$ as $\gamma \to 0$. Does a particle with **n
 </script>
 ```
 
-## Why rare events are hard to simulate
+## Why rates are hard to simulate
 
 ::: {.keyeq}
-$$\frac{1}{k} \approx \frac{1}{\kappa}\cdot\frac{2\pi}{\omega_0}\cdot e^{\beta \Delta U}$$
+$$\frac1k\approx\frac1\kappa\cdot\frac{2\pi}{\omega_0}\cdot e^{\beta\Delta U}$$
 :::
 
-- MD must resolve the vibration and wait $e^{\beta\Delta U}$ of them for **one** event
-- 60 kJ/mol: $10^{12}$ steps per event, nearly all spent rattling in a well
-- Way out 1: compute the **free energy barrier** (enhanced sampling), then $\kappa$ from short runs at the top
-- Way out 2: keep the rates, drop the vibrations: **kinetic Monte Carlo**
+- The time step must resolve a vibration. One event takes $e^{\beta\Delta U}$ vibrations
+- Nearly all of that time is spent in a well, where nothing happens
+- **Compute the barrier instead of waiting**: free-energy methods (Lecture 5.7), then $\kappa$ from short runs at the top
+- **Use the rates and discard the vibrations**: a network of states and hops (Lecture 6.5)
 
-# Takeaway {.center}
+## Example: waiting for one event
 
-> A rate constant exists when barrier crossings are rare: waiting times are exponential, populations relax at $k_f + k_b$, and $k_f/k_b = K$. Transition state theory is the equilibrium flux through a dividing surface, $(\omega_0/2\pi)\,e^{-\beta\Delta U}$ or $(k_BT/h)\,e^{-\Delta G^\ddagger/k_BT}$, and it is an upper bound because trajectories recross. Kramers supplies the transmission coefficient for a particle in a bath: proportional to $\gamma$ at weak friction, $\omega_b/\gamma$ at strong friction, with a maximum in between. The cost of one event is $e^{\beta\Delta U}$ vibrations, which is why brute-force dynamics cannot reach chemistry.
+::: {.worked}
+A conformational change has $\Delta G^\ddagger = 50$ kJ/mol at 300 K. Find the waiting time, the number of 2 fs steps, and the wall-clock time at 100 ns per day
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$k = \frac{k_BT}{h}\,e^{-50/2.49} = (6.25\times10^{12})(2.0\times10^{-9}) = 1.2\times10^{4}\ \text{s}^{-1}$$
+
+$$\frac1k = 81\ \mu\text{s}, \qquad \frac{81\ \mu\text{s}}{2\ \text{fs}} = 4\times10^{10}\ \text{steps}, \qquad \frac{81\ \mu\text{s}}{0.1\ \mu\text{s/day}} = 810\ \text{days}$$
+:::
+
+- More than two years for one event, and a rate needs hundreds. 50 kJ/mol is not a high barrier
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| rate constant | $k_f/k_b = K$, relaxation at $k_f + k_b$ | exists when hops are rare |
+| transition state theory | $k_{\rm TST} = \frac{\omega_0}{2\pi}\,e^{-\beta\Delta U}$ | equilibrium flux through a surface |
+| Eyring equation | $k_{\rm TST} = \frac{k_BT}{h}\,e^{-\Delta G^\ddagger/k_BT}$ | a free energy of activation |
+| transmission coefficient | $k = \kappa\,k_{\rm TST}$, $\;\kappa\le1$ | recrossing: an upper bound |
+| Kramers rate | $\kappa = \lambda_+/\omega_b\to\omega_b/\gamma$ | friction sets the prefactor |
+| large deviation | $-k_BT\ln k\to\Delta U$ | the cost of the cheapest path up |
+
+Next: Lecture 6.5, many states connected by rates
