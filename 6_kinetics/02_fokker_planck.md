@@ -438,7 +438,7 @@ v_sim = np.array(v_sim)
 print("mean velocity on the ring")
 print("  force    grid   closed form   Langevin")
 for f, v in zip(f_sim, v_sim):
-    print(f"{f:7.2f} {ring_velocity(f)[1]:7.3f} {ring_velocity_exact(f):10.3f} {v:11.3f}")
+    print(f"{f:7.2f} {abs(ring_velocity(f)[1]):7.3f} {abs(ring_velocity_exact(f)):10.3f} {abs(v):11.3f}")
 ```
 
 ```{code-cell} python
@@ -576,7 +576,7 @@ The rates are equally spaced, so there is no gap, and no single rate dominates. 
 x_tr = np.linspace(-5, 5, 501)                                 # the trap of Lecture 6.1: kappa = 1, kT = 0.5
 P_tr = np.exp(-0.5 * x_tr**2 / 0.5); P_tr /= P_tr.sum()
 rates_tr = fp_modes(fp_generator(0.5 * x_tr**2, 0.5, x_tr[1] - x_tr[0]), P_tr)[0]
-print("harmonic trap, rates in units of 1/tau:", " ".join(f"{r:.2f}" for r in rates_tr[:5]))
+print("harmonic trap, rates in units of 1/tau:", " ".join(f"{abs(r):.2f}" for r in rates_tr[:5]))
 print(f"double well:  {rates[1]:.4f}, {rates[2]:.2f}, {rates[3]:.2f}"
       f"   (gap: a factor of {rates[2] / rates[1]:.0f})")
 sel = (t_obs > 2) & (t_obs < 60)

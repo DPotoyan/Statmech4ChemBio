@@ -8,161 +8,67 @@ kernelspec:
 
 [Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/03_linear_response.html)
 
-:::{admonition} **What you will learn**
+```{code-cell} python
+:tags: [remove-cell]
+# synced: style
+import numpy as np
+import matplotlib.pyplot as plt
 
-- A **time correlation function** $C(t) = \langle \delta A(0)\, \delta B(t) \rangle$ extends the variances of equilibrium statistical mechanics to dynamics: it measures how long a fluctuation is remembered.
-- How to **estimate** a correlation function from one trajectory, and why its tail is always noisier than its start.
-- **Green–Kubo relations**: a transport coefficient is the time integral of an equilibrium correlation function, for example $D = \int_0^\infty \langle v_x(0)\, v_x(t) \rangle\, dt$.
-- **Onsager's regression hypothesis** and **linear response**: a system pushed slightly out of equilibrium relaxes the way its own spontaneous fluctuations decay.
-- The **fluctuation–dissipation theorem** $\chi(t) = -\beta\, dC/dt$, in time and in frequency, and why an absorption spectrum is the Fourier transform of a correlation function.
+TEAL, CARDINAL, GRAY, PURPLE, ORANGE = "#107895", "#C8102E", "#6c757d", "#6a3d9a", "#e07b00"
+plt.rcParams.update({
+    "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.facecolor": "white",
+    "font.size": 13, "axes.labelsize": 13, "axes.titlesize": 13, "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "legend.fontsize": 12, "legend.frameon": False, "legend.handlelength": 1.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.0, "axes.edgecolor": "#495057",
+    "axes.prop_cycle": plt.cycler(color=[TEAL, CARDINAL, ORANGE, PURPLE, GRAY]),
+    "lines.linewidth": 2.4, "lines.markersize": 6, "axes.grid": False,
+    "xtick.direction": "out", "ytick.direction": "out", "mathtext.fontset": "dejavusans",
+})
+try:                                                   # crisp 2x PNGs on the website
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:
+    pass
+```
+
+:::{note} **What you need to know**
+
+- A **time correlation function** $C(t) = \langle\delta A(0)\,\delta B(t)\rangle$ starts at a static variance and decays as the system forgets. Its decay time is the **correlation time**.
+- Estimated from a trajectory, a correlation function has about the same absolute error at every lag, so its tail is its least reliable part.
+- **Green-Kubo relations**: a transport coefficient is the time integral of an equilibrium correlation function, for example $D = \int_0^\infty\langle v_x(0)\,v_x(t)\rangle\,dt$.
+- **Onsager's regression hypothesis**: a small deviation prepared by a force decays in the same way as a spontaneous fluctuation.
+- The **fluctuation-dissipation theorem**, $\chi(t) = -\beta\,dC/dt$, gives the response to any weak force from fluctuations at equilibrium. Its static limit is the fluctuation formula of the equilibrium ensembles.
+- In frequency, $\chi''(\omega) = \tfrac12\beta\omega\,\tilde{C}(\omega)$: a system absorbs energy at the frequencies at which it fluctuates. An absorption spectrum is the Fourier transform of a correlation function.
 
 :::
 
-## From static averages to dynamics
+### How long does a fluctuation last?
 
-Equilibrium statistical mechanics gave us two kinds of numbers: averages, and the variances around them. The variances turned out to be response coefficients. In the [canonical ensemble](../3_ensembles/nve.md) the energy fluctuations give the heat capacity, $\langle \delta E^2 \rangle = k_B T^2 C_V$, and for the [Ising magnet](../4_ising/00_phase_transitions.md) the magnetization fluctuations give the susceptibility, $\langle \delta M^2 \rangle = k_B T \chi$. A system that fluctuates strongly responds strongly.
+Equilibrium statistical mechanics gave two kinds of numbers: averages, and the variances around them. The variances turned out to be response coefficients. The fluctuations of the energy give the heat capacity, $\sigma_E^2 = k_BT^2C_V$ ([Lecture 3.1](../3_ensembles/nve.md)), and the fluctuations of the magnetization give the susceptibility ([Lecture 4.1](../4_ising/00_phase_transitions.md)). A system that fluctuates strongly responds strongly.
 
-A variance says how large a fluctuation is. It does not say how long the fluctuation lasts. Most experiments, however, ask a question about time: how fast a molecule diffuses, how quickly a solution relaxes after a temperature jump, which frequencies of light a liquid absorbs. This page extends the link between fluctuations and response from statics to dynamics, and the result has the same form: **the response of a system to a weak perturbation is determined by the fluctuations it already has at equilibrium.**
-
-| Experiment | What is measured | Equilibrium correlation function behind it |
-|:---|:---|:---|
-| Tracer diffusion, NMR | diffusion coefficient $D$ | velocity of one molecule |
-| Rheology | shear viscosity $\eta$ | off-diagonal element of the stress tensor |
-| Conductivity | conductivity $\sigma$ | electric current |
-| Dielectric relaxation | $\varepsilon(\omega)$ | total dipole moment of the sample |
-| Infrared absorption | absorption line shape | dipole moment |
-| Neutron and light scattering | dynamic structure factor | density |
-
-## Time correlation functions
-
-### Definition
-
-Take two observables $A$ and $B$, functions of the microstate. Follow the system along its natural dynamics and write $A(t)$ for the value of $A$ at time $t$. The **time correlation function** of $A$ and $B$ is
-
-$$
-C_{AB}(t) = \langle \delta A(0)\, \delta B(t) \rangle, \qquad \delta A = A - \langle A \rangle .
-$$
-
-The average is over initial microstates drawn from the equilibrium distribution; each one is propagated for a time $t$ before $B$ is evaluated. When $B = A$ we speak of an **autocorrelation function**. For an ergodic system the ensemble average can be replaced by an average over time origins along one long trajectory,
-
-$$
-C_{AB}(t) = \lim_{T \to \infty} \frac{1}{T} \int_0^T \delta A(s)\, \delta B(s + t)\, ds ,
-$$
-
-which is how correlation functions are computed in a simulation.
-
-### Five properties
-
-1. **Stationarity.** At equilibrium there is no special origin of time, so $\langle A(s) B(s + t) \rangle$ does not depend on $s$. Shifting the origin by $-t$ gives $C_{AB}(-t) = C_{BA}(t)$, and therefore an autocorrelation function is **even**, $C_{AA}(-t) = C_{AA}(t)$.
-
-2. **The value at $t = 0$ is a static fluctuation.** $C_{AA}(0) = \langle \delta A^2 \rangle$ is the variance we already know: $k_B T^2 C_V$ for the energy, $k_B T \chi$ for the magnetization, $k_B T/m$ for one component of the velocity.
-
-3. **The start is the maximum.** $|C_{AA}(t)| \le C_{AA}(0)$: nothing is better correlated with $A$ than $A$ itself.
-
-4. **Memory is lost.** In a system that mixes, $A(0)$ and $B(t)$ become independent at long times, so $C_{AB}(t) \to \langle \delta A \rangle \langle \delta B \rangle = 0$. The **correlation time**
-
-   $$
-   \tau_c = \int_0^\infty \frac{C_{AA}(t)}{C_{AA}(0)}\, dt
-   $$
-
-   is the time over which the fluctuation is remembered.
-
-5. **Time reversal.** Positions are unchanged when all momenta are reversed, velocities change sign. For observables of definite parity $\epsilon = \pm 1$ under this operation, $C_{AB}(t) = \epsilon_A \epsilon_B\, C_{AB}(-t)$. So $\langle x(0)\, v(t) \rangle$ is odd in time and vanishes at $t = 0$: position and velocity are uncorrelated at equal times, as the factorized Boltzmann distribution says they must be.
-
-Two identities that follow from stationarity will be used several times. Differentiating $\langle A(s) B(s + t) \rangle$ with respect to $s$ gives zero, so
-
-$$
-\langle \dot{A}(0)\, B(t) \rangle = - \langle A(0)\, \dot{B}(t) \rangle , \qquad
-\frac{d^2}{dt^2} \langle A(0) A(t) \rangle = - \langle \dot{A}(0)\, \dot{A}(t) \rangle .
-$$
-
-For a particle, the second one reads $\ddot{C}_{xx}(t) = -C_{vv}(t)$.
-
-### Estimating a correlation function from a trajectory
-
-A simulation saves $A$ at $n$ equally spaced times, $a_0, a_1, \dots, a_{n-1}$. The estimate at a lag of $k$ frames is the average over every pair of frames that are $k$ apart:
-
-$$
-C(k\,\Delta t) \approx \frac{1}{n - k} \sum_{i=0}^{n-k-1} a_i\, a_{i+k} .
-$$
-
-Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n \log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms ([Appendix A3](../appendix/a3_delta_fourier.md); the Wiener–Khinchin theorem, which returns below as a statement about spectra).
+A variance says how large a fluctuation is. It does not say how long the fluctuation lasts. The figure shows the velocity of a free Langevin particle of [Lecture 6.1](01_langevin.md) at the same temperature for two friction rates.
 
 ```{code-cell} python
 :tags: [hide-input]
-import numpy as np
-import matplotlib.pyplot as plt
 from numba import njit
-
+from scipy.integrate import cumulative_trapezoid
+from scipy.signal import welch
 
 def autocorrelation(a, max_lag):
-    '''<a(0) a(t)> at lags 0 .. max_lag-1 frames. Averaged over all time origins (axis 0)
+    """<a(0) a(t)> at lags 0 .. max_lag-1 frames. Averaged over all time origins (axis 0)
     and over any further axes, such as particles and Cartesian components.
-    Pass fluctuations: subtract the mean first unless it is known to be zero.'''
+    Pass fluctuations: subtract the mean first unless it is known to be zero."""
     n = len(a)
     f = np.fft.rfft(a, 2 * n, axis=0)                      # zero padding: no wrap-around
     c = np.fft.irfft(f * np.conj(f), axis=0)[:max_lag]     # sum over origins of a(s) a(s+t)
     c = c.reshape(max_lag, -1).mean(axis=1)
     return c / (n - np.arange(max_lag))                    # number of origins at each lag
-```
 
-:::{admonition} **The tail is always noisy**
-:class: warning
-
-A run of length $T_{\text{run}}$ contains only about $T_{\text{run}}/\tau_c$ independent samples, however many frames are saved. The statistical error of the estimate is therefore of order
-
-$$
-\sigma_C \sim C(0)\, \sqrt{\frac{\tau_c}{T_{\text{run}}}}
-$$
-
-at **every** lag. The error is roughly constant while the function decays, so the relative error grows without bound: a correlation function is known best at short times and worst in its tail. Features in the tail that are smaller than $\sigma_C$ are noise.
-:::
-
-## Velocity autocorrelation of a Brownian particle
-
-The simplest correlation function with real physics in it is the velocity autocorrelation function (VACF) of a particle in a solvent. We use the Langevin equation of [Lecture 6.1](01_langevin.md), with the same convention: $\gamma$ is a friction **rate**,
-
-$$
-m \dot{v} = -\frac{dU}{dx} - m \gamma v + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t') .
-$$
-
-### Free particle
-
-With $U = 0$ the solution is $v(t) = v(0)\, e^{-\gamma t} + (\text{integral of the noise after } t = 0)$. Multiply by $v(0)$ and average. The noise after $t = 0$ is independent of the earlier velocity, so only the first term survives:
-
-$$
-C_{vv}(t) = \langle v(0)\, v(t) \rangle = \frac{k_B T}{m}\, e^{-\gamma |t|} .
-$$
-
-The starting value is equipartition, and the correlation time is $\tau_c = 1/\gamma$: the particle forgets its velocity after one friction time.
-
-### Particle in a harmonic trap
-
-Now add $U = \tfrac{1}{2} k x^2$ and write $\omega_0 = \sqrt{k/m}$. Multiply the Langevin equation at time $t > 0$ by $x(0)$ and average. The noise term drops out again, and what is left is an equation for the position autocorrelation function:
-
-$$
-\ddot{C}_{xx} + \gamma\, \dot{C}_{xx} + \omega_0^2\, C_{xx} = 0, \qquad C_{xx}(0) = \frac{k_B T}{k}, \quad \dot{C}_{xx}(0) = \langle x v \rangle = 0 .
-$$
-
-The correlation function of the fluctuating particle obeys the equation of motion of a **noise-free damped oscillator**. Remember this; it is the first appearance of Onsager's regression hypothesis. For weak friction, $\gamma < 2\omega_0$, the solution oscillates at $\omega_1 = \sqrt{\omega_0^2 - \gamma^2/4}$:
-
-$$
-C_{xx}(t) = \frac{k_B T}{k}\, e^{-\gamma t/2} \left[ \cos \omega_1 t + \frac{\gamma}{2 \omega_1} \sin \omega_1 t \right],
-\qquad
-C_{vv}(t) = -\ddot{C}_{xx} = \frac{k_B T}{m}\, e^{-\gamma t/2} \left[ \cos \omega_1 t - \frac{\gamma}{2 \omega_1} \sin \omega_1 t \right] .
-$$
-
-### Simulation
-
-The integrator is BAOAB, as on the molecular dynamics page, and the trajectories are long because correlation functions need them. One model covers every Brownian example on this page: the potential is $U(x) = \tfrac{1}{2} k_2 x^2 + \tfrac{1}{4} k_4 x^4$, and an external force $f_0 \cos \omega t$ can be switched on. Throughout, $m = 1$ and $k_B T = 1$.
-
-```{code-cell} python
-:tags: [hide-input]
 @njit
 def baoab(x, v, n_steps, dt, kBT, gamma, k2, k4, f0, w, seed):
-    '''Langevin dynamics of a particle of mass 1 in U(x) = k2 x^2/2 + k4 x^4/4,
+    """Langevin dynamics of a particle of mass 1 in U(x) = k2 x^2/2 + k4 x^4/4,
     with an external force f0 cos(w t). Returns the arrays x(t), v(t).
-    seed < 0 continues the current random stream.'''
+    seed < 0 continues the current random stream."""
     if seed >= 0:
         np.random.seed(seed)
     c1 = np.exp(-gamma * dt)                      # fraction of the velocity that survives a step
@@ -170,31 +76,275 @@ def baoab(x, v, n_steps, dt, kBT, gamma, k2, k4, f0, w, seed):
     xs, vs = np.empty(n_steps), np.empty(n_steps)
     F = -k2 * x - k4 * x**3 + f0
     for n in range(n_steps):
-        v += 0.5 * dt * F                         # B: half kick
-        x += 0.5 * dt * v                         # A: half drift
-        v = c1 * v + c2 * np.random.standard_normal()     # O: friction and noise
-        x += 0.5 * dt * v                         # A: half drift
+        v += 0.5 * dt * F                         # half kick
+        x += 0.5 * dt * v                         # half drift
+        v = c1 * v + c2 * np.random.standard_normal()     # friction and noise
+        x += 0.5 * dt * v                         # half drift
         F = -k2 * x - k4 * x**3 + f0 * np.cos(w * (n + 1) * dt)
-        v += 0.5 * dt * F                         # B: half kick
+        v += 0.5 * dt * F                         # half kick
         xs[n], vs[n] = x, v
     return xs, vs
+
+kBT, dt = 1.0, 0.05                               # units: m = 1, k_B T = 1
+burn = int(20 / dt)                               # discard the approach to equilibrium
+memory = {}
+for g, seed in [(0.2, 11), (5.0, 12)]:
+    v_run = baoab(0.0, 0.0, 400_000 + burn, dt, kBT, g, 0.0, 0.0, 0.0, 0.0, seed)[1][burn:]
+    memory[g] = (v_run, autocorrelation(v_run, 400))
+print("mean squared velocity at gamma = 0.2 and 5:",
+      "  ".join(f"{memory[g][1][0]:.2f}" for g in memory))
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
-kBT, dt = 1.0, 0.05
-burn = int(20 / dt)                               # discard the approach to equilibrium
+# fig: lr_memory
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+t_tr = dt * np.arange(1600)
+for g, color, off in [(0.2, TEAL, 3.2), (5.0, ORANGE, -3.2)]:
+    ax.plot(t_tr, memory[g][0][:1600] + off, lw=1.0, color=color)
+    ax.axhline(off, color=GRAY, lw=0.6)
+ax.text(79, 6.3, r"$\gamma = 0.2$", color=TEAL, ha="right")
+ax.text(79, -0.1, r"$\gamma = 5$", color=ORANGE, ha="right")
+ax.set_xlim(0, 80); ax.set_ylim(-6.6, 7.4); ax.set_yticks([])
+ax.set_xlabel("time $t$"); ax.set_ylabel("velocity $v(t)$")
 
-# Free particle, gamma = 1: one long run and five short ones
+t_c = dt * np.arange(400)
+for g, color in [(0.2, TEAL), (5.0, ORANGE)]:
+    bx.plot(t_c[::8], memory[g][1][::8], "o", ms=4, color=color)
+    bx.plot(t_c, np.exp(-g * t_c), lw=1.4, color=color)
+bx.axhline(0, color=GRAY, lw=0.8)
+bx.text(5.2, 0.45, r"$\gamma = 0.2$", color=TEAL)
+bx.text(0.9, 0.12, r"$\gamma = 5$", color=ORANGE)
+bx.set_xlim(0, 20); bx.set_ylim(-0.1, 1.05)
+bx.set_xlabel("time $t$"); bx.set_ylabel(r"$\langle v(0)\,v(t)\rangle$")
+plt.show()
+```
+
+Fig. The velocity of a free Langevin particle at two friction rates, in units where $m = k_BT = 1$. Left: a stretch of each trajectory. Right: the average of $v(0)\,v(t)$ along the whole run (points), with $e^{-\gamma t}$ (lines).
+
+- **The two velocities have the same distribution.** Both are Gaussian with the variance $k_BT/m$, and no equilibrium average tells them apart.
+- **They differ in memory.** At low friction the velocity keeps its sign for several time units. At high friction it is new at every glance.
+- **The average of the product $v(0)\,v(t)$ measures that memory.** It starts at the variance and decays within $1/\gamma$.
+
+Most experiments ask about time. They measure how fast a molecule diffuses, how quickly a solution relaxes after a temperature jump, or which frequencies of light a liquid absorbs. Behind each of them is an average like the one in the right panel.
+
+| Experiment | What is measured | Equilibrium fluctuation behind it |
+|:---|:---|:---|
+| Tracer diffusion, NMR | diffusion coefficient $D$ | velocity of one molecule |
+| Rheology | shear viscosity $\eta$ | off-diagonal element of the stress |
+| Conductivity | conductivity $\sigma$ | electric current |
+| Dielectric relaxation | permittivity $\varepsilon(\omega)$ | total dipole moment of the sample |
+| Infrared absorption | absorption line shape | dipole moment |
+| Neutron and light scattering | dynamic structure factor | density |
+
+Three questions follow.
+
+- How is the memory of a fluctuation defined, and how well can a simulation measure it?
+- Why is a transport coefficient, which describes a flow, a property of a system at rest?
+- How does a system respond to a weak force that changes in time, and what does a spectrum measure?
+
+### Time correlation functions
+
+Take two observables $A$ and $B$, functions of the microstate. Follow the system along its own dynamics, and write $A(t)$ for the value of $A$ at time $t$.
+
+:::{important} **Time correlation function**
+
+$$
+C_{AB}(t) = \langle \delta A(0)\, \delta B(t) \rangle, \qquad \delta A = A - \langle A \rangle
+$$
+
+- The average is over initial microstates drawn from the equilibrium distribution. Each is propagated for a time $t$ before $B$ is evaluated. For $B = A$ it is an **autocorrelation function**.
+- **Stationarity.** Equilibrium has no origin of time, so $\langle A(s)B(s + t)\rangle$ does not depend on $s$. An autocorrelation function is therefore even, $C_{AA}(-t) = C_{AA}(t)$.
+- **The start is a static fluctuation.** $C_{AA}(0) = \langle\delta A^2\rangle$, the variance of the equilibrium ensembles, and $|C_{AA}(t)| \le C_{AA}(0)$.
+- **Memory is lost.** At long times $A(0)$ and $B(t)$ are independent and $C_{AB}(t) \to 0$. The **correlation time** is $\tau_c = \int_0^\infty C_{AA}(t)\,dt\,/\,C_{AA}(0)$.
+
+:::
+
+For an ergodic system the average over initial conditions can be replaced by an average over time origins along one long trajectory,
+
+$$
+C_{AB}(t) = \lim_{T \to \infty} \frac{1}{T} \int_0^T \delta A(s)\, \delta B(s + t)\, ds
+$$
+
+which is how correlation functions are computed in a simulation. One more symmetry is useful. Reversing all momenta leaves positions unchanged and changes the sign of velocities. For two observables with the signs $\epsilon_A, \epsilon_B = \pm1$ under this operation, $C_{AB}(t) = \epsilon_A\epsilon_B\,C_{AB}(-t)$. So $\langle x(0)\,v(t)\rangle$ is odd in time and vanishes at $t = 0$: position and velocity are uncorrelated at equal times, as the Boltzmann distribution says.
+
+:::{tip} **Going further: two identities from stationarity**
+:class: dropdown
+
+**Step 1: the origin of time does not matter.** For any two observables and any shift $s$,
+
+$$
+\langle A(s)\,B(s + t)\rangle = \langle A(0)\,B(t)\rangle
+$$
+
+**Step 2: differentiate with respect to $s$.** The right side does not depend on $s$, so the derivative of the left side vanishes. Setting $s = 0$ afterward,
+
+$$
+\langle \dot{A}(0)\,B(t)\rangle + \langle A(0)\,\dot{B}(t)\rangle = 0
+$$
+
+**Step 3: apply it twice to an autocorrelation function.** The first derivative of $C_{AA}(t) = \langle A(0)A(t)\rangle$ is $\langle A(0)\dot{A}(t)\rangle$. Differentiating again and moving one time derivative to the first factor with step 2,
+
+$$
+\frac{d^2}{dt^2}\,\langle A(0)\,A(t)\rangle = -\langle \dot{A}(0)\,\dot{A}(t)\rangle
+$$
+
+- For a particle this reads $\ddot{C}_{xx}(t) = -C_{vv}(t)$: the velocity correlation function is minus the curvature of the position correlation function.
+- With $B = A$ and $t = 0$, step 2 gives $\langle A\dot{A}\rangle = 0$. An observable is uncorrelated with its own rate of change at the same time.
+- Both identities need only stationarity. They hold for any dynamics that keeps the equilibrium distribution.
+:::
+
+### Estimating a correlation function
+
+A simulation saves $A$ at $n$ equally spaced times, $a_0, a_1, \dots, a_{n-1}$, with the mean already subtracted. The estimate at a lag of $k$ frames is the average over every pair of frames that are $k$ apart:
+
+$$
+C(k\,\Delta t) \approx \frac{1}{n - k} \sum_{i=0}^{n-k-1} a_i\, a_{i+k}
+$$
+
+Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n\log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms ([Appendix A3](../appendix/a3_delta_fourier.md)). The function `autocorrelation` in the first code cell does this.
+
+:::{important} **Statistical error of a correlation function**
+
+$$
+\sigma_C \approx C(0)\, \sqrt{\frac{\tau_c}{T_{\rm run}}} \qquad \text{at every lag}
+$$
+
+- $T_{\rm run}$: the length of the run. $\tau_c$: the correlation time. A run holds about $T_{\rm run}/\tau_c$ independent samples, however many frames are saved ([Lecture 5.4](../5_fluids/04_MD.md)).
+- The error is roughly the same at every lag while the function decays, so the **relative** error grows without bound. Features of the tail smaller than $\sigma_C$ are noise.
+- Halving the error costs a run four times as long.
+- Averaging over $N$ equivalent molecules lowers the error by $\sqrt{N}$. A collective quantity, such as the stress, has no such help.
+
+:::
+
+```{code-cell} python
+:tags: [hide-input]
+# free particle, gamma = 1: one long run and five short ones
 gamma_free = 1.0
-_, v_long = baoab(0.0, 0.0, 2_000_000, dt, kBT, gamma_free, 0.0, 0.0, 0.0, 0.0, 1)
+v_long = baoab(0.0, 0.0, 2_000_000, dt, kBT, gamma_free, 0.0, 0.0, 0.0, 0.0, 1)[1]
 C_long = autocorrelation(v_long[burn:], 240)
 T_short = 200.0
 C_short = [autocorrelation(baoab(0.0, 0.0, int(T_short / dt) + burn, dt, kBT, gamma_free,
                                  0.0, 0.0, 0.0, 0.0, 10 + s)[1][burn:], 240) for s in range(5)]
 t_free = np.arange(240) * dt
+sigma_short = kBT / np.sqrt(gamma_free * T_short)
+sigma_long = kBT / np.sqrt(gamma_free * len(v_long) * dt)
+print(f"expected error: {sigma_short:.3f} for T_run = 200, {sigma_long:.4f} for T_run = 100 000")
+```
 
-# Harmonic trap, omega_0 = 1, gamma = 0.5
+```{code-cell} python
+:tags: [hide-input]
+# fig: lr_estimate
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+exact = kBT * np.exp(-gamma_free * t_free)
+ax.fill_between(t_free, exact - sigma_short, exact + sigma_short, color=GRAY, alpha=0.25, lw=0)
+for c in C_short:
+    ax.plot(t_free, c, lw=1.0, color=TEAL, alpha=0.8)
+ax.plot(t_free, exact, color=CARDINAL, lw=1.8)
+ax.axhline(0, color=GRAY, lw=0.8)
+ax.text(1.3, 0.5, r"exact, $e^{-\gamma t}$", color=CARDINAL)
+ax.text(11.8, 0.2, "five runs,\n$T_{\\rm run} = 200$", color=TEAL, ha="right")
+ax.set_xlim(0, 12); ax.set_ylim(-0.2, 1.05)
+ax.set_xlabel("time $t$"); ax.set_ylabel(r"$\langle v(0)\,v(t)\rangle$")
+
+bx.semilogy(t_free, np.abs(C_long), "o", ms=3, color=TEAL)
+bx.semilogy(t_free, exact, color=CARDINAL, lw=1.6)
+bx.axhline(sigma_long, color=GRAY, lw=1.3, ls="--")
+bx.text(0.4, sigma_long * 0.5, "noise floor", color=GRAY)
+bx.text(11.8, 0.4, "one run,\n$T_{\\rm run} = 10^5$", color=TEAL, ha="right")
+bx.set_xlim(0, 12); bx.set_ylim(3e-4, 2)
+bx.set_xlabel("time $t$"); bx.set_ylabel(r"$|\langle v(0)\,v(t)\rangle|$")
+plt.show()
+```
+
+Fig. The velocity autocorrelation function of a free Langevin particle with $\gamma = 1$, estimated from runs of two lengths. Left: five independent runs, each 200 correlation times long, with the band of the expected error. Right: a run 500 times longer on a logarithmic axis, with the expected error $C(0)\sqrt{\tau_c/T_{\rm run}}$ as the dashed line, the noise floor.
+
+- **The short runs agree at short times and scatter at long times**, by the amount the error estimate predicts.
+- **The long run follows the exponential over two decades**, and then reaches a floor at 0.003.
+- **Lowering the floor by a factor of ten costs a run a hundred times longer.**
+
+:::{note} **Example: how long must the run be?**
+
+The orientation of a molecule in a liquid has a correlation time of 5 ps. How long must a simulation run for the orientational correlation function of one molecule to be known down to 1% of its initial value? How does the answer change if the function is averaged over 500 equivalent molecules?
+
+**Solution.** The floor of the estimate is $\sigma_C/C(0) = \sqrt{\tau_c/T_{\rm run}}$. Setting it to 0.01,
+
+$$
+T_{\rm run} = \frac{\tau_c}{(0.01)^2} = 10^4 \times 5\ \text{ps} = 50\ \text{ns}
+$$
+
+With 500 molecules the error is lower by $\sqrt{500}$, as if the run were 500 times longer:
+
+$$
+T_{\rm run} = \frac{50\ \text{ns}}{500} = 100\ \text{ps}
+$$
+
+A single-molecule property converges quickly in a simulation of many molecules. A property of the whole sample, such as its total dipole moment, needs the 50 ns.
+:::
+
+### A Brownian particle, free and trapped
+
+The simplest correlation function with physics in it is that of the velocity of a Langevin particle,
+
+$$
+m \dot{v} = -\frac{dU}{dx} - m \gamma v + R(t), \qquad \langle R(t) R(t') \rangle = 2 m \gamma k_B T\, \delta(t - t')
+$$
+
+For the free particle, $U = 0$, Lecture 6.1 found $\langle v(0)\,v(t)\rangle = (k_BT/m)\,e^{-\gamma|t|}$. The starting value is equipartition, and the correlation time is $1/\gamma$. Now put the particle in a harmonic trap, $U = \tfrac12\kappa x^2$, with the natural frequency $\omega_0 = \sqrt{\kappa/m}$.
+
+:::{important} **Correlation function of a trapped particle**
+
+$$
+\ddot{C}_{xx} + \gamma\, \dot{C}_{xx} + \omega_0^2\, C_{xx} = 0, \qquad C_{xx}(0) = \frac{k_B T}{\kappa}, \quad \dot{C}_{xx}(0) = 0
+$$
+
+- $C_{xx}(t) = \langle x(0)\,x(t)\rangle$: the position autocorrelation function of the fluctuating particle.
+- It obeys the equation of motion of a **damped oscillator without noise**, released at rest from the position $k_BT/\kappa$.
+- For $\gamma < 2\omega_0$ it oscillates at $\omega_1 = \sqrt{\omega_0^2 - \gamma^2/4}$ and decays at the rate $\gamma/2$. For $\gamma \gg \omega_0$ it decays as $e^{-t/\tau}$ with $\tau = \gamma/\omega_0^2 = m\gamma/\kappa$, the overdamped result of Lecture 6.1.
+- The velocity correlation function follows from it, $C_{vv} = -\ddot{C}_{xx}$.
+
+:::
+
+:::{tip} **Going further: the correlation functions of a trapped particle**
+:class: dropdown
+
+**Step 1: multiply the Langevin equation at time $t > 0$ by $x(0)$ and average.** The random force after $t = 0$ is independent of the earlier position, so its term vanishes:
+
+$$
+m\,\langle x(0)\,\ddot{x}(t)\rangle = -\kappa\,\langle x(0)\,x(t)\rangle - m\gamma\,\langle x(0)\,\dot{x}(t)\rangle
+$$
+
+**Step 2: read it as an equation for $C_{xx}(t)$.** The time derivatives act on the second factor only:
+
+$$
+\ddot{C}_{xx} + \gamma\,\dot{C}_{xx} + \omega_0^2\,C_{xx} = 0
+$$
+
+**Step 3: the initial conditions are equilibrium averages**, equipartition and the vanishing correlation of position and velocity:
+
+$$
+C_{xx}(0) = \langle x^2\rangle = \frac{k_BT}{\kappa}, \qquad \dot{C}_{xx}(0) = \langle x\,v\rangle = 0
+$$
+
+**Step 4: solve.** For weak friction, $\gamma < 2\omega_0$,
+
+$$
+C_{xx}(t) = \frac{k_B T}{\kappa}\, e^{-\gamma t/2} \left[ \cos \omega_1 t + \frac{\gamma}{2 \omega_1} \sin \omega_1 t \right]
+$$
+
+and two derivatives give the velocity correlation function:
+
+$$
+C_{vv}(t) = -\ddot{C}_{xx} = \frac{k_B T}{m}\, e^{-\gamma t/2} \left[ \cos \omega_1 t - \frac{\gamma}{2 \omega_1} \sin \omega_1 t \right]
+$$
+
+- The noise has disappeared from the equation, and the temperature enters only through the starting value.
+- This is the first case of a general rule: a fluctuation decays, on average, by the law that governs a deviation prepared from outside.
+:::
+
+```{code-cell} python
+:tags: [hide-input]
+# harmonic trap, omega_0 = 1, gamma = 0.5
 gamma_trap, k_trap = 0.5, 1.0
 x_trap, v_trap = baoab(0.0, 0.0, 2_000_000, dt, kBT, gamma_trap, k_trap, 0.0, 0.0, 0.0, 2)
 Cxx_trap = autocorrelation(x_trap[burn:], 400)
@@ -202,122 +352,105 @@ Cvv_trap = autocorrelation(v_trap[burn:], 400)
 t_trap = np.arange(400) * dt
 
 def trap_exact(t, gamma, w0=1.0, kBT=1.0):
-    '''Exact C_xx(t) and C_vv(t) of the underdamped harmonically bound particle (m = 1).'''
+    """Exact C_xx(t) and C_vv(t) of the underdamped particle in a harmonic trap (m = 1)."""
     w1 = np.sqrt(w0**2 - gamma**2 / 4)
     env, s = np.exp(-gamma * t / 2), gamma / (2 * w1)
     return (kBT / w0**2 * env * (np.cos(w1 * t) + s * np.sin(w1 * t)),
             kBT * env * (np.cos(w1 * t) - s * np.sin(w1 * t)))
 
-print(f'free particle:  <v^2> = {C_long[0]:.3f}   (k_B T/m = 1)')
-print(f'trap:           <x^2> = {Cxx_trap[0]:.3f}   (k_B T/k = 1),   <v^2> = {Cvv_trap[0]:.3f}')
+print(f"trap:  <x^2> = {Cxx_trap[0]:.3f}  (kT/kappa = 1),   <v^2> = {Cvv_trap[0]:.3f}  (kT/m = 1)")
 ```
-
-```{code-cell} python
-:tags: [hide-input]
-# fig: lr_estimate
-# Velocity autocorrelation of a free Langevin particle: short runs, a long run, and the exact result
-fig, ax = plt.subplots(1, 2, figsize=(11, 3.9))
-exact = kBT * np.exp(-gamma_free * t_free)
-
-sigma_short = kBT / np.sqrt(gamma_free * T_short)
-ax[0].fill_between(t_free, exact - sigma_short, exact + sigma_short, color='0.85',
-                   label=r'$\pm\, C(0)\sqrt{\tau_c / T_{\rm run}}$')
-for s, c in enumerate(C_short):
-    ax[0].plot(t_free, c, lw=1.0, color='steelblue', alpha=0.8, label='five runs, $T_{\\rm run} = 200$' if s == 0 else None)
-ax[0].plot(t_free, exact, 'k-', lw=2, label=r'exact, $e^{-\gamma t}$')
-ax[0].axhline(0, color='0.5', lw=0.6)
-ax[0].set(xlabel='time $t$', ylabel=r'$\langle v(0)\, v(t) \rangle$', title='Short runs: the tail is noise')
-ax[0].legend(fontsize=9)
-
-sigma_long = kBT / np.sqrt(gamma_free * len(v_long) * dt)
-ax[1].semilogy(t_free, np.abs(C_long), '.', ms=4, color='steelblue', label=r'one run, $T_{\rm run} = 10^5$')
-ax[1].semilogy(t_free, exact, 'k-', lw=1.5, label='exact')
-ax[1].axhline(sigma_long, color='crimson', ls='--', lw=1.2, label=r'noise floor $C(0)\sqrt{\tau_c / T_{\rm run}}$')
-ax[1].set(xlabel='time $t$', ylabel=r'$|\langle v(0)\, v(t) \rangle|$', ylim=(3e-4, 2),
-          title='Long run, log scale: the noise floor')
-ax[1].legend(fontsize=9, loc='upper right')
-
-for a in ax:
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
-plt.show()
-```
-
-The left panel shows five independent runs, each 200 correlation times long. They agree with the exponential at short times and scatter around zero at long times, by the amount the error estimate predicts (gray band). The right panel is a run 500 times longer, on a logarithmic axis. The exponential decay is followed over two decades, and then the estimate hits a floor at $C(0)\sqrt{\tau_c/T_{\text{run}}} \approx 0.003$. Lowering the floor by a factor of ten costs a run one hundred times longer.
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lr_trap
-# Correlation functions of the harmonically bound particle, and running integrals of the VACF
-from scipy.integrate import cumulative_trapezoid
-
-fig, ax = plt.subplots(1, 2, figsize=(11, 3.9))
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
 Cxx_ex, Cvv_ex = trap_exact(t_trap, gamma_trap)
+ax.plot(t_trap, Cxx_ex, color=TEAL, lw=1.4)
+ax.plot(t_trap, Cvv_ex, color=ORANGE, lw=1.4)
+ax.plot(t_trap[::8], Cxx_trap[::8], "o", ms=4, color=TEAL)
+ax.plot(t_trap[::8], Cvv_trap[::8], "o", ms=4, color=ORANGE)
+ax.axhline(0, color=GRAY, lw=0.8)
+ax.text(7.3, 0.47, r"$\langle x(0)\,x(t)\rangle$", color=TEAL)
+ax.text(0.9, -0.78, r"$\langle v(0)\,v(t)\rangle$", color=ORANGE)
+ax.set_xlim(0, 20); ax.set_ylim(-0.9, 1.05)
+ax.set_xlabel("time $t$"); ax.set_ylabel("correlation function")
 
-ax[0].plot(t_trap[::4], Cxx_trap[::4], 'o', ms=3.5, color='steelblue', label=r'$\langle x(0)\, x(t) \rangle$, simulation')
-ax[0].plot(t_trap[::4], Cvv_trap[::4], 's', ms=3.5, color='darkorange', label=r'$\langle v(0)\, v(t) \rangle$, simulation')
-ax[0].plot(t_trap, Cxx_ex, 'k-', lw=1.2, label='exact')
-ax[0].plot(t_trap, Cvv_ex, 'k-', lw=1.2)
-ax[0].axhline(0, color='0.5', lw=0.6)
-ax[0].set(xlabel='time $t$', ylabel='correlation function', title=r'Harmonic trap, $\omega_0 = 1$, $\gamma = 0.5$')
-ax[0].legend(fontsize=9)
-
-ax[1].plot(t_free, cumulative_trapezoid(C_long, t_free, initial=0), color='steelblue', lw=2, label='free particle')
-ax[1].plot(t_trap, cumulative_trapezoid(Cvv_trap, t_trap, initial=0), color='darkorange', lw=2, label='trapped particle')
-ax[1].axhline(kBT / gamma_free, color='k', ls='--', lw=1, label=r'$k_B T / m\gamma$')
-ax[1].axhline(0, color='0.5', lw=0.6)
-ax[1].set(xlabel='upper limit $t$', ylabel=r'$\int_0^t \langle v(0)\, v(s) \rangle\, ds$', title='Running integral of the VACF')
-ax[1].legend(fontsize=9, loc='center right')
-
-for a in ax:
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+bx.plot(t_free, cumulative_trapezoid(C_long, t_free, initial=0), color=TEAL, lw=1.8)
+bx.plot(t_trap, cumulative_trapezoid(Cvv_trap, t_trap, initial=0), color=ORANGE, lw=1.8)
+bx.axhline(kBT / gamma_free, color=GRAY, lw=1.2, ls="--")
+bx.axhline(0, color=GRAY, lw=0.8)
+bx.text(19.5, 1.05, r"$k_BT/m\gamma$", color=GRAY, ha="right")
+bx.text(8, 0.82, "free particle", color=TEAL)
+bx.text(8, 0.3, "trapped particle", color=ORANGE)
+bx.set_xlim(0, 20); bx.set_ylim(-0.42, 1.25)
+bx.set_xlabel("upper limit $t$"); bx.set_ylabel(r"$\int_0^t\langle v(0)\,v(s)\rangle\,ds$")
 plt.show()
 ```
 
-In the trap both correlation functions oscillate at $\omega_1$ and decay at the rate $\gamma/2$. The velocity turns around because the spring pulls the particle back: a positive velocity now predicts a negative velocity half a period later. The right panel integrates the two velocity autocorrelation functions. For the free particle the integral climbs to $k_B T/m\gamma$. For the trapped particle the negative lobes cancel the positive ones and the integral returns to zero. The next section explains why these two numbers matter.
+Fig. A Langevin particle in a harmonic trap with $\omega_0 = 1$ and $\gamma = 0.5$. Left: the position and velocity autocorrelation functions from a simulation (points) and from the dropdown (lines). Right: the running integral of the velocity autocorrelation function, for the trapped particle and for the free particle of the previous figure.
 
-## Green–Kubo: transport coefficients from fluctuations
+- **Both functions oscillate at $\omega_1$ and decay at the rate $\gamma/2$.** A positive velocity now predicts a negative velocity half a period later, because the spring pulls the particle back.
+- **For the free particle the integral climbs to $k_BT/m\gamma$.**
+- **For the trapped particle the negative lobes cancel the positive ones**, and the integral returns to zero.
 
-### Diffusion
+The next section shows why those two integrals matter.
 
-The displacement of a particle is the time integral of its velocity, $x(t) - x(0) = \int_0^t v(s)\, ds$. Square it and average:
+### Green-Kubo relations
 
-$$
-\big\langle [x(t) - x(0)]^2 \big\rangle = \int_0^t \!\! \int_0^t \langle v(s)\, v(s') \rangle\, ds\, ds' = 2 \int_0^t (t - \tau)\, C_{vv}(\tau)\, d\tau .
-$$
+The displacement of a particle is the time integral of its velocity. [Lecture 5.5](../5_fluids/05_lj_fluid.md) used this to write the mean squared displacement as a double integral of the velocity correlation function, and found the diffusion coefficient as its long-time limit.
 
-The second step uses stationarity: the integrand depends only on $\tau = |s - s'|$, and a lag $\tau$ occurs with weight $2(t - \tau)$ inside the square. Now differentiate with respect to $t$:
-
-$$
-\frac{d}{dt} \big\langle [x(t) - x(0)]^2 \big\rangle = 2 \int_0^t C_{vv}(\tau)\, d\tau .
-$$
-
-At long times the left side is the slope of the mean squared displacement, $2D$ in one dimension. This gives the **Green–Kubo relation** for the diffusion coefficient:
+:::{important} **Green-Kubo relation for diffusion**
 
 $$
-\boxed{\; D = \int_0^\infty \langle v_x(0)\, v_x(t) \rangle\, dt = \frac{1}{3} \int_0^\infty \langle \mathbf{v}(0) \cdot \mathbf{v}(t) \rangle\, dt \;}
+D = \int_0^\infty \langle v_x(0)\, v_x(t) \rangle\, dt = \frac{1}{3} \int_0^\infty \langle \mathbf{v}(0) \cdot \mathbf{v}(t) \rangle\, dt
 $$
 
-The Einstein relation used on the [Lennard-Jones page](../5_fluids/05_lj_fluid.md), $\langle |\Delta \mathbf{r}|^2 \rangle \to 6Dt$, and the Green–Kubo relation are two readings of one identity. The mean squared displacement is the double time integral of the VACF; the VACF is half the second derivative of the mean squared displacement.
+- A **transport coefficient** is the time integral of the autocorrelation function of a flux, measured at equilibrium. Here the flux is the velocity of one particle.
+- Written as $D = (k_BT/m)\,\tau_c$: a particle diffuses with its thermal velocity for as long as it remembers it.
+- For the Langevin particle $\tau_c = 1/\gamma$ and $D = k_BT/m\gamma$, the plateau of the figure. For the trapped particle the integral vanishes: a bound particle does not diffuse.
+- The slope of the mean squared displacement (Einstein) and this integral are two readings of one identity.
 
-Written as $D = \langle v_x^2 \rangle\, \tau_c = (k_B T/m)\, \tau_c$, the formula says that a particle diffuses with its thermal velocity for as long as it remembers it. For the Langevin particle $\tau_c = 1/\gamma$, and
+:::
+
+:::{tip} **Going further: one identity, two routes to $D$**
+:class: dropdown
+
+**Step 1: square the displacement**, $x(t) - x(0) = \int_0^t v(s)\,ds$, and average:
 
 $$
-D = \frac{k_B T}{m \gamma} ,
+\big\langle [x(t) - x(0)]^2 \big\rangle = \int_0^t \!\! \int_0^t \langle v(s)\, v(s') \rangle\, ds\, ds'
 $$
 
-the plateau reached by the blue curve above. For the trapped particle the integral vanishes and $D = 0$: a bound particle does not diffuse, and the VACF knows it.
+**Step 2: use stationarity.** The integrand depends only on the lag $u = |s - s'|$, and a lag $u$ occurs with the weight $2(t - u)$ inside the square:
 
-### A real liquid: the Lennard-Jones fluid
+$$
+\big\langle [x(t) - x(0)]^2 \big\rangle = 2 \int_0^t (t - u)\, C_{vv}(u)\, du
+$$
 
-A Langevin particle forgets its velocity exponentially because the bath was assumed to have no memory. A molecule in a real liquid is surrounded by neighbors that it has to push out of the way, and they push back. To see what that does to the VACF we run the Lennard-Jones fluid of the [previous page](../5_fluids/05_lj_fluid.md): 108 particles, velocity Verlet, a thermostat while the lattice melts and constant energy afterwards. The force loop is written out and compiled, since we need ten times more steps than before.
+**Step 3: differentiate with respect to $t$.** The boundary term vanishes because $t - u = 0$ at the upper limit:
+
+$$
+\frac{d}{dt} \big\langle [x(t) - x(0)]^2 \big\rangle = 2 \int_0^t C_{vv}(u)\, du
+$$
+
+**Step 4: take long times.** The left side is the slope of the mean squared displacement, $2D$ in one dimension:
+
+$$
+D = \int_0^\infty C_{vv}(u)\, du
+$$
+
+- Step 3 holds at every time, not only at long times: the running integral of the velocity correlation function is half the slope of the mean squared displacement.
+- A second derivative gives $C_{vv}(t) = \tfrac12\,d^2\langle\Delta x^2\rangle/dt^2$. The two functions carry the same information.
+:::
+
+A Langevin particle forgets its velocity exponentially because its bath was assumed to have no memory. A molecule in a real liquid is surrounded by neighbors that it has to push out of the way, and they push back. To see what that does, we run the Lennard-Jones fluid of Lecture 5.5 with 108 atoms at two state points: the dense liquid of that lecture, $T^* = 0.71$ and $n^* = 0.84$, and a hot fluid at half the density and about twice the temperature, $T^* \approx 1.5$.
 
 ```{code-cell} python
 :tags: [hide-input]
 @njit
 def lj_forces(pos, L, rc2):
-    '''Lennard-Jones forces with the minimum image convention and a cutoff.'''
+    """Lennard-Jones forces with the minimum image convention and a cutoff."""
     N = pos.shape[0]
     F = np.zeros((N, 3))
     d = np.empty(3)
@@ -326,7 +459,7 @@ def lj_forces(pos, L, rc2):
             r2 = 0.0
             for k in range(3):
                 d[k] = pos[i, k] - pos[j, k]
-                d[k] -= L * np.round(d[k] / L)            # closest periodic image
+                d[k] -= L * np.round(d[k] / L)            # nearest periodic copy
                 r2 += d[k] * d[k]
             if r2 < rc2:
                 inv6 = 1.0 / r2**3
@@ -336,12 +469,11 @@ def lj_forces(pos, L, rc2):
                     F[j, k] -= f_over_r * d[k]
     return F
 
-
 @njit
 def lj_md(pos, vel, L, dt, n_steps, T_rescale, save_every):
-    '''Velocity Verlet for the LJ fluid; pos and vel are updated in place. Positions are not
-    folded back into the box, so the saved trajectory is unwrapped.
-    T_rescale > 0: rescale the velocities to that temperature at every step.'''
+    """Velocity Verlet for the Lennard-Jones fluid; pos and vel are updated in place.
+    Positions are not folded back into the box. T_rescale > 0: rescale the velocities
+    to that temperature at every step."""
     N = pos.shape[0]
     rc2 = min(2.5, L / 2)**2
     n_save = n_steps // save_every
@@ -358,239 +490,161 @@ def lj_md(pos, vel, L, dt, n_steps, T_rescale, save_every):
             pos_traj[step // save_every] = pos
             vel_traj[step // save_every] = vel
     return pos_traj, vel_traj
-```
 
-Two densities are simulated at $T \approx 1$: $\rho = 0.88$, the dense liquid whose structure was studied on the previous page, and $\rho = 0.7$, the state point at which that page measured $D$ from the mean squared displacement. For each we compute $D$ twice from the same trajectory: from the integral of the VACF, and from the slope of the mean squared displacement.
-
-```{code-cell} python
-:tags: [hide-input]
-def lj_transport(rho, seed, n_cell=3, T=1.0, dt=0.005, n_therm=2000, n_prod=40000, save_every=2, max_lag=800):
-    '''Melt an FCC lattice, run at constant energy, return the VACF and the MSD.'''
+def lj_transport(rho, T, seed, n_cell=3, dt=0.005, n_prod=40000, save_every=2, max_lag=800):
+    """Melt a lattice, equilibrate at T, run at constant energy. Returns the velocity
+    correlation function, the mean squared displacement and the measured temperature."""
     N = 4 * n_cell**3
     L = (N / rho)**(1 / 3)
     base = np.array([[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]])
     pos = np.array([b + [i, j, k] for i in range(n_cell) for j in range(n_cell)
                     for k in range(n_cell) for b in base]) * (L / n_cell)
-    vel = np.sqrt(T) * np.random.default_rng(seed).standard_normal((N, 3))
+    vel = np.sqrt(2.0) * np.random.default_rng(seed).standard_normal((N, 3))
     vel -= vel.mean(axis=0)                                   # zero total momentum
-
-    lj_md(pos, vel, L, dt, n_therm, T, n_therm)               # thermostat on: melt the lattice
-    r, v = lj_md(pos, vel, L, dt, n_prod, 0.0, save_every)    # thermostat off: production
-
+    lj_md(pos, vel, L, dt, 2000, 2.0, 2000)                   # melt at T* = 2
+    lj_md(pos, vel, L, dt, 4000, T, 4000)                     # equilibrate at the target
+    r, v = lj_md(pos, vel, L, dt, n_prod, 0.0, save_every)    # production at constant energy
     t = np.arange(max_lag) * save_every * dt
-    vacf = sum(autocorrelation(v[:, :, k], max_lag) for k in range(3))     # <v(0).v(t)>, averaged over particles
+    vacf = sum(autocorrelation(v[:, :, k], max_lag) for k in range(3))    # <v(0).v(t)>
     lags = np.arange(8, max_lag, 8)
     msd = np.array([np.mean(np.sum((r[lag:] - r[:-lag])**2, axis=-1)) for lag in lags])
     T_measured = np.mean(np.sum(v**2, axis=(1, 2))) / (3 * N - 3)
     return dict(rho=rho, T=T_measured, t=t, vacf=vacf, t_msd=t[lags], msd=msd)
 
-
-runs = [lj_transport(0.88, seed=0), lj_transport(0.70, seed=0)]
+runs = [lj_transport(0.84, 0.71, seed=0), lj_transport(0.42, 1.5, seed=0)]
+print("  n*     T*     D (Green-Kubo)   D (slope)   correlation time")
 for run in runs:
-    run['D_running'] = cumulative_trapezoid(run['vacf'], run['t'], initial=0) / 3
-    run['D_GK'] = run['D_running'][run['t'] > 2].mean()                    # plateau of the integral
-    fit = run['t_msd'] > 2
-    run['D_E'] = np.polyfit(run['t_msd'][fit], run['msd'][fit], 1)[0] / 6  # slope of the MSD
-    print(f"rho = {run['rho']:.2f}, T = {run['T']:.3f}:   D (Green-Kubo) = {run['D_GK']:.4f}"
-          f"   D (Einstein) = {run['D_E']:.4f}")
+    run["D_running"] = cumulative_trapezoid(run["vacf"], run["t"], initial=0) / 3
+    run["D_GK"] = run["D_running"][run["t"] > 2].mean()                    # plateau of the integral
+    fit = run["t_msd"] > 2
+    run["D_E"] = np.polyfit(run["t_msd"][fit], run["msd"][fit], 1)[0] / 6  # slope of the MSD
+    print(f"{run['rho']:5.2f} {run['T']:6.2f} {run['D_GK']:12.3f} {run['D_E']:13.3f}"
+          f" {run['D_GK'] / run['T']:14.3f}")
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lr_green_kubo
-# VACF of the Lennard-Jones fluid at two densities, and D from its integral and from the MSD
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-colors = ['crimson', 'steelblue']
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+for run, color in zip(runs, [CARDINAL, TEAL]):
+    ax.plot(run["t"], run["vacf"] / run["vacf"][0], color=color, lw=1.8)
+    slope = np.gradient(run["msd"], run["t_msd"]) / 6          # the same quantity as the running integral
+    bx.semilogy(run["t"][1:], run["D_running"][1:], color=color, lw=1.8)
+    bx.semilogy(run["t_msd"][1::6], slope[1::6], "o", ms=4, color=color, mfc="white")
+gam_eff = runs[0]["T"] / runs[0]["D_GK"]
+ax.plot(runs[0]["t"], np.exp(-gam_eff * runs[0]["t"]), color=GRAY, lw=1.3, ls="--")
+ax.axhline(0, color=GRAY, lw=0.8)
+ax.text(0.36, 0.42, "hot fluid, $n^* = 0.42$", color=TEAL)
+ax.text(0.33, -0.3, "liquid, $n^* = 0.84$:\nthe velocity is reversed", color=CARDINAL)
+ax.text(0.3, 0.07, "Langevin", color=GRAY)
+ax.set_xlim(0, 1.0); ax.set_ylim(-0.36, 1.05)
+ax.set_xlabel(r"time $t/\tau$"); ax.set_ylabel(r"$\langle\mathbf{v}(0)\cdot\mathbf{v}(t)\rangle\,/\,\langle v^2\rangle$")
 
-for run, col in zip(runs, colors):
-    ax[0].plot(run['t'], run['vacf'] / run['vacf'][0], color=col, lw=2, label=fr"$\rho = {run['rho']:.2f}$")
-    # derivative of the MSD divided by 6: the same quantity as the running integral
-    tm, slope = run['t_msd'], np.gradient(run['msd'], run['t_msd']) / 6
-    ax[1].plot(run['t'], run['D_running'], color=col, lw=2,
-               label=fr"$\rho = {run['rho']:.2f}$: $\frac{{1}}{{3}}\int_0^t \langle \mathbf{{v}}(0)\cdot\mathbf{{v}}(s)\rangle ds$")
-    ax[1].plot(tm[1::6], slope[1::6], 'o', ms=4.5, mfc='white', color=col, label=r'$\frac{1}{6}\, d\,\mathrm{MSD}/dt$' if col == 'crimson' else None)
-    ax[1].axhline(run['D_E'], color=col, ls=':', lw=1)
-
-gam_eff = runs[0]['T'] / runs[0]['D_GK']
-ax[0].plot(runs[0]['t'], np.exp(-gam_eff * runs[0]['t']), 'k--', lw=1.2, label=r'Langevin particle with the same $D$')
-ax[0].axhline(0, color='0.5', lw=0.6)
-ax[0].set(xlabel='time (LJ units)', ylabel=r'$\langle \mathbf{v}(0)\cdot\mathbf{v}(t)\rangle \,/\, \langle v^2 \rangle$',
-          xlim=(0, 1.0), title='Velocity autocorrelation function')
-ax[0].annotate('cage: the velocity is reversed', xy=(0.19, -0.125), xytext=(0.3, -0.2), fontsize=9,
-               arrowprops=dict(arrowstyle='->', lw=0.8))
-ax[0].set_ylim(-0.27, 1.05)
-ax[0].legend(fontsize=9)
-
-ax[1].set(xlabel='time (LJ units)', ylabel='$D(t)$', xlim=(0, 4), ylim=(0, 0.13),
-          title='Green–Kubo integral and Einstein slope')
-ax[1].legend(fontsize=8, loc='center right')
-for a in ax:
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+bx.text(3.9, runs[1]["D_GK"] * 0.55, "hot fluid", color=TEAL, ha="right")
+bx.text(3.9, runs[0]["D_GK"] * 1.5, "liquid", color=CARDINAL, ha="right")
+bx.set_xlim(0, 4); bx.set_ylim(0.004, 1)
+bx.set_xlabel(r"time $t/\tau$"); bx.set_ylabel(r"running estimate of $D^*$")
 plt.show()
 ```
 
-At $\rho = 0.7$ the VACF decays to zero and stays there. At $\rho = 0.88$ it becomes **negative** after $t \approx 0.1$: a particle that moves forward hits the cage of its neighbors and, more often than not, is sent back. The negative lobe subtracts from the integral, so the dense liquid diffuses almost three times more slowly although its particles have the same thermal velocity.
+Fig. The Lennard-Jones fluid at two state points, in reduced units with the time unit $\tau = \sigma\sqrt{m/\varepsilon}$ of Lecture 5.5. Left: the normalized velocity autocorrelation function. Dashed: a Langevin particle with the temperature and the diffusion coefficient of the liquid. Right: the running Green-Kubo integral (lines) and one sixth of the slope of the mean squared displacement (open points).
 
-This backscattering is absent from the Langevin model. The dashed line is the exponential VACF of a Langevin particle with the same temperature and the same $D$ as the dense liquid: it is a different function with the same area. A white-noise bath has no memory, and a cage is a memory. Describing it requires a friction that depends on the history of the velocity, the generalized Langevin equation, which is beyond this course.
+- **In the hot fluid the velocity correlation decays to zero and stays there.**
+- **In the liquid it turns negative** after $t \approx 0.13\,\tau$ and is most negative near $0.2\,\tau$. An atom that moves forward hits the cage of its neighbors and, more often than not, is sent back. The negative lobe subtracts from the integral: the liquid diffuses about fifteen times more slowly than the hot fluid, against a factor of two in temperature.
+- **The Langevin curve has the same area and a different shape.** A bath of white noise has no memory, and a cage is a memory. Describing it needs a friction that depends on the history of the velocity, the generalized Langevin equation, which this course does not cover.
+- **The two routes to $D$ coincide at every time**, as step 3 of the dropdown requires. For the liquid both level off near $D^* = 0.03$, the value of Lecture 5.5.
 
-In the right panel the running Green–Kubo integral (lines) and the derivative of the mean squared displacement (circles) coincide at all times, as the identity above requires. Both level off after $t \approx 1$ at the value obtained from a straight-line fit to the mean squared displacement (dotted). The $\rho = 0.7$ value is close to the $D \approx 0.09$ found on the previous page from a shorter run.
+The two estimates use the same data and have similar errors. The mean squared displacement is the easier one to read, a straight line whose slope is $6D$. The Green-Kubo integrand shows the mechanism, here the cage. The integral has to be cut off: beyond the correlation time the integrand is noise, and integrating noise adds an error that grows as the square root of the upper limit.
 
-:::{admonition} **Which route to use?**
-:class: tip
+Every linear transport coefficient has a formula of this kind.
 
-The two estimates use the same data and have comparable statistical errors. The mean squared displacement is the easier one to read: a straight line whose slope is $D$. The Green–Kubo integrand shows the mechanism, here the cage. The integral has to be cut off: beyond the correlation time the VACF is noise, and integrating noise adds an error that grows as the square root of the upper limit.
-:::
-
-### Other transport coefficients
-
-Every linear transport coefficient is the time integral of the autocorrelation function of a flux, measured at equilibrium:
-
-| Coefficient | Flux | Green–Kubo relation |
+| Coefficient | Flux | Green-Kubo relation |
 |:---|:---|:---|
 | Diffusion $D$ | velocity of one particle | $D = \dfrac{1}{3} \displaystyle\int_0^\infty \langle \mathbf{v}(0) \cdot \mathbf{v}(t) \rangle\, dt$ |
 | Shear viscosity $\eta$ | off-diagonal stress $P_{xy}$ | $\eta = \dfrac{V}{k_B T} \displaystyle\int_0^\infty \langle P_{xy}(0)\, P_{xy}(t) \rangle\, dt$ |
-| Electrical conductivity $\sigma$ | charge current $\mathbf{J} = \sum_i q_i \mathbf{v}_i$ | $\sigma = \dfrac{1}{3 V k_B T} \displaystyle\int_0^\infty \langle \mathbf{J}(0) \cdot \mathbf{J}(t) \rangle\, dt$ |
+| Conductivity $\sigma$ | current $\mathbf{J} = \sum_i q_i \mathbf{v}_i$ | $\sigma = \dfrac{1}{3 V k_B T} \displaystyle\int_0^\infty \langle \mathbf{J}(0) \cdot \mathbf{J}(t) \rangle\, dt$ |
 
 No shear is applied and no field is switched on. The viscosity of a liquid is contained in the way its stress fluctuates when it is left alone.
 
-## Onsager's regression hypothesis
+:::{note} **Example: the memory of a water molecule**
 
-Why should a coefficient that describes the response to a perturbation be computable from an unperturbed system? In 1931 Lars Onsager proposed the answer as a hypothesis:
+The self-diffusion coefficient of water at 298 K is $2.3\times10^{-9}\ \text{m}^2/\text{s}$. Find the correlation time of the velocity of a molecule, and the distance the molecule covers in that time at its thermal speed.
 
-:::{admonition} **Regression hypothesis**
-:class: important
+**Solution.** The mass of a molecule is $m = 0.018\ \text{kg/mol}/N_A = 2.99\times10^{-26}\ \text{kg}$, so
 
-The decay of a small deviation from equilibrium that was prepared by an external perturbation follows the same law as the decay of a spontaneous equilibrium fluctuation.
+$$
+\frac{k_BT}{m} = \frac{4.11\times10^{-21}}{2.99\times10^{-26}} = 1.37\times10^{5}\ \text{m}^2/\text{s}^2
+$$
+
+The Green-Kubo relation in the form $D = (k_BT/m)\,\tau_c$ gives
+
+$$
+\tau_c = \frac{D\,m}{k_BT} = \frac{2.3\times10^{-9}}{1.37\times10^{5}} = 1.7\times10^{-14}\ \text{s} = 17\ \text{fs}
+$$
+
+The thermal speed along one direction is $\sqrt{k_BT/m} = 370\ \text{m/s}$, and in 17 fs the molecule covers
+
+$$
+370\ \text{m/s} \times 1.7\times10^{-14}\ \text{s} = 6\times10^{-12}\ \text{m} = 0.06\ \text{Å}
+$$
+
+That is a fiftieth of the distance to a neighbor. A molecule in a liquid does not fly from one collision to the next. It rattles in a cage, and the net memory of its velocity, after the reversals have been subtracted, is very short.
 :::
 
-A system has no way of knowing how a deviation arose. If a region of a solution has slightly too much solute, the excess spreads by the same molecular motion whether an experimenter injected it or a fluctuation put it there. We already met one case: the correlation function of the trapped particle obeys the equation of the noise-free damped oscillator.
+### Onsager's regression hypothesis
 
-In formulas: prepare the system with a small constant force $f$ that couples to the observable $A$, so that the energy is $H_0 - f A$, and switch the force off at $t = 0$. The hypothesis says that the average of any observable $B$ relaxes as
+Why should a coefficient that describes the response to a perturbation be computable from a system that is not perturbed? Lars Onsager gave the answer in 1931, as a hypothesis: a system has no way of knowing how a deviation arose. If a region of a solution has slightly too much solute, the excess spreads by the same molecular motion whether an experimenter injected it or a fluctuation put it there.
+
+To state it in formulas, prepare the system with a small constant force $f$ that couples to the observable $A$, so that the energy is $H_0 - fA$. Switch the force off at $t = 0$ and follow the average of an observable $B$.
+
+:::{important} **Regression hypothesis**
 
 $$
-\boxed{\; \langle \Delta B(t) \rangle = \beta f\, \langle \delta A(0)\, \delta B(t) \rangle_0 = \beta f\, C_{AB}(t), \qquad t > 0 \;}
+\langle \Delta B(t) \rangle = \beta f\, \langle \delta A(0)\, \delta B(t) \rangle_0 = \beta f\, C_{AB}(t), \qquad t > 0
 $$
 
-where $\Delta B = B - \langle B \rangle_0$ and the correlation function on the right is that of the unperturbed system. Within classical statistical mechanics this is a theorem for small $f$.
+- $\Delta B = B - \langle B\rangle_0$: the deviation from the equilibrium average. $\langle\cdot\rangle_0$: an average in the unperturbed system.
+- **The decay of a small prepared deviation follows the decay of a spontaneous fluctuation.**
+- The left side is measured in a non-equilibrium experiment. The right side is a property of equilibrium.
+- In classical statistical mechanics this is a theorem to first order in $f$. It needs $f\,\delta A \ll k_BT$ for typical fluctuations $\delta A$.
 
-:::{admonition} **Derivation**
+:::
+
+:::{tip} **Going further: the regression hypothesis from the Boltzmann distribution**
 :class: dropdown
 
-At $t = 0$ the system is in equilibrium **with the force on**, so its microstates are distributed as $e^{-\beta (H_0 - f A)}$. After $t = 0$ each microstate evolves under $H_0$ alone. The average of $B$ at time $t$ is therefore an average over initial conditions with the biased weight,
+**Step 1: the starting ensemble.** At $t = 0$ the system is at equilibrium with the force on, so its microstates have the weight $e^{-\beta(H_0 - fA)}$. Written as an average in the unperturbed system,
 
 $$
-\langle B(t) \rangle = \frac{\big\langle B(t)\, e^{\beta f A(0)} \big\rangle_0}{\big\langle e^{\beta f A(0)} \big\rangle_0} ,
+\langle B(t) \rangle = \frac{\big\langle B(t)\, e^{\beta f A(0)} \big\rangle_0}{\big\langle e^{\beta f A(0)} \big\rangle_0}
 $$
 
-where $\langle \cdot \rangle_0$ is the equilibrium average of the unperturbed system and $B(t)$ is the value of $B$ a time $t$ after the microstate at which $A(0)$ is evaluated. Expand both exponentials to first order in $f$:
+**Step 2: the dynamics.** After $t = 0$ each microstate evolves under $H_0$ alone. So $B(t)$ in the numerator is the value of $B$ a time $t$ after the microstate at which $A(0)$ is evaluated: the numerator is an equilibrium time correlation.
+
+**Step 3: expand both exponentials to first order in $f$:**
 
 $$
 \langle B(t) \rangle \approx \frac{\langle B \rangle_0 + \beta f\, \langle A(0) B(t) \rangle_0}{1 + \beta f\, \langle A \rangle_0}
-\approx \langle B \rangle_0 + \beta f \big[ \langle A(0) B(t) \rangle_0 - \langle A \rangle_0 \langle B \rangle_0 \big] .
 $$
 
-The bracket is $\langle \delta A(0)\, \delta B(t) \rangle_0$. The next term in the expansion is of order $f^2$ and involves a three-point correlation function; it is what limits the range of linear response.
+**Step 4: expand the denominator.** To first order,
+
+$$
+\langle B(t) \rangle \approx \langle B \rangle_0 + \beta f \big[ \langle A(0) B(t) \rangle_0 - \langle A \rangle_0 \langle B \rangle_0 \big] = \langle B \rangle_0 + \beta f\,C_{AB}(t)
+$$
+
+- The only inputs are the Boltzmann distribution and the fact that the force is off after $t = 0$. Nothing was assumed about the dynamics.
+- The next term is of order $f^2$ and contains a correlation function of three observables. It decides where linear response ends.
+- The steps are those of free-energy perturbation ([Lecture 5.6](../5_fluids/06_free_energy.md)): an average in one ensemble, written as a reweighted average in another.
 :::
 
-## Linear response
-
-### The response function
-
-A force that is switched off at $t = 0$ is one particular history. For an arbitrary weak force $f(t)$, the most general linear and causal relation between the force and the average of $B$ is
-
-$$
-\langle \Delta B(t) \rangle = \int_{-\infty}^{t} \chi_{BA}(t - t')\, f(t')\, dt' .
-$$
-
-The **response function** $\chi_{BA}(t)$ is the response to an impulse: for $f(t') = \delta(t')$ the integral gives $\langle \Delta B(t) \rangle = \chi_{BA}(t)$. Linearity means that the responses to kicks at different times add up. Causality means that $\chi(t) = 0$ for $t < 0$.
-
-### The fluctuation–dissipation theorem
-
-Apply this to the step, $f(t') = f$ for $t' < 0$ and zero afterwards: $\langle \Delta B(t) \rangle = f \int_t^\infty \chi_{BA}(s)\, ds$. The regression result says the same quantity equals $\beta f\, C_{AB}(t)$. Differentiating both with respect to $t$ gives the classical **fluctuation–dissipation theorem** (FDT):
-
-$$
-\boxed{\; \chi_{BA}(t) = -\beta\, \frac{d}{dt}\, \langle \delta A(0)\, \delta B(t) \rangle_0 \qquad (t > 0) \;}
-$$
-
-The left side describes how the system responds when it is driven. The right side is a property of the system at rest. Nothing about the perturbation appears on the right except the variable it couples to.
-
-For the harmonically bound particle with $A = B = x$,
-
-$$
-\chi_{xx}(t) = -\beta\, \dot{C}_{xx}(t) = \frac{1}{m \omega_1}\, e^{-\gamma t/2} \sin \omega_1 t .
-$$
-
-The temperature has cancelled, and what remains is the textbook impulse response of a damped mechanical oscillator. For a harmonic system the average response does not care about the noise at all.
-
-### The static limit
-
-Leave a constant force on forever. The response is $\langle \Delta B \rangle = f \int_0^\infty \chi_{BA}(s)\, ds = \chi_{BA}^{\text{static}}\, f$, and integrating the FDT gives
-
-$$
-\chi_{BA}^{\text{static}} = \beta\, C_{AB}(0) = \beta\, \langle \delta A\, \delta B \rangle .
-$$
-
-This is the static fluctuation formula of the equilibrium chapters, recovered as the zero-frequency limit of the dynamic theorem. For the magnet $A = B = M$ and the force is the field, which gives $\chi = \beta \langle \delta M^2 \rangle$. For the trapped particle the formula reads $\langle \Delta x \rangle = \beta \langle x^2 \rangle f = f/k$, which is Hooke's law.
-
-:::{admonition} **Example: calibrating an optical trap from fluctuations**
-:class: tip
-
-A polystyrene bead of diameter 1 μm is held in an optical trap in water at 298 K ($k_B T = 4.11$ pN·nm). A camera records a root-mean-square displacement of 10 nm along $x$. What is the stiffness of the trap, and how fast does the bead relax?
-
-**Stiffness.** The static FDT, $\langle x^2 \rangle = k_B T/k$, gives
-
-$$
-k = \frac{k_B T}{\langle x^2 \rangle} = \frac{4.11\ \text{pN}\cdot\text{nm}}{(10\ \text{nm})^2} = 0.041\ \text{pN/nm} .
-$$
-
-No force was applied: the thermal motion measures the spring.
-
-**Relaxation.** The bead is overdamped, so $C_{xx}(t) = \langle x^2 \rangle\, e^{-t/\tau}$ with $\tau = \zeta/k$ and Stokes friction $\zeta = 6 \pi \eta a$. With $\eta = 0.89$ mPa·s and $a = 0.5$ μm, $\zeta = 8.4 \times 10^{-6}$ pN·s/nm and
-
-$$
-\tau = \frac{\zeta}{k} = \frac{8.4 \times 10^{-6}}{0.041}\ \text{s} = 0.20\ \text{ms} .
-$$
-
-By the regression hypothesis this is also the time the bead takes to return after being pushed aside.
-:::
-
-### The Einstein relation
-
-Pull a free Brownian particle with a constant force $f$. It reaches a drift velocity $\langle v \rangle = \mu f$, where $\mu$ is the **mobility**. Here the force couples to $A = x$ and we observe $B = v$, so
-
-$$
-\chi_{vx}(t) = -\beta\, \frac{d}{dt} \langle x(0)\, v(t) \rangle = \beta\, \langle v(0)\, v(t) \rangle ,
-$$
-
-using the stationarity identity. The static limit is $\mu = \beta \int_0^\infty C_{vv}(t)\, dt$, and by Green–Kubo the integral is $D$:
-
-$$
-\boxed{\; \mu = \frac{D}{k_B T} \;}
-$$
-
-This is the **Einstein relation**. Mobility is a response to a force. Diffusion happens with no force at all. They are tied together because the same molecular collisions cause both. For the Langevin particle $\mu = 1/m\gamma$, the inverse of the friction coefficient.
-
-```{code-cell} python
-:tags: [hide-input]
-# Constant force on a free Langevin particle: drift velocity against the Einstein relation
-f_pull = 0.5
-_, v_pulled = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma_free, 0.0, 0.0, f_pull, 0.0, 3)
-D_GK = cumulative_trapezoid(C_long, t_free, initial=0)[-1]
-print(f'drift velocity <v> = {v_pulled[burn:].mean():.3f}')
-print(f'D f / k_B T        = {D_GK * f_pull / kBT:.3f}   with D = {D_GK:.3f} from the unforced VACF')
-print(f'exact, f / m gamma = {f_pull / gamma_free:.3f}')
-```
-
-### Numerical test of the regression hypothesis
-
-The test is a direct one. Hold the particle with a constant force $f$ until it has equilibrated, switch the force off, record $x(t)$, and repeat $M$ times to average out the noise. Then compare $\langle x(t) \rangle / \beta f$ with the autocorrelation function $C_{xx}(t)$ of a separate run in which nothing was ever done to the particle.
+The test is a direct one. Hold a Langevin particle with a constant force $f$ until it has equilibrated, switch the force off, record $x(t)$, and repeat many times to average out the noise. Then compare $\langle x(t)\rangle/\beta f$ with the autocorrelation function $C_{xx}(t)$ of a separate run in which nothing was ever done to the particle.
 
 ```{code-cell} python
 :tags: [hide-input]
 @njit
 def release(M, t_on, t_off, dt, kBT, gamma, k2, k4, f, seed):
-    '''Average of x(t) over M repetitions: constant force f for a time t_on, then no force.'''
+    """Average of x(t) over M repetitions: constant force f for a time t_on, then no force."""
     np.random.seed(seed)
     n_on, n_off = int(t_on / dt), int(t_off / dt)
     mean_x = np.zeros(n_off)
@@ -602,310 +656,681 @@ def release(M, t_on, t_off, dt, kBT, gamma, k2, k4, f, seed):
         x, v = xs[-1], vs[-1]
     return mean_x / M
 
-
 t_on, t_off = 24.0, 16.0
 t_rel = (np.arange(int(t_off / dt)) + 1) * dt
 
-# Harmonic trap: U = x^2/2
+# harmonic trap, U = x^2/2
 f_harm = 1.0
 relax_harm = release(50_000, t_on, t_off, dt, kBT, gamma_trap, 1.0, 0.0, f_harm, 4)
 
-# Anharmonic well: U = x^2/2 + x^4/4, weak and strong forces
-x_anh, _ = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma_trap, 1.0, 1.0, 0.0, 0.0, 5)
+# anharmonic well, U = x^2/2 + x^4/4, with a weak and two strong forces
+x_anh = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma_trap, 1.0, 1.0, 0.0, 0.0, 5)[0]
 Cxx_anh = autocorrelation(x_anh[burn:] - x_anh[burn:].mean(), len(t_rel) + 1)
-var_anh, Cxx_anh = Cxx_anh[0], Cxx_anh[1:]                 # C(0), and C(t) at the times of the release data
+var_anh, Cxx_anh = Cxx_anh[0], Cxx_anh[1:]                 # C(0), and C(t) at the times of the release
 forces_anh = [0.4, 2.0, 5.0]
 relax_anh = [release(M, t_on, t_off, dt, kBT, gamma_trap, 1.0, 1.0, f, 6)
              for f, M in zip(forces_anh, [100_000, 20_000, 20_000])]
 
-print(f'anharmonic well: <x^2> = {var_anh:.3f}')
+print(f"anharmonic well: <x^2> = {var_anh:.3f}")
 for f, r in zip(forces_anh, relax_anh):
-    print(f'  f = {f:3.1f}:  displacement / (beta f) just after release = {r[0] / f:.3f}')
+    print(f"   f = {f:3.1f}:  displacement / (beta f) just after release = {r[0] / f:.3f}")
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lr_regression
-# Relaxation after a force is switched off, against the equilibrium autocorrelation function
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+ax.plot(t_trap, Cxx_trap, color=TEAL, lw=2.6, alpha=0.6)
+ax.plot(t_rel[3::8], relax_harm[3::8] / f_harm, "o", ms=4, color=CARDINAL, mfc="white")
+ax.axhline(0, color=GRAY, lw=0.8)
+ax.text(15.6, 0.82, r"$C_{xx}(t)$ at equilibrium", color=TEAL, ha="right")
+ax.text(15.6, 0.6, r"after release, $f = 1$", color=CARDINAL, ha="right")
+ax.text(15.6, -0.5, "harmonic", color=GRAY, ha="right")
+ax.set_xlim(0, 16); ax.set_ylim(-0.6, 1.05)
+ax.set_xlabel("time after the force is switched off"); ax.set_ylabel(r"$\langle x(t)\rangle / \beta f$")
 
-Cxx_ex, _ = trap_exact(t_rel, gamma_trap)
-ax[0].plot(t_trap, Cxx_trap, color='steelblue', lw=3, alpha=0.55, label=r'$C_{xx}(t)$, equilibrium run')
-ax[0].plot(t_rel, Cxx_ex, 'k-', lw=1, label=r'$C_{xx}(t)$, exact')
-ax[0].plot(t_rel[3::8], relax_harm[3::8] / f_harm, 'o', ms=4.5, mfc='white', color='crimson',
-           label=fr'$\langle x(t) \rangle / \beta f$ after release, $f = {f_harm:g}$')
-ax[0].set(xlabel='time after the force is switched off', ylabel=r'$\langle x(t) \rangle / \beta f$',
-          xlim=(0, 16), title=r'Harmonic trap, $U = x^2/2$')
-ax[0].legend(fontsize=9)
-
-ax[1].plot(t_rel, Cxx_anh, color='steelblue', lw=3, alpha=0.55, label=r'$C_{xx}(t)$, equilibrium run')
-for f, r, col, mk in zip(forces_anh, relax_anh, ['crimson', 'darkorange', 'seagreen'], ['o', 's', '^']):
-    ax[1].plot(t_rel[3::8], r[3::8] / f, mk, ms=4.5, mfc='white', color=col, label=fr'release, $f = {f:g}$')
-ax[1].set(xlabel='time after the force is switched off', ylabel=r'$\langle x(t) \rangle / \beta f$',
-          xlim=(0, 12), title=r'Anharmonic well, $U = x^2/2 + x^4/4$')
-ax[1].legend(fontsize=9)
-
-for a in ax:
-    a.axhline(0, color='0.5', lw=0.6)
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+bx.plot(t_rel, Cxx_anh, color=TEAL, lw=2.6, alpha=0.6)
+for f, r, color, y in zip(forces_anh, relax_anh, [CARDINAL, ORANGE, PURPLE], [0.4, 0.33, 0.26]):
+    bx.plot(t_rel[3::8], r[3::8] / f, "o", ms=4, color=color, mfc="white")
+    bx.text(11.7, y, f"$f = {f:g}$", color=color, ha="right")
+bx.axhline(0, color=GRAY, lw=0.8)
+bx.text(11.7, 0.47, r"$C_{xx}(t)$", color=TEAL, ha="right")
+bx.text(11.7, -0.25, "anharmonic", color=GRAY, ha="right")
+bx.set_xlim(0, 12); bx.set_ylim(-0.3, 0.52)
+bx.set_xlabel("time after the force is switched off"); bx.set_ylabel(r"$\langle x(t)\rangle / \beta f$")
 plt.show()
 ```
 
-In the harmonic trap (left) the released particles retrace the equilibrium correlation function, oscillations included. In the anharmonic well (right) the weak force, $f = 0.4$, does the same: the non-equilibrium relaxation was predicted by a run in which the force never appeared.
+Fig. Relaxation after a constant force is switched off (points), against the autocorrelation function of the position in an equilibrium run (thick line). Left: the harmonic trap $U = x^2/2$. Right: the anharmonic well $U = x^2/2 + x^4/4$, for three forces. Units: $m = k_BT = 1$, with $\gamma = 0.5$.
 
-The stronger forces show where the theorem stops. At $f = 2$ and $f = 5$ the displacement per unit force is smaller than linear response predicts, because the quartic wall stiffens the well, and the relaxation starts faster, because a particle far up the wall feels a larger restoring force. Linear response requires the energy of the perturbation, $f\,\delta A$, to be small compared with $k_B T$ for typical fluctuations $\delta A$; here that means $f \sqrt{\langle x^2 \rangle} \ll k_B T$, or $f \ll 1.5$. In the harmonic trap the equations of motion are linear, so the result holds for any force; that is a special property of harmonic systems.
+- **In the harmonic trap the released particles retrace the equilibrium correlation function**, oscillations included.
+- **In the anharmonic well the weak force does the same.** The relaxation was predicted by a run in which the force never appeared.
+- **The strong forces show where the theorem stops.** The displacement per unit force is smaller, because the quartic wall stiffens the well, and the oscillation is faster, because a particle far up the wall feels a larger restoring force.
+- **Linear response needs $f\sqrt{\langle x^2\rangle} \ll k_BT$**, here $f \ll 1.5$. In the harmonic trap the equation of motion is linear and the result holds for any force. That is special to harmonic systems.
 
-## The frequency domain: spectra
+The widget runs the experiment live. The teal ensemble is at equilibrium. The red one starts displaced by the force and is released.
 
-Spectroscopy does not kick a sample and watch it relax. It drives the sample at one frequency and measures how much energy is absorbed. The same information is contained in both experiments, and the Fourier transform converts between them.
+```{anywidget} ../widgets/regression.mjs
+{"gamma": 0.5, "force": 0.5, "well": "harmonic"}
+```
 
-:::{admonition} **Fourier conventions on this page**
-:class: note
+- **In the harmonic well, raise the force.** The red histogram starts farther out, and the points do not move.
+- **In the anharmonic well, raise the force.** The first point drops below the line, and the points run ahead of it.
+- **Raise the friction.** The oscillations disappear from both curves at the same setting.
+
+### The fluctuation-dissipation theorem
+
+A force that is switched off at $t = 0$ is one particular history. For a weak force $f(t)$ with any history, the most general linear relation between the force and the average of $B$ sums the effects of the force at all earlier times. The function that weights them is the **response function** $\chi_{BA}(t)$, the response to a short kick: for $f(t') = \delta(t')$ the average is $\langle\Delta B(t)\rangle = \chi_{BA}(t)$.
+
+:::{important} **Linear response and the fluctuation-dissipation theorem**
 
 $$
-\hat{C}(\omega) = \int_{-\infty}^{\infty} C(t)\, e^{i \omega t}\, dt, \qquad
-C(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \hat{C}(\omega)\, e^{-i \omega t}\, d\omega, \qquad
-\chi(\omega) = \int_0^\infty \chi(t)\, e^{i \omega t}\, dt = \chi'(\omega) + i \chi''(\omega) .
+\begin{aligned}
+\langle \Delta B(t) \rangle &= \int_{-\infty}^{t} \chi_{BA}(t - t')\, f(t')\, dt' \\
+\chi_{BA}(t) &= -\beta\, \frac{d}{dt}\, \langle \delta A(0)\, \delta B(t) \rangle_0 \qquad (t > 0)
+\end{aligned}
 $$
 
-Other texts place the $2\pi$ differently, or use $e^{-i\omega t}$ in the forward transform, which changes the sign of $\chi''$. Check the convention before comparing formulas.
+- **Linearity**: the responses to kicks at different times add. **Causality**: $\chi(t) = 0$ for $t < 0$.
+- The left side describes how the system responds when it is driven. The right side is a property of the system at rest. Of the perturbation, only the variable it couples to appears.
+- **Static limit.** A constant force gives $\langle\Delta B\rangle = \beta\,\langle\delta A\,\delta B\rangle\,f$: the susceptibility is $\beta$ times a covariance, the fluctuation formula of the equilibrium ensembles.
+- Lecture 6.1 met the theorem in a second form, $\langle R(t)R(t')\rangle = 2m\gamma k_BT\,\delta(t - t')$. Both say that the friction a system exerts and the noise it makes have one origin.
+
 :::
 
-### The spectral density
+:::{tip} **Going further: from regression to the response function**
+:class: dropdown
 
-The Fourier transform $\hat{C}(\omega)$ of an autocorrelation function is called the **spectral density** or power spectrum. Because $C(t)$ is real and even, $\hat{C}(\omega)$ is real and even, and $C(0) = \int \hat{C}(\omega)\, d\omega / 2\pi$: the spectral density distributes the variance of $A$ over frequencies. The **Wiener–Khinchin theorem** states that it can be obtained directly from the signal,
-
-$$
-\hat{C}(\omega) = \lim_{T \to \infty} \frac{1}{T} \left\langle \left| \int_0^T \delta A(t)\, e^{i \omega t}\, dt \right|^2 \right\rangle ,
-$$
-
-which is what a spectrum analyzer measures, and what makes the fast Fourier transform the efficient way to compute a correlation function from a trajectory.
-
-### The fluctuation–dissipation theorem in frequency
-
-Drive the system with $f(t) = f_0 \cos \omega t$. Inserting this into the linear response integral gives
+**Step 1: apply the linear relation to the step**, $f(t') = f$ for $t' < 0$ and zero afterward. With $s = t - t'$,
 
 $$
-\langle \Delta A(t) \rangle = f_0 \big[ \chi'(\omega) \cos \omega t + \chi''(\omega) \sin \omega t \big] .
+\langle \Delta B(t) \rangle = f \int_{-\infty}^{0} \chi_{BA}(t - t')\, dt' = f \int_t^\infty \chi_{BA}(s)\, ds
 $$
 
-The real part $\chi'$ is the response **in phase** with the force. The imaginary part $\chi''$ is the response a quarter period behind. Only the second one absorbs energy. The power delivered by the force, averaged over a period, is
+**Step 2: the regression result gives the same quantity:**
 
 $$
-P(\omega) = \overline{f(t)\, \frac{d \langle A \rangle}{dt}} = \tfrac{1}{2}\, \omega\, \chi''(\omega)\, f_0^2 .
+f \int_t^\infty \chi_{BA}(s)\, ds = \beta f\, C_{AB}(t)
 $$
 
-Now take the sine transform of the FDT, $\chi(t) = -\beta\, \dot{C}(t)$, and integrate by parts:
+**Step 3: differentiate both sides with respect to $t$:**
 
 $$
-\chi''(\omega) = -\beta \int_0^\infty \dot{C}(t) \sin \omega t\, dt = \beta \omega \int_0^\infty C(t) \cos \omega t\, dt
-\quad \Longrightarrow \quad
-\boxed{\; \chi''(\omega) = \frac{\beta \omega}{2}\, \hat{C}(\omega) \;}
+\chi_{BA}(t) = -\beta\, \frac{d C_{AB}}{dt}
 $$
 
-The dissipative part of the response at frequency $\omega$ is proportional to the strength of the spontaneous fluctuations at the same frequency. This is where the theorem gets its name. A system absorbs energy at the frequencies at which it already fluctuates, and
+**Step 4: the static limit.** Leave a constant force on forever. The response is $f\int_0^\infty\chi_{BA}(s)\,ds$, and the integral of a derivative is the difference of its end values:
 
 $$
-P(\omega) = \frac{\beta\, \omega^2}{4}\, \hat{C}(\omega)\, f_0^2 .
+\chi_{BA}^{\rm static} = \beta\,\big[C_{AB}(0) - C_{AB}(\infty)\big] = \beta\, \langle \delta A\, \delta B \rangle
 $$
 
-### Two limiting shapes: relaxation and resonance
+- For the trapped particle with $A = B = x$: $\chi_{xx}(t) = -\beta\dot{C}_{xx} = (m\omega_1)^{-1}e^{-\gamma t/2}\sin\omega_1 t$. The temperature has cancelled, and what is left is the textbook response of a damped oscillator to a kick.
+- Its static limit is $\langle\Delta x\rangle = \beta\langle x^2\rangle f = f/\kappa$, which is Hooke's law.
+- For a magnet $A = B = M$ and the force is the field: $\chi_T = \beta\langle\delta M^2\rangle$, the formula of Lecture 4.1.
+:::
 
-**Debye relaxation.** If a fluctuation decays exponentially, $C(t) = C(0)\, e^{-|t|/\tau}$, then
+:::{tip} **Going further: the static limit and the partition function**
+:class: dropdown
 
-$$
-\hat{C}(\omega) = \frac{2\, C(0)\, \tau}{1 + \omega^2 \tau^2}, \qquad
-\chi(\omega) = \frac{\chi_0}{1 - i \omega \tau}, \qquad
-\chi' = \frac{\chi_0}{1 + \omega^2 \tau^2}, \qquad
-\chi'' = \frac{\chi_0\, \omega \tau}{1 + \omega^2 \tau^2},
-$$
+The static limit can be reached without any dynamics, and the route shows what kind of statement linear response is.
 
-with $\chi_0 = \beta C(0)$ the static susceptibility. The spectral density is a Lorentzian centered at zero frequency, and the loss $\chi''$ is a broad peak at $\omega \tau = 1$. At low frequency the system follows the force and nothing is absorbed; at high frequency it cannot respond at all. This is the shape of the dielectric loss of a polar liquid, where $A$ is the total dipole moment and $\tau$ is the time molecules need to reorient: for liquid water at room temperature $\tau$ is several picoseconds, which places the loss peak in the microwave region. An overdamped particle in a trap is the mechanical analogue, with $\tau = m \gamma/k$.
-
-**Damped oscillator.** For the harmonically bound particle the equation of motion gives $\chi(\omega)$ directly:
+**Step 1: the partition function with the force on.** The energy is $H_0 - fA$, so
 
 $$
-\chi(\omega) = \frac{1/m}{\omega_0^2 - \omega^2 - i \gamma \omega}, \qquad
-\chi''(\omega) = \frac{\gamma \omega / m}{(\omega_0^2 - \omega^2)^2 + \gamma^2 \omega^2}, \qquad
-\hat{C}_{xx}(\omega) = \frac{2 k_B T}{\omega}\, \chi''(\omega) .
+Z(f) = \sum_{\text{states}} e^{-\beta (H_0 - fA)} = Z(0)\,\big\langle e^{\beta fA}\big\rangle_0
 $$
 
-When the friction is weak the loss is a narrow **resonance** at $\omega_0$. When it is strong, $\gamma \gg \omega_0$, the same formula reduces to Debye relaxation with $\tau = \gamma/\omega_0^2$. One model contains both shapes.
+**Step 2: $\ln Z$ generates the cumulants of $A$** ([Appendix A6](../appendix/a6_large_deviations.md)). Expanding in the force,
 
-Both are checked below from equilibrium trajectories. The spectral density is estimated with Welch's method, which cuts the trajectory into segments and averages their periodograms.
+$$
+\ln\frac{Z(f)}{Z(0)} = \beta f\,\langle A\rangle_0 + \frac{(\beta f)^2}{2}\,\langle\delta A^2\rangle_0 + \frac{(\beta f)^3}{6}\,\langle\delta A^3\rangle_0 + \dots
+$$
+
+**Step 3: the mean is the first derivative:**
+
+$$
+\langle A\rangle_f = \frac{\partial\ln Z}{\partial(\beta f)} = \langle A\rangle_0 + \beta f\,\langle\delta A^2\rangle_0 + \frac{(\beta f)^2}{2}\,\langle\delta A^3\rangle_0 + \dots
+$$
+
+**Step 4: read off the response.** The linear term is the static limit of the theorem, and the next one is the first correction:
+
+$$
+\chi^{\rm static} = \frac{\partial\langle A\rangle}{\partial f}\bigg|_{f = 0} = \beta\,\langle\delta A^2\rangle_0
+$$
+
+- Linear response is the statement that the free energy $-k_BT\ln Z(f)$ is a parabola in the force. Equivalently, the fluctuations of $A$ are Gaussian, and its rate function is a parabola around the mean.
+- For a large system that is the central limit theorem, which is why linear response works so well for macroscopic samples.
+- The corrections are the higher cumulants. In a symmetric well the third cumulant vanishes and the first correction is of order $f^3$ (Problem 5).
+- The fluctuation-dissipation theorem is the same statement for time-dependent forces, with correlation functions in place of the variance.
+:::
+
+Pull a free Brownian particle with a constant force $f$. It reaches a drift velocity $\langle v\rangle = \mu f$, where $\mu$ is the **mobility**. Here the force couples to $A = x$ and the observable is $B = v$, so the theorem gives $\chi_{vx}(t) = -\beta\,\tfrac{d}{dt}\langle x(0)\,v(t)\rangle = \beta\,\langle v(0)\,v(t)\rangle$, by the first identity of the dropdown on stationarity. The static limit is $\mu = \beta\int_0^\infty C_{vv}(t)\,dt$, and by the Green-Kubo relation the integral is $D$:
+
+$$
+\mu = \frac{D}{k_BT}
+$$
+
+This is the Einstein relation of Lecture 6.1, now without a model of the bath. Mobility is a response to a force. Diffusion happens with no force at all. They are tied together because the same molecular collisions cause both.
 
 ```{code-cell} python
 :tags: [hide-input]
-from scipy.signal import welch
+# a constant force on a free Langevin particle: drift velocity against the Einstein relation
+f_pull = 0.5
+v_pulled = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma_free, 0.0, 0.0, f_pull, 0.0, 3)[1]
+D_GK = cumulative_trapezoid(C_long, t_free, initial=0)[-1]
+print(f"drift velocity <v>   = {v_pulled[burn:].mean():.3f}")
+print(f"D f / kT             = {D_GK * f_pull / kBT:.3f}   (D = {D_GK:.3f}, no force applied)")
+print(f"exact, f / m gamma   = {f_pull / gamma_free:.3f}")
+```
 
+:::{note} **Example: a protein in an electric field**
+
+A protein with the diffusion coefficient $1.0\times10^{-10}\ \text{m}^2/\text{s}$ carries a net charge of $+5e$. Find its drift speed in a field of 1000 V/m at 298 K, as in gel-free electrophoresis. Ignore the screening of the charge by counterions.
+
+**Solution.** The force is
+
+$$
+f = qE = 5 \times (1.60\times10^{-19}\ \text{C})(1000\ \text{V/m}) = 8.0\times10^{-16}\ \text{N}
+$$
+
+The Einstein relation gives the mobility from the diffusion coefficient:
+
+$$
+\mu = \frac{D}{k_BT} = \frac{1.0\times10^{-10}}{4.11\times10^{-21}} = 2.4\times10^{10}\ \text{m/(N s)}
+$$
+
+The drift speed is the mobility times the force:
+
+$$
+\langle v\rangle = \mu f = (2.4\times10^{10})(8.0\times10^{-16}) = 1.9\times10^{-5}\ \text{m/s} = 19\ \mu\text{m/s}
+$$
+
+A measurement of diffusion, made with no field, has predicted the outcome of an electrophoresis experiment. In a real buffer the cloud of counterions of [Lecture 5.3](../5_fluids/03_electrolytes.md) screens part of the charge, and the speed is lower.
+:::
+
+### Spectra
+
+Spectroscopy does not kick a sample and watch it relax. It drives the sample at one frequency and measures how much energy is absorbed. The two experiments contain the same information, and the Fourier transform converts between them. The convention is that of Appendix A3:
+
+$$
+\tilde{C}(\omega) = \int_{-\infty}^{\infty} C(t)\, e^{i \omega t}\, dt, \qquad
+\chi(\omega) = \int_0^\infty \chi(t)\, e^{i \omega t}\, dt = \chi'(\omega) + i \chi''(\omega)
+$$
+
+$\tilde{C}(\omega)$ is the **spectral density** of the fluctuations of $A$. Because $C(t)$ is real and even, $\tilde{C}(\omega)$ is real and even, and $C(0) = \int\tilde{C}(\omega)\,d\omega/2\pi$: the spectral density distributes the variance of $A$ over frequencies. Other texts place the $2\pi$ differently or use $e^{-i\omega t}$, which changes the sign of $\chi''$.
+
+:::{important} **Fluctuation-dissipation theorem in frequency**
+
+$$
+\chi''(\omega) = \frac{\beta \omega}{2}\, \tilde{C}(\omega), \qquad P(\omega) = \tfrac{1}{2}\, \omega\, \chi''(\omega)\, f_0^2
+$$
+
+- $\chi'(\omega)$: the part of the response **in phase** with a force $f_0\cos\omega t$. $\chi''(\omega)$: the part a quarter of a period behind.
+- $P(\omega)$: the power absorbed from the force, averaged over a period. Only $\chi''$ absorbs.
+- **A system absorbs energy at the frequencies at which it already fluctuates.** This is where the theorem gets its name: $\chi''$ is the dissipation, $\tilde{C}$ the fluctuation.
+- Together: $P(\omega) = \tfrac14\beta\omega^2\,\tilde{C}(\omega)\,f_0^2$. An absorption spectrum is the Fourier transform of an equilibrium correlation function.
+
+:::
+
+:::{tip} **Going further: the theorem in frequency, and the absorbed power**
+:class: dropdown
+
+**Step 1: drive at one frequency.** Insert $f(t') = f_0\cos\omega t'$ in the linear relation and substitute $s = t - t'$:
+
+$$
+\begin{aligned}
+\langle \Delta A(t) \rangle &= f_0\int_0^\infty\chi(s)\cos\omega(t - s)\,ds \\
+&= f_0 \big[ \chi'(\omega) \cos \omega t + \chi''(\omega) \sin \omega t \big]
+\end{aligned}
+$$
+
+with $\chi' = \int_0^\infty\chi(s)\cos\omega s\,ds$ and $\chi'' = \int_0^\infty\chi(s)\sin\omega s\,ds$.
+
+**Step 2: the absorbed power** is the force times the rate of change of $A$, averaged over a period. The term with $\chi'$ averages to zero:
+
+$$
+\begin{aligned}
+P(\omega) = \overline{f(t)\, \frac{d \langle A \rangle}{dt}} &= f_0^2\,\omega\,\Big[-\chi'\,\overline{\cos\omega t\,\sin\omega t} + \chi''\,\overline{\cos^2\omega t}\Big] \\
+&= \tfrac{1}{2}\, \omega\, \chi''(\omega)\, f_0^2
+\end{aligned}
+$$
+
+**Step 3: take the sine transform of $\chi(t) = -\beta\dot{C}(t)$** and integrate by parts. The boundary terms vanish:
+
+$$
+\chi''(\omega) = -\beta \int_0^\infty \dot{C}(t) \sin \omega t\, dt = \beta \omega \int_0^\infty C(t) \cos \omega t\, dt
+$$
+
+**Step 4: use that $C(t)$ is even**, so that $\int_0^\infty C\cos\omega t\,dt = \tfrac12\tilde{C}(\omega)$:
+
+$$
+\chi''(\omega) = \frac{\beta \omega}{2}\, \tilde{C}(\omega)
+$$
+
+- The power is never negative, because a spectral density is never negative: a system at equilibrium can only absorb from a weak periodic force.
+- The **Wiener-Khinchin theorem** gives the spectral density from the signal itself, $\tilde{C}(\omega) = \lim_{T\to\infty}\tfrac1T\langle|\int_0^T\delta A(t)\,e^{i\omega t}dt|^2\rangle$. That is what a spectrum analyzer measures.
+- This is the classical theorem. In quantum mechanics the factor $\beta\omega/2$ becomes $\tanh(\beta\hbar\omega/2)/\hbar$.
+:::
+
+Two shapes cover most of what is measured.
+
+**Relaxation.** If a fluctuation decays exponentially, $C(t) = C(0)\,e^{-|t|/\tau}$, then with the static susceptibility $\chi_0 = \beta C(0)$,
+
+$$
+\tilde{C}(\omega) = \frac{2\, C(0)\, \tau}{1 + \omega^2 \tau^2}, \qquad
+\chi' = \frac{\chi_0}{1 + \omega^2 \tau^2}, \qquad
+\chi'' = \frac{\chi_0\, \omega \tau}{1 + \omega^2 \tau^2}
+$$
+
+The spectral density is a Lorentzian centered at zero frequency, and the loss $\chi''$ is a broad peak at $\omega\tau = 1$. At low frequency the system follows the force and nothing is absorbed. At high frequency it cannot respond at all. This is **Debye relaxation**, the shape of the dielectric loss of a polar liquid, where $A$ is the total dipole moment. An overdamped particle in a trap is the mechanical analogue, with $\tau = m\gamma/\kappa$.
+
+**Resonance.** For the particle in a harmonic trap the equation of motion gives the response directly:
+
+$$
+\chi(\omega) = \frac{1/m}{\omega_0^2 - \omega^2 - i \gamma \omega}, \qquad
+\chi''(\omega) = \frac{\gamma \omega / m}{(\omega_0^2 - \omega^2)^2 + \gamma^2 \omega^2}
+$$
+
+When the friction is weak the loss is a narrow peak at $\omega_0$. When it is strong, $\gamma \gg \omega_0$, the same formula reduces to Debye relaxation. One model contains both shapes. Both are checked below from trajectories on which no force acted.
+
+```{code-cell} python
+:tags: [hide-input]
 def spectral_density(x, dt, nperseg=2**15):
-    '''Two-sided spectral density C(omega) of the signal x, in the convention of this page.'''
+    """Two-sided spectral density of the signal x, in the convention of this page."""
     freq, S = welch(x, fs=1 / dt, nperseg=nperseg)        # one-sided, per unit frequency in Hz
-    return 2 * np.pi * freq[2:], S[2:] / 2                # omega, and C(omega) = S / 2 (lowest bins dropped)
+    return 2 * np.pi * freq[2:], S[2:] / 2                # omega, and the density (lowest bins dropped)
 
 def chi_oscillator(w, gamma, w0=1.0):
-    '''Complex susceptibility of the damped oscillator (m = 1).'''
+    """Complex susceptibility of the damped oscillator (m = 1)."""
     return 1.0 / (w0**2 - w**2 - 1j * gamma * w)
 
+def log_bin(w, y, per_decade=12):
+    """Average a noisy spectrum inside logarithmically spaced bins."""
+    edges = 10**np.arange(np.log10(w[0]), np.log10(w[-1]) + 1e-9, 1 / per_decade)
+    idx = np.digitize(w, edges)
+    keep = np.unique(idx)
+    return np.array([w[idx == i].mean() for i in keep]), np.array([y[idx == i].mean() for i in keep])
+
 spectra = {}
-for gamma in (0.5, 10.0):                                 # resonance, and relaxation
-    x_eq, _ = baoab(0.0, 0.0, 4_000_000, dt, kBT, gamma, 1.0, 0.0, 0.0, 0.0, 7)
-    spectra[gamma] = spectral_density(x_eq[burn:], dt)
+for g in (0.5, 10.0):                                     # resonance, and relaxation
+    x_eq = baoab(0.0, 0.0, 4_000_000, dt, kBT, g, 1.0, 0.0, 0.0, 0.0, 7)[0]
+    spectra[g] = spectral_density(x_eq[burn:], dt)
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lr_spectrum
-# Spectral density and loss chi'' of the harmonically bound particle: relaxation and resonance
-def log_bin(w, y, per_decade=12):
-    '''Average a noisy spectrum inside logarithmically spaced bins.'''
-    edges = 10**np.arange(np.log10(w[0]), np.log10(w[-1]) + 1e-9, 1 / per_decade)
-    idx = np.digitize(w, edges)
-    keep = [i for i in np.unique(idx) if np.sum(idx == i) > 0]
-    return np.array([w[idx == i].mean() for i in keep]), np.array([y[idx == i].mean() for i in keep])
-
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
 w_line = np.logspace(-2.4, 1.2, 600)
-labels = {0.5: r'$\gamma = 0.5$: resonance', 10.0: r'$\gamma = 10$: relaxation'}
-cols = {0.5: 'crimson', 10.0: 'steelblue'}
-
-for gamma, (w, C) in spectra.items():
-    wb, Cb = log_bin(w, C)
-    chi2 = chi_oscillator(w_line, gamma).imag
-    ax[0].loglog(wb, Cb, 'o', ms=4, mfc='white', color=cols[gamma], label=labels[gamma])
-    ax[0].loglog(w_line, 2 * kBT * chi2 / w_line, '-', lw=1.3, color=cols[gamma])
-    ax[1].semilogx(wb, 0.5 * wb * Cb / kBT, 'o', ms=4, mfc='white', color=cols[gamma],
-                   label=r'$\beta\omega\, \hat{C}_{xx}(\omega)/2$, ' + labels[gamma].split(':')[1].strip())
-    ax[1].semilogx(w_line, chi2, '-', lw=1.3, color=cols[gamma])
-
-tau = 10.0
-ax[0].loglog(w_line, 2 * kBT * tau / (1 + (w_line * tau)**2), 'k:', lw=1.3, label=r'Debye, $\tau = \gamma/\omega_0^2$')
-ax[1].semilogx(w_line, w_line * tau / (1 + (w_line * tau)**2), 'k:', lw=1.3, label='Debye')
-ax[0].set(xlabel=r'frequency $\omega$', ylabel=r'$\hat{C}_{xx}(\omega)$', xlim=(4e-3, 15), ylim=(1e-5, 60),
-          title='Spectral density of the equilibrium fluctuations')
-ax[1].set(xlabel=r'frequency $\omega$', ylabel=r"$\chi''(\omega)$", xlim=(4e-3, 15),
-          title=r"Loss $\chi''$: points from fluctuations, lines exact")
-ax[0].legend(fontsize=9, loc='lower left')
-ax[1].legend(fontsize=9, loc='upper left')
-for a in ax:
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+for g, color in [(0.5, CARDINAL), (10.0, TEAL)]:
+    wb, Cb = log_bin(*spectra[g])
+    chi2 = chi_oscillator(w_line, g).imag
+    ax.loglog(w_line, 2 * kBT * chi2 / w_line, lw=1.4, color=color)
+    ax.loglog(wb, Cb, "o", ms=4, color=color, mfc="white")
+    bx.semilogx(w_line, chi2, lw=1.4, color=color)
+    bx.semilogx(wb, 0.5 * wb * Cb / kBT, "o", ms=4, color=color, mfc="white")
+tau_D = 10.0                                              # gamma / omega_0^2
+ax.loglog(w_line, 2 * kBT * tau_D / (1 + (w_line * tau_D)**2), color=GRAY, lw=1.3, ls=":")
+bx.semilogx(w_line, w_line * tau_D / (1 + (w_line * tau_D)**2), color=GRAY, lw=1.3, ls=":")
+ax.text(0.006, 4.5, r"$\gamma = 10$", color=TEAL)
+ax.text(1.5, 3.0, r"$\gamma = 0.5$", color=CARDINAL)
+ax.text(13, 5e-2, "Debye", color=GRAY, ha="right")
+ax.set_xlim(4e-3, 15); ax.set_ylim(1e-5, 60)
+ax.set_xlabel(r"frequency $\omega$"); ax.set_ylabel(r"spectral density $\tilde{C}_{xx}(\omega)$")
+bx.text(0.012, 0.56, "relaxation", color=TEAL)
+bx.text(0.6, 1.6, "resonance", color=CARDINAL, ha="right")
+bx.set_xlim(4e-3, 15); bx.set_ylim(0, 2.2)
+bx.set_xlabel(r"frequency $\omega$"); bx.set_ylabel(r"loss $\chi''(\omega)$")
 plt.show()
 ```
 
-The points are spectra of trajectories on which no force acted; the lines are the exact susceptibilities. With strong friction the fluctuation spectrum is flat up to $\omega \approx 1/\tau = 0.1$ and falls as $\omega^{-2}$ beyond, and the loss is the Debye peak at $\omega\tau = 1$. Only above $\omega \approx 3$ does the trajectory fall below the Debye line: there the inertia of the particle, which the Debye model ignores, begins to matter. With weak friction the spectral weight collects in a resonance at $\omega_0 = 1$.
+Fig. A particle in a harmonic trap with $\omega_0 = 1$, at weak friction ($\gamma = 0.5$) and at strong friction ($\gamma = 10$). Left: the spectral density of the position from equilibrium trajectories (points) and from the exact response (lines). Right: the loss, from $\tfrac12\beta\omega\,\tilde{C}_{xx}$ of the trajectories (points) and exact (lines). Dotted: Debye relaxation with $\tau = \gamma/\omega_0^2 = 10$.
 
-### Absorption: driving the oscillator
+- **The points are spectra of trajectories on which no force acted.** The lines are exact responses to a force. They agree.
+- **Strong friction: relaxation.** The spectrum is flat up to $\omega \approx 1/\tau = 0.1$ and falls as $\omega^{-2}$ beyond. The loss is the Debye peak at $\omega\tau = 1$.
+- **Weak friction: resonance.** The spectral weight collects in a peak at $\omega_0 = 1$.
+- **Above $\omega \approx 3$ the trajectory falls below the Debye line.** There the inertia of the particle, which the Debye model ignores, begins to matter.
 
-The last test is the spectroscopic one. Drive the weakly damped oscillator at a frequency $\omega$, wait for the transient to die, and measure two things: the average response as a function of the phase of the drive, and the average power $\overline{f(t)\, v(t)}$ delivered by the force. Then compare with what the **undriven** fluctuations predict.
+:::{note} **Example: where does water absorb microwaves?**
+
+The total dipole moment of liquid water at 298 K relaxes nearly exponentially, with $\tau = 8.3\ \text{ps}$. At which frequency is the dielectric loss largest? A microwave oven works at 2.45 GHz. What fraction of the maximal loss does it use?
+
+**Solution.** The Debye loss $\chi'' \propto \omega\tau/(1 + \omega^2\tau^2)$ is largest at $\omega\tau = 1$:
+
+$$
+\nu_{\max} = \frac{1}{2\pi\tau} = \frac{1}{2\pi\,(8.3\times10^{-12}\ \text{s})} = 1.9\times10^{10}\ \text{Hz} = 19\ \text{GHz}
+$$
+
+At 2.45 GHz, $\omega\tau = 2.45/19 = 0.13$, and the loss relative to its maximum of $\chi_0/2$ is
+
+$$
+\frac{\chi''}{\chi''_{\max}} = \frac{2\,\omega\tau}{1 + \omega^2\tau^2} = \frac{2 \times 0.13}{1 + 0.13^2} = 0.25
+$$
+
+The oven works well below the peak. That is deliberate: at the peak the radiation would be absorbed in the outer few millimeters of the food, and the inside would stay cold. The picoseconds that a water molecule needs to turn set the frequency scale of the whole application.
+:::
+
+### Absorption and line shapes
+
+The last test is the spectroscopic one. Drive the weakly damped oscillator at a frequency $\omega$, wait for the transient to die out, and measure two things: the mean position at each phase of the drive, and the mean power $\overline{f(t)\,v(t)}$ delivered by the force. Then compare with what the undriven fluctuations predict.
 
 ```{code-cell} python
 :tags: [hide-input]
-f0, gamma = 0.5, 0.5
+f0, gamma_dr = 0.5, 0.5
 w_drive = np.array([0.4, 0.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.7, 2.0])
 power, folded = [], {}
-
 for i, w in enumerate(w_drive):
     n = int(round(4000 * 2 * np.pi / w / dt))                     # 4000 periods
-    x_dr, v_dr = baoab(0.0, 0.0, n, dt, kBT, gamma, 1.0, 0.0, f0, w, 20 + i)
+    x_dr, v_dr = baoab(0.0, 0.0, n, dt, kBT, gamma_dr, 1.0, 0.0, f0, w, 20 + i)
     t_dr = (np.arange(n) + 1) * dt
     x_dr, v_dr, t_dr = x_dr[2 * burn:], v_dr[2 * burn:], t_dr[2 * burn:]
     power.append(np.mean(f0 * np.cos(w * t_dr) * v_dr))            # work done on the particle per unit time
-    if w in (0.4, 1.0, 2.0):                                       # average x at fixed phase of the drive
+    if w in (0.4, 1.0, 2.0):                                       # mean position at fixed phase of the drive
         phase = (w * t_dr) % (2 * np.pi)
         bins = np.linspace(0, 2 * np.pi, 25)
         which = np.digitize(phase, bins) - 1
         folded[w] = (0.5 * (bins[1:] + bins[:-1]), np.array([x_dr[which == b].mean() for b in range(24)]))
-
 power = np.array(power)
+print(f"absorbed power at resonance: {power[4]:.3f}   (f0^2 / 2 m gamma = {f0**2 / (2 * gamma_dr):.3f})")
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 # fig: lr_absorption
-# Driven oscillator: in-phase and out-of-phase response, and the absorption line
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
 ph = np.linspace(0, 2 * np.pi, 200)
-ax[0].plot(ph, f0 * np.cos(ph), color='0.6', lw=1.2, ls='--', label='force $f(t)$')
-for w, col in zip((0.4, 1.0, 2.0), ('steelblue', 'crimson', 'seagreen')):
-    chi = chi_oscillator(w, gamma)
-    ax[0].plot(*folded[w], 'o', ms=4, mfc='white', color=col, label=fr'$\langle x \rangle$, $\omega = {w:g}$')
-    ax[0].plot(ph, f0 * (chi.real * np.cos(ph) + chi.imag * np.sin(ph)), '-', lw=1.2, color=col)
-ax[0].set(xlabel=r'phase of the drive, $\omega t$', ylabel=r'$\langle x \rangle$',
-          title=r"Response: lines are $f_0[\chi' \cos\omega t + \chi'' \sin\omega t]$")
-ax[0].set_xticks([0, np.pi / 2, np.pi, 3 * np.pi / 2, 2 * np.pi], ['0', r'$\pi/2$', r'$\pi$', r'$3\pi/2$', r'$2\pi$'])
-ax[0].legend(fontsize=8.5, ncol=2, loc='lower left')
+ax.plot(ph, f0 * np.cos(ph), color=GRAY, lw=1.3, ls="--")
+for w, color in zip((0.4, 1.0, 2.0), (TEAL, CARDINAL, ORANGE)):
+    chi = chi_oscillator(w, gamma_dr)
+    ax.plot(ph, f0 * (chi.real * np.cos(ph) + chi.imag * np.sin(ph)), lw=1.4, color=color)
+    ax.plot(*folded[w], "o", ms=4, color=color, mfc="white")
+ax.text(2.9, -0.8, "force", color=GRAY, ha="center")
+ax.text(np.pi / 2, 1.1, r"$\omega = 1$", color=CARDINAL, ha="center")
+ax.text(5.4, 0.68, r"$\omega = 0.4$", color=TEAL, ha="center")
+ax.text(5.3, -0.34, r"$\omega = 2$", color=ORANGE, ha="center")
+ax.set_xticks([0, np.pi / 2, np.pi, 3 * np.pi / 2, 2 * np.pi], ["0", r"$\pi/2$", r"$\pi$", r"$3\pi/2$", r"$2\pi$"])
+ax.set_xlim(0, 2 * np.pi); ax.set_ylim(-1.15, 1.32)
+ax.set_xlabel(r"phase of the drive $\omega t$"); ax.set_ylabel(r"mean position $\langle x\rangle$")
 
 w, C = spectra[0.5]
 sel = (w > 0.3) & (w < 2.2)
 wb, Cb = log_bin(w[sel], C[sel], per_decade=40)
-ax[1].plot(wb, wb**2 * Cb * f0**2 / (4 * kBT), '-', color='steelblue', lw=3, alpha=0.55,
-           label=r'predicted from fluctuations: $\beta\omega^2 \hat{C}_{xx}(\omega) f_0^2/4$')
-w_fine = np.linspace(0.3, 2.2, 400)
-ax[1].plot(w_fine, 0.5 * w_fine * chi_oscillator(w_fine, gamma).imag * f0**2, 'k-', lw=1, label=r"exact, $\omega\chi'' f_0^2/2$")
-ax[1].plot(w_drive, power, 'o', ms=6, mfc='white', color='crimson', label='measured in driven runs')
-ax[1].annotate('', xy=(1 + gamma / 2, f0**2 / (4 * gamma)), xytext=(1 - gamma / 2, f0**2 / (4 * gamma)),
-               arrowprops=dict(arrowstyle='<->', lw=0.9))
-ax[1].text(1.0, f0**2 / (4 * gamma) - 0.022, r'width $\approx \gamma$', ha='center', fontsize=9)
-ax[1].set(xlabel=r'driving frequency $\omega$', ylabel='absorbed power', xlim=(0.3, 2.2), ylim=(0, 0.36),
-          title='Absorption line')
-ax[1].legend(fontsize=8.5, loc='upper right')
-
-for a in ax:
-    a.grid(True, ls=':', alpha=0.5)
-fig.tight_layout()
+bx.plot(wb, wb**2 * Cb * f0**2 / (4 * kBT), color=TEAL, lw=2.6, alpha=0.6)
+bx.plot(w_drive, power, "o", ms=6, color=CARDINAL, mfc="white")
+top = f0**2 / (2 * gamma_dr)                              # the peak, at half of which the width is read
+bx.annotate("", xy=(1 + gamma_dr / 2, top / 2), xytext=(1 - gamma_dr / 2, top / 2),
+            arrowprops=dict(arrowstyle="<->", color=GRAY, lw=1))
+bx.text(1.0, top / 2 - 0.03, r"width $\gamma$", color=GRAY, ha="center")
+bx.text(2.15, 0.22, "from fluctuations,\n" + r"$\frac{1}{4}\beta\omega^2\tilde{C}_{xx}f_0^2$", color=TEAL, ha="right")
+bx.text(2.15, 0.16, "driven runs", color=CARDINAL, ha="right")
+bx.set_xlim(0.3, 2.2); bx.set_ylim(0, 0.3)
+bx.set_xlabel(r"driving frequency $\omega$"); bx.set_ylabel("absorbed power")
 plt.show()
 ```
 
-Well below resonance the particle follows the force in phase, well above it moves in antiphase, and in neither case is much energy absorbed. At resonance the response lags by a quarter period, the velocity is in phase with the force, and the absorption is at its maximum. The measured absorption line (circles) is reproduced by the spectrum of the equilibrium fluctuations (thick line), which was computed before any drive was applied.
+Fig. The oscillator with $\omega_0 = 1$ and $\gamma = 0.5$, driven by the force $f_0\cos\omega t$ with $f_0 = 0.5$. Left: the mean position at each phase of the drive (points) against $f_0[\chi'\cos\omega t + \chi''\sin\omega t]$ (lines), below, at and above resonance. Dashed: the force. Right: the absorbed power measured in the driven runs (points), and the prediction from the spectrum of the undriven fluctuations (thick line).
 
-The line has a width. Near the resonance,
+- **Below resonance the particle follows the force in phase. Above, it moves in antiphase.** In neither case is much energy absorbed.
+- **At resonance the position lags by a quarter of a period.** The velocity is then in phase with the force, and the absorption is largest.
+- **The measured absorption line is the spectrum of the equilibrium fluctuations**, computed before any force was applied.
+- **The line has the width $\gamma$.** The correlation function decays as $e^{-\gamma t/2}$.
 
-$$
-P(\omega) \propto \omega\, \chi''(\omega) \approx \frac{1}{2m}\, \frac{\gamma/2}{(\omega - \omega_0)^2 + (\gamma/2)^2} ,
-$$
+Near the resonance the line is a Lorentzian, and its width is a statement about memory.
 
-a Lorentzian whose full width at half maximum is $\gamma$. The correlation function decays as $e^{-\gamma t/2}$, so **the width of a spectral line is the decay rate of the correlation function behind it**: a narrow line means long memory.
-
-### Infrared spectra
-
-This is how a vibrational spectrum is computed from a simulation. Light couples to the dipole moment $\boldsymbol{\mu}$ of the sample through the energy $-\boldsymbol{\mu} \cdot \mathbf{E}(t)$, so in the language of this page $A = \boldsymbol{\mu}$ and the force is the electric field. In the classical limit the absorption at frequency $\omega$ is
+:::{important} **Line shape**
 
 $$
-\alpha(\omega) \propto \omega\, \chi''_{\mu\mu}(\omega) \propto \beta\, \omega^2 \int_{-\infty}^{\infty} \langle \boldsymbol{\mu}(0) \cdot \boldsymbol{\mu}(t) \rangle\, e^{i \omega t}\, dt .
+P(\omega) \propto \omega\, \chi''(\omega) \approx \frac{1}{2m}\, \frac{\gamma/2}{(\omega - \omega_0)^2 + (\gamma/2)^2}
 $$
 
-**An infrared absorption spectrum is the Fourier transform of the dipole autocorrelation function.** Run an equilibrium simulation, save the total dipole moment, Fourier transform its autocorrelation function, and the result has a peak for every vibration that modulates the dipole, with a width set by how quickly that vibration loses its phase in the liquid. The oscillator above is the model of one such band: a charged mass on a spring, damped by its surroundings. Real spectra need more care than this sketch suggests: the dipole moment has to come from a good model of the electronic structure, and nuclear quantum effects are added as frequency-dependent correction factors.
+- A Lorentzian centered at $\omega_0$, with the full width at half maximum $\gamma$.
+- **The width of a spectral line is the decay rate of the correlation function behind it.** A narrow line means long memory.
+- A correlation function $e^{-|t|/T_2}\cos\omega_0t$ gives a line of width $2/T_2$. The time $T_2$ is the **dephasing time** of the vibration.
+- Light couples to the dipole moment $\boldsymbol{\mu}$ of the sample through the energy $-\boldsymbol{\mu}\cdot\mathbf{E}(t)$, so the absorption of light is $\alpha(\omega) \propto \beta\omega^2\int_{-\infty}^{\infty}\langle\boldsymbol{\mu}(0)\cdot\boldsymbol{\mu}(t)\rangle\,e^{i\omega t}\,dt$.
+- **An infrared spectrum is the Fourier transform of the dipole autocorrelation function.**
 
-The theorem of this page holds near equilibrium. The [fluctuation theorems](06_fluctuation_theorems.md) at the end of the module are its extension to systems driven arbitrarily far from equilibrium.
+:::
 
-## Takeaways
+This is how a vibrational spectrum is computed from a simulation. Run at equilibrium, save the total dipole moment, and Fourier transform its autocorrelation function. The result has a peak for every vibration that modulates the dipole, with a width set by how quickly that vibration loses its phase in the liquid. The oscillator above is the model of one such band: a charged mass on a spring, damped by its surroundings. Real spectra need more care. The dipole moment has to come from a good model of the electronic structure, and nuclear quantum effects are added as correction factors that depend on the frequency.
 
-- **A time correlation function** $C_{AB}(t) = \langle \delta A(0)\, \delta B(t) \rangle$ starts at a static variance and decays as the system forgets. Estimated from a trajectory, its error is about $C(0)\sqrt{\tau_c/T_{\text{run}}}$ at every lag, so the tail is the least reliable part.
-- **Green–Kubo:** transport coefficients are time integrals of equilibrium flux correlations. $D = \int_0^\infty \langle v_x(0) v_x(t) \rangle\, dt$ is the same statement as the Einstein relation for the mean squared displacement. In a dense liquid the VACF turns negative because particles rebound from the cage of their neighbors.
-- **Onsager regression:** a small deviation prepared by a force $f$ relaxes as $\langle \Delta B(t) \rangle = \beta f\, C_{AB}(t)$, the decay law of spontaneous fluctuations.
-- **Fluctuation–dissipation theorem:** $\chi(t) = -\beta\, dC/dt$. Its static limit is susceptibility $= \beta \times$ variance; applied to a pulled particle it gives the Einstein relation $\mu = D/k_B T$.
-- **In frequency:** $\chi''(\omega) = \tfrac{1}{2}\beta\omega\, \hat{C}(\omega)$. A system absorbs energy at the frequencies at which it fluctuates, so an absorption spectrum is the Fourier transform of an equilibrium correlation function, and a line width is a decay rate.
-- **Limits:** all of this is first order in the perturbation. It fails when the perturbation energy is no longer small compared with $k_B T$.
+### Summary
 
-## Problems
+```{list-table}
+:header-rows: 1
+:widths: 22 38 40
 
-1. **Stationarity at work.** (a) Show from stationarity that $\langle A(0)\, \dot{A}(0) \rangle = 0$ for any observable, and that $\ddot{C}_{xx}(t) = -C_{vv}(t)$. (b) Starting from the $C_{xx}(t)$ of the harmonically bound particle given on this page, derive $C_{vv}(t)$ and show that $\int_0^\infty C_{vv}(t)\, dt = 0$ without evaluating the integral explicitly. (c) Explain in two sentences why the mean squared displacement of a trapped particle saturates, and at what value.
+* - Idea
+  - Key equation
+  - What it says
+* - Time correlation function
+  - $C_{AB}(t) = \langle\delta A(0)\,\delta B(t)\rangle$
+  - It starts at a static variance and decays as the system forgets.
+* - Error of an estimate
+  - $\sigma_C \approx C(0)\sqrt{\tau_c/T_{\rm run}}$
+  - The same at every lag, so the tail is the least reliable part.
+* - Green-Kubo
+  - $D = \int_0^\infty\langle v_x(0)\,v_x(t)\rangle\,dt$
+  - A transport coefficient is the integral of a correlation of fluxes at equilibrium.
+* - Regression
+  - $\langle\Delta B(t)\rangle = \beta f\,C_{AB}(t)$
+  - A small prepared deviation decays as a spontaneous fluctuation does.
+* - Fluctuation-dissipation
+  - $\chi_{BA}(t) = -\beta\,\dot{C}_{AB}(t)$
+  - The response to a weak force is fixed by fluctuations at equilibrium.
+* - In frequency
+  - $\chi''(\omega) = \tfrac12\beta\omega\,\tilde{C}(\omega)$
+  - A system absorbs where it fluctuates. A line width is a decay rate.
+```
 
-2. **Green–Kubo.** Write a simulation of a free Langevin particle and compute $D$ in two ways, from the integral of the VACF and from the slope of the mean squared displacement, for $\gamma = 0.2$, $1$ and $5$ at $k_B T/m = 1$. Verify both against $D = k_B T/m\gamma$. Then compute the Green–Kubo estimate as a function of the upper limit of the integral for ten independent runs, and verify that the spread between runs grows as the square root of the upper limit. State which checks you used to validate the simulation.
+Further reading: D. Chandler, *Introduction to Modern Statistical Mechanics*, chapter 8; R. Zwanzig, *Nonequilibrium Statistical Mechanics*, chapters 1 and 7; R. Kubo, Rep. Prog. Phys. **29**, 255 (1966); D. A. McQuarrie, *Statistical Mechanics*, chapters 21 and 22; D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 4.
 
-3. **Debye relaxation.** A correlation function decays as $C(t) = C(0)\, e^{-|t|/\tau}$. (a) Derive $\chi(t)$, $\chi'(\omega)$ and $\chi''(\omega)$ from the fluctuation–dissipation theorem and confirm that $\chi''(\omega) = \tfrac{1}{2}\beta\omega\, \hat{C}(\omega)$. (b) Show that $\chi''$ is largest at $\omega\tau = 1$ and that its maximum is half the static susceptibility. (c) Show that a plot of $\chi''$ against $\chi'$ (a Cole–Cole plot) is a semicircle.
+Everything on this page holds near equilibrium, to first order in the force. Two things lie beyond it. One is the slowest fluctuation of all, the crossing of a barrier, whose rate [Lecture 6.4](04_rates.md) calculates. The other is a system driven far from equilibrium, where the [fluctuation theorems of Lecture 6.6](06_fluctuation_theorems.md) take the place of the theorem of this page.
 
-4. **Where linear response ends.** For a particle in the quartic well $U(x) = x^4/4$ at $k_B T = 1$, run the release experiment of this page for a range of forces. (a) Verify that for the weakest force the relaxation agrees with $\beta f\, C_{xx}(t)$ from an independent equilibrium run. (b) Find the force at which the static displacement deviates from $\beta f \langle x^2 \rangle$ by 10%. (c) Compare with the next term of the expansion, $\langle x \rangle_f = \beta f \langle x^2 \rangle + \tfrac{1}{6} (\beta f)^3 \big[ \langle x^4 \rangle - 3 \langle x^2 \rangle^2 \big]$, where the averages are those of the unperturbed well and can be computed by numerical integration.
+### Problems
 
-5. **Line shape and dephasing.** The dipole autocorrelation function of a vibrational band is $C(t) = C(0)\, e^{-|t|/T_2} \cos \omega_0 t$. (a) Compute $\hat{C}(\omega)$ and show that for $\omega_0 T_2 \gg 1$ the band is a Lorentzian centered at $\omega_0$ with full width at half maximum $2/T_2$. (b) A band in a liquid has a width of 10 cm$^{-1}$. What is $T_2$ in picoseconds? (c) Simulate the damped oscillator of this page for $\gamma = 0.1$, $0.3$ and $1$, compute the spectrum $\omega^2 \hat{C}_{xx}(\omega)$ from the trajectory, and verify that the width of the line equals $\gamma$.
+Problems 1 to 5 come with worked solutions. Problems 6 to 8 are for class and homework, without solutions.
 
-## References
+#### Problem 1: Stationarity at work
 
-- D. Chandler, *Introduction to Modern Statistical Mechanics* (Oxford University Press, 1987), chapter 8.
-- R. Zwanzig, *Nonequilibrium Statistical Mechanics* (Oxford University Press, 2001), chapters 1 and 7.
-- R. Kubo, *The fluctuation-dissipation theorem*, Rep. Prog. Phys. **29**, 255 (1966).
-- D. A. McQuarrie, *Statistical Mechanics* (University Science Books, 2000), chapters 21 and 22.
-- D. Frenkel and B. Smit, *Understanding Molecular Simulation*, 2nd ed. (Academic Press, 2002), chapter 4.
+A particle is bound in a potential, so that its position stays finite. (a) Show from stationarity that $\langle x(0)\,v(t)\rangle = -\langle v(0)\,x(t)\rangle$ and that $\ddot{C}_{xx}(t) = -C_{vv}(t)$. (b) Show that $\int_0^\infty C_{vv}(t)\,dt = 0$ without knowing the potential. (c) Find the mean squared displacement $\langle[x(t) - x(0)]^2\rangle$ in terms of $C_{xx}$, and its value at long times.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Stationarity says $\langle x(s)\,x(s + t)\rangle$ does not depend on $s$. Its derivative with respect to $s$ at $s = 0$ is
+
+$$
+\langle v(0)\,x(t)\rangle + \langle x(0)\,v(t)\rangle = 0
+$$
+
+which is the first identity. Now $\dot{C}_{xx}(t) = \langle x(0)\,v(t)\rangle = -\langle v(0)\,x(t)\rangle$, and one more derivative with respect to $t$ gives
+
+$$
+\ddot{C}_{xx}(t) = -\langle v(0)\,v(t)\rangle = -C_{vv}(t)
+$$
+
+(b) Integrate the result of part (a):
+
+$$
+\int_0^\infty C_{vv}(t)\,dt = -\Big[\dot{C}_{xx}(t)\Big]_0^\infty = \dot{C}_{xx}(0) - \dot{C}_{xx}(\infty)
+$$
+
+The first term is $\langle x\,v\rangle = 0$, because position and velocity are uncorrelated at equal times. The second vanishes because the correlation function of a bound particle decays to zero and stays there. So the integral is zero, whatever the potential.
+
+(c) Expand the square and use $\langle x(t)^2\rangle = \langle x(0)^2\rangle$:
+
+$$
+\big\langle[x(t) - x(0)]^2\big\rangle = 2\,\big[C_{xx}(0) - C_{xx}(t)\big] \;\longrightarrow\; 2\,\langle\delta x^2\rangle
+$$
+
+The mean squared displacement saturates at twice the variance of the position. Its slope at long times is zero, so $D = 0$, in agreement with part (b) and the Green-Kubo relation. A bound particle does not diffuse, and its velocity correlation function says so through the cancellation of its positive and negative parts.
+:::
+
+#### Problem 2: Debye relaxation
+
+A correlation function decays as $C(t) = C(0)\,e^{-|t|/\tau}$. (a) Find $\chi(t)$, $\chi'(\omega)$ and $\chi''(\omega)$ from the fluctuation-dissipation theorem, and confirm that $\chi'' = \tfrac12\beta\omega\,\tilde{C}$. (b) Show that $\chi''$ is largest at $\omega\tau = 1$, and that its maximum is half the static susceptibility. (c) Show that a plot of $\chi''$ against $\chi'$ is a semicircle.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) For $t > 0$, with $\chi_0 = \beta C(0)$,
+
+$$
+\chi(t) = -\beta\,\frac{dC}{dt} = \frac{\chi_0}{\tau}\,e^{-t/\tau}
+$$
+
+Its transform is
+
+$$
+\chi(\omega) = \frac{\chi_0}{\tau}\int_0^\infty e^{-t/\tau}\,e^{i\omega t}\,dt = \frac{\chi_0}{1 - i\omega\tau} = \frac{\chi_0\,(1 + i\omega\tau)}{1 + \omega^2\tau^2}
+$$
+
+so $\chi' = \chi_0/(1 + \omega^2\tau^2)$ and $\chi'' = \chi_0\,\omega\tau/(1 + \omega^2\tau^2)$. The spectral density is
+
+$$
+\tilde{C}(\omega) = 2\,C(0)\int_0^\infty e^{-t/\tau}\cos\omega t\,dt = \frac{2\,C(0)\,\tau}{1 + \omega^2\tau^2}
+$$
+
+and $\tfrac12\beta\omega\,\tilde{C} = \beta C(0)\,\omega\tau/(1 + \omega^2\tau^2) = \chi''$.
+
+(b) With $u = \omega\tau$ the loss is $\chi_0\,u/(1 + u^2)$. Its derivative, $\chi_0(1 - u^2)/(1 + u^2)^2$, vanishes at $u = 1$, where $\chi'' = \chi_0/2$.
+
+(c) Subtract half the static value from the real part:
+
+$$
+\chi' - \frac{\chi_0}{2} = \frac{\chi_0}{2}\,\frac{1 - u^2}{1 + u^2}
+$$
+
+Then
+
+$$
+\left(\chi' - \frac{\chi_0}{2}\right)^2 + \chi''^2 = \frac{\chi_0^2}{4}\,\frac{(1 - u^2)^2 + 4u^2}{(1 + u^2)^2} = \frac{\chi_0^2}{4}
+$$
+
+The points $(\chi', \chi'')$ lie on a circle of radius $\chi_0/2$ centered at $(\chi_0/2, 0)$, and since $\chi'' \ge 0$ on its upper half. This is the **Cole-Cole plot**. A measured loss that departs from the semicircle shows that the relaxation is not a single exponential.
+:::
+
+#### Problem 3: Line width and dephasing
+
+The dipole autocorrelation function of a vibrational band is $C(t) = C(0)\,e^{-|t|/T_2}\cos\omega_0 t$. (a) Find $\tilde{C}(\omega)$, and show that for $\omega_0T_2 \gg 1$ the band is a Lorentzian at $\omega_0$ with the full width at half maximum $2/T_2$. (b) A band at 1650 cm$^{-1}$ in a liquid has a width of 10 cm$^{-1}$. Find $T_2$. (c) How many periods does the vibration complete before its phase is lost?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) Write the cosine as two exponentials. Each gives a Lorentzian, as in Problem 2 with the frequency shifted by $\pm\omega_0$:
+
+$$
+\tilde{C}(\omega) = C(0)\left[\frac{T_2}{1 + (\omega - \omega_0)^2T_2^2} + \frac{T_2}{1 + (\omega + \omega_0)^2T_2^2}\right]
+$$
+
+For $\omega_0T_2 \gg 1$ and $\omega$ near $\omega_0$ the second term is negligible. The first falls to half its peak value where $|\omega - \omega_0| = 1/T_2$, so the full width is $\Delta\omega = 2/T_2$.
+
+(b) A width in wavenumbers converts to an angular frequency with $\Delta\omega = 2\pi c\,\Delta\tilde{\nu}$:
+
+$$
+\Delta\omega = 2\pi\,(2.998\times10^{10}\ \text{cm/s})(10\ \text{cm}^{-1}) = 1.88\times10^{12}\ \text{s}^{-1}
+$$
+
+$$
+T_2 = \frac{2}{\Delta\omega} = 1.06\times10^{-12}\ \text{s} = 1.1\ \text{ps}
+$$
+
+(c) The period is $1/c\tilde{\nu}_0 = 1/(2.998\times10^{10} \times 1650) = 20\ \text{fs}$, so
+
+$$
+\frac{T_2}{\text{period}} = \frac{1060\ \text{fs}}{20\ \text{fs}} = 52
+$$
+
+The vibration keeps its phase for about fifty periods. A width in a spectrum is a time in the liquid: narrow bands belong to vibrations that the surroundings disturb little.
+:::
+
+#### Problem 4: Why viscosity is harder than diffusion
+
+A simulation of 1000 molecules runs for 100 ps. The velocity of a molecule and the off-diagonal stress of the box both have correlation times of about 0.1 ps. (a) Estimate the relative noise floor of the velocity correlation function and of the stress correlation function. (b) How long must the run be for the stress correlation function to be known to 1% of its initial value? (c) Why does a larger system help the first and not the second?
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) For one signal the floor is $\sqrt{\tau_c/T_{\rm run}}$. The velocity correlation function is an average over 1000 molecules, which are roughly independent, so
+
+$$
+\frac{\sigma_C}{C(0)} \approx \sqrt{\frac{\tau_c}{N\,T_{\rm run}}} = \sqrt{\frac{0.1}{1000 \times 100}} = 1\times10^{-3}
+$$
+
+The stress is one number for the whole box at each time:
+
+$$
+\frac{\sigma_C}{C(0)} \approx \sqrt{\frac{0.1}{100}} = 0.03
+$$
+
+Averaging the three off-diagonal elements $xy$, $xz$ and $yz$ lowers this by $\sqrt3$, to 0.02.
+
+(b) Setting $\sqrt{\tau_c/T_{\rm run}} = 0.01$ gives $T_{\rm run} = 10^4\,\tau_c = 1\ \text{ns}$, or a third of that with three elements. The velocity correlation function reached the same quality in a picosecond.
+
+(c) Diffusion is a property of single molecules, and each molecule in the box is another sample. The stress is a sum over all molecules, and a larger box still gives one value per time step. Its fluctuations shrink as $1/V$, but the Green-Kubo formula for the viscosity carries a factor $V$ that undoes this, and the relative error stays the same. Collective transport coefficients (viscosity, conductivity, thermal conductivity) are converged by running longer, and not by simulating more molecules.
+:::
+
+#### Problem 5: Dipoles in a field
+
+A molecule with a permanent dipole moment $\mu_0$ rotates freely in a gas. A field $E$ along $z$ adds the energy $-\mu_0E\cos\theta$. (a) Use the static limit of the fluctuation-dissipation theorem to find the mean dipole moment along the field to first order in $E$. (b) Evaluate the fraction of alignment $\langle\cos\theta\rangle$ for water, $\mu_0 = 6.17\times10^{-30}\ \text{C m}$, at 298 K in a field of $10^6\ \text{V/m}$. (c) Find the exact result from the partition function, and the field at which linear response is off by 1%.
+
+:::{admonition} **Solution**
+:class: dropdown solution
+
+(a) The force is $f = E$ and the observable is $A = \mu_z = \mu_0\cos\theta$. Without a field all orientations are equally likely, so $\langle\mu_z\rangle_0 = 0$ and $\langle\mu_z^2\rangle_0 = \mu_0^2\langle\cos^2\theta\rangle = \mu_0^2/3$. The static limit gives
+
+$$
+\langle\mu_z\rangle = \beta\,\langle\delta\mu_z^2\rangle_0\,E = \frac{\mu_0^2}{3k_BT}\,E
+$$
+
+This is the orientational polarizability of Debye. It falls with temperature because thermal motion works against the alignment.
+
+(b) The ratio of the energy of the dipole in the field to the thermal energy is
+
+$$
+a = \frac{\mu_0E}{k_BT} = \frac{(6.17\times10^{-30})(10^6)}{4.11\times10^{-21}} = 1.5\times10^{-3}
+$$
+
+and $\langle\cos\theta\rangle = a/3 = 5\times10^{-4}$. Even a strong laboratory field aligns the molecules by a twentieth of a percent.
+
+(c) The partition function of the orientation is
+
+$$
+Z(E) = \int_0^\pi e^{a\cos\theta}\,\sin\theta\,d\theta = \frac{2\sinh a}{a}
+$$
+
+and the mean is its logarithmic derivative, the **Langevin function**:
+
+$$
+\langle\cos\theta\rangle = \frac{\partial\ln Z}{\partial a} = \coth a - \frac1a = \frac{a}{3} - \frac{a^3}{45} + \dots
+$$
+
+The first term is linear response. The orientation is symmetric, so the third cumulant vanishes and the first correction is cubic. Its relative size is $a^2/15$, which reaches 1% at $a = 0.39$:
+
+$$
+E = \frac{0.39\,k_BT}{\mu_0} = \frac{0.39 \times 4.11\times10^{-21}}{6.17\times10^{-30}} = 2.6\times10^{8}\ \text{V/m}
+$$
+
+Air breaks down near $3\times10^6\ \text{V/m}$. For molecular dipoles in laboratory fields, linear response is as good as exact. It fails inside a liquid near an ion, where fields of this size are common.
+:::
+
+#### Problem 6: Green-Kubo by simulation
+
+Write a simulation of a free Langevin particle at $k_BT/m = 1$. (a) Before trusting it, check equipartition, the exponential decay of the velocity correlation function, and that halving the time step changes neither. (b) Compute $D$ in two ways, from the integral of the velocity correlation function and from the slope of the mean squared displacement, for $\gamma = 0.2$, 1 and 5, and compare with $k_BT/m\gamma$. (c) For ten independent runs, plot the Green-Kubo estimate against the upper limit of the integral. Show that the spread between runs grows as the square root of the upper limit, and explain why. (d) Where would you cut off the integral?
+
+#### Problem 7: Regression, live
+
+Use the widget of this page. (a) In the harmonic well at $\gamma = 0.5$, raise the force from 0.25 to 3. What changes on the left, and why does nothing change on the right? (b) In the anharmonic well, find the force at which the first point lies 10% below the line. Compare with the condition $f\sqrt{\langle x^2\rangle} \ll k_BT$. (c) At strong force in the anharmonic well, does the released ensemble at first relax faster or more slowly than the fluctuations? Explain with the shape of the potential. (d) Set the friction to 8 in the harmonic well. Read the relaxation time from the curve and compare with $\gamma/\omega_0^2$.
+
+#### Problem 8: Project, a spectrum from a trajectory
+
+Simulate the Langevin particle in the trap $U = x^2/2$ at $k_BT = 1$ for $\gamma = 0.1$, 0.3 and 1, without any driving force.
+
+(a) Compute the spectrum $\omega^2\tilde{C}_{xx}(\omega)$ from each trajectory and measure the width of the line. Compare with $\gamma$.
+
+(b) Add the quartic term, $U = x^2/2 + x^4/4$, at $\gamma = 0.1$. Where is the line now, and why has it moved? Repeat at $k_BT = 0.2$ and explain the change with temperature.
+
+(c) Drive the anharmonic oscillator at its line center with forces $f_0$ from 0.05 to 2, and measure the absorbed power divided by $f_0^2$. At which force does it begin to depend on $f_0$? This is saturation, the end of linear response in spectroscopy.
+
+(d) State the checks you used to validate the spectra: the length of the run, the number of segments averaged, and the test against the exact line of the harmonic case.
