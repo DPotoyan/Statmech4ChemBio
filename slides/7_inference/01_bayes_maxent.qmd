@@ -1,6 +1,6 @@
 ---
 title: "Bayesian Inference and Maximum Entropy"
-subtitle: "Chem 5630 · Lecture 7.1"
+subtitle: "Chem 5630 · Lecture 7.1 (optional)"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -21,6 +21,20 @@ resources:
   - ../../7_inference/figs
 ---
 
+## The lifetimes of one molecule
+
+![](../../7_inference/figs/bi_data.png){.nostretch width="92%" fig-align="center"}
+
+- One molecule hops between A and B. The data are the **lifetimes** $t_1, \dots, t_N$ of state B
+- One exponential fits best. The others are not excluded
+- The result of an inference is a **probability for every value** of the rate constant
+
+## Three questions
+
+- **Which rate constant, and how sure are we?** The best value and its error bar, against the number of lifetimes
+- **One state or two?** A model with more parameters always fits at least as well. When is it justified?
+- **Where does the model come from?** With no mechanism, which distribution should stand in for it?
+
 ## Statistical mechanics, run backward
 
 | | Given | Wanted |
@@ -35,46 +49,81 @@ resources:
 ## Bayes' theorem
 
 ::: {.keyeq}
-$$P(\theta \mid D) = \frac{P(D \mid \theta)\, P(\theta)}{P(D)}$$
+$$P(\theta \mid \mathcal D) = \frac{P(\mathcal D \mid \theta)\, P(\theta)}{P(\mathcal D)} \qquad P(\mathcal D) = \int P(\mathcal D \mid \theta)\, P(\theta)\, d\theta$$
 :::
 
-- **Likelihood** $P(D \mid \theta)$: the forward problem
-- **Prior** $P(\theta)$: what we knew before the experiment
-- **Posterior** $P(\theta \mid D)$: what we know after
-- **Evidence** $P(D) = \int P(D \mid \theta) P(\theta)\, d\theta$: a normalization, for now
+- **Likelihood** $P(\mathcal D \mid \theta) = L(\theta)$: the forward problem
+- **Prior** $P(\theta)$: what was known before the experiment
+- **Posterior** $P(\theta \mid \mathcal D)$: what is known after
+- **Evidence** $P(\mathcal D)$: a normalization, for now
 
-## Data: the lifetimes of one molecule
+## A rate constant from lifetimes
 
-Rare barrier crossings give exponential lifetimes: $\;p(t \mid k) = k\,e^{-kt}$
+Rare barrier crossings give exponential lifetimes (Lecture 6.4): $\;p(t \mid k) = k\,e^{-kt}$
 
-::: {.keyeq}
 $$L(k) = \prod_{i=1}^N k\,e^{-k t_i} = k^N e^{-k N \bar t}$$
-:::
 
 - The data enter only through $N$ and the mean lifetime $\bar t$
 - Maximum likelihood: $\hat k = 1/\bar t$
-- Flat prior: the posterior is a Gamma distribution, $\propto k^N e^{-kN\bar t}$
+- Flat prior: the posterior is the likelihood, normalized
+
+## Derivation: the posterior of a rate constant {.derive}
+
+**1. Normalize the likelihood**, with $S = N\bar t$
+
+$$Z = \int_0^\infty k^{N} e^{-kS}\,dk = \frac{N!}{S^{N+1}}$$
+
+. . .
+
+**2. A Gamma distribution** with the shape $N + 1$ and the rate $S$
+
+$$\langle k \rangle = \frac{N+1}{N\bar t} \qquad k_{\rm mode} = \frac{1}{\bar t} \qquad \sigma_k = \frac{\sqrt{N+1}}{N\bar t}$$
+
+. . .
+
+**3. A prior of the same form** only shifts the exponents
+
+$$P(k) \propto k^{a_0 - 1}e^{-b_0k} \;\Rightarrow\; P(k\mid\mathcal D) \propto k^{a_0 - 1 + N}\,e^{-(b_0 + S)k}$$
+
+- A **conjugate** prior acts as $a_0 - 1$ earlier lifetimes with the total time $b_0$
 
 ## Predict: three lifetimes, then a hundred
 
-A molecule with $k = 1$. What do we know about $k$ after 3 lifetimes? After 100?
+A molecule with $k = 1$. What is known about $k$ after 3 lifetimes? After 100?
 
 ::: {.fragment}
-![](../../7_inference/figs/bi_posterior.png){.nostretch width="86%" fig-align="center"}
+![](../../7_inference/figs/bi_posterior.png){.nostretch width="80%" fig-align="center"}
 
 - After 3: anything from 0.3 to 3. After 100: a narrow peak at the truth
 :::
 
+## Example: three lifetimes
+
+::: {.worked}
+A molecule stays in a state for 0.8 s, 2.1 s and 0.4 s. Find the most probable rate constant, its posterior mean and standard deviation, with a flat prior.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\hat k = \frac{3}{3.3\ \text{s}} = 0.91\ \text{s}^{-1} \quad\; \langle k\rangle = \frac{4}{3.3\ \text{s}} = 1.21\ \text{s}^{-1} \quad\; \sigma_k = \frac{\sqrt 4}{3.3\ \text{s}} = 0.61\ \text{s}^{-1}$$
+:::
+
+- The mean lies above the mode: a long tail toward fast rates
+- 95% interval: 0.33 to 2.66 s⁻¹. Three events fix the order of magnitude
+
+::::
+
 ## The posterior is a Boltzmann distribution
 
 ::: {.keyeq}
-$$P(\theta \mid D) = \frac{e^{-E(\theta)}}{Z}, \qquad E(\theta) = -\ln P(D \mid \theta) - \ln P(\theta)$$
+$$P(\theta \mid \mathcal D) = \frac{e^{-E(\theta)}}{Z} \qquad E(\theta) = -\ln P(\mathcal D \mid \theta) - \ln P(\theta)$$
 :::
 
 - **Low energy**: explains the data and agrees with the prior
-- **Partition function** $Z = P(D)$: the evidence
+- **Partition function** $Z = P(\mathcal D)$: the evidence
 - Independent data: $E = N\,e(\theta) - \ln P(\theta)$. The energy is **extensive** in the data
-- The prior is a field that does not grow: it matters only while $N$ is small
+- The prior is a field that does not grow. It matters only while $N$ is small
 
 ## The dictionary
 
@@ -82,8 +131,8 @@ $$P(\theta \mid D) = \frac{e^{-E(\theta)}}{Z}, \qquad E(\theta) = -\ln P(D \mid 
 |:--|:--|
 | configuration $x$ | parameters $\theta$ |
 | Boltzmann distribution | posterior |
-| partition function $Z$ | evidence $P(D)$ |
-| free energy $-\ln Z$ | $-\ln P(D)$ |
+| partition function $Z$ | evidence $P(\mathcal D)$ |
+| free energy $-\ln Z$ | $-\ln P(\mathcal D)$ |
 | ground state | best fit |
 | system size $N$ | number of data points $N$ |
 | fluctuations $\propto 1/\sqrt{N}$ | error bars $\propto 1/\sqrt{N}$ |
@@ -99,47 +148,117 @@ $$P(\theta \mid D) = \frac{e^{-E(\theta)}}{Z}, \qquad E(\theta) = -\ln P(D \mid 
 </script>
 ```
 
-## Why it sharpens: the energy is a relative entropy
+## Data concentrate the posterior
+
+With the histogram of the data $\hat q(x) = n_x/N$
+
+$$\ln L(\theta) = \sum_x n_x \ln p_\theta(x) = -N\big[S(\hat q) + D(\hat q\,\|\,p_\theta)\big]$$
 
 ::: {.keyeq}
-$$E(k) - E(\hat k) = N\, D_{\rm KL}\big(p_{\hat k}\,\|\,p_k\big), \qquad P(k \mid D) \propto e^{-N D_{\rm KL}}$$
+$$P(\theta \mid \mathcal D) \;\propto\; P(\theta)\; e^{-N\,D(\hat q\,\|\,p_\theta)}$$
 :::
 
-- A parameter is suppressed exponentially in $N$ times its **distance** from the best fit
-- **Large deviations** with the roles exchanged: the data are fixed, the model varies
-- $N \to \infty$: the posterior freezes into its ground state
+- Exact. A parameter value is suppressed exponentially in $N$ times a **relative entropy**
+- The best fit is the **closest model**: maximum likelihood minimizes $D(\hat q\,\|\,p_\theta)$
+- Lifetimes: $E(k) - E(\hat k) = N\,D(p_{\hat k}\,\|\,p_k)$, the red dots of the figure
 
-## Saddle point: the Laplace approximation
+## Derivation: Sanov's theorem {.derive}
 
-Expand the energy around its minimum: $\;E \approx E(\hat\theta) + \tfrac{N}{2}\, I(\hat\theta)\,(\theta - \hat\theta)^2$
+**1. One sequence** in which $x$ appears $n_x = Nq(x)$ times
+
+$$\prod_x p(x)^{n_x} = \exp\Big[N\sum_x q(x)\ln p(x)\Big]$$
+
+. . .
+
+**2. The number of sequences** with that histogram (Lecture 1.4)
+
+$$\frac{N!}{\prod_x n_x!} \approx e^{N S(q)}$$
+
+. . .
+
+**3. Multiply**
+
+$$P(\text{histogram} = q) \approx \exp\Big[-N\sum_x q\ln\frac{q}{p}\Big] = e^{-N D(q\,\|\,p)}$$
+
+- The relative entropy is the rate function of the histogram
+
+## Derivation: the posterior from the same count {.derive}
+
+**4. In inference the histogram $\hat q$ is known**, and the likelihood is step 1 alone
+
+$$L(\theta) = \exp\Big[N\sum_x \hat q\ln p_\theta\Big] = e^{-N S(\hat q)}\;e^{-N D(\hat q\,\|\,p_\theta)}$$
+
+. . .
+
+**5. Multiply by the prior and normalize**
+
+$$P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-N D(\hat q\,\|\,p_\theta)}$$
+
+- **Sanov**: the histogram varies in the first slot, the model is fixed
+- **Bayes**: the histogram is fixed, the model varies in the second slot
+- $N \to \infty$: the posterior lands on the model closest to the truth
+
+## Forward and inverse
+
+![](../../7_inference/figs/bi_sanov.png){.nostretch width="84%" fig-align="center"}
+
+- **Left:** the probability of the data approaches the rate function as $N$ grows
+- **Right:** the posterior lies on it for every $N$. The two curves are different functions
+
+## The Laplace approximation
+
+Near its minimum any smooth energy is a parabola (Appendix A2)
 
 ::: {.keyeq}
-$$P(\theta \mid D) \approx \mathcal{N}\big(\hat\theta,\ \sigma^2\big), \qquad \sigma = \frac{1}{\sqrt{N\, I(\hat\theta)}}$$
+$$P(\theta \mid \mathcal D) \approx \mathcal{N}\big(\hat\theta,\ \sigma^2\big) \qquad \sigma = \frac{1}{\sqrt{N\, \mathcal I(\hat\theta)}}$$
 :::
 
-- **Fisher information** $I = -\langle \partial_\theta^2 \ln p(x \mid \theta) \rangle$: the stiffness of the well
-- Rate constant: $I = 1/k^2$, so $\sigma_k = \hat k/\sqrt{N}$
+$$\mathcal I(\theta) = -\left\langle \frac{\partial^2 \ln p(x \mid \theta)}{\partial \theta^2} \right\rangle$$
+
+- **Fisher information** $\mathcal I$: the curvature of the energy per data point, the stiffness of the well
+- The error bar shrinks as $1/\sqrt N$. Rate constant: $\mathcal I = 1/k^2$, so $\sigma_k = \hat k/\sqrt{N}$
+
+## Derivation: Laplace's method for a posterior {.derive}
+
+**1. The energy is extensive**
+
+$$E(\theta) = -\sum_{i=1}^N \ln p(x_i\mid\theta) - \ln P(\theta) = N\,e(\theta) - \ln P(\theta)$$
+
+. . .
+
+**2. Expand around the minimum**
+
+$$E(\theta) \approx E(\hat\theta) + \frac{N}{2}\,e''(\hat\theta)\,(\theta - \hat\theta)^2$$
+
+. . .
+
+**3. The curvature is an average over the data**
+
+$$e''(\hat\theta) = -\frac1N\sum_{i}\frac{\partial^2\ln p(x_i\mid\theta)}{\partial\theta^2} \;\longrightarrow\; \mathcal I(\hat\theta)$$
+
+- The cubic term gives the skewness, smaller by $1/\sqrt N$
+- A flat direction, small $\mathcal I$, is a soft mode: a large error bar
 
 ## Laplace against the exact posterior
 
-![](../../7_inference/figs/bi_laplace.png){.nostretch width="94%" fig-align="center"}
+![](../../7_inference/figs/bi_laplace.png){.nostretch width="92%" fig-align="center"}
 
 - $N = 5$: the exact posterior is skewed, and the Gaussian misses it
-- $N = 100$: the two coincide. A saddle point is the first term of an expansion in $1/N$
+- $N = 100$: the two coincide
 
 ## Example: twenty dwell times
 
 ::: {.worked}
-A single-molecule trace gives 20 dwell times with mean 0.50 s. What is the rate constant, with an error bar?
+A single-molecule trace gives 20 dwell times with the mean 0.50 s. Find the rate constant with its error bar.
 :::
 
 :::: {.fragment}
 
 ::: {.soln}
-$$\hat k = \frac{1}{\bar t} = 2.0\ \mathrm{s^{-1}}, \qquad \sigma = \frac{\hat k}{\sqrt{N}} = \frac{2.0}{\sqrt{20}} = 0.45\ \mathrm{s^{-1}}$$
+$$\hat k = \frac{1}{\bar t} = 2.0\ \mathrm{s^{-1}} \qquad \sigma_k = \frac{\hat k}{\sqrt{N}} = \frac{2.0\ \mathrm{s^{-1}}}{\sqrt{20}} = 0.45\ \mathrm{s^{-1}}$$
 :::
 
-- Laplace 95% interval: 1.1 to 2.9 s⁻¹. Exact: 1.3 to 3.1 s⁻¹
+- Laplace 95% interval: 1.1 to 2.9 s⁻¹. Exact: 1.30 to 3.09 s⁻¹
 - Half the error bar costs **four times** the events
 
 ::::
@@ -151,35 +270,69 @@ $$M_1:\; k\,e^{-kt} \qquad\qquad M_2:\; w\,k_1 e^{-k_1 t} + (1 - w)\,k_2 e^{-k_2
 $M_2$ contains $M_1$, so it always fits at least as well. Should we always choose it?
 
 ::: {.fragment}
-- No. Apply Bayes' theorem to the **models**: compare $P(D \mid M) = Z_M$
+- No. Apply Bayes' theorem to the **models**: compare $P(\mathcal D \mid M) = Z_M$
 - Models are compared by **free energy** $-\ln Z$, not by ground-state energy
 :::
 
-## The evidence: energy against entropy
-
-One parameter, prior flat over a range $\Lambda$, saddle point:
+## Comparing models by their evidence
 
 ::: {.keyeq}
-$$-\ln Z \;\approx\; \underbrace{-\ln L(\hat\theta)}_{\text{energy of the best fit}} \;-\; \underbrace{\ln \frac{\sqrt{2\pi}\,\sigma}{\Lambda}}_{\text{entropy}}$$
+$$\frac{P(M_2 \mid \mathcal D)}{P(M_1 \mid \mathcal D)} = \frac{Z_2}{Z_1}\,\frac{P(M_2)}{P(M_1)} \qquad \ln Z_M \approx \ln L_M(\hat\theta) - \frac{d_M}{2} \ln N$$
 :::
 
+- One parameter, prior flat over $\Lambda$: $\;Z \approx L(\hat\theta)\times\sqrt{2\pi}\,\sigma/\Lambda$
 - **Occam factor** $\sqrt{2\pi}\,\sigma/\Lambda$: the fraction of the prior range that survives the data
-- Every well-determined parameter costs about $\tfrac{1}{2}\ln N$
+- Every parameter that the data determine costs about $\tfrac{1}{2}\ln N$
 - **Occam's razor** follows from normalizing probabilities
+
+## Derivation: the evidence by Laplace's method {.derive}
+
+**1. Expand the energy** around $\hat\theta$, with $H_{ab} = \partial^2E/\partial\theta_a\partial\theta_b$, and do the Gaussian integral
+
+$$Z = \int e^{-E(\theta)}\,d^d\theta \approx e^{-E(\hat\theta)}\,\frac{(2\pi)^{d/2}}{\sqrt{\det H}}$$
+
+. . .
+
+**2. Count the powers of $N$:** $\;H = N\mathcal I$, so $\det H = N^d\det\mathcal I$
+
+$$\ln Z \approx \ln L(\hat\theta) + \ln P(\hat\theta) + \frac d2\ln 2\pi - \frac12\ln\det\mathcal I - \frac d2\ln N$$
+
+. . .
+
+**3. Keep what grows**
+
+$$\ln Z \approx \ln L(\hat\theta) - \frac d2\ln N \qquad \text{BIC} = -2\ln L(\hat\theta) + d\ln N$$
+
+- The fit is an energy, of order $N$. The penalty is an entropy, of order $\ln N$
 
 ## One state or two: the evidence decides
 
-![](../../7_inference/figs/bi_occam.png){.nostretch width="92%" fig-align="center"}
+![](../../7_inference/figs/bi_occam.png){.nostretch width="86%" fig-align="center"}
 
 - **One state**: the extra parameters fit no better (+0.06) and lose 1.3 in $\ln Z$
 - **Two states**: the fit gains in proportion to $N$, the entropy cost only as $\ln N$
 
+## Example: is a second rate constant worth two parameters?
+
+::: {.worked}
+A two-state model raises the best-fit log-likelihood of 200 lifetimes by 4.0, with two more parameters. Which model does the evidence favor?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\ln\frac{Z_2}{Z_1} \approx 4.0 - \frac22\ln 200 = 4.0 - 5.3 = -1.3 \qquad \frac{Z_1}{Z_2} \approx e^{1.3} = 3.7$$
+:::
+
+- One state, with odds of about 4 to 1: a preference, not a proof
+- A gain of 12 would give $e^{6.7} \approx 800$ to 1 for two states
+
+::::
+
 ## Maximum entropy gives exponential families
 
-Largest entropy with the averages $\langle f_a \rangle$ fixed:
-
 ::: {.keyeq}
-$$p(x \mid \theta) = \frac{1}{Z(\theta)} \exp\Big[\sum_a \theta_a f_a(x)\Big]$$
+$$p(x \mid \theta) = \frac{1}{Z(\theta)} \exp\Big[\sum_a \theta_a f_a(x)\Big] \qquad \frac{\partial \ln Z}{\partial \theta_a} = \langle f_a \rangle_\theta$$
 :::
 
 | Constraint | Conjugate $\theta$ | Distribution |
@@ -187,6 +340,25 @@ $$p(x \mid \theta) = \frac{1}{Z(\theta)} \exp\Big[\sum_a \theta_a f_a(x)\Big]$$
 | $\langle E \rangle$ | $-\beta$ | canonical |
 | $\langle E \rangle$, $\langle N \rangle$ | $-\beta$, $\beta\mu$ | grand canonical |
 | $\langle x \rangle$, $\langle x^2 \rangle$ | $\mu/\sigma^2$, $-1/2\sigma^2$ | Gaussian |
+
+Largest entropy with the averages $\langle f_a \rangle$ fixed (Lecture 1.4). Temperature is a Lagrange multiplier
+
+## Example: a spring constant from a variance
+
+::: {.worked}
+A bead in an optical trap at 298 K has the mean position zero and $\langle x^2\rangle = 400\ \text{nm}^2$. What is the least biased distribution, and which potential is it?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$p(x) \propto e^{-x^2/2\sigma^2} = e^{-\kappa x^2/2k_BT} \quad\; \kappa = \frac{k_BT}{\langle x^2\rangle} = \frac{4.11\ \text{pN nm}}{400\ \text{nm}^2} = 0.010\ \text{pN/nm}$$
+:::
+
+- Mean and variance fixed: a Gaussian, a harmonic potential
+- The principle returned a harmonic trap because a variance is all it was told
+
+::::
 
 ## Maximum likelihood is moment matching
 
@@ -198,55 +370,120 @@ $$\frac{\partial \ell}{\partial \theta_a} = \langle f_a \rangle_{\rm data} - \la
 
 - **Data average minus model average**. At the maximum they agree
 - $\ell$ is concave: one solution, and any uphill method finds it
-- Each step needs the model average: a **forward** calculation. Next lecture: Boltzmann machines
+- Each step needs the model average, a **forward** calculation. Next lecture: an Ising model with unknown couplings
+
+## Derivation: maximum likelihood is minimum relative entropy {.derive}
+
+**1. From the data to the model**
+
+$$D\big(\hat q\,\|\,p_\theta\big) = -S(\hat q) - \sum_a\theta_a\langle f_a\rangle_{\rm data} + \ln Z(\theta) = -S(\hat q) - \ell(\theta)$$
+
+. . .
+
+**2. Gradient and curvature**
+
+$$\frac{\partial D}{\partial\theta_a} = \langle f_a\rangle_\theta - \langle f_a\rangle_{\rm data} \qquad \frac{\partial^2D}{\partial\theta_a\partial\theta_b} = \langle f_af_b\rangle_\theta - \langle f_a\rangle_\theta\langle f_b\rangle_\theta$$
+
+. . .
+
+**3. The distance from the best fit**, using $\langle f_a\rangle_{\rm data} = \langle f_a\rangle_{\hat\theta}$
+
+$$D\big(\hat q\,\|\,p_\theta\big) - D\big(\hat q\,\|\,p_{\hat\theta}\big) = D\big(p_{\hat\theta}\,\|\,p_\theta\big)$$
+
+- A covariance matrix: $D$ is convex, with one minimum
+- The data can be replaced by the best-fitting model: $P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-ND(p_{\hat\theta}\|p_\theta)}$
 
 ## Learning a potential from samples
 
-![](../../7_inference/figs/bi_maxent.png){.nostretch width="90%" fig-align="center"}
+![](../../7_inference/figs/bi_maxent.png){.nostretch width="80%" fig-align="center"}
 
 - Two moments: a Gaussian, a harmonic well. It was never told about two wells
 - Four moments: the learned energy **is** the double well. The constraints carry the physics
 
-## Sampling a posterior: Metropolis in parameter space
+## Sampling a posterior
 
-```python
-trial = theta + step * rng.normal(size=theta.size)     # move in parameter space
-E_new = E(trial)                                       # E = -ln(likelihood x prior)
-if rng.random() < np.exp(E_old - E_new):               # the evidence cancels, as Z did
-    theta, E_old = trial, E_new
-```
+::: {.keyeq}
+$$P_{\rm acc}(\theta \to \theta') = \min\Big(1,\; e^{-[E(\theta') - E(\theta)]}\Big)$$
+:::
 
-- The same algorithm as for the Ising model. The walker is now the **parameters**
+- The Metropolis algorithm of Lecture 4.3. The walker is now the **parameters**, and the evidence cancels as $Z$ did
 - Melting curve: $f_U = 1/(1 + e^{\Delta G/RT})$, parameters $\Delta H$ and $T_m$, energy $\chi^2/2$
 - A least-squares fit finds the ground state. The posterior is the thermal distribution around it
 
 ## What the samples give
 
-![](../../7_inference/figs/bi_melting.png){.nostretch width="96%" fig-align="center"}
+![](../../7_inference/figs/bi_melting.png){.nostretch width="92%" fig-align="center"}
 
 - $T_m = 329.9 \pm 0.25$ K, $\;\Delta H = 308 \pm 24$ kJ/mol (truth: 330 K, 300 kJ/mol)
-- $\Delta H$ and $\Delta S$: correlation 0.9999. **Enthalpy–entropy compensation** made by the fit
+- $\Delta H$ and $\Delta S$: correlation 0.9999. **Enthalpy-entropy compensation** made by the fit
 
 ## Reweighting a simulation to match experiment
 
-A simulated ensemble gets a measured average wrong. Change the weights **as little as possible**:
+A simulated ensemble gets a measured average wrong. Change the weights **as little as possible**
 
 ::: {.keyeq}
-$$\min_w\; D_{\rm KL}(w \,\|\, w^0) \;\;\text{with}\;\; \sum_i w_i f(x_i) = \langle f \rangle_{\rm exp}
-\quad\Longrightarrow\quad w_i \propto w_i^0\, e^{-\lambda f(x_i)}$$
+$$w_i = \frac{w_i^0\, e^{-\lambda f(x_i)}}{\sum_j w_j^0\, e^{-\lambda f(x_j)}} \qquad \sum_i w_i\, f(x_i) = \langle f \rangle_{\rm exp} \qquad n_{\rm eff} = \frac{1}{\sum_i w_i^2}$$
 :::
 
-- Maximum entropy again: an **exponential tilt**, one multiplier per measurement
-- It is a correction to the force field, $\Delta U = k_BT\,\lambda\, f(x)$
-- Its free energy cost is free-energy perturbation: $-k_BT \ln \langle e^{-\beta \Delta U} \rangle_0$
+- An **exponential tilt**, one multiplier for each measurement
+- A correction to the force field, $\Delta U = k_BT\,\lambda\, f(x)$
+- $n_{\rm eff}$: the number of equally weighted configurations with the same error
+
+## Derivation: the exponential tilt {.derive}
+
+**1. Minimize $D(w\,\|\,w^0)$** with multipliers $\lambda$ for the average and $\alpha$ for the normalization
+
+$$\ln\frac{w_i}{w_i^0} + 1 + \lambda f(x_i) + \alpha = 0 \;\Rightarrow\; w_i = \frac{w_i^0\,e^{-\lambda f(x_i)}}{Z(\lambda)}$$
+
+. . .
+
+**2. Fix the multiplier** with the generating function $Z(\lambda) = \langle e^{-\lambda f}\rangle_0$
+
+$$-\frac{\partial\ln Z}{\partial\lambda} = \langle f\rangle_\lambda = \langle f\rangle_{\rm exp}$$
+
+. . .
+
+**3. Read it as a potential**, $\Delta U = k_BT\lambda f$
+
+$$\Delta F = -k_BT\ln\big\langle e^{-\beta\Delta U}\big\rangle_0 = -k_BT\ln Z(\lambda)$$
+
+- Maximum entropy with a reference, and the free-energy perturbation of Lecture 5.6
 
 ## One measured number, the whole distribution
 
-![](../../7_inference/figs/bi_reweight.png){.nostretch width="90%" fig-align="center"}
+![](../../7_inference/figs/bi_reweight.png){.nostretch width="84%" fig-align="center"}
 
-- Matching $\langle x \rangle$ moves the right-well population from 0.49 to 0.71: the true value
+- Matching $\langle x \rangle$ moves the right-well population from 0.49 to 0.71, the true value
 - Reweighting redistributes what was sampled. It cannot create what was not
 
-# Takeaway {.center}
+## Example: how many configurations are left?
 
-> Inference is statistical mechanics run backward. The posterior is a Boltzmann distribution over parameters whose energy is minus the log of likelihood times prior; data make that energy extensive, so the posterior narrows as $1/\sqrt{N}$ around the best fit. Its partition function, the evidence, compares models by free energy and charges each parameter an entropy: Occam's razor. Maximum entropy turns known averages into exponential families, the ensembles among them, and fitting one is moment matching: data average minus model average.
+::: {.worked}
+A simulation of 5000 configurations finds a protein compact 10% of the time. An experiment says 40%, and the ensemble is reweighted. Find the effective sample size.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\frac{n_{\rm eff}}{n} = \frac{1}{0.10\times 4^2 + 0.90\times 0.667^2} = \frac{1}{1.6 + 0.4} = 0.50$$
+:::
+
+- Compact configurations gain the factor $0.40/0.10$, the others $0.60/0.90$
+- The reweighted ensemble is worth 2500 configurations
+
+::::
+
+## Summary
+
+| idea | key equation | what it says |
+|---|---|---|
+| Bayes' theorem | $P(\theta\mid\mathcal D) \propto P(\mathcal D\mid\theta)\,P(\theta)$ | posterior is likelihood times prior |
+| Boltzmann form | $P(\theta\mid\mathcal D) = e^{-E(\theta)}/Z$ | the evidence is a partition function |
+| concentration | $P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-ND(\hat q\|p_\theta)}$ | the rate is a relative entropy |
+| Laplace | $\sigma = 1/\sqrt{N\mathcal I(\hat\theta)}$ | error bars from the curvature |
+| model comparison | $\ln Z_M \approx \ln L_M(\hat\theta) - \tfrac{d_M}{2}\ln N$ | each parameter costs entropy |
+| exponential family | $p(x\mid\theta) = e^{\sum_a\theta_af_a(x)}/Z(\theta)$ | maximum entropy, the ensembles |
+| learning rule | $\partial_{\theta_a}\ell = \langle f_a\rangle_{\rm data} - \langle f_a\rangle_\theta$ | fitting is moment matching |
+| reweighting | $w_i \propto w_i^0\,e^{-\lambda f(x_i)}$ | the smallest change that matches |
+
+Next: Lecture 7.2, the learning rule for an Ising model with unknown couplings
