@@ -284,7 +284,7 @@ This is the **contraction principle**: a rare value happens through the least un
 | [Summary of ensembles](../3_ensembles/ensemble_overview.md) | the Boltzmann distribution as a tilted distribution |
 | [5.6 Free energy calculations](../5_fluids/06_free_energy.md) | exponential averages and biased sampling |
 | [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | rare trajectories and their symmetries |
-| [7.1 Bayesian inference](../7_inference/01_bayes_maxent.md) | how fast data rule out a wrong model |
+| [B1 Bayesian inference](../appendix_b/01_bayes_maxent.md) | how fast data rule out a wrong model |
 
 ### Summary
 

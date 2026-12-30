@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Markov State Models and Maximum Caliber
+# B7. Markov State Models and Maximum Caliber
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/07_markov_models.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/07_markov_models.html)
 
 
 ```{code-cell} python
@@ -172,7 +172,7 @@ T_{ij} = \frac{c_{ij}}{\sum_kc_{kj}}
 $$
 
 - The estimate is conditional on the starting state $j$. How often the data visit each state does not enter. This is why the trajectories do not have to be distributed as at equilibrium.
-- With a uniform prior the posterior of each column is a Dirichlet distribution ([Lecture 7.1](01_bayes_maxent.md)). The relative error of $T_{ij}$ is about $1/\sqrt{c_{ij}}$, so the rare transitions between wells carry the largest errors.
+- With a uniform prior the posterior of each column is a Dirichlet distribution ([Appendix B1](01_bayes_maxent.md)). The relative error of $T_{ij}$ is about $1/\sqrt{c_{ij}}$, so the rare transitions between wells carry the largest errors.
 - Successive frames are correlated, so the counts overstate the number of independent observations. Honest error bars count transitions that are a lag time apart, or resample whole trajectories.
 :::
 
@@ -426,7 +426,7 @@ $$
 \langle f(x_t)\,f(x_{t+\tau})\rangle = \sum_{k\ge1}a_k^2\,\mu_k(\tau) \;\le\; \mu_1(\tau)\sum_{k\ge1}a_k^2
 $$
 
-- This is the Rayleigh-Ritz principle of quantum mechanics with the sign reversed: the slowest mode has the largest eigenvalue. It is one more bound that turns an estimate into an optimization, like the free energy of [Lecture 7.5](05_variational.md).
+- This is the Rayleigh-Ritz principle of quantum mechanics with the sign reversed: the slowest mode has the largest eigenvalue. It is one more bound that turns an estimate into an optimization, like the free energy of [Appendix B5](05_variational.md).
 - With step functions as the basis, the best coefficients solve the eigenvalue problem of the Markov state model. A boundary placed where $\psi_1$ jumps, on the barrier top, loses the least.
 - Other bases give other methods. Linear combinations of coordinates give time-lagged independent component analysis. A neural network that outputs the functions, trained to maximize the same bound, gives the VAMPnets.
 - The slow functions are also the best collective variables for the enhanced sampling of [Lecture 5.7](../5_fluids/07_enhanced_sampling.md).
@@ -601,10 +601,10 @@ $$
 \frac{\partial^2\ln Z_d}{\partial\gamma_a\,\partial\gamma_b} = \langle A_aA_b\rangle - \langle A_a\rangle\langle A_b\rangle
 $$
 
-- This is the exponential family of [Lecture 7.1](01_bayes_maxent.md), over paths. Every relation of that lecture holds, including the learning rule: adjust $\gamma_a$ until the model average of $A_a$ equals the measured one.
+- This is the exponential family of [Appendix B1](01_bayes_maxent.md), over paths. Every relation of that lecture holds, including the learning rule: adjust $\gamma_a$ until the model average of $A_a$ equals the measured one.
 - A path that consists of one state gives back equilibrium statistical mechanics. With the energy as the observable, $\gamma$ is $\beta$ and $Z_d$ is $Z$.
 - **Currents.** A net current changes sign when the path is run backward, $A[\tilde\Gamma] = -A[\Gamma]$. With a reference process that does not tell the two directions apart, $P[\Gamma]/P[\tilde\Gamma] = e^{-2\gamma A[\Gamma]}$. This is the form of the fluctuation theorems of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md): the multiplier of a current is the force that drives it.
-- The reweighting of a simulation in Lecture 7.1 tilted the weights of configurations to match an experiment. Maximum caliber tilts the weights of trajectories.
+- The reweighting of a simulation in Appendix B1 tilted the weights of configurations to match an experiment. Maximum caliber tilts the weights of trajectories.
 :::
 
 :::{note} **Example: a multiplier for the number of jumps**
@@ -842,7 +842,7 @@ Populations do not determine barriers. Maximum caliber gives the least biased gu
 
 Further reading: J.-H. Prinz and coworkers, J. Chem. Phys. **134**, 174105 (2011); J. D. Chodera and F. Noé, Curr. Opin. Struct. Biol. **25**, 135 (2014); B. E. Husic and V. S. Pande, J. Am. Chem. Soc. **140**, 2386 (2018); G. R. Bowman, V. S. Pande and F. Noé (eds.), *An Introduction to Markov State Models and Their Application to Long Timescale Molecular Simulation* (Springer, 2014); C. Schütte, A. Fischer, W. Huisinga and P. Deuflhard, J. Comput. Phys. **151**, 146 (1999); F. Noé and coworkers, Proc. Natl. Acad. Sci. USA **106**, 19011 (2009); F. Noé and F. Nüske, Multiscale Model. Simul. **11**, 635 (2013); G. Pérez-Hernández and coworkers, J. Chem. Phys. **139**, 015102 (2013); A. Mardt, L. Pasquali, H. Wu and F. Noé, Nat. Commun. **9**, 5 (2018); W. E and E. Vanden-Eijnden, Annu. Rev. Phys. Chem. **61**, 391 (2010); E. T. Jaynes, Annu. Rev. Phys. Chem. **31**, 579 (1980); S. Pressé, K. Ghosh, J. Lee and K. A. Dill, Rev. Mod. Phys. **85**, 1115 (2013); P. D. Dixit, A. Jain, G. Stock and K. A. Dill, J. Chem. Theory Comput. **11**, 5464 (2015); H. Wan, G. Zhou and V. A. Voelz, J. Chem. Theory Comput. **12**, 5768 (2016); P. D. Dixit and coworkers, J. Chem. Phys. **148**, 010901 (2018); H. Touchette, Phys. Rep. **478**, 1 (2009); J. P. Garrahan and coworkers, Phys. Rev. Lett. **98**, 195702 (2007); A. R. Fersht, A. Matouschek and L. Serrano, J. Mol. Biol. **224**, 771 (1992).
 
-The Markov state model needs samples from every state, and a simulation gets them only by waiting. [Lecture 7.8](08_normalizing_flows.md) removes the wait for the equilibrium distribution: a neural network learns an invertible map from a simple distribution to the Boltzmann distribution and draws independent samples from it.
+The Markov state model needs samples from every state, and a simulation gets them only by waiting. [Appendix B8](08_normalizing_flows.md) removes the wait for the equilibrium distribution: a neural network learns an invertible map from a simple distribution to the Boltzmann distribution and draws independent samples from it.
 
 ### Problems
 
@@ -1003,11 +1003,11 @@ Use the widget of this lecture.
 
 #### Problem 7: A Markov state model in two dimensions
 
-Take the particle in the channel of [Lecture 7.6](06_coarse_graining.md), with $u(x, y) = (x^2 - 1)^2 + \tfrac12k(x)\,y^2$.
+Take the particle in the channel of [Appendix B6](06_coarse_graining.md), with $u(x, y) = (x^2 - 1)^2 + \tfrac12k(x)\,y^2$.
 
 (a) Run 500 short trajectories of overdamped Langevin dynamics from random starting points at $k_BT = 0.3$.
 (b) Divide the plane into 50 states with the $k$-means algorithm and build a Markov state model. Plot the slowest implied time scale against the lag time and choose a lag time.
-(c) Compare the stationary populations of the two wells with the exact ones from the potential of mean force of Lecture 7.6.
+(c) Compare the stationary populations of the two wells with the exact ones from the potential of mean force of Appendix B6.
 (d) Compute the committor between the wells and plot it over the plane. Is the line $q = \tfrac12$ at $x = 0$? Compare with the maximum of the potential of mean force.
 (e) Repeat (b) with states that are intervals of $y$ only. What do the implied time scales show?
 

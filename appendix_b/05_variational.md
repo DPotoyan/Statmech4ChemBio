@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Variational Free Energy and Variational Inference
+# B5. Variational Free Energy and Variational Inference
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/05_variational.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/05_variational.html)
 
 
 ```{code-cell} python
@@ -233,7 +233,7 @@ $$
 
 - The free energy is stationary at $q = p$. An error of order $\epsilon$ in the distribution costs only $\epsilon^2$ in the free energy.
 - Other averages have no such protection. A variational calculation gives good free energies and poorer structure, like the variational principle of quantum mechanics, which gives good energies and poorer wavefunctions.
-- Near $p$ the relative entropy is a quadratic form, the Gaussian regime of Sanov's theorem in [Lecture 7.1](01_bayes_maxent.md).
+- Near $p$ the relative entropy is a quadratic form, the Gaussian regime of Sanov's theorem in [Appendix B1](01_bayes_maxent.md).
 :::
 
 The inequality is also more than a trick with logarithms. For a system of many units it is what Laplace's method makes of a partition function.
@@ -249,7 +249,7 @@ $$
 Z = \sum_{\rm configurations}e^{-\beta N e(\hat q)} = K^N\,\big\langle e^{-\beta N e(\hat q)}\big\rangle_{\rm uniform}
 $$
 
-**Step 2: count the configurations with a given histogram.** This is Sanov's theorem of [Lecture 7.1](01_bayes_maxent.md) and [Appendix A6](../appendix/a6_large_deviations.md), with the uniform distribution $u$ as the source:
+**Step 2: count the configurations with a given histogram.** This is Sanov's theorem of [Appendix B1](01_bayes_maxent.md) and [Appendix A6](../appendix/a6_large_deviations.md), with the uniform distribution $u$ as the source:
 
 $$
 P(\hat q \approx q) \asymp e^{-N D(q\,\|\,u)} \qquad D(q\,\|\,u) = \ln K - \frac{s(q)}{k_B}
@@ -447,7 +447,7 @@ $$
 - Every unit has a Boltzmann distribution in the average energy made by the others. This is the mean field.
 - Updating one factor at a time can only lower $F[q]$, so the iteration converges. In machine learning it is called coordinate ascent variational inference.
 - With the same $m$ on every site the equation is $m = \tanh\beta(Jcm + h)$.
-- For the 21 states of a protein position, the same step gives the mean-field equations that [Lecture 7.4](04_potts_dca.md) inverted to obtain couplings from correlations.
+- For the 21 states of a protein position, the same step gives the mean-field equations that [Appendix B4](04_potts_dca.md) inverted to obtain couplings from correlations.
 :::
 
 :::{note} **Example: the best product distribution for two spins**
@@ -721,7 +721,7 @@ and this sum is a partition function. Hold the data fixed, define an energy over
 | Boltzmann distribution | posterior $p(z\mid x, \theta)$ |
 | trial distribution $q$ | approximate posterior $q(z)$ |
 
-Fitting $\theta$ by maximum likelihood ([Lecture 7.1](01_bayes_maxent.md)) means minimizing a free energy, and for most models of interest that free energy is as hard to compute as any other. The inequality applies unchanged.
+Fitting $\theta$ by maximum likelihood ([Appendix B1](01_bayes_maxent.md)) means minimizing a free energy, and for most models of interest that free energy is as hard to compute as any other. The inequality applies unchanged.
 
 :::{important} **Evidence lower bound**
 
@@ -777,7 +777,7 @@ $$
 \pi_k = \frac1M\sum_ir_{ik}
 $$
 
-- Each formula is the maximum likelihood estimate of Lecture 7.1 for one Gaussian, with every data point counted by the fraction $r_{ik}$ that belongs to the component.
+- Each formula is the maximum likelihood estimate of Appendix B1 for one Gaussian, with every data point counted by the fraction $r_{ik}$ that belongs to the component.
 - The entropy of $q$ does not depend on $\theta$, so the M-step sees the energy alone.
 - After the E-step, $F = -\sum_i\ln\sum_k\pi_k\,\mathcal N(x_i\mid\mu_k, \sigma_k)$, minus the log-likelihood of the mixture.
 :::
@@ -875,7 +875,7 @@ Fig. EM for 500 data points drawn from three Gaussians. Left: the histogram of t
 - **The staircase is the algorithm.** Each M-step lowers $F$ along the parameters (open circles). Each E-step lowers it along $q$ until it rests on the floor (filled circles), and the floor has moved down because the parameters improved.
 - **The likelihood of the data never gets worse.** That is the reason for the popularity of EM: no step size, and no step in the wrong direction.
 - **The responsibilities are soft assignments**, Boltzmann populations at $k_BT = 1$. In the limit of zero temperature each point goes entirely to its nearest component, and EM turns into the $k$-means clustering algorithm.
-- **The E-step was exact because the hidden variables do not interact.** When they do, as in a Boltzmann machine with couplings among its hidden units, the posterior is as hard as an Ising model. The restricted machine of [Lecture 7.3](03_boltzmann_machines.md) left those couplings out for this reason. The E-step is then a minimization over product distributions: mean-field theory used as an algorithm.
+- **The E-step was exact because the hidden variables do not interact.** When they do, as in a Boltzmann machine with couplings among its hidden units, the posterior is as hard as an Ising model. The restricted machine of [Appendix B3](03_boltzmann_machines.md) left those couplings out for this reason. The E-step is then a minimization over product distributions: mean-field theory used as an algorithm.
 
 ### Two directions of the relative entropy
 
@@ -895,7 +895,7 @@ $$
 - It is infinite if $q$ misses a region where $p$ has probability. The fit covers everything: it is **mass-covering**, and too broad.
 :::
 
-The right side is what every fit of Lectures 7.1 to 7.4 minimized, with the histogram of the data in the first slot. Its minimum can be stated in general.
+The right side is what every fit of Appendices B1 to B4 minimized, with the histogram of the data in the first slot. Its minimum can be stated in general.
 
 :::{tip} **Going further: the mass-covering fit matches moments**
 :class: dropdown
@@ -924,7 +924,7 @@ $$
 
 - For a Gaussian the quantities are $x$ and $x^2$. The best Gaussian has the mean and the variance of $p$, whatever the shape of $p$.
 - For a product distribution the quantities belong to single units. The best product has the exact marginals of $p$.
-- This is the learning rule of [Lecture 7.3](03_boltzmann_machines.md), data average minus model average, and the maximum entropy principle of [Lecture 7.1](01_bayes_maxent.md) read backward.
+- This is the learning rule of [Appendix B3](03_boltzmann_machines.md), data average minus model average, and the maximum entropy principle of [Appendix B1](01_bayes_maxent.md) read backward.
 - The second derivative is the covariance matrix of $\phi$, so this direction has one minimum. The other direction can have several, as the double well showed.
 :::
 
@@ -1081,7 +1081,7 @@ $$
 
 - One sample of $\epsilon$ per data point gives an unbiased estimate of the gradient. The noise of the estimate is part of the training.
 - This is the $D(q\,\|\,p)$ direction for the encoder, with samples drawn from the trial. For the decoder it is maximum likelihood, the other direction.
-- The same change of variables, a sample written as a function of noise, is the basis of the normalizing flows of [Lecture 7.8](08_normalizing_flows.md).
+- The same change of variables, a sample written as a function of noise, is the basis of the normalizing flows of [Appendix B8](08_normalizing_flows.md).
 :::
 
 The smallest example has a formula for every step. The data are points in a plane that lie near a line. The decoder is linear, $p_\theta(x\mid z) = \mathcal N(x\mid\mathbf w z + \mathbf b, \sigma^2)$ with one hidden coordinate $z$, and the encoder is linear as well, $q_\phi(z\mid x) = \mathcal N(z\mid\mathbf a\cdot x + c, s^2)$. For this model the exact $\ln p_\theta(x)$ is known, so the bound can be watched during training.
@@ -1178,10 +1178,10 @@ Fig. A variational autoencoder with a linear decoder and a linear encoder, train
 
 The same construction is used across chemistry and biology.
 
-- **Protein families.** A VAE trained on the alignment of a family replaces the Potts model of [Lecture 7.4](04_potts_dca.md). Its hidden variables generate couplings among any number of positions, and the change of the bound on mutation predicts the effect of the mutation.
+- **Protein families.** A VAE trained on the alignment of a family replaces the Potts model of [Appendix B4](04_potts_dca.md). Its hidden variables generate couplings among any number of positions, and the change of the bound on mutation predicts the effect of the mutation.
 - **Molecules.** A VAE trained on the structures of drug-like molecules gives them continuous coordinates, in which properties can be optimized.
 - **Collective variables.** Autoencoders trained on molecular dynamics trajectories look for the few slow coordinates among thousands of fast ones.
-- **Sampling.** [Lecture 7.8](08_normalizing_flows.md) trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of [Lecture 7.9](09_diffusion_models.md) are trained on a bound of the same kind.
+- **Sampling.** [Appendix B8](08_normalizing_flows.md) trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of [Appendix B9](09_diffusion_models.md) are trained on a bound of the same kind.
 
 ### Summary
 
@@ -1217,7 +1217,7 @@ The same construction is used across chemistry and biology.
 
 Further reading: R. P. Feynman, *Statistical Mechanics: A Set of Lectures* (Benjamin, 1972); D. Chandler, *Introduction to Modern Statistical Mechanics* (Oxford, 1987), chapter 5; R. W. Zwanzig, J. Chem. Phys. **22**, 1420 (1954); D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (Cambridge, 2003), chapter 33; C. M. Bishop, *Pattern Recognition and Machine Learning* (Springer, 2006), chapters 9 and 10; A. P. Dempster, N. M. Laird and D. B. Rubin, J. R. Stat. Soc. B **39**, 1 (1977); R. M. Neal and G. E. Hinton, in *Learning in Graphical Models* (Kluwer, 1998), p. 355; M. I. Jordan, Z. Ghahramani, T. S. Jaakkola and L. K. Saul, Machine Learning **37**, 183 (1999); D. M. Blei, A. Kucukelbir and J. D. McAuliffe, J. Am. Stat. Assoc. **112**, 859 (2017); D. P. Kingma and M. Welling, *Auto-encoding variational Bayes*, arXiv:1312.6114 (2013); A. J. Riesselman, J. B. Ingraham and D. S. Marks, Nat. Methods **15**, 816 (2018); R. Gómez-Bombarelli and coworkers, ACS Cent. Sci. **4**, 268 (2018); C. Wehmeyer and F. Noé, J. Chem. Phys. **148**, 241703 (2018).
 
-Every fit of this lecture had a trial distribution and a target, and the choice of the slot decided what was needed: samples of the trial, or samples of the target. [Lecture 7.6](06_coarse_graining.md) applies both choices to the energy functions of molecular models. A coarse-grained model is fitted to an atomistic simulation, and a neural network is fitted to quantum chemical energies and forces.
+Every fit of this lecture had a trial distribution and a target, and the choice of the slot decided what was needed: samples of the trial, or samples of the target. [Appendix B6](06_coarse_graining.md) applies both choices to the energy functions of molecular models. A coarse-grained model is fitted to an atomistic simulation, and a neural network is fitted to quantum chemical energies and forces.
 
 ### Problems
 
@@ -1401,7 +1401,7 @@ k_a = \frac{\sum_ir_i}{\sum_ir_it_i}
 k_b = \frac{\sum_i(1 - r_i)}{\sum_i(1 - r_i)\,t_i}
 $$
 
-Each rate constant is one over the mean waiting time of its population, the maximum likelihood estimate of [Lecture 7.1](01_bayes_maxent.md), with every waiting time counted by its responsibility.
+Each rate constant is one over the mean waiting time of its population, the maximum likelihood estimate of [Appendix B1](01_bayes_maxent.md), with every waiting time counted by its responsibility.
 
 (c) At $t = 0.1$ the two terms are $1.5\,e^{-0.5} = 0.910$ and $0.35\,e^{-0.05} = 0.333$, so $r = 0.73$. At $t = 1$ they are $1.5\,e^{-5} = 0.010$ and $0.35\,e^{-0.5} = 0.212$, so $r = 0.045$. The two terms are equal when $e^{4.5t} = 1.5/0.35$, at $t = 0.32$. Short waiting times belong to the fast population and long ones to the slow one, with a soft boundary.
 
@@ -1410,7 +1410,7 @@ Each rate constant is one over the mean waiting time of its population, the maxi
 
 #### Problem 6: Project, EM for single-molecule waiting times
 
-Generate 2000 waiting times from the mixture of Problem 5 with $\pi = 0.3$, $k_a = 5$ and $k_b = 0.5$, and write the EM iteration. Verify that (a) the free energy never increases at either half step, (b) after every E-step it equals $-\ln p(x\mid\theta)$ computed directly, and (c) the fitted parameters agree with the true ones within the scatter found by repeating the fit on fresh data. (d) Repeat with $k_a = 1$ and $k_b = 0.5$. What happens to the number of iterations and to the scatter, and why? Relate the answer to the Fisher information of Lecture 7.1.
+Generate 2000 waiting times from the mixture of Problem 5 with $\pi = 0.3$, $k_a = 5$ and $k_b = 0.5$, and write the EM iteration. Verify that (a) the free energy never increases at either half step, (b) after every E-step it equals $-\ln p(x\mid\theta)$ computed directly, and (c) the fitted parameters agree with the true ones within the scatter found by repeating the fit on fresh data. (d) Repeat with $k_a = 1$ and $k_b = 0.5$. What happens to the number of iterations and to the scatter, and why? Relate the answer to the Fisher information of Appendix B1.
 
 #### Problem 7: Project, mean field without translational symmetry
 

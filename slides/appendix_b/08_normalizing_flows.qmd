@@ -1,6 +1,6 @@
 ---
 title: "Normalizing Flows and Boltzmann Generators"
-subtitle: "Chem 5630 · Lecture 7.8 (optional)"
+subtitle: "Chem 5630 · Appendix B8"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## Sampling without a trajectory
 
-![](../../7_inference/figs/nf_problem.png){.nostretch width="68%" fig-align="center"}
+![](../../appendix_b/figs/nf_problem.png){.nostretch width="68%" fig-align="center"}
 
 - A tilted double well with a barrier of $10\,k_BT$. Populations 76% and 24%
 - **The trajectory never crosses**: one escape takes about 45 000 time units
@@ -100,7 +100,7 @@ Cost $d$ in place of $d^3$, and an inverse in closed form, whatever networks $\m
 
 $$x = g_\theta(z) = a + b\,z + \sum_{k=1}^{K}c_k\tanh\Big(\frac{z - d_k}{e_k}\Big)$$
 
-![](../../7_inference/figs/nf_flow.png){.nostretch width="55%" fig-align="center"}
+![](../../appendix_b/figs/nf_flow.png){.nostretch width="55%" fig-align="center"}
 
 - One step set by hand at $d = \Phi^{-1}(1 - P_R)$: the noise above it is thrown across the barrier
 - Formula and histogram agree. Populations right, shapes wrong
@@ -111,7 +111,7 @@ $$x = g_\theta(z) = a + b\,z + \sum_{k=1}^{K}c_k\tanh\Big(\frac{z - d_k}{e_k}\Bi
 $$\beta F[q_\theta] = \Big\langle\beta U\big(g_\theta(z)\big) - \ln g_\theta'(z)\Big\rangle_z - \tfrac12\ln(2\pi e) \;\ge\; \beta F$$
 :::
 
-- A **Boltzmann generator**: a flow trained on an energy function. Its density is a trial distribution (Lecture 7.5)
+- A **Boltzmann generator**: a flow trained on an energy function. Its density is a trial distribution (Appendix B5)
 - $\langle\dots\rangle_z$: an average over Gaussian noise, in practice a batch of random numbers
 - First term: mean energy of the samples. The rest: minus the entropy of the generator
 - The gap is $k_BT\,D(q_\theta\,\|\,p)$
@@ -176,13 +176,13 @@ $$-\big\langle\ln q_\theta(x)\big\rangle_{\rm data} = D\big(p_{\rm data}\,\|\,q_
 
 - **Training by example**: fit configurations from simulations. Possible because $\ln q_\theta(x)$ is exact
 - The map runs backward, from configurations to noise, and the result should look Gaussian
-- The relative entropy in the other direction: **mass-covering** (Lecture 7.5)
+- The relative entropy in the other direction: **mass-covering** (Appendix B5)
 - Short simulations in each known state show where the wells are, and say nothing about their populations
 - Here: 1000 examples from each well, 50 to 50, for populations of 76 to 24
 
 ## Four ways to train
 
-![](../../7_inference/figs/nf_training.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/nf_training.png){.nostretch width="66%" fig-align="center"}
 
 - **By energy**: one well, perfectly. **By example**: both wells, with the populations of the examples
 - **By example, then by energy**: the excess falls to $0.01\,k_BT$ (Noé and coworkers, 2019)
@@ -193,7 +193,7 @@ $$-\big\langle\ln q_\theta(x)\big\rangle_{\rm data} = D\big(p_{\rm data}\,\|\,q_
 - The generator learns about $U$ only where it puts samples
 - To find the second well it must move probability there, and every map on the way puts samples on the barrier
 - The signal that a second well exists is smaller by $e^{-\beta\Delta U}$, the factor that makes crossings rare in dynamics (Lecture 6.4)
-- The **mode-seeking** behavior of $D(q\,\|\,p)$ from Lecture 7.5
+- The **mode-seeking** behavior of $D(q\,\|\,p)$ from Appendix B5
 - Once both wells are populated, the position of a step moves probability between them with no samples on the barrier
 
 ## Predict: a lower barrier
@@ -201,7 +201,7 @@ $$-\big\langle\ln q_\theta(x)\big\rangle_{\rm data} = D\big(p_{\rm data}\,\|\,q_
 Training by energy from the right well, at barriers from $12\,k_BT$ down to $2\,k_BT$. What changes?
 
 ::: {.fragment}
-![](../../7_inference/figs/nf_collapse.png){.nostretch width="39%" fig-align="center"}
+![](../../appendix_b/figs/nf_collapse.png){.nostretch width="39%" fig-align="center"}
 
 - Three levels: both wells, the right well only, the left well only
 - Over a low barrier the tail of the generator reaches the other well. Over a high one it never does
@@ -237,7 +237,7 @@ $$\frac{N_{\rm eff}}{N} = \frac{\big(\tfrac12\,1.52 + \tfrac12\,0.48\big)^2}{\tf
 
 ## What reweighting can and cannot do
 
-![](../../7_inference/figs/nf_reweight.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/nf_reweight.png){.nostretch width="66%" fig-align="center"}
 
 - A generator that **covers every state** becomes exact: $\ln Z$ and $F_R - F_L$ agree with quadrature
 - The price is statistical, and $N_{\rm eff}/N$ falls exponentially with the dimension
@@ -318,7 +318,7 @@ $$\mathcal L(\theta) = \Big\langle\big|v_\theta(x_t, t) - (x_1 - x_0)\big|^2\Big
 
 ## Derivation: why regression on straight lines gives the right flow {.derive}
 
-**1. Least squares returns the conditional mean** (as force matching, Lecture 7.6)
+**1. Least squares returns the conditional mean** (as force matching, Appendix B6)
 
 $$v^*(x, t) = \big\langle x_1 - x_0\big\rangle_{x_t = x}$$
 
@@ -359,7 +359,7 @@ $$v(x, 0) = \langle x_1\rangle - x \qquad\qquad v(x, 1) = x$$
 The training lines cross each other. What do the trajectories of the learned flow do?
 
 ::: {.fragment}
-![](../../7_inference/figs/nf_flow_matching.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/nf_flow_matching.png){.nostretch width="66%" fig-align="center"}
 
 - They do not cross: the flow sorts the noise, with a threshold between the wells
 - Half in each well, as in the examples. Reweighted: $P_R = 0.236$ and $\ln Z = -0.392$, both exact
@@ -394,4 +394,4 @@ Samples from a learned model are Boltzmann distributed only if something made th
 | Continuous flow | $d\ln q/dt = -\partial v_\theta/\partial x$ |
 | Flow matching | $\langle\lvert v_\theta(x_t, t) - (x_1 - x_0)\rvert^2\rangle \to \min$ |
 
-Next: Lecture 7.9, diffusion models
+Next: Appendix B9, diffusion models

@@ -257,7 +257,7 @@ $$
 - **Evidence** $P(D)$: the probability of the data averaged over all $\theta$. It only normalizes the posterior.
 - **Posterior** $P(\theta|D)$: the updated belief. With a uniform prior the posterior for $HTHH$ peaks at $\theta = 3/4$, the observed fraction of heads.
 
-Module 7 builds on this to fit models of molecular systems to data.
+Appendix B builds on this to fit models of molecular systems to data.
 :::
 
 ### Counting microstates

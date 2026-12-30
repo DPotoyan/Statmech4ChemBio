@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Protein Sequences: Potts Models and Direct Coupling Analysis
+# B4. Protein Sequences: Potts Models and Direct Coupling Analysis
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/04_potts_dca.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/04_potts_dca.html)
 
 
 
@@ -37,7 +37,7 @@ except Exception:
 
 - The sequences of a **protein family** are samples from an ensemble. Positions that are in contact in the folded structure must stay compatible, so the columns of the alignment are correlated.
 - **Correlations are not contacts.** Mutual information between columns is spread along chains of contacts and is inflated by variable columns and by related sequences.
-- The **Potts model** with fields $h_i(a)$ and couplings $J_{ij}(a, b)$ is the maximum entropy model that has the single-site and pair frequencies of the alignment. It is the Boltzmann machine of Lecture 7.3 with 21 states per position.
+- The **Potts model** with fields $h_i(a)$ and couplings $J_{ij}(a, b)$ is the maximum entropy model that has the single-site and pair frequencies of the alignment. It is the Boltzmann machine of Appendix B3 with 21 states per position.
 - The inverse problem is solved without the partition function: **mean-field DCA** inverts the correlation matrix, and the **pseudolikelihood** predicts each residue from all the others.
 - The strength of the coupling between two positions, not their correlation, **predicts the contacts** of the three-dimensional structure.
 - The model assigns an **energy** to every sequence. Energy differences estimate the effects of mutations, and the Boltzmann form has a reason: fixation of mutations in a population obeys detailed balance, with the **population size as inverse temperature**.
@@ -46,7 +46,7 @@ except Exception:
 
 ### A protein family is a sample from an ensemble
 
-Evolution has run the same experiment many times. A protein domain that folds and works is copied, mutated and selected in every lineage that carries it, and the survivors are sequences that differ at most positions and still adopt one fold. Sequence databases hold tens of thousands of such survivors for a typical domain. This lecture treats them the way [Lecture 7.3](03_boltzmann_machines.md) treated the configurations of ten spins: as samples from a Boltzmann distribution whose energy function is to be found.
+Evolution has run the same experiment many times. A protein domain that folds and works is copied, mutated and selected in every lineage that carries it, and the survivors are sequences that differ at most positions and still adopt one fold. Sequence databases hold tens of thousands of such survivors for a typical domain. This lecture treats them the way [Appendix B3](03_boltzmann_machines.md) treated the configurations of ten spins: as samples from a Boltzmann distribution whose energy function is to be found.
 
 The example is the Kunitz domain, the fold of bovine pancreatic trypsin inhibitor (BPTI). BPTI has 58 residues and three disulfide bonds. It was the first protein whose motion was simulated by molecular dynamics, in 1977 ([Lecture 5.4](../5_fluids/04_MD.md)), and its crystal structure is known to high resolution. The Pfam database lists the family as PF00014 and aligns its members to 53 positions.
 
@@ -58,11 +58,11 @@ from scipy.optimize import minimize
 
 AA = "-ACDEFGHIKLMNPQRSTVWY"                               # state 0 is the gap, states 1 to 20 the amino acids
 q = len(AA)
-path = next((p for p in (Path("data/pf00014.npz"), Path("7_inference/data/pf00014.npz")) if p.exists()), None)
+path = next((p for p in (Path("data/pf00014.npz"), Path("appendix_b/data/pf00014.npz")) if p.exists()), None)
 if path is None:                                           # outside the course repository: fetch the file
     import urllib.request
     path, _ = urllib.request.urlretrieve(
-        "https://raw.githubusercontent.com/DPotoyan/Statmech4ChemBio/master/7_inference/data/pf00014.npz")
+        "https://raw.githubusercontent.com/DPotoyan/Statmech4ChemBio/master/appendix_b/data/pf00014.npz")
 data = np.load(path)
 X, bpti, D = data["X"].astype(int), data["bpti"].astype(int), data["D"].astype(float)
 M, L = X.shape
@@ -148,7 +148,7 @@ The lecture answers three questions.
 
 ### Counting: frequencies and mutual information
 
-A sequence is a configuration $\mathbf a = (a_1, \dots, a_L)$ of $L = 53$ variables. Each takes $q = 21$ values, the 20 amino acids and the gap. The alignment is a set of $M$ such configurations. As in Lecture 7.3, the data enter through their one-site and two-site statistics.
+A sequence is a configuration $\mathbf a = (a_1, \dots, a_L)$ of $L = 53$ variables. Each takes $q = 21$ values, the 20 amino acids and the gap. The alignment is a set of $M$ such configurations. As in Appendix B3, the data enter through their one-site and two-site statistics.
 
 :::{important} **Statistics of an alignment**
 
@@ -173,7 +173,7 @@ $$
 
 #### Sequences are not independent samples
 
-The configurations of Lecture 7.3 were drawn independently. Sequences are not. They descend from common ancestors, and the databases hold many copies of well-studied organisms and few of others. Two corrections are standard.
+The configurations of Appendix B3 were drawn independently. Sequences are not. They descend from common ancestors, and the databases hold many copies of well-studied organisms and few of others. Two corrections are standard.
 
 - **Weights.** A sequence that has $n_m$ sequences within 80% identity, itself included, gets the weight $w_m = 1/n_m$. A cluster of close relatives then counts as one sequence. Here the weights reduce the 30 602 sequences to $M_{\rm eff}$ of about 12 600.
 - **Pseudocounts.** Most of the $21^2 = 441$ amino acid pairs of two columns never occur in the alignment. A frequency of zero is an infinite energy in a model. The frequencies are therefore mixed with a uniform distribution: $f_i(a) \to (1 - \lambda)f_i(a) + \lambda/q$, and $f_{ij}(a, b) \to (1 - \lambda)f_{ij}(a, b) + \lambda/q^2$.
@@ -187,7 +187,7 @@ $$
 P(n\mid p) \propto \prod_ap_a^{\,n_a}
 $$
 
-**Step 2: a prior of the same form.** Take the prior $P(p) \propto \prod_ap_a^{\,\alpha - 1}$ on the probabilities, a Dirichlet distribution. By Bayes' theorem ([Lecture 7.1](01_bayes_maxent.md)) the posterior has the same form with shifted exponents:
+**Step 2: a prior of the same form.** Take the prior $P(p) \propto \prod_ap_a^{\,\alpha - 1}$ on the probabilities, a Dirichlet distribution. By Bayes' theorem ([Appendix B1](01_bayes_maxent.md)) the posterior has the same form with shifted exponents:
 
 $$
 P(p\mid n) \propto \prod_ap_a^{\,n_a + \alpha - 1}
@@ -201,7 +201,7 @@ $$
 \lambda = \frac{q\alpha}{M + q\alpha}
 $$
 
-- The pseudocount acts as $\alpha$ observations of every amino acid, made before the alignment was read. This is the conjugate prior of Lecture 7.1 for a variable with $q$ states.
+- The pseudocount acts as $\alpha$ observations of every amino acid, made before the alignment was read. This is the conjugate prior of Appendix B1 for a variable with $q$ states.
 - With $\alpha = 1$ and $M_{\rm eff} = 12\,600$ the mixing weight is $\lambda = 0.002$. This is the size that a prior belief would justify.
 - Mean-field DCA uses $\lambda = 0.5$, far more. There the pseudocount is not a belief. It keeps the correlation matrix invertible (Problem 4).
 
@@ -296,14 +296,14 @@ Fig. Left: the mutual information of all pairs of columns. Right: the contact ma
 
 A small domain with a large alignment is a favorable case, and mutual information gets far here. In general a correlation between two columns can mislead for four reasons, and the rest of the lecture deals with them one at a time.
 
-- **Indirect correlations.** If $i$ touches $k$ and $k$ touches $j$, then $i$ and $j$ are correlated without touching. This is the ring of Lecture 7.3.
+- **Indirect correlations.** If $i$ touches $k$ and $k$ touches $j$, then $i$ and $j$ are correlated without touching. This is the ring of Appendix B3.
 - **Entropy.** Variable columns have larger mutual information with everything, and conserved columns have none, whatever their contacts.
 - **Phylogeny and gaps.** Related sequences agree at all positions at once, and gaps come in runs. Both correlate columns for reasons that have nothing to do with structure. The weights reduce the first effect and do not remove it.
 - **Finite sampling.** With 441 pair frequencies per pair of columns, even independent columns show a mutual information of about $(q - 1)^2/2M$ (Problem 2).
 
 ### The Potts model of a protein family
 
-The first reason is the one that Lecture 7.3 dealt with. The remedy is the same: fit a model with direct couplings to the one-site and two-site statistics, and read the couplings in place of the correlations. For variables with $q$ states the Ising model becomes a **Potts model**.
+The first reason is the one that Appendix B3 dealt with. The remedy is the same: fit a model with direct couplings to the one-site and two-site statistics, and read the couplings in place of the correlations. For variables with $q$ states the Ising model becomes a **Potts model**.
 
 :::{important} **The Potts model of a sequence family**
 
@@ -324,10 +324,10 @@ $$
 
 :::
 
-- **It is the maximum entropy model** with these frequencies, and the maximum-likelihood model of this form. Both statements are the theorem of Lecture 7.1 for the exponential family with the quantities $\delta(a_i, a)$ and $\delta(a_i, a)\delta(a_j, b)$ in the exponent.
+- **It is the maximum entropy model** with these frequencies, and the maximum-likelihood model of this form. Both statements are the theorem of Appendix B1 for the exponential family with the quantities $\delta(a_i, a)$ and $\delta(a_i, a)\delta(a_j, b)$ in the exponent.
 - **With $q = 2$ it is the Ising model** (Problem 1). The Potts model of statistical physics is the special case $J_{ij}(a, b) = J\,\delta_{ab}$ on a lattice.
 - **Fields alone give a profile model**, $P(\mathbf a) = \prod_if_i(a_i)$, in which every position is independent. This is the null model against which the couplings are judged.
-- **The partition function** is a sum over $21^{53} \approx 10^{70}$ sequences. No enumeration is possible here, so the methods of Lecture 7.3 that avoid $Z$ are needed.
+- **The partition function** is a sum over $21^{53} \approx 10^{70}$ sequences. No enumeration is possible here, so the methods of Appendix B3 that avoid $Z$ are needed.
 
 :::{tip} **Going further: the Potts model from maximum entropy**
 :class: dropdown
@@ -369,7 +369,7 @@ $$
 $$
 
 - The multipliers of the maximum entropy problem are the parameters of the maximum-likelihood problem, and the constraints of the first are the stationarity conditions of the second.
-- Maximizing $\ell$ minimizes the relative entropy $D(\hat q\,\|\,P)$ between the histogram of the alignment and the model, the rate function of Sanov's theorem in Lecture 7.1.
+- Maximizing $\ell$ minimizes the relative entropy $D(\hat q\,\|\,P)$ between the histogram of the alignment and the model, the rate function of Sanov's theorem in Appendix B1.
 - The model makes no statement about triplets of positions. Whatever the alignment says about them beyond what pairs imply is left out.
 
 :::
@@ -428,7 +428,7 @@ The alignment holds about 12 600 effective sequences of 53 residues, which is $6
 
 ### Mean-field DCA: invert the correlation matrix
 
-Lecture 7.3 gave two ways around the partition function. The first was mean-field inversion, $J_{ij} \approx -(C^{-1})_{ij}$. For the Potts model the statement is the same with a larger matrix. This is **mean-field direct coupling analysis** (DCA).
+Appendix B3 gave two ways around the partition function. The first was mean-field inversion, $J_{ij} \approx -(C^{-1})_{ij}$. For the Potts model the statement is the same with a larger matrix. This is **mean-field direct coupling analysis** (DCA).
 
 :::{important} **Mean-field DCA**
 
@@ -469,7 +469,7 @@ $$
 \frac{\partial h_i(a)}{\partial f_j(b)} = -J_{ij}(a, b)
 $$
 
-**Step 4: use the exact response.** A second derivative of $\ln Z$ is a covariance, so the response of a frequency to a field is a connected correlation, as in Lecture 7.3:
+**Step 4: use the exact response.** A second derivative of $\ln Z$ is a covariance, so the response of a frequency to a field is a connected correlation, as in Appendix B3:
 
 $$
 \frac{\partial f_i(a)}{\partial h_j(b)} = C_{ij}(a, b)
@@ -526,7 +526,7 @@ $$
 
 - **Each position is a classification problem**: guess the residue from its 52 companions. In machine learning this model is called softmax regression.
 - **The regularization is a Gaussian prior** on the parameters. It keeps the couplings of unseen pairs finite, and it fixes the gauge: of all equivalent tables the penalty selects the smallest, which is nearly the zero-sum gauge.
-- **With enough data the maximum is at the true parameters**, as in Lecture 7.3. Nothing is assumed about the couplings being weak.
+- **With enough data the maximum is at the true parameters**, as in Appendix B3. Nothing is assumed about the couplings being weak.
 - **The fit is run for every position separately**, which gives two estimates of each table $J_{ij}$, one from predicting $i$ and one from predicting $j$. They are averaged.
 
 :::{tip} **Going further: the gradient of the pseudolikelihood**
@@ -832,7 +832,7 @@ Fig. Left: the energies of the natural sequences (teal), of sequences made by sh
 
 - **Natural sequences lie about 90 below random ones**, in units of $k_BT$ of this model, with a width of about 12. A random sequence has a probability of order $e^{-90}$ relative to a member of the family.
 - **Shuffling the columns keeps every single-site frequency and destroys the covariation.** It costs about 10. Most of the energy is in the fields, the conservation of each position. The couplings supply the rest, and that rest is what locates the contacts.
-- **Almost every mutation of BPTI raises the energy.** The sequence sits near a minimum of its landscape, as a stored pattern does in [Lecture 7.2](02_hopfield.md).
+- **Almost every mutation of BPTI raises the energy.** The sequence sits near a minimum of its landscape, as a stored pattern does in [Appendix B2](02_hopfield.md).
 - **The dark columns are the six cysteines**, with glycines and the asparagine at position 43 close behind. The mean cost of mutating a position falls with the entropy of its column.
 
 The energy change $\Delta E$ of a mutation is a prediction that can be tested. In deep mutational scans thousands of single mutants of one protein are made and their function is measured. The $\Delta E$ of Potts models fitted to the family correlate with the measured effects, and they do better than the profile model of independent positions, because the cost of a mutation depends on the rest of the sequence (Figliuzzi and coworkers, 2016; Hopf and coworkers, 2017).
@@ -891,7 +891,7 @@ $$
 
 - **Minus the logarithm of the fitness is an energy, and the population size is an inverse temperature.** A large population is cold: it stays at the fitness maxima. A small population is hot: chance fixes harmful mutations, and the sequences spread over the landscape.
 - **Fitness that depends on folding gives a folding energy landscape.** If $\ln f$ falls in proportion to the energy $E_{\rm N}$ of the native structure, then $\pi \propto e^{-E_{\rm N}(\mathbf a)/k_BT_{\rm sel}}$ with a **selection temperature** $T_{\rm sel}$. The energy of DCA then estimates $E_{\rm N}/k_BT_{\rm sel}$.
-- **Selection temperatures have been measured** by comparing DCA energies with a physical energy function. They come out well below the folding temperatures of the proteins (Morcos and coworkers, 2014). Evolution has sampled sequence space at a temperature at which the native structure is strongly favored over the alternatives, which is the statement that natural proteins have the funneled landscapes of Lecture 7.2.
+- **Selection temperatures have been measured** by comparing DCA energies with a physical energy function. They come out well below the folding temperatures of the proteins (Morcos and coworkers, 2014). Evolution has sampled sequence space at a temperature at which the native structure is strongly favored over the alternatives, which is the statement that natural proteins have the funneled landscapes of Appendix B2.
 
 :::{tip} **Going further: why evolution samples a Boltzmann distribution**
 :class: dropdown
@@ -989,9 +989,9 @@ Fig. A sequence of 20 sites, each with a good and a harmful allele, where every 
 ### From Potts models to protein language models
 
 - **Structure prediction.** Around 2010 DCA made contact prediction from sequences accurate enough to fold proteins. The deep networks that followed took the same input, an alignment of the family, and predicted distances between residues and then coordinates. AlphaFold 2 processes the alignment with attention layers that exchange information between the aligned sequences and a representation of all pairs of residues (Jumper and coworkers, 2021).
-- **Design.** A Potts model fitted with the Monte Carlo learning rule of Lecture 7.3 reproduces the statistics of the family well enough to generate new members. Sequences of chorismate mutase sampled from such a model, different from every natural sequence, were synthesized, and a large fraction of them were functional enzymes (Russ and coworkers, 2020). Problem 7 tests how far the pseudolikelihood model of this page gets.
-- **Protein language models.** These are networks trained on millions of unaligned sequences to predict a hidden residue from the rest, the pseudolikelihood task, with a transformer in place of the coupling table. Their attention maps reproduce the contacts of proteins (Rao and coworkers, 2021), and a Potts model itself can be written as a single layer of attention (Bhattacharya and coworkers, 2020). The attention operation is the update of the dense associative memory of Lecture 7.2.
-- **What the pair model leaves out.** It assumes one family and one alignment, it ignores insertions, and it has no interactions of three and more positions. The hidden units of Lecture 7.3 are one way to add them, and restricted Boltzmann machines trained on protein families find hidden units that correspond to structural and functional motifs (Tubiana and coworkers, 2019).
+- **Design.** A Potts model fitted with the Monte Carlo learning rule of Appendix B3 reproduces the statistics of the family well enough to generate new members. Sequences of chorismate mutase sampled from such a model, different from every natural sequence, were synthesized, and a large fraction of them were functional enzymes (Russ and coworkers, 2020). Problem 7 tests how far the pseudolikelihood model of this page gets.
+- **Protein language models.** These are networks trained on millions of unaligned sequences to predict a hidden residue from the rest, the pseudolikelihood task, with a transformer in place of the coupling table. Their attention maps reproduce the contacts of proteins (Rao and coworkers, 2021), and a Potts model itself can be written as a single layer of attention (Bhattacharya and coworkers, 2020). The attention operation is the update of the dense associative memory of Appendix B2.
+- **What the pair model leaves out.** It assumes one family and one alignment, it ignores insertions, and it has no interactions of three and more positions. The hidden units of Appendix B3 are one way to add them, and restricted Boltzmann machines trained on protein families find hidden units that correspond to structural and functional motifs (Tubiana and coworkers, 2019).
 
 ### Summary
 
@@ -1027,7 +1027,7 @@ Fig. A sequence of 20 sites, each with a good and a harmful allele, where every 
 
 Further reading: S. Cocco, C. Feinauer, M. Figliuzzi, R. Monasson and M. Weigt, *Inverse statistical physics of protein sequences: a key issues review*, Rep. Prog. Phys. **81**, 032601 (2018); M. Weigt, R. A. White, H. Szurmant, J. A. Hoch and T. Hwa, Proc. Natl. Acad. Sci. USA **106**, 67 (2009); F. Morcos et al., Proc. Natl. Acad. Sci. USA **108**, E1293 (2011); D. S. Marks et al., PLoS ONE **6**, e28766 (2011); M. Ekeberg, C. Lövkvist, Y. Lan, M. Weigt and E. Aurell, Phys. Rev. E **87**, 012707 (2013); S. D. Dunn, L. M. Wahl and G. B. Gloor, Bioinformatics **24**, 333 (2008); M. Figliuzzi et al., Mol. Biol. Evol. **33**, 268 (2016); T. A. Hopf et al., Nat. Biotechnol. **35**, 128 (2017); G. Sella and A. E. Hirsh, Proc. Natl. Acad. Sci. USA **102**, 9541 (2005); F. Morcos, N. P. Schafer, R. R. Cheng, J. N. Onuchic and P. G. Wolynes, Proc. Natl. Acad. Sci. USA **111**, 12408 (2014); W. P. Russ et al., Science **369**, 440 (2020); J. Tubiana, S. Cocco and R. Monasson, eLife **8**, e39397 (2019); J. Jumper et al., Nature **596**, 583 (2021); R. Rao, J. Meier, T. Sercu, S. Ovchinnikov and A. Rives, *Transformer protein language models are unsupervised structure learners*, ICLR (2021); N. Bhattacharya et al., *Single layers of attention suffice to predict protein contacts*, bioRxiv (2020). The alignment is the Pfam family PF00014 and the structure is PDB entry 5PTI. The script `scripts/make_pf00014.py` of the course repository rebuilds the data file from the two sources.
 
-Both methods of this lecture avoided the partition function by an approximation made for the purpose. [Lecture 7.5](05_variational.md) puts such approximations on one footing: choose a family of distributions that can be handled, and find the member closest to the target by minimizing a free energy. Mean-field theory is the simplest case, and the same principle trains the latent variable models of machine learning.
+Both methods of this lecture avoided the partition function by an approximation made for the purpose. [Appendix B5](05_variational.md) puts such approximations on one footing: choose a family of distributions that can be handled, and find the member closest to the target by minimizing a free energy. Mean-field theory is the simplest case, and the same principle trains the latent variable models of machine learning.
 
 ### Problems
 
@@ -1073,7 +1073,7 @@ $$
 \mathrm{MI} \approx \sum_{a, b}\frac{\delta_{ab}^2}{2\,f_i(a)f_j(b)}
 $$
 
-This is the quadratic form of the relative entropy near its minimum, the Gaussian regime of Sanov's theorem ([Lecture 7.1](01_bayes_maxent.md)).
+This is the quadratic form of the relative entropy near its minimum, the Gaussian regime of Sanov's theorem ([Appendix B1](01_bayes_maxent.md)).
 
 (b) Each $\delta_{ab}$ is a fluctuation of a frequency estimated from $M$ samples, with a variance close to $p_ap_b/M$. Every term of the sum then has the expectation $1/2M$. The terms are not independent: the deviations obey $\sum_b\delta_{ab} = 0$ and $\sum_a\delta_{ab} = 0$, because the single-column frequencies are fitted to the same data. The number of independent deviations is the number of independent pair parameters, $(q - 1)^2$:
 
@@ -1145,7 +1145,7 @@ Normalization gives $\mu = M + q\alpha - q$. For $\alpha = 1$ the prior is flat,
 
 (c) No. It claims 600 prior observations of every amino acid at every position, as many as the whole alignment. Nobody believes that tryptophan is as common as it would then be at a position where 12 600 sequences never show it. The pseudocount of mean-field DCA is a regularization of the matrix inversion. Mean-field theory overestimates strong couplings, and rare pairs give the largest entries of $C^{-1}$. Mixing with a uniform distribution shrinks all correlations by the factor $1 - \lambda$ and adds to the diagonal, which bounds the inverse.
 
-(d) If column $i$ always holds amino acid $a_0$, then $f_i(a_0) = 1$, $f_{ij}(a_0, b) = f_j(b)$, and every $C_{ij}(a, b)$ with this $i$ is zero. The correlation matrix has rows of zeros and no inverse. The couplings of a position that never varies are undetermined: no data distinguish them. This is the continuous version of Problem 3 of Lecture 7.3, where data that never disagree gave an infinite coupling. With the pseudocount the row becomes small and the inverse exists.
+(d) If column $i$ always holds amino acid $a_0$, then $f_i(a_0) = 1$, $f_{ij}(a_0, b) = f_j(b)$, and every $C_{ij}(a, b)$ with this $i$ is zero. The correlation matrix has rows of zeros and no inverse. The couplings of a position that never varies are undetermined: no data distinguish them. This is the continuous version of Problem 3 of Appendix B3, where data that never disagree gave an infinite coupling. With the pseudocount the row becomes small and the inverse exists.
 
 :::
 
@@ -1182,7 +1182,7 @@ Repeat the analysis of this page for another protein domain. Good choices with m
 
 #### Problem 7: Project, sequences from the model
 
-Sample sequences from the Potts model fitted by pseudolikelihood. (a) Write a Gibbs sampler that resamples one position at a time from $P(a_i\mid\text{rest})$, and run 500 chains from random sequences until the mean energy no longer changes. (b) Compare the single-site frequencies and the connected correlations $C_{ij}(a, b)$ of the samples with those of the alignment in two scatter plots. Which of the two does the model reproduce, and which does it underestimate? Explain the role of the regularization. (c) Compare the energies of the samples with those of the natural sequences, and find the identity of each sample to its closest natural sequence. (d) Sample at the temperatures $T = 0.5$ and $T = 2$ by dividing all parameters by $T$. Describe what happens to the diversity of the samples and to the number of cysteines. (e) Outline how the learning rule of Lecture 7.3, with these Monte Carlo averages, would correct what (b) found.
+Sample sequences from the Potts model fitted by pseudolikelihood. (a) Write a Gibbs sampler that resamples one position at a time from $P(a_i\mid\text{rest})$, and run 500 chains from random sequences until the mean energy no longer changes. (b) Compare the single-site frequencies and the connected correlations $C_{ij}(a, b)$ of the samples with those of the alignment in two scatter plots. Which of the two does the model reproduce, and which does it underestimate? Explain the role of the regularization. (c) Compare the energies of the samples with those of the natural sequences, and find the identity of each sample to its closest natural sequence. (d) Sample at the temperatures $T = 0.5$ and $T = 2$ by dividing all parameters by $T$. Describe what happens to the diversity of the samples and to the number of cysteines. (e) Outline how the learning rule of Appendix B3, with these Monte Carlo averages, would correct what (b) found.
 
 #### Problem 8: Reading the contact map
 

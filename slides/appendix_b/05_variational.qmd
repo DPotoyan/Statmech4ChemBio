@@ -1,6 +1,6 @@
 ---
 title: "Variational Free Energy and Variational Inference"
-subtitle: "Chem 5630 · Lecture 7.5 (optional)"
+subtitle: "Chem 5630 · Appendix B5"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## A partition function as an optimization problem
 
-![](../../7_inference/figs/vi_trials.png){.nostretch width="70%" fig-align="center"}
+![](../../appendix_b/figs/vi_trials.png){.nostretch width="70%" fig-align="center"}
 
 - $Z$ is a sum over more states than can be visited. Sampling avoids it. **Approximation** is the other route
 - Replace $p = e^{-\beta E}/Z$ by a simpler $q$: here three Gaussians for a double well
@@ -112,7 +112,7 @@ $$Z = K^N\,\big\langle e^{-\beta N e(\hat q)}\big\rangle_{\rm uniform}$$
 
 . . .
 
-**2. Sanov's theorem** (Lecture 7.1) counts the configurations with a given histogram
+**2. Sanov's theorem** (Appendix B1) counts the configurations with a given histogram
 
 $$P(\hat q \approx q) \asymp e^{-N D(q\,\|\,u)} \qquad D(q\,\|\,u) = \ln K - s(q)/k_B$$
 
@@ -126,7 +126,7 @@ $$Z \asymp \int dq\;e^{-N[\beta e(q) - s(q)/k_B]} \;\Longrightarrow\; \frac FN \
 
 ## A Gaussian trial for a double well
 
-![](../../7_inference/figs/vi_gaussian_trial.png){.nostretch width="43%" fig-align="center"}
+![](../../appendix_b/figs/vi_gaussian_trial.png){.nostretch width="43%" fig-align="center"}
 
 - $U = (x^2 - 1)^2$ at $k_BT = 0.3$. The map is the gap over the mean and the width
 - **No Gaussian reaches zero**: $p$ has two peaks, a Gaussian has one
@@ -137,7 +137,7 @@ $$Z \asymp \int dq\;e^{-N[\beta e(q) - s(q)/k_B]} \;\Longrightarrow\; \frac FN \
 Below what temperature is it better to describe one well only? Is the switch smooth?
 
 ::: {.fragment}
-![](../../7_inference/figs/vi_branches.png){.nostretch width="68%" fig-align="center"}
+![](../../appendix_b/figs/vi_branches.png){.nostretch width="68%" fig-align="center"}
 
 - The branches cross at $k_BT^* = 0.49$, with a **kink**. The exact free energy is smooth
 - **A transition in a variational free energy can belong to the trial family**
@@ -209,7 +209,7 @@ $$\frac{F}{k_BT} = -\ln(4\cosh0.5) = -1.507$$
 Chain, $4\times4$ lattice, and a graph where every spin couples to every other.
 
 ::: {.fragment}
-![](../../7_inference/figs/vi_meanfield_bound.png){.nostretch width="70%" fig-align="center"}
+![](../../appendix_b/figs/vi_meanfield_bound.png){.nostretch width="70%" fig-align="center"}
 
 - Tight at high and at low temperature. **Worst near the mean-field $T_c$**
 - **Exact for many neighbors**: the large deviation result
@@ -221,7 +221,7 @@ Chain, $4\times4$ lattice, and a graph where every spin couples to every other.
 - **Poisson-Boltzmann** (Lecture 5.3): each ion in the average potential of the others
 - **Hartree-Fock**: one product of orbitals, an upper bound on the ground-state energy
 - **Classical density functional theory**: a free energy functional of the one-particle density
-- **Mean-field DCA** (Lecture 7.4): the same equations, inverted to get couplings
+- **Mean-field DCA** (Appendix B4): the same equations, inverted to get couplings
 
 ## A reference system as the trial distribution
 
@@ -272,7 +272,7 @@ $$\Delta F = 0 \qquad \langle\Delta U\rangle_0 = +\frac12ka^2 \qquad \langle\Del
 
 ## Optimize the reference
 
-![](../../7_inference/figs/vi_perturbation.png){.nostretch width="46%" fig-align="center"}
+![](../../appendix_b/figs/vi_perturbation.png){.nostretch width="46%" fig-align="center"}
 
 - $U_0 = \tfrac12x^2 \to U_1 = \tfrac12x^2 + \lambda x^4$. Two averages bracket $\Delta F$
 - The fixed reference runs away. A Gaussian of **optimized width** stays within $0.03\,k_BT$
@@ -355,7 +355,7 @@ $$E_- - E_+ = \frac{(x + 1)^2 - (x - 1)^2}{2} = 2x \qquad r_+ = \frac{1}{1 + e^{
 
 ## EM at work
 
-![](../../7_inference/figs/vi_em.png){.nostretch width="72%" fig-align="center"}
+![](../../appendix_b/figs/vi_em.png){.nostretch width="72%" fig-align="center"}
 
 - 500 points from three Gaussians, and a poor first guess
 - Each M-step lowers $F$ (open). Each E-step puts it back on the floor $-\ln p(x\mid\theta)$ (filled)
@@ -389,7 +389,7 @@ $$\frac{\partial D}{\partial\theta_a} = \langle\phi_a\rangle_{q_\theta} - \langl
 **3. Reading**
 
 - A Gaussian gets the **mean and variance** of $p$. A product gets its exact **marginals**
-- This is the learning rule of Lecture 7.3: data average minus model average
+- This is the learning rule of Appendix B3: data average minus model average
 - One minimum in this direction. The other direction can have several
 
 ## Predict: one Gaussian for two wells
@@ -397,7 +397,7 @@ $$\frac{\partial D}{\partial\theta_a} = \langle\phi_a\rangle_{q_\theta} - \langl
 The double well at $k_BT = 0.3$. What does each direction return?
 
 ::: {.fragment}
-![](../../7_inference/figs/vi_two_kl.png){.nostretch width="70%" fig-align="center"}
+![](../../appendix_b/figs/vi_two_kl.png){.nostretch width="70%" fig-align="center"}
 
 - Left: half of $p$ described well, the other half ignored. $D(p\,\|\,q) = 19$
 - Right: the right mean and variance, and the maximum on the **barrier top**
@@ -405,7 +405,7 @@ The double well at $k_BT = 0.3$. What does each direction return?
 
 ## Product distributions underestimate fluctuations
 
-![](../../7_inference/figs/vi_factorized.png){.nostretch width="50%" fig-align="center"}
+![](../../appendix_b/figs/vi_factorized.png){.nostretch width="50%" fig-align="center"}
 
 - A correlated Gaussian, $\rho = 0.9$, fitted by a product of two Gaussians
 - $D(q\,\|\,p)$ returns the **conditional** variance $1 - \rho^2$: a spread of 0.44 where the truth is 1
@@ -443,7 +443,7 @@ $$\frac{\partial}{\partial\phi}\big\langle f(z)\big\rangle_{q_\phi} = \Big\langl
 
 ## The smallest autoencoder
 
-![](../../7_inference/figs/vi_vae.png){.nostretch width="70%" fig-align="center"}
+![](../../appendix_b/figs/vi_vae.png){.nostretch width="70%" fig-align="center"}
 
 - A linear decoder and a linear encoder, 500 points in a plane, one hidden coordinate
 - $F$ stays above the exact $-\ln p_\theta(x)$, and the two come down together
@@ -451,11 +451,11 @@ $$\frac{\partial}{\partial\phi}\big\langle f(z)\big\rangle_{q_\phi} = \Big\langl
 
 ## Where the idea is used
 
-- **Protein families**: a VAE on an alignment in place of the Potts model of Lecture 7.4. The change of the bound predicts the effect of a mutation
+- **Protein families**: a VAE on an alignment in place of the Potts model of Appendix B4. The change of the bound predicts the effect of a mutation
 - **Molecules**: continuous coordinates for drug-like molecules, in which properties are optimized
 - **Collective variables**: autoencoders on trajectories look for the slow coordinates
-- **Sampling** (Lecture 7.8): minimize $F[q] = \langle U\rangle_q - TS[q]$ over an exactly normalized $q$
-- **Diffusion models** (Lecture 7.9) are trained on a bound of the same kind
+- **Sampling** (Appendix B8): minimize $F[q] = \langle U\rangle_q - TS[q]$ over an exactly normalized $q$
+- **Diffusion models** (Appendix B9) are trained on a bound of the same kind
 
 ## Summary
 
@@ -469,4 +469,4 @@ $$\frac{\partial}{\partial\phi}\big\langle f(z)\big\rangle_{q_\phi} = \Big\langl
 | Two directions | $D(q\,\|\,p)$ mode-seeking, $D(p\,\|\,q)$ mass-covering |
 | Autoencoder | $-F = \langle\ln p_\theta(x\mid z)\rangle_{q_\phi} - D(q_\phi\,\|\,p(z))$ |
 
-Next: Lecture 7.6, learning energy functions for molecular models
+Next: Appendix B6, learning energy functions for molecular models

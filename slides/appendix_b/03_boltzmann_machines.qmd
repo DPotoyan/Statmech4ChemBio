@@ -1,6 +1,6 @@
 ---
 title: "Boltzmann Machines: Learning the Couplings from Data"
-subtitle: "Chem 5630 · Lecture 7.3 (optional)"
+subtitle: "Chem 5630 · Appendix B3"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## Correlations are not couplings
 
-![](../../7_inference/figs/eb_ring.png){.nostretch width="72%" fig-align="center"}
+![](../../appendix_b/figs/eb_ring.png){.nostretch width="72%" fig-align="center"}
 
 - Experiments return **correlations**: neurons that fire together, residues that vary together
 - Explanations need **couplings**: which neurons are connected, which residues touch
@@ -31,7 +31,7 @@ resources:
 
 ## Three questions
 
-- **How are the couplings found from data?** By maximum likelihood, with the learning rule of Lecture 7.1
+- **How are the couplings found from data?** By maximum likelihood, with the learning rule of Appendix B1
 - **How well do the data determine them?** The answer is a matrix of fluctuations
 - **What if pair couplings are not enough?** Spins that are not part of the data supply the rest
 
@@ -41,7 +41,7 @@ Given $M$ configurations, which couplings and fields make this model most likely
 
 $$p(\mathbf s) = \frac{1}{Z}\exp\Big[\sum_{i<j}J_{ij}s_is_j + \sum_ih_is_i\Big] \qquad \beta = 1$$
 
-- Lecture 7.2 wrote the couplings down with the Hebb rule. Now they are **learned**
+- Appendix B2 wrote the couplings down with the Hebb rule. Now they are **learned**
 - An exponential family with the quantities $s_is_j$ and $s_i$ in the exponent
 - So it is the **maximum entropy** model with given means and pair correlations
 
@@ -98,7 +98,7 @@ $$\langle s_1s_2\rangle_{\rm model} = \frac{2e^{J} - 2e^{-J}}{2e^{J} + 2e^{-J}} 
 It sees 10 000 configurations of the ten spins, and knows nothing about the ring.
 
 ::: {.fragment}
-![](../../7_inference/figs/eb_inverse.png){.nostretch width="88%" fig-align="center"}
+![](../../appendix_b/figs/eb_inverse.png){.nostretch width="88%" fig-align="center"}
 
 - True, learned from 300, learned from 10 000. The bonds come back, with their signs
 - The indirect correlations are **explained away** by a sparse set of bonds
@@ -128,7 +128,7 @@ $$\mathcal I_{ab} = \langle\phi_a\phi_b\rangle - \langle\phi_a\rangle\langle\phi
 
 ## Derivation: the errors of the learned parameters {.derive}
 
-**1. The posterior concentrates** (Lecture 7.1)
+**1. The posterior concentrates** (Appendix B1)
 
 $$P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-M\,D(\hat q\,\|\,p_\theta)} \qquad D(\hat q\,\|\,p_\theta) = -\ell(\theta) - S[\hat q]$$
 
@@ -146,7 +146,7 @@ $$P(\theta\mid\mathcal D) \propto \exp\Big[-\frac M2\,(\theta - \hat\theta)^{\ma
 
 ## The prediction, tested
 
-![](../../7_inference/figs/eb_fisher.png){.nostretch width="86%" fig-align="center"}
+![](../../appendix_b/figs/eb_fisher.png){.nostretch width="86%" fig-align="center"}
 
 - The error is $1.99/\sqrt M$ from the Fisher information. No fitting
 - 150 experiments with $M = 1000$: scatter of $J_{01}$ is 0.063, predicted 0.062
@@ -175,7 +175,7 @@ $$\mathcal I = 1 - \tanh^2J = 0.84 \qquad \sigma_J = \frac{1}{\sqrt{M\,\mathcal 
 - Monte Carlo must reach equilibrium at every step, with noise below the mismatch
 - A learned model can be rugged, and slow to sample
 
-Two approximations avoid the sampling. Both return for proteins in Lecture 7.4
+Two approximations avoid the sampling. Both return for proteins in Appendix B4
 
 ## Two ways around the partition function
 
@@ -232,7 +232,7 @@ $$\frac{\partial\ell_{\rm PL}}{\partial J_{ij}} = \big\langle(s_i - \tanh x_i)\,
 Mean field needs one matrix inversion. Pseudolikelihood needs no sampling. What do they cost in accuracy?
 
 ::: {.fragment}
-![](../../7_inference/figs/eb_methods.png){.nostretch width="75%" fig-align="center"}
+![](../../appendix_b/figs/eb_methods.png){.nostretch width="75%" fig-align="center"}
 
 - Pseudolikelihood: as accurate as the likelihood
 - Mean field: the right bonds, strengths 10 to 25% too large. More data do not help
@@ -260,7 +260,7 @@ $$\langle s_i\rangle = 0 \quad\; \langle s_1s_2\rangle = \langle s_3\rangle = 0 
 
 :::: {.columns}
 ::: {.column width="50%"}
-![](../../7_inference/figs/eb_rbm.png){width="100%"}
+![](../../appendix_b/figs/eb_rbm.png){width="100%"}
 :::
 ::: {.column width="50%"}
 
@@ -352,7 +352,7 @@ $$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih
 30 pictures of bars and stripes, 8 hidden units. The exact likelihood can be computed: best possible $-\ln30 = -3.40$.
 
 ::: {.fragment}
-![](../../7_inference/figs/eb_rbm_training.png){.nostretch width="84%" fig-align="center"}
+![](../../appendix_b/figs/eb_rbm_training.png){.nostretch width="84%" fig-align="center"}
 
 - CD-10 follows the exact gradient. CD-1 learns, then **gets worse**: $-6.9$
 - Each hidden unit has found a row or a column
@@ -360,7 +360,7 @@ $$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih
 
 ## The trained model generates
 
-![](../../7_inference/figs/eb_rbm_samples.png){.nostretch width="92%" fig-align="center"}
+![](../../appendix_b/figs/eb_rbm_samples.png){.nostretch width="92%" fig-align="center"}
 
 - Block Gibbs chains started from noise: 94% valid pictures. Random pixels: 0.05%
 - The exact probability of the valid pictures in the model is 0.946: the sampler is right
@@ -371,8 +371,8 @@ $$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih
 
 - **Neurons**: pair models of retinal firing patterns. Weak couplings, strong collective effects
 - **Flocks**: correlations of flight directions between neighbors predict the order of the flock
-- **Protein sequences**: the inverse problem with 21 states per position finds residues in contact. Lecture 7.4
-- **Generative models**: an RBM produces new samples. Later models avoid $Z$ by other means. Lectures 7.8 and 7.9
+- **Protein sequences**: the inverse problem with 21 states per position finds residues in contact. Appendix B4
+- **Generative models**: an RBM produces new samples. Later models avoid $Z$ by other means. Appendices B8 and B9
 
 ## Summary
 
@@ -384,4 +384,4 @@ $$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih
 | hidden units | $p(\mathbf v) \propto \exp[\sum_ia_iv_i + \sum_\mu\ln2\cosh x_\mu]$ | interactions of every order |
 | contrastive divergence | $\langle v_ih_\mu\rangle_{\rm model} \to k$ Gibbs steps | short chains stand in for equilibrium |
 
-Next: Lecture 7.4, the inverse problem for protein sequences
+Next: Appendix B4, the inverse problem for protein sequences

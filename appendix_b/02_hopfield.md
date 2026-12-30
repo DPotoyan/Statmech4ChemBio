@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Hopfield Networks: Memories as Energy Minima
+# B2. Hopfield Networks: Memories as Energy Minima
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/02_hopfield.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/02_hopfield.html)
 
 
 ```{code-cell} python
@@ -203,7 +203,7 @@ plt.show()
 Fig. Left: the Ising model of a magnet, with one coupling between neighbors on a lattice. Right: a network of binary units with a separate coupling for every pair.
 
 - **A Hopfield network writes the couplings down by hand**, with a rule that turns a chosen set of configurations into energy minima. It is a model of memory, and the subject of this lecture.
-- **A Boltzmann machine finds the couplings by maximum likelihood**, so that $p(\mathbf{s})$ is as close as possible to the distribution of the data. It is a model of a probability distribution, and the subject of [Lecture 7.3](03_boltzmann_machines.md).
+- **A Boltzmann machine finds the couplings by maximum likelihood**, so that $p(\mathbf{s})$ is as close as possible to the distribution of the data. It is a model of a probability distribution, and the subject of [Appendix B3](03_boltzmann_machines.md).
 
 ### Hebbian couplings
 
@@ -968,7 +968,7 @@ Fig. The overlap with a stored pattern after recall from a copy with 10 of 100 b
 
 Further reading: J. J. Hopfield, Proc. Natl. Acad. Sci. USA **79**, 2554 (1982); D. J. Amit, H. Gutfreund and H. Sompolinsky, Phys. Rev. Lett. **55**, 1530 (1985); J. Hertz, A. Krogh and R. G. Palmer, *Introduction to the Theory of Neural Computation*, chapters 2 and 3; D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, chapter 42; D. Krotov and J. J. Hopfield, Adv. Neural Inf. Process. Syst. **29** (2016); M. Demircigil et al., J. Stat. Phys. **168**, 288 (2017); H. Ramsauer et al., *Hopfield networks is all you need*, arXiv:2008.02217 (2020); M. S. Friedrichs and P. G. Wolynes, Science **246**, 371 (1989); J. D. Bryngelson and P. G. Wolynes, Proc. Natl. Acad. Sci. USA **84**, 7524 (1987).
 
-A Hopfield network is given its couplings. They are written down from the patterns in one step, and the patterns become minima of the energy. [Lecture 7.3](03_boltzmann_machines.md) asks for more: couplings for which the Boltzmann distribution of the network reproduces the statistics of a data set. Those couplings have to be learned, with the rule of Lecture 7.1.
+A Hopfield network is given its couplings. They are written down from the patterns in one step, and the patterns become minima of the energy. [Appendix B3](03_boltzmann_machines.md) asks for more: couplings for which the Boltzmann distribution of the network reproduces the statistics of a data set. Those couplings have to be learned, with the rule of Appendix B1.
 
 ### Problems
 

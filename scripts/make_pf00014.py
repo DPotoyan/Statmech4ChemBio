@@ -1,4 +1,4 @@
-"""Build 7_inference/data/pf00014.npz, the data of Lecture 7.4 (Potts models and DCA).
+"""Build appendix_b/data/pf00014.npz, the data of Appendix B4 (Potts models and DCA).
 
 Sources, both public:
   Pfam family PF00014 (Kunitz/BPTI domain), full alignment in Stockholm format, from InterPro:
@@ -29,7 +29,7 @@ PDB_URL = "https://files.rcsb.org/download/5PTI.pdb"
 ALPHABET = "-ACDEFGHIKLMNPQRSTVWY"
 THREE = dict(ALA="A", CYS="C", ASP="D", GLU="E", PHE="F", GLY="G", HIS="H", ILE="I", LYS="K", LEU="L", MET="M",
              ASN="N", PRO="P", GLN="Q", ARG="R", SER="S", THR="T", VAL="V", TRP="W", TYR="Y")
-OUT = pathlib.Path(__file__).resolve().parent.parent / "7_inference" / "data" / "pf00014.npz"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "appendix_b" / "data" / "pf00014.npz"
 
 
 def fetch(url, path):

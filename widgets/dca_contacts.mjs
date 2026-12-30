@@ -2,7 +2,7 @@
 //
 // The family is the Kunitz domain (Pfam PF00014), 30 602 aligned sequences of 53 positions, and the structure is bovine
 // pancreatic trypsin inhibitor (PDB entry 5PTI), residues 4 to 55. Three scores rank the pairs of positions that are
-// at least five residues apart, as computed in Lecture 7.4:
+// at least five residues apart, as computed in Appendix B4:
 //   mutual information of the two columns of the alignment,
 //   mean-field DCA, with couplings from the inverse of the correlation matrix,
 //   pseudolikelihood DCA, with couplings from predicting each residue from all the others.

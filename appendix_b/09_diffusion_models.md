@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Diffusion Models
+# B9. Diffusion Models
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/09_diffusion_models.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/09_diffusion_models.html)
 
 
 ```{code-cell} python
@@ -47,7 +47,7 @@ except Exception:
 
 AlphaFold 3 predicts the structure of a complex of proteins, nucleic acids and small molecules by starting from atoms at random positions and moving them, in a sequence of denoising steps, to where they belong. RFdiffusion designs protein backbones that have never existed by the same procedure, and so do the models that generate images from a sentence. All of them are **diffusion models**, and their two ingredients are in Module 6: the Ornstein-Uhlenbeck process of [Lecture 6.1](../6_kinetics/01_langevin.md) and the Smoluchowski equation of [Lecture 6.2](../6_kinetics/02_fokker_planck.md).
 
-The idea is to destroy the data slowly and to learn how to undo the destruction. Take a data set, here positions sampled from the tilted double well of [Lecture 7.8](08_normalizing_flows.md), and let every data point be the starting position of a Brownian particle in a harmonic trap. The trap has nothing to do with the double well. It is there to turn any data set into the same Gaussian.
+The idea is to destroy the data slowly and to learn how to undo the destruction. Take a data set, here positions sampled from the tilted double well of [Appendix B8](08_normalizing_flows.md), and let every data point be the starting position of a Brownian particle in a harmonic trap. The trap has nothing to do with the double well. It is there to turn any data set into the same Gaussian.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -56,7 +56,7 @@ from scipy.stats import norm
 kBT = 0.1                                                    # temperature of the data: a barrier of 10 k_BT
 
 def U(x, tilt=0.06):
-    """Tilted double well of Lecture 7.8: minima near x = -1 and x = +1, barrier of height 1 at x = 0."""
+    """Tilted double well of Appendix B8: minima near x = -1 and x = +1, barrier of height 1 at x = 0."""
     return (x**2 - 1)**2 + tilt * x
 
 # the data distribution by quadrature
@@ -135,7 +135,7 @@ Fig. The forward process. Left: the density of the ensemble in space and time, w
 - **This is relaxation to equilibrium.** The relative entropy to the Gaussian is the free energy of the ensemble in the trap, in units of $k_BT$ (Lecture 6.2). It only decreases, and at late times it decays as $e^{-2t}$.
 - **Generation is this picture read from right to left:** start from Gaussian noise, which costs nothing to sample, and arrive at the data.
 
-In this lecture $t = 0$ is the data and large $t$ is the noise. This is the convention of the diffusion literature and the opposite of the flow matching of Lecture 7.8, where the noise was at $t = 0$.
+In this lecture $t = 0$ is the data and large $t$ is the noise. This is the convention of the diffusion literature and the opposite of the flow matching of Appendix B8, where the noise was at $t = 0$.
 
 The lecture answers three questions.
 
@@ -343,7 +343,7 @@ Three remarks on the box.
 
 - **It is Brownian motion in a moving potential.** The drift $x + 2s_t$ is minus the gradient of $2w_t - U_{\rm trap}$ in units of $k_BT$, the potential in the right panel of the last figure. The reversed process is ordinary overdamped Langevin dynamics at the temperature of the trap, in a potential that starts as the trap and ends as two steep wells.
 - **At equilibrium the movie looks the same in both directions.** If the data are already the Boltzmann distribution of the trap, then $w_t = U_{\rm trap}$, the score is $-x$, and the reverse-time equation is the forward equation. This is detailed balance (Lecture 6.2). The two directions differ only because noised data are out of equilibrium.
-- **The probability flow is a normalizing flow.** Integrated from $t_{\rm end}$ to 0 it is a deterministic, invertible map from a Gaussian sample to a data sample: the continuous flow of Lecture 7.8, with a velocity field that is given by the score.
+- **The probability flow is a normalizing flow.** Integrated from $t_{\rm end}$ to 0 it is a deterministic, invertible map from a Gaussian sample to a data sample: the continuous flow of Appendix B8, with a velocity field that is given by the score.
 
 :::{note} **Example: reversing Gaussian data**
 
@@ -429,7 +429,7 @@ Fig. Generation with the exact score. Left and middle: 14 trajectories of the re
 
 - **Noise becomes data,** with both equations, populations included.
 - **No generated point crosses a high barrier.** The wells separate while the noise level is still high and the barrier of the reversed potential is low. Each point is committed to a well before the barrier grows.
-- **With noise the paths wander and cross. Without it they do not cross,** because a deterministic flow in one dimension preserves the order of the points. The noise below a threshold becomes the left well: the probability flow has found the same kind of map as the flow built by hand in Lecture 7.8.
+- **With noise the paths wander and cross. Without it they do not cross,** because a deterministic flow in one dimension preserves the order of the points. The noise below a threshold becomes the left well: the probability flow has found the same kind of map as the flow built by hand in Appendix B8.
 
 The widget is a diffusion model in two dimensions with the exact score, which is known in closed form because its data are a mixture of Gaussians.
 
@@ -445,7 +445,7 @@ The widget is a diffusion model in two dimensions with the exact score, which is
 :::{tip} **Going further: the probability flow is flow matching on other paths**
 :class: dropdown
 
-Lecture 7.8 trained a velocity field on straight lines between noise and data. The forward process defines paths between the same two ends, and the same construction applies to them.
+Appendix B8 trained a velocity field on straight lines between noise and data. The forward process defines paths between the same two ends, and the same construction applies to them.
 
 **Step 1: a path and its velocity.** For a fixed data point and a fixed noise, the path and its velocity are
 
@@ -501,7 +501,7 @@ $$
 :::{tip} **Going further: why guessing the noise gives the score**
 :class: dropdown
 
-**Step 1: least squares returns the conditional mean.** Many pairs $(x_0, \varepsilon)$ lead to the same noised point. The function that minimizes the squared error is the mean of the target over all of them, as for force matching in [Lecture 7.6](06_coarse_graining.md):
+**Step 1: least squares returns the conditional mean.** Many pairs $(x_0, \varepsilon)$ lead to the same noised point. The function that minimizes the squared error is the mean of the target over all of them, as for force matching in [Appendix B6](06_coarse_graining.md):
 
 $$
 \varepsilon_\theta(x, t) \to \langle\varepsilon\rangle_{x_t = x}
@@ -523,7 +523,7 @@ $$
 
 - **The loss does not go to zero.** The noise cannot be recovered from $x_t$. What is left at the minimum is the variance of $\varepsilon$ around its conditional mean, $1 - \sigma_t^2\langle s_t^2\rangle$.
 - **The targets are noisy and the fit is right anyway.** No single pair reveals the score. The regression through all of them does.
-- **At small $t$ the score is a physical force.** If the data are Boltzmann distributed, $s_0 = -\beta U'$. A diffusion model trained on equilibrium configurations of coarse-grained sites therefore contains a coarse-grained force field, found by a relative of the force matching of Lecture 7.6 that needs no forces in the data.
+- **At small $t$ the score is a physical force.** If the data are Boltzmann distributed, $s_0 = -\beta U'$. A diffusion model trained on equilibrium configurations of coarse-grained sites therefore contains a coarse-grained force field, found by a relative of the force matching of Appendix B6 that needs no forces in the data.
 :::
 
 :::{note} **Example: denoising between two data points**
@@ -727,7 +727,7 @@ plt.show()
 Fig. Generation from a data set of 12 points (black ticks), with the distribution that they were drawn from (gray). Left: with the exact score of the 12 points. Right: with the bump model trained on them.
 
 - **The exact score of a training set returns the training set.** The generated points lie at a median distance of 0.007 from the nearest data point, where neighboring data points are 0.036 apart. Nothing new is generated.
-- **The bump model cannot represent so sharp a score,** and it generates a smooth distribution between the data points. Its limited resolution acts as a prior, in the sense of Lecture 7.1.
+- **The bump model cannot represent so sharp a score,** and it generates a smooth distribution between the data points. Its limited resolution acts as a prior, in the sense of Appendix B1.
 - **Neither model knows the true distribution.** Both put 25% of their points in the right well, because 3 of the 12 data points are there.
 - **Capacity decides.** A model with enough parameters and enough training approaches the exact score of its training set and copies it. When and why training stops short of that in practice is an open question.
 
@@ -760,7 +760,7 @@ $$
 - First line: two ensembles of paths are at least as easy to tell apart as their end points.
 - Second line, first term: what is left of the data at the end of the noising. Second term: the squared error of the score, averaged over the noised data and integrated over time.
 - The error of the score is the excess of the denoising loss over its minimum, divided by $\sigma_t^2$.
-- **Training by denoising minimizes a bound on the relative entropy between the data and the samples of the model.** It is training by example (Lecture 7.8) without a density.
+- **Training by denoising minimizes a bound on the relative entropy between the data and the samples of the model.** It is training by example (Appendix B8) without a density.
 :::
 
 :::{tip} **Going further: the relative entropy between two diffusions**
@@ -846,7 +846,7 @@ AlphaFold 2 (2021) predicted one structure for a sequence with a network that ha
 
 #### What changes in three dimensions
 
-- **Symmetry.** A rotated or translated molecule is the same molecule, so the density must be invariant and the score, a vector on every atom, must rotate with the molecule. Some models build this into the network, as the descriptors of [Lecture 7.6](06_coarse_graining.md) did. Others, AlphaFold 3 among them, learn it from randomly rotated copies of the data.
+- **Symmetry.** A rotated or translated molecule is the same molecule, so the density must be invariant and the score, a vector on every atom, must rotate with the molecule. Some models build this into the network, as the descriptors of [Appendix B6](06_coarse_graining.md) did. Others, AlphaFold 3 among them, learn it from randomly rotated copies of the data.
 - **Other spaces.** An orientation is a point on the group of rotations and a torsion angle is a point on a circle. Brownian motion and the Smoluchowski equation exist on such spaces, and the reversal goes through unchanged. RFdiffusion diffuses the orientations of the residues, and DiffDock the torsion angles of the ligand.
 - **Conditioning as a force.** By Bayes' rule the score of the structures $\mathbf x$ that satisfy a condition $c$ is the unconditional score plus a second force that pulls toward the condition:
 
@@ -863,8 +863,8 @@ A diffusion model samples the distribution of its training set. For structure pr
 - **The data are not an ensemble.** Each protein contributes one or a few structures, determined in a crystal or in vitreous ice. The distribution over this data set is a distribution over proteins. It is not a Boltzmann distribution over the conformations of one protein.
 - **There is no temperature in the model.** Nothing in the training refers to an energy function or to $k_BT$. The spread of the samples for one sequence reflects what the model is unsure about. It often correlates with flexibility, and it is not a thermal ensemble: it cannot say how a population changes between 300 K and 350 K.
 - **Ensemble models change the data.** Models that aim at equilibrium ensembles are trained on molecular dynamics, and then inherit the force field and every state that the simulations did not reach. BioEmu is in addition adjusted to reproduce measured folding stabilities.
-- **The density of a diffusion model can be evaluated,** through the divergence of its probability flow (Lecture 7.8), so its samples can in principle be reweighted with $e^{-\beta U}/q$. For large molecules the effective sample size is the obstacle.
-- **The questions of Lecture 7.8 apply:** were the training data at equilibrium, can the samples be reweighted, are the populations right or only the locations of the states, and does the model find states that its training set does not contain?
+- **The density of a diffusion model can be evaluated,** through the divergence of its probability flow (Appendix B8), so its samples can in principle be reweighted with $e^{-\beta U}/q$. For large molecules the effective sample size is the obstacle.
+- **The questions of Appendix B8 apply:** were the training data at equilibrium, can the samples be reweighted, are the populations right or only the locations of the states, and does the model find states that its training set does not contain?
 
 ### The course in one page
 
@@ -876,7 +876,7 @@ The last two lectures used something from every module, which is a fair summary 
 
 * - Lecture
   - Idea
-  - Where it appeared in Lectures 7.8 and 7.9
+  - Where it appeared in Appendices B8 and B9
 * - [1.2 Random variables](../1_stats/Random_Variables.md)
   - change of variables; the Gaussian as the sum of many small kicks
   - the density of a flow; noise as the common starting point
@@ -910,16 +910,16 @@ The last two lectures used something from every module, which is a fair summary 
 * - [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md)
   - $\langle e^{-\beta W}\rangle = e^{-\beta\Delta F}$; dissipation is a relative entropy of paths
   - importance weights; the training loss of a diffusion model
-* - [7.1 Inference](01_bayes_maxent.md)
+* - [B1 Inference](01_bayes_maxent.md)
   - fitting a model is maximizing a likelihood
   - training by example
-* - [7.3 Boltzmann machines](03_boltzmann_machines.md)
+* - [B3 Boltzmann machines](03_boltzmann_machines.md)
   - learn an energy, and sample it by Monte Carlo
   - learn the force, and no sampling is needed to train
-* - [7.5 Variational methods](05_variational.md)
+* - [B5 Variational methods](05_variational.md)
   - $F[q] \ge F$
   - training by energy
-* - [7.6 Learning energy functions](06_coarse_graining.md)
+* - [B6 Learning energy functions](06_coarse_graining.md)
   - least squares returns a conditional mean
   - flow matching and denoising score matching
 ```
@@ -990,7 +990,7 @@ $$
 x_0 = \mu_0 + s_0\,\frac{x_t - m_t}{\sqrt{v_t}}
 $$
 
-At large $t$ this is $x_0 = \mu_0 + s_0z$ with $z$ the noise: the affine flow of Lecture 7.8, found by a differential equation.
+At large $t$ this is $x_0 = \mu_0 + s_0z$ with $z$ the noise: the affine flow of Appendix B8, found by a differential equation.
 
 **(c)** The data are already the equilibrium distribution of the trap. Then $v_t = 1$, the score is $-x$, and the reverse-time equation is $dx/du = -x + \sqrt2\,\eta$, the forward equation: at equilibrium a movie looks the same in both directions, which is detailed balance. The probability flow is $dx/du = 0$: the current vanishes at equilibrium, and the probability fluid is at rest although every particle moves.
 :::
@@ -1115,11 +1115,11 @@ Use the widget of this lecture.
 
 #### Problem 7: A diffusion model with the wrong populations
 
-Train the bump model of this lecture on 1000 examples from each well of the double well, as in Lecture 7.8.
+Train the bump model of this lecture on 1000 examples from each well of the double well, as in Appendix B8.
 
 (a) What populations do the generated samples have?
 (b) Evaluate the density of the generated samples with the probability-flow equation: integrate $d\ln q/du = -\partial(x + s_\theta)/\partial x$ along each trajectory, starting from the density of the noise.
-(c) Reweight the samples with $e^{-\beta U}/q$. Report the effective sample size, the population of the right well and $\ln Z$, and compare with the flow of Lecture 7.8.
+(c) Reweight the samples with $e^{-\beta U}/q$. Report the effective sample size, the population of the right well and $\ln Z$, and compare with the flow of Appendix B8.
 
 #### Problem 8: Memorization and capacity
 

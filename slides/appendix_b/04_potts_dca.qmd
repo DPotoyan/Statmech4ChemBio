@@ -1,6 +1,6 @@
 ---
 title: "Protein Sequences: Potts Models and Direct Coupling Analysis"
-subtitle: "Chem 5630 · Lecture 7.4 (optional)"
+subtitle: "Chem 5630 · Appendix B4"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## A protein family is a sample from an ensemble
 
-![](../../7_inference/figs/dca_family.png){.nostretch width="56%" fig-align="center"}
+![](../../appendix_b/figs/dca_family.png){.nostretch width="56%" fig-align="center"}
 
 - Evolution has run the same experiment many times: mutate, select, keep what folds
 - 24 of 30 602 members of one family. They differ at most positions and share one fold
@@ -107,7 +107,7 @@ $$\mathrm{MI} = 0.120 + 0.246 - 0.020 - 0.027 = 0.32$$
 Rank the pairs at least five positions apart. A random pair is a contact with probability 0.28.
 
 ::: {.fragment}
-![](../../7_inference/figs/dca_mi.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/dca_mi.png){.nostretch width="66%" fig-align="center"}
 
 - The first ten are contacts. Of the first 53, **44** are (teal) and 9 are not (red)
 - Five of the nine errors lie among residues 5 to 12: **runs of gaps**, no contact behind them
@@ -115,12 +115,12 @@ Rank the pairs at least five positions apart. A random pair is a contact with pr
 
 ## Why correlations mislead
 
-- **Indirect correlations**: $i$ touches $k$, $k$ touches $j$, and $i$ and $j$ are correlated. The ring of Lecture 7.3
+- **Indirect correlations**: $i$ touches $k$, $k$ touches $j$, and $i$ and $j$ are correlated. The ring of Appendix B3
 - **Entropy**: variable columns share information with everything. Conserved columns share none: the disulfide bonds 5-55 and 30-51 rank last of 1128 pairs
 - **Phylogeny and gaps**: relatives agree everywhere at once, and gaps come in runs
 - **Finite sampling**: independent columns still show $\mathrm{MI} \approx (q - 1)^2/2M$
 
-A small domain with a large alignment is a favorable case. The remedy is the one of Lecture 7.3: fit a model with direct couplings
+A small domain with a large alignment is a favorable case. The remedy is the one of Appendix B3: fit a model with direct couplings
 
 ## The Potts model of a protein family
 
@@ -152,7 +152,7 @@ $$-\ln P(\mathbf a) - 1 + \mu + \sum_ih_i(a_i) + \sum_{i<j}J_{ij}(a_i, a_j) = 0$
 
 $$\frac{\partial\ell}{\partial J_{ij}(a, b)} = f_{ij}(a, b) - P_{ij}(a, b)$$
 
-- Maximizing $\ell$ minimizes $D(\hat q\,\|\,P)$, the rate function of Sanov's theorem (Lecture 7.1)
+- Maximizing $\ell$ minimizes $D(\hat q\,\|\,P)$, the rate function of Sanov's theorem (Appendix B1)
 
 ## Derivation: the gauge freedom {.derive}
 
@@ -268,7 +268,7 @@ $$F_{ij} = \sqrt{\sum_{a, b}J_{ij}(a, b)^2} \qquad\qquad F^{\rm c}_{ij} = F_{ij}
 ## Predict: what do the direct couplings find?
 
 ::: {.fragment}
-![](../../7_inference/figs/dca_contacts.png){.nostretch width="72%" fig-align="center"}
+![](../../appendix_b/figs/dca_contacts.png){.nostretch width="72%" fig-align="center"}
 
 - Pseudolikelihood: the first 39 pairs are all contacts, and **52 of 53**. Mutual information: 44
 - The one miss is residues 5 and 30, at 8.3 Å. No structure went into the calculation
@@ -276,7 +276,7 @@ $$F_{ij} = \sqrt{\sum_{a, b}J_{ij}(a, b)^2} \qquad\qquad F^{\rm c}_{ij} = F_{ij}
 
 ## The same pairs on the structure
 
-![](../../7_inference/figs/dca_structure.png){.nostretch width="82%" fig-align="center"}
+![](../../appendix_b/figs/dca_structure.png){.nostretch width="82%" fig-align="center"}
 
 - The 30 strongest pairs. A predicted contact is a **short line**, a rung between strands
 - Correct rungs, used as distance restraints, are enough to fold a chain (Marks and coworkers, 2011)
@@ -294,7 +294,7 @@ $$F_{ij} = \sqrt{\sum_{a, b}J_{ij}(a, b)^2} \qquad\qquad F^{\rm c}_{ij} = F_{ij}
 
 ## What the couplings say
 
-![](../../7_inference/figs/dca_couplings.png){.nostretch width="78%" fig-align="center"}
+![](../../appendix_b/figs/dca_couplings.png){.nostretch width="78%" fig-align="center"}
 
 - **14-38**: cysteine with cysteine. A covalent bond, learned from sequences
 - **20-44**: arginine with asparagine, a hydrogen bond in BPTI. **24-31**: opposite charges attract
@@ -302,7 +302,7 @@ $$F_{ij} = \sqrt{\sum_{a, b}J_{ij}(a, b)^2} \qquad\qquad F^{\rm c}_{ij} = F_{ij}
 
 ## An energy for every sequence
 
-![](../../7_inference/figs/dca_energy.png){.nostretch width="78%" fig-align="center"}
+![](../../appendix_b/figs/dca_energy.png){.nostretch width="78%" fig-align="center"}
 
 - Natural sequences lie 90 below random ones. Shuffling the columns costs 10
 - 96% of the single mutations of BPTI raise its energy. The dark columns are the cysteines
@@ -378,7 +378,7 @@ $$\frac{k(\mathbf a\to\mathbf b)}{k(\mathbf b\to\mathbf a)} = \frac{f_{\mathbf b
 Twenty sites, each with a harmful allele that lowers $\ln f$ by $s = 0.02$.
 
 ::: {.fragment}
-![](../../7_inference/figs/dca_selection.png){.nostretch width="76%" fig-align="center"}
+![](../../appendix_b/figs/dca_selection.png){.nostretch width="76%" fig-align="center"}
 
 - Each site is a **two-level system** with spacing $s$ at inverse temperature $N - 1$
 - The crossover is at $N \approx 1/s$: selection cannot see fitness differences below $1/N$
@@ -392,7 +392,7 @@ $$\pi(\mathbf a) \propto e^{-E_{\rm N}(\mathbf a)/k_BT_{\rm sel}}$$
 
 - The energy of DCA estimates $E_{\rm N}/k_BT_{\rm sel}$
 - Measured $T_{\rm sel}$ are **well below the folding temperatures** (Morcos and coworkers, 2014)
-- Evolution sampled sequences at a temperature where the native structure wins by a wide margin: the **funneled** landscapes of Lecture 7.2
+- Evolution sampled sequences at a temperature where the native structure wins by a wide margin: the **funneled** landscapes of Appendix B2
 - Families are not in the stationary state: their members are related. Hence the weights
 
 ## From Potts models to protein language models
@@ -400,7 +400,7 @@ $$\pi(\mathbf a) \propto e^{-E_{\rm N}(\mathbf a)/k_BT_{\rm sel}}$$
 - **Structure prediction**: DCA made contact prediction work, around 2010. AlphaFold 2 reads the same input, an alignment, with attention layers
 - **Design**: sequences sampled from a Potts model of chorismate mutase were functional enzymes (Russ and coworkers, 2020)
 - **Language models**: trained to predict a hidden residue from the rest, the pseudolikelihood task. Their attention maps are contact maps
-- **Left out**: insertions, and interactions of three and more positions. Hidden units add them (Lecture 7.3)
+- **Left out**: insertions, and interactions of three and more positions. Hidden units add them (Appendix B3)
 
 ## Summary
 
@@ -413,4 +413,4 @@ $$\pi(\mathbf a) \propto e^{-E_{\rm N}(\mathbf a)/k_BT_{\rm sel}}$$
 | Coupling score | $F^{\rm c}_{ij} = F_{ij} - \bar F_i\bar F_j/\bar F$ |
 | Evolution | $\pi(\mathbf a) \propto f(\mathbf a)^{N - 1}$ |
 
-Next: Lecture 7.5, approximations as a variational principle
+Next: Appendix B5, approximations as a variational principle

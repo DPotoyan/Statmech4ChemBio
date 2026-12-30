@@ -1129,7 +1129,7 @@ This is the energy of $2.3\times10^{-11}/(20\times4.14\times10^{-21}) = 2.8\time
 
 Further reading: K. Sekimoto, Prog. Theor. Phys. Suppl. **130**, 17 (1998); C. Jarzynski, Phys. Rev. Lett. **78**, 2690 (1997); G. E. Crooks, Phys. Rev. E **60**, 2721 (1999); G. M. Wang et al., Phys. Rev. Lett. **89**, 050601 (2002); J. Liphardt et al., Science **296**, 1832 (2002); D. Collin et al., Nature **437**, 231 (2005); V. Blickle et al., Phys. Rev. Lett. **96**, 070603 (2006); T. Sagawa and M. Ueda, Phys. Rev. Lett. **104**, 090602 (2010); C. Jarzynski, Annu. Rev. Condens. Matter Phys. **2**, 329 (2011), a readable review of most of this page; U. Seifert, Rep. Prog. Phys. **75**, 126001 (2012).
 
-This lecture closes the core of the course. It began with the counting of states at equilibrium and ends with equalities that hold far from it, and the same objects appear at both ends: partition functions, relative entropies and rate functions. The optional [module 7](../7_inference/intro.md) uses them once more, to infer distributions from data, and runs the Langevin dynamics of this module backward in time to generate samples.
+This lecture closes the core of the course. It began with the counting of states at equilibrium and ends with equalities that hold far from it, and the same objects appear at both ends: partition functions, relative entropies and rate functions. The optional lectures of [Appendix B](../appendix_b/intro.md) use them once more, to infer distributions from data, and run the Langevin dynamics of this module backward in time to generate samples.
 
 ### Problems
 

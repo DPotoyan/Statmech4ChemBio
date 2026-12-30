@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Learning Energy Functions: Coarse-Graining and Machine-Learned Potentials
+# B6. Learning Energy Functions: Coarse-Graining and Machine-Learned Potentials
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/06_coarse_graining.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/06_coarse_graining.html)
 
 
 ```{code-cell} python
@@ -36,7 +36,7 @@ except Exception:
 
 - The right energy function for a model with fewer coordinates is the **many-body potential of mean force**. It is a free energy: it contains the entropy of everything that was removed, and it depends on temperature.
 - **Force matching** fits the forces of the coarse model to the forces of the detailed one by least squares. Least squares returns a conditional average, so the fit converges to the mean force, the gradient of the potential of mean force.
-- **Relative entropy minimization** is maximum likelihood for an ensemble. Its gradient is a data average minus a model average, the learning rule of Lecture 7.3, and for pair potentials it stops when the pair distributions agree.
+- **Relative entropy minimization** is maximum likelihood for an ensemble. Its gradient is a data average minus a model average, the learning rule of Appendix B3, and for pair potentials it stops when the pair distributions agree.
 - $-k_BT\ln g(r)$ is not the pair potential. **Iterative Boltzmann inversion** removes the indirect correlations and recovers the potential from the structure.
 - A **machine-learned potential** is a regression of quantum energies and forces on descriptors of atomic environments that have the symmetries of the energy. Forces supply most of the data.
 - Every fitted energy function is trusted only in the ensemble it was trained on. Coarse-grained potentials change with the state point, and machine-learned ones fail outside their training data.
@@ -346,7 +346,7 @@ Force matching came from two directions. Ercolessi and Adams fitted classical po
 
 ### Relative entropy minimization
 
-Force matching compares forces. The second route compares distributions. The detailed simulation gives samples of the kept coordinates, with the distribution $p(\mathbf R)$. The coarse model with the potential $U_\theta$ has the distribution $q_\theta(\mathbf R) = e^{-\beta U_\theta(\mathbf R)}/Z_\theta$. The distance between them is the relative entropy of [Lecture 7.5](05_variational.md), in the direction that averages over the data.
+Force matching compares forces. The second route compares distributions. The detailed simulation gives samples of the kept coordinates, with the distribution $p(\mathbf R)$. The coarse model with the potential $U_\theta$ has the distribution $q_\theta(\mathbf R) = e^{-\beta U_\theta(\mathbf R)}/Z_\theta$. The distance between them is the relative entropy of [Appendix B5](05_variational.md), in the direction that averages over the data.
 
 :::{important} **Relative entropy minimization**
 
@@ -360,11 +360,11 @@ $$
 
 - $\langle\cdot\rangle_{\rm data}$: an average over the mapped configurations of the detailed simulation.
 - $\langle\cdot\rangle_{\rm model}$: an average over the coarse model with the present parameters. It needs a simulation of the coarse model at every step.
-- $D$ is minus the log-likelihood per configuration, up to a constant. Minimizing it is maximum likelihood ([Lecture 7.1](01_bayes_maxent.md)).
+- $D$ is minus the log-likelihood per configuration, up to a constant. Minimizing it is maximum likelihood ([Appendix B1](01_bayes_maxent.md)).
 - $D = 0$ only for $U_\theta = U$, the many-body potential of mean force. In a restricted family the minimum is the model closest to it.
 :::
 
-The gradient is a data average minus a model average. This is the learning rule of the Boltzmann machine in [Lecture 7.3](03_boltzmann_machines.md), with a molecular simulation in place of the Gibbs sampler. Shell introduced it for coarse-graining in 2008.
+The gradient is a data average minus a model average. This is the learning rule of the Boltzmann machine in [Appendix B3](03_boltzmann_machines.md), with a molecular simulation in place of the Gibbs sampler. Shell introduced it for coarse-graining in 2008.
 
 :::{tip} **Going further: the gradient of the relative entropy**
 :class: dropdown
@@ -395,8 +395,8 @@ $$
 $$
 
 - The matrix of second derivatives is a covariance matrix, which has no negative eigenvalues. $D$ is convex and has one minimum.
-- At the minimum the model reproduces the data averages of every $\phi_a$. This is the exponential family of [Lecture 7.1](01_bayes_maxent.md): the model of maximum entropy with those averages.
-- The same covariance matrix is the Fisher information of [Lecture 7.3](03_boltzmann_machines.md). Its inverse gives the error bars of the parameters, and its small eigenvalues mark the combinations of parameters that the data do not determine.
+- At the minimum the model reproduces the data averages of every $\phi_a$. This is the exponential family of [Appendix B1](01_bayes_maxent.md): the model of maximum entropy with those averages.
+- The same covariance matrix is the Fisher information of [Appendix B3](03_boltzmann_machines.md). Its inverse gives the error bars of the parameters, and its small eigenvalues mark the combinations of parameters that the data do not determine.
 :::
 
 The two methods answer different questions when the family of potentials cannot represent the potential of mean force.
@@ -404,7 +404,7 @@ The two methods answer different questions when the family of potentials cannot 
 - **The same limit.** With a family that contains the potential of mean force, both return it.
 - **Different data.** Force matching needs the forces of the detailed model and solves one least-squares problem. Relative entropy needs configurations only, and a simulation of the coarse model at every step.
 - **Different errors.** Force matching compares gradients of $\ln p$, point by point, and does not see the relative weight of two regions that are separated by a barrier. Relative entropy compares $\ln p$ itself and reproduces the averages that are conjugate to its parameters.
-- **A second life.** Fitting gradients of $\ln p$ by least squares, with noisy targets whose conditional mean is the right answer, is also how the diffusion models of [Lecture 7.9](09_diffusion_models.md) are trained.
+- **A second life.** Fitting gradients of $\ln p$ by least squares, with noisy targets whose conditional mean is the right answer, is also how the diffusion models of [Appendix B9](09_diffusion_models.md) are trained.
 
 ### Pair potentials from pair distributions
 
@@ -438,7 +438,7 @@ $$
 g_{\rm model}(r) = g_{\rm ref}(r)
 $$
 
-**Step 2: suppose two pair potentials give the same $g(r)$.** Call their total energies $U_1$ and $U_2$ and their free energies $F_1$ and $F_2$. The Gibbs-Bogoliubov inequality of [Lecture 7.5](05_variational.md), used in both directions, reads
+**Step 2: suppose two pair potentials give the same $g(r)$.** Call their total energies $U_1$ and $U_2$ and their free energies $F_1$ and $F_2$. The Gibbs-Bogoliubov inequality of [Appendix B5](05_variational.md), used in both directions, reads
 
 $$
 F_2 \le F_1 + \langle U_2 - U_1\rangle_1
@@ -459,7 +459,7 @@ and $g$ is the same in both ensembles. The two inequalities become $F_2 - F_1 \l
 - This is Henderson's argument of 1974. In the language of step 3 of the previous derivation: the relative entropy is convex in the table $u_a$, so its minimum is unique.
 - The update of the box treats each bin on its own, with the response of a dilute gas, $\delta\ln g = -\beta\,\delta u$. Newton's method with the full covariance matrix of the counts $n_a$ is called inverse Monte Carlo.
 - Unique does not mean well determined. Where a large change of $u$ changes $g$ only a little, the potential comes out with large errors.
-- This is the inverse Ising problem of [Lecture 7.3](03_boltzmann_machines.md) in continuous space. The pair distribution plays the role of the correlations and the pair potential the role of the couplings.
+- This is the inverse Ising problem of [Appendix B3](03_boltzmann_machines.md) in continuous space. The pair distribution plays the role of the correlations and the pair potential the role of the couplings.
 :::
 
 A test needs a case where the answer is known. The cell simulates a two-dimensional Lennard-Jones fluid at the density $\rho\sigma^2 = 0.5$ and the temperature $k_BT/\varepsilon = 1$, with the Langevin dynamics of [Lecture 6.1](../6_kinetics/01_langevin.md), and keeps only its pair distribution. The iteration then has to find the Lennard-Jones potential again.
@@ -667,7 +667,7 @@ $$
 \theta = \big(X^{\rm T}X + \lambda\,\mathbb 1\big)^{-1}X^{\rm T}y
 $$
 
-**Step 3: the Bayesian reading** of [Lecture 7.1](01_bayes_maxent.md). The sum of squares is minus the logarithm of a Gaussian likelihood, and the penalty is minus the logarithm of a Gaussian prior for $\theta$. The solution is the maximum of the posterior, and the posterior is Gaussian with the covariance $\sigma^2(X^{\rm T}X + \lambda\mathbb 1)^{-1}$, where $\sigma^2$ is the variance of the labels around the model.
+**Step 3: the Bayesian reading** of [Appendix B1](01_bayes_maxent.md). The sum of squares is minus the logarithm of a Gaussian likelihood, and the penalty is minus the logarithm of a Gaussian prior for $\theta$. The solution is the maximum of the posterior, and the posterior is Gaussian with the covariance $\sigma^2(X^{\rm T}X + \lambda\mathbb 1)^{-1}$, where $\sigma^2$ is the variance of the labels around the model.
 
 - The posterior gives an error bar for every prediction. It is large for configurations unlike those in the training set.
 - Written in terms of the labels in place of the parameters, the same model is a Gaussian process, the form used by the Gaussian approximation potentials.
@@ -927,7 +927,7 @@ The linear model of the cell has the structure of all machine-learned potentials
 
 Further reading: W. G. Noid, J. Chem. Phys. **139**, 090901 (2013); F. Ercolessi and J. B. Adams, Europhys. Lett. **26**, 583 (1994); S. Izvekov and G. A. Voth, J. Phys. Chem. B **109**, 2469 (2005); W. G. Noid and coworkers, J. Chem. Phys. **128**, 244114 (2008); M. S. Shell, J. Chem. Phys. **129**, 144108 (2008); R. L. Henderson, Phys. Lett. A **49**, 197 (1974); A. P. Lyubartsev and A. Laaksonen, Phys. Rev. E **52**, 3730 (1995); D. Reith, M. Pütz and F. Müller-Plathe, J. Comput. Chem. **24**, 1624 (2003); J. Behler and M. Parrinello, Phys. Rev. Lett. **98**, 146401 (2007); A. P. Bartók, M. C. Payne, R. Kondor and G. Csányi, Phys. Rev. Lett. **104**, 136403 (2010); L. Zhang, J. Han, H. Wang, R. Car and W. E, Phys. Rev. Lett. **120**, 143001 (2018); K. T. Schütt and coworkers, J. Chem. Phys. **148**, 241722 (2018); S. Batzner and coworkers, Nat. Commun. **13**, 2453 (2022); I. Batatia and coworkers, *MACE*, Adv. Neural Inf. Process. Syst. **35** (2022); J. Wang and coworkers, ACS Cent. Sci. **5**, 755 (2019); O. T. Unke and coworkers, Chem. Rev. **121**, 10142 (2021).
 
-This lecture fitted energy functions, which fix the equilibrium distribution and say nothing about time. [Lecture 7.7](07_markov_models.md) fits models of the dynamics. A Markov state model is a master equation estimated from trajectories, and maximum caliber is the maximum entropy principle applied to paths.
+This lecture fitted energy functions, which fix the equilibrium distribution and say nothing about time. [Appendix B7](07_markov_models.md) fits models of the dynamics. A Markov state model is a master equation estimated from trajectories, and maximum caliber is the maximum entropy principle applied to paths.
 
 ### Problems
 

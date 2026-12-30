@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Boltzmann Machines: Learning the Couplings from Data
+# B3. Boltzmann Machines: Learning the Couplings from Data
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/03_boltzmann_machines.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/03_boltzmann_machines.html)
 
 
 ```{code-cell} python
@@ -122,19 +122,19 @@ Fig. Left: the couplings of a model of ten spins, 0.6 between neighbors on the r
 
 The lecture answers three questions.
 
-- **How are the couplings found from data?** By maximum likelihood, with the learning rule of Lecture 7.1.
+- **How are the couplings found from data?** By maximum likelihood, with the learning rule of Appendix B1.
 - **How well do the data determine them?** The answer is a matrix of fluctuations.
 - **What if pair couplings are not enough?** Spins that are not part of the data can supply the rest.
 
 ### Maximum likelihood is moment matching
 
-[Lecture 7.2](02_hopfield.md) turned the Ising model around and wrote its couplings down with the Hebb rule. A **Boltzmann machine** asks a more general question. Given $M$ configurations $\mathbf s^{(1)}, \dots, \mathbf s^{(M)}$, which couplings and fields make the model
+[Appendix B2](02_hopfield.md) turned the Ising model around and wrote its couplings down with the Hebb rule. A **Boltzmann machine** asks a more general question. Given $M$ configurations $\mathbf s^{(1)}, \dots, \mathbf s^{(M)}$, which couplings and fields make the model
 
 $$
 p(\mathbf s) = \frac{1}{Z}\exp\Big[\sum_{i<j}J_{ij}s_is_j + \sum_ih_is_i\Big]
 $$
 
-most likely to have produced them? The temperature is absorbed into the parameters, $\beta = 1$, since only the products $\beta J_{ij}$ and $\beta h_i$ enter. This is an exponential family in the sense of [Lecture 7.1](01_bayes_maxent.md), with the quantities $s_is_j$ and $s_i$ in the exponent, so the learning rule of that lecture applies.
+most likely to have produced them? The temperature is absorbed into the parameters, $\beta = 1$, since only the products $\beta J_{ij}$ and $\beta h_i$ enter. This is an exponential family in the sense of [Appendix B1](01_bayes_maxent.md), with the quantities $s_is_j$ and $s_i$ in the exponent, so the learning rule of that lecture applies.
 
 :::{important} **The Boltzmann machine learning rule**
 
@@ -267,7 +267,7 @@ In the widget the same calculation runs for eight spins. Press **learn**, then l
 
 ### How well do the data determine the couplings?
 
-Lecture 7.1 showed that data concentrate a posterior around the best fit, with a width given by the curvature of the log-likelihood. For the Boltzmann machine that curvature is the covariance matrix of step 4 above.
+Appendix B1 showed that data concentrate a posterior around the best fit, with a width given by the curvature of the log-likelihood. For the Boltzmann machine that curvature is the covariance matrix of step 4 above.
 
 :::{important} **Error bars from the Fisher information**
 
@@ -289,7 +289,7 @@ $$
 :::{tip} **Going further: the errors of the learned parameters**
 :class: dropdown
 
-**Step 1: the posterior concentrates.** From [Lecture 7.1](01_bayes_maxent.md), with $M$ independent configurations and the histogram $\hat q$ of the data,
+**Step 1: the posterior concentrates.** From [Appendix B1](01_bayes_maxent.md), with $M$ independent configurations and the histogram $\hat q$ of the data,
 
 $$
 P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-M\,D(\hat q\,\|\,p_\theta)}
@@ -402,7 +402,7 @@ The data averages are computed once. The model averages must be computed again a
 - **Monte Carlo sampling** ([Lecture 4.3](../4_ising/02_MCMC.md)) replaces the sum. It must reach equilibrium at every step of learning, and its noise must be smaller than the mismatch that is being corrected.
 - **A learned model can be hard to sample.** Strong couplings of both signs make a rugged energy landscape, as above the capacity of a Hopfield network.
 
-Two approximations avoid the sampling altogether. Both will be used for protein sequences in [Lecture 7.4](04_potts_dca.md).
+Two approximations avoid the sampling altogether. Both will be used for protein sequences in [Appendix B4](04_potts_dca.md).
 
 :::{important} **Two ways around the partition function**
 
@@ -467,7 +467,7 @@ $$
 P(s_i\mid\mathbf s_{\setminus i}) = \frac{e^{s_ix_i}}{e^{x_i} + e^{-x_i}} = \frac{1}{1 + e^{-2s_ix_i}}
 $$
 
-This is the Glauber rule of Lecture 7.2, now used to fit and not to simulate.
+This is the Glauber rule of Appendix B2, now used to fit and not to simulate.
 
 **Step 2: the pseudolikelihood** is the sum of the logarithms of these conditional probabilities over all spins and all configurations of the data:
 
@@ -636,7 +636,7 @@ E_{\rm eff}(\mathbf v) = &-\sum_ia_iv_i - \frac12\sum_{i,j}\Big(\sum_\mu W_{i\mu
 \end{aligned}
 $$
 
-- **Second order**: pair couplings $J_{ij} = \sum_\mu W_{i\mu}W_{j\mu}$. With $W_{i\mu} = \xi_i^\mu/\sqrt N$ this is the Hopfield network of Lecture 7.2 at $\beta = 1$.
+- **Second order**: pair couplings $J_{ij} = \sum_\mu W_{i\mu}W_{j\mu}$. With $W_{i\mu} = \xi_i^\mu/\sqrt N$ this is the Hopfield network of Appendix B2 at $\beta = 1$.
 - **Fourth order and beyond**: interactions among four, six and more visible units, all generated by pair couplings to the hidden layer. With $b_\mu \ne 0$ the odd orders appear as well (Problem 5).
 - **Gaussian hidden units give pair couplings only.** If $h_\mu$ is a continuous variable with the weight $e^{-h_\mu^2/2}$, the integral over it gives $\exp[\tfrac12(\sum_iW_{i\mu}v_i)^2]$ exactly. The Hopfield network is an RBM with Gaussian hidden units, one for each stored pattern, and the hidden variable is the overlap.
 :::
@@ -715,7 +715,7 @@ $$
 
 - The two terms are called the **clamped** and the **free** phase. Both are equilibrium averages of the same energy function.
 - With hidden units the log-likelihood is no longer concave in the parameters. Exchanging two hidden units gives the same model, so maxima come in families, and training can depend on its start.
-- The gradient is a difference of two free energy derivatives. This structure returns in the variational methods of Lecture 7.5.
+- The gradient is a difference of two free energy derivatives. This structure returns in the variational methods of Appendix B5.
 :::
 
 The test is a standard small one: pictures of $4\times4$ pixels that consist of whole columns or of whole rows, **bars and stripes**. There are 30 of them. A model that learned them perfectly would give each the probability $1/30$ and reach a log-likelihood of $-\ln30 = -3.40$ per picture. Sixteen visible units have 65 536 configurations, so the partition function, and with it the exact log-likelihood, can be computed at any moment of the training.
@@ -881,8 +881,8 @@ Fig. Top: twelve of the 30 bars-and-stripes pictures. Bottom: twelve pictures ge
 
 - **Networks of neurons.** Pair models fitted to the firing patterns of retinal neurons reproduce the statistics of the whole population, with weak pair couplings adding up to strong collective effects (Schneidman and coworkers, 2006).
 - **Flocks of birds.** The maximum entropy model with the measured correlations of flight directions between neighbors predicts the long-range order of the flock (Bialek and coworkers, 2012).
-- **Protein sequences.** The members of a protein family are thousands of sequences with the same fold. Residues in contact must stay compatible, so the columns of the alignment are correlated. The inverse problem for a model with 21 states per position finds the pairs in contact, where correlations alone do not. This is direct coupling analysis, the subject of [Lecture 7.4](04_potts_dca.md).
-- **Generative models.** An RBM assigns a probability to every configuration and produces new ones. Stacks of RBMs were used to pretrain deep networks in the mid-2000s. Later generative models avoid the partition function by other means, the subject of Lectures [7.8](08_normalizing_flows.md) and [7.9](09_diffusion_models.md).
+- **Protein sequences.** The members of a protein family are thousands of sequences with the same fold. Residues in contact must stay compatible, so the columns of the alignment are correlated. The inverse problem for a model with 21 states per position finds the pairs in contact, where correlations alone do not. This is direct coupling analysis, the subject of [Appendix B4](04_potts_dca.md).
+- **Generative models.** An RBM assigns a probability to every configuration and produces new ones. Stacks of RBMs were used to pretrain deep networks in the mid-2000s. Later generative models avoid the partition function by other means, the subject of Appendices [B8](08_normalizing_flows.md) and [B9](09_diffusion_models.md).
 
 ### Summary
 
@@ -912,7 +912,7 @@ Fig. Top: twelve of the 30 bars-and-stripes pictures. Bottom: twelve pictures ge
 
 Further reading: D. H. Ackley, G. E. Hinton and T. J. Sejnowski, Cognitive Science **9**, 147 (1985); G. E. Hinton, Neural Computation **14**, 1771 (2002); D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, chapter 43; H. C. Nguyen, R. Zecchina and J. Berg, *Inverse statistical problems: from the inverse Ising problem to data science*, Adv. Phys. **66**, 197 (2017); E. Schneidman, M. J. Berry, R. Segev and W. Bialek, Nature **440**, 1007 (2006); W. Bialek et al., Proc. Natl. Acad. Sci. USA **109**, 4786 (2012); P. Mehta et al., *A high-bias, low-variance introduction to machine learning for physicists*, Phys. Rep. **810**, 1 (2019).
 
-The ten spins of this lecture had two states each, and the learner was given clean samples of a known model. [Lecture 7.4](04_potts_dca.md) takes the same inverse problem to real data: aligned protein sequences, with 21 states at each position, too few sequences for the number of parameters, and a three-dimensional structure against which the inferred couplings can be checked.
+The ten spins of this lecture had two states each, and the learner was given clean samples of a known model. [Appendix B4](04_potts_dca.md) takes the same inverse problem to real data: aligned protein sequences, with 21 states at each position, too few sequences for the number of parameters, and a three-dimensional structure against which the inferred couplings can be checked.
 
 ### Problems
 

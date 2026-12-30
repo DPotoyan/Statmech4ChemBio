@@ -1,6 +1,6 @@
 ---
 title: "Learning Energy Functions: Coarse-Graining and Machine-Learned Potentials"
-subtitle: "Chem 5630 · Lecture 7.6 (optional)"
+subtitle: "Chem 5630 · Appendix B6"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## Where do energy functions come from?
 
-![](../../7_inference/figs/cg_channel.png){.nostretch width="70%" fig-align="center"}
+![](../../appendix_b/figs/cg_channel.png){.nostretch width="70%" fig-align="center"}
 
 - Every model stands for a more detailed one. Here: keep $x$, remove $y$
 - The two wells have the **same energy**. The particle prefers the wide one, 4 to 1
@@ -140,7 +140,7 @@ The second is a **floor** that no model goes below: the variance of the force. I
 20 000 configurations of the channel. Each gives a force along $x$ that depends on where $y$ is. Fit a piecewise linear force.
 
 ::: {.fragment}
-![](../../7_inference/figs/cg_force_matching.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/cg_force_matching.png){.nostretch width="66%" fig-align="center"}
 
 - The fit goes through the middle of the scatter: the **mean force**, with the tilt
 - $\chi^2 = 0.090$ at the minimum. The floor is $2(a\,k_BT)^2 = 0.087$
@@ -164,8 +164,8 @@ $$\begin{gathered}D\big(p\,\|\,q_\theta\big) = \beta\,\langle U_\theta\rangle_{\
 :::
 
 - $p(\mathbf R)$: the mapped detailed simulation. $q_\theta = e^{-\beta U_\theta}/Z_\theta$: the coarse model
-- $D$ is minus the log-likelihood per configuration: **maximum likelihood** (Lecture 7.1)
-- **A data average minus a model average**: the learning rule of the Boltzmann machine (Lecture 7.3), with a molecular simulation as the sampler
+- $D$ is minus the log-likelihood per configuration: **maximum likelihood** (Appendix B1)
+- **A data average minus a model average**: the learning rule of the Boltzmann machine (Appendix B3), with a molecular simulation as the sampler
 - $D = 0$ only for the many-body potential of mean force
 
 ## Derivation: the gradient of the relative entropy {.derive}
@@ -198,7 +198,7 @@ $D$ is convex, with one minimum, where the model has the data averages of every 
 | Restricted family | best forces; blind to the weight of regions separated by a barrier | reproduces the averages conjugate to its parameters |
 
 - With a family that contains the potential of mean force, both return it
-- Least squares on gradients of $\ln p$ with noisy targets also trains diffusion models (Lecture 7.9)
+- Least squares on gradients of $\ln p$ with noisy targets also trains diffusion models (Appendix B9)
 
 ## Pair potentials from pair distributions
 
@@ -221,7 +221,7 @@ $$u_0(r) = -k_BT\ln g_{\rm ref}(r) \qquad\qquad u_{k+1}(r) = u_k(r) + k_BT\ln\fr
 
 ## Derivation: one pair potential for each pair distribution {.derive}
 
-**1. Two pair potentials with the same** $g(r)$**. Gibbs-Bogoliubov (Lecture 7.5) in both directions**
+**1. Two pair potentials with the same** $g(r)$**. Gibbs-Bogoliubov (Appendix B5) in both directions**
 
 $$F_2 \le F_1 + \langle U_2 - U_1\rangle_1 \qquad\qquad F_1 \le F_2 + \langle U_1 - U_2\rangle_2$$
 
@@ -237,7 +237,7 @@ $$\langle U_2 - U_1\rangle = \frac{N\rho}{2}\int d\mathbf r\;\big[u_2(r) - u_1(r
 
 . . .
 
-Unique does not mean well determined. This is the inverse Ising problem of Lecture 7.3 in continuous space
+Unique does not mean well determined. This is the inverse Ising problem of Appendix B3 in continuous space
 
 ## Example: one step of the inversion
 
@@ -261,7 +261,7 @@ $$u_{k+1} - u_k = k_BT\ln\frac{g_k}{g_{\rm ref}} = \varepsilon\ln\frac{0.92}{0.8
 A Lennard-Jones fluid gives $g_{\rm ref}(r)$. Use $-k_BT\ln g_{\rm ref}$ as the pair potential of a new simulation. More structure, or less?
 
 ::: {.fragment}
-![](../../7_inference/figs/cg_ibi.png){.nostretch width="58%" fig-align="center"}
+![](../../appendix_b/figs/cg_ibi.png){.nostretch width="58%" fig-align="center"}
 
 - **More.** The shells are built once by the potential and once more by the packing
 - 10 iterations recover the Lennard-Jones potential to $0.06\,\varepsilon$. The tail is the least certain part
@@ -323,7 +323,7 @@ $$\theta = \big(X^{\rm T}X + \lambda\,\mathbb 1\big)^{-1}X^{\rm T}y$$
 
 . . .
 
-**3. The Bayesian reading (Lecture 7.1):** Gaussian likelihood, Gaussian prior. The posterior gives an **error bar** for every prediction
+**3. The Bayesian reading (Appendix B1):** Gaussian likelihood, Gaussian prior. The posterior gives an **error bar** for every prediction
 
 . . .
 
@@ -348,7 +348,7 @@ $$\text{energies: } 117 \qquad\qquad \text{energies and forces: } \frac{117}{1 +
 
 ## A test with six atoms
 
-![](../../7_inference/figs/cg_mlp.png){.nostretch width="66%" fig-align="center"}
+![](../../appendix_b/figs/cg_mlp.png){.nostretch width="66%" fig-align="center"}
 
 - Reference: Morse pairs and a three-body term. **The two-body model has a floor**: the family does not contain the answer
 - With three-body descriptors the error falls 25-fold
@@ -359,7 +359,7 @@ $$\text{energies: } 117 \qquad\qquad \text{energies and forces: } \frac{117}{1 +
 The model was trained at $k_BT = 0.15$, where its relative force error is 1.6%. What is the error on configurations from $k_BT = 0.5$?
 
 ::: {.fragment}
-![](../../7_inference/figs/cg_mlp_extrapolation.png){.nostretch width="57%" fig-align="center"}
+![](../../appendix_b/figs/cg_mlp_extrapolation.png){.nostretch width="57%" fig-align="center"}
 
 - **7 times larger**, and nothing in the fit warns of it
 - Training data from the new ensemble help. **Active learning** adds them where the model is uncertain
@@ -384,4 +384,4 @@ The model was trained at $k_BT = 0.15$, where its relative force error is 1.6%. 
 | Boltzmann inversion | $u_{k+1} = u_k + k_BT\ln(g_k/g_{\rm ref})$ |
 | Machine-learned potential | $E_\theta = \sum_i\varepsilon_\theta(\text{environment of } i)$, fitted to energies and forces |
 
-Next: Lecture 7.7, Markov state models and maximum caliber
+Next: Appendix B7, Markov state models and maximum caliber

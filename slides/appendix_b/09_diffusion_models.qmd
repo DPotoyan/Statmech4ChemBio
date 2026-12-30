@@ -1,6 +1,6 @@
 ---
 title: "Diffusion Models"
-subtitle: "Chem 5630 · Lecture 7.9 (optional)"
+subtitle: "Chem 5630 · Appendix B9"
 author: "Davit Potoyan"
 format:
   revealjs:
@@ -18,12 +18,12 @@ format:
     footer: "Chem 5630 · Statistical Mechanics"
     html-math-method: katex
 resources:
-  - ../../7_inference/figs
+  - ../../appendix_b/figs
 ---
 
 ## Noise in, structure out
 
-![](../../7_inference/figs/dm_forward.png){.nostretch width="62%" fig-align="center"}
+![](../../appendix_b/figs/dm_forward.png){.nostretch width="62%" fig-align="center"}
 
 - AlphaFold 3 and RFdiffusion start from atoms at random positions and denoise them into a structure
 - **Destroy the data slowly**: each data point starts a Brownian particle in a harmonic trap
@@ -36,7 +36,7 @@ resources:
 - **How is the score found when only samples are given?** By regression: add noise to a data point and train a model to predict the noise
 - **What do such models sample when they are trained on molecular structures?** The distribution of their training set, which is a Boltzmann distribution only if something made it one
 
-Here $t = 0$ is the data and large $t$ is the noise, the opposite of the flow matching of Lecture 7.8.
+Here $t = 0$ is the data and large $t$ is the noise, the opposite of the flow matching of Appendix B8.
 
 ## Forward process
 
@@ -103,7 +103,7 @@ $$s_t(x) = \frac{\partial\ln p_t(x)}{\partial x} = -\frac{1}{k_BT}\frac{\partial
 
 ## The score of the noised double well
 
-![](../../7_inference/figs/dm_score.png){.nostretch width="64%" fig-align="center"}
+![](../../appendix_b/figs/dm_score.png){.nostretch width="64%" fig-align="center"}
 
 - Times $t = 0.001$, 0.02, 0.1, 0.3, 1 and 4, from teal to orange. Dashed: the trap
 - **At late times** $w_t$ is the parabola of the trap and the score is $-x$
@@ -147,7 +147,7 @@ A continuity equation: particles without noise at the velocity $x + s$.
 
 - **It is Brownian motion in a moving potential.** The drift $x + 2s_t$ is minus the gradient of $(2w_t - U_{\rm trap})/k_BT$: ordinary overdamped Langevin dynamics in a potential that starts as the trap and ends as two steep wells
 - **At equilibrium the movie looks the same in both directions.** If the data are the Boltzmann distribution of the trap, $s_t = -x$ and the reverse-time equation is the forward one: detailed balance (Lecture 6.2)
-- **The probability flow is a normalizing flow**: a deterministic, invertible map from a Gaussian sample to a data sample (Lecture 7.8), with a velocity field given by the score
+- **The probability flow is a normalizing flow**: a deterministic, invertible map from a Gaussian sample to a data sample (Appendix B8), with a velocity field given by the score
 - **A family of generators**: the drift $x + (1 + \lambda)\,s$ with noise strength $\lambda \ge 0$ gives the same densities
 
 ## Example: reversing Gaussian data
@@ -174,7 +174,7 @@ The data have a barrier of $10\,k_BT$. When does a generated point choose its we
 
 ::: {.fragment}
 
-![](../../7_inference/figs/dm_reverse.png){.nostretch width="58%" fig-align="center"}
+![](../../appendix_b/figs/dm_reverse.png){.nostretch width="58%" fig-align="center"}
 
 - **No point crosses a high barrier.** The wells separate while the noise is high and the barrier is low
 - Right-well population: exact 0.236, with noise 0.238, probability flow 0.237
@@ -225,7 +225,7 @@ $$\mathcal L(\theta) = \Big\langle\big(\varepsilon_\theta(x_t, t) - \varepsilon\
 
 ## Derivation: why guessing the noise gives the score {.derive}
 
-**1. Least squares returns the conditional mean**, as for force matching (Lecture 7.6)
+**1. Least squares returns the conditional mean**, as for force matching (Appendix B6)
 
 $$\varepsilon_\theta(x, t) \to \langle\varepsilon\rangle_{x_t = x}$$
 
@@ -280,7 +280,7 @@ $$t^* = \tfrac12\ln\big(1 + a^2\big) \qquad\qquad m = \tanh\Big(\frac{\alpha_t^2
 
 $$\varepsilon_\theta(x, t) = \sigma_t\,x + \sum_j\theta_j\,\phi_j(x, \sigma_t)$$
 
-![](../../7_inference/figs/dm_dsm.png){.nostretch width="56%" fig-align="center"}
+![](../../appendix_b/figs/dm_dsm.png){.nostretch width="56%" fig-align="center"}
 
 - Bumps on a grid of 59 by 10: 590 parameters, 2000 data points each noised 20 times
 - **The left panel is the whole method.** No single pair reveals the score. The regression through all of them lands on the exact curve
@@ -308,7 +308,7 @@ What does the exact score of only 12 data points generate?
 
 ::: {.fragment}
 
-![](../../7_inference/figs/dm_memorize.png){.nostretch width="50%" fig-align="center"}
+![](../../appendix_b/figs/dm_memorize.png){.nostretch width="50%" fig-align="center"}
 
 - **The exact score returns the training set**: median distance 0.007, neighbors 0.036 apart
 - The bump model is too coarse for so sharp a score and generates a smooth distribution
@@ -407,11 +407,11 @@ $$\pi(x) \propto p_0(x)^\lambda \qquad\qquad p_0 \propto e^{-U/k_BT} \;\Longrigh
 - **There is no temperature in the model.** The spread of the samples reflects what the model is unsure about. It cannot say how a population changes between 300 K and 350 K
 - **Ensemble models change the data.** Trained on molecular dynamics, they inherit the force field and every state the simulations did not reach
 - **The density can be evaluated** through the probability flow, so samples can in principle be reweighted with $e^{-\beta U}/q$. The effective sample size is the obstacle
-- Ask the questions of Lecture 7.8: equilibrium data? reweighting? populations or only locations? new states?
+- Ask the questions of Appendix B8: equilibrium data? reweighting? populations or only locations? new states?
 
 ## The course in one page
 
-| Lecture | Idea | In Lectures 7.8 and 7.9 |
+| Lecture | Idea | In Appendices B8 and B9 |
 |:---|:---|:---|
 | 1.2, 1.4 | change of variables; relative entropy | the density of a flow; two ways to train |
 | 2.2, 3.2 | free energy minimum; $p = e^{-\beta U}/Z$ | the objective $F[q]$; the score needs no $Z$ |
@@ -419,7 +419,7 @@ $$\pi(x) \propto p_0(x)^\lambda \qquad\qquad p_0 \propto e^{-U/k_BT} \;\Longrigh
 | 5.2, 5.6 | potential of mean force; perturbation needs overlap | the score is its force; a map that creates overlap |
 | 6.1, 6.2 | Ornstein-Uhlenbeck; probability current | the forward process; the reverse-time equation |
 | 6.4, 6.6 | barrier crossing; dissipation as relative entropy | why generators are wanted; the training loss |
-| 7.1, 7.5, 7.6 | likelihood; $F[q] \ge F$; least squares | training by example, by energy, by regression |
+| B1, B5, B6 | likelihood; $F[q] \ge F$; least squares | training by example, by energy, by regression |
 
 ## Summary
 

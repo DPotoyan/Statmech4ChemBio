@@ -139,4 +139,11 @@ points to, so they carry no quiz, no widget and no open problems.
   wider is cut off at the right with no warning, and the footer check does not see it. Compare `scrollWidth` with
   `clientWidth` of every `.katex-display` in the rendered deck, and split a wide equation into two display lines.
 - **Links from lectures**: where a lecture first names a tool, add `([Appendix A1](../appendix/a1_gaussian.md))` after the name, once per tool per lecture, and list the lecture in that appendix page's "Where it is used" table.
-- The main page lists the appendix in its own table under a dashed rule, and the sidebar has it as its own group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).
+- The main page lists Appendix A and Appendix B in their own tables under a dashed rule, and the sidebar has them as one group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).
+
+## Appendix B
+
+The optional lectures on inference and machine learning are in `appendix_b/` (B1 to B9), with decks in
+`slides/appendix_b/`. They follow the full lecture template: a quiz, widgets, and eight problems of which five are
+solved. Only the labels differ from a core lecture. The page title is `# B<n>. Name`, the deck subtitle is
+`Chem 5630 · Appendix B<n>`, and other pages cite them as `[Appendix B<n>](../appendix_b/0<n>_name.md)`.

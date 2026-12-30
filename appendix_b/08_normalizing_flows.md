@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Normalizing Flows and Boltzmann Generators
+# B8. Normalizing Flows and Boltzmann Generators
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/08_normalizing_flows.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/08_normalizing_flows.html)
 
 
 ```{code-cell} python
@@ -196,7 +196,7 @@ $$
 
 - The layer is inverted in closed form, $\mathbf h_{\rm B} = (\mathbf x_{\rm B} - \mathbf t)\odot e^{-\mathbf s}$, whatever the functions $\mathbf s$ and $\mathbf t$ are. They can be neural networks of any kind.
 - One layer leaves half of the coordinates untouched. The next layer exchanges the roles of A and B, and a stack of them moves everything.
-- For molecules the energy does not change when the molecule is translated, rotated or its identical atoms are exchanged. The density of the flow should have the same symmetries, as the descriptors of [Lecture 7.6](06_coarse_graining.md) had.
+- For molecules the energy does not change when the molecule is translated, rotated or its identical atoms are exchanged. The density of the flow should have the same symmetries, as the descriptors of [Appendix B6](06_coarse_graining.md) had.
 :::
 
 :::{note} **Example: the entropy that a map adds**
@@ -296,7 +296,7 @@ Fig. A flow with one sharp step, set by hand. Left: the noise, divided at the po
 
 ### Training by energy
 
-A **Boltzmann generator** is a normalizing flow trained to turn Gaussian noise into the Boltzmann distribution of a given energy function. Its density $q_\theta$ is a trial distribution, so the Gibbs-Bogoliubov inequality of [Lecture 7.5](05_variational.md) applies to it. For a flow both terms of the variational free energy are averages over the noise.
+A **Boltzmann generator** is a normalizing flow trained to turn Gaussian noise into the Boltzmann distribution of a given energy function. Its density $q_\theta$ is a trial distribution, so the Gibbs-Bogoliubov inequality of [Appendix B5](05_variational.md) applies to it. For a flow both terms of the variational free energy are averages over the noise.
 
 :::{important} **Variational free energy of a flow**
 
@@ -333,7 +333,7 @@ $$
 
 - The first term is minus the force on each generated configuration times the displacement of that configuration when the parameter changes. **Training by energy moves the samples along the forces.**
 - The second term resists compression. Without it every sample would end at the bottom of a well.
-- Writing a sample as a function of noise, so that a gradient can pass through it, is the device that trained the variational autoencoder of Lecture 7.5.
+- Writing a sample as a function of noise, so that a gradient can pass through it, is the device that trained the variational autoencoder of Appendix B5.
 - The partition function is never needed. It is what the minimum of $F[q_\theta]$ estimates.
 :::
 
@@ -391,7 +391,7 @@ $$
 - It is the relative entropy in the other direction, from the data to the model, plus a constant.
 - Second equation: the density of the flow at a data point, from the change of variables.
 - Training by example runs the map backward, from configurations to noise, and asks that the result look Gaussian.
-- This direction is **mass-covering** (Lecture 7.5): the model must put density wherever the data are.
+- This direction is **mass-covering** (Appendix B5): the model must put density wherever the data are.
 :::
 
 There is an objection. Equilibrium configurations from every well are what could not be had. What can be had are short simulations started in each known state. Each explores its own well and never crosses, so together they show where the wells are and say nothing about their populations. The cell imitates this with 1000 examples from each well: a data set of 50 to 50 for a system whose populations are 76 to 24.
@@ -442,11 +442,11 @@ Fig. The density of the trained flow (line) against the target (gray) for four w
 
 Why can training by energy move a quarter of the samples across the barrier now, when it could not move any before? Look at the flow that was built by hand. Once both wells are populated, the populations are set by the position of the step. Sliding the step moves probability from one well to the other without putting more samples on the barrier.
 
-The limits on the parameters matter for training by example. Without them the likelihood grows without bound when an infinitely sharp step is placed on a single data point. This is overfitting, and the limits are the crudest form of the priors of [Lecture 7.1](01_bayes_maxent.md).
+The limits on the parameters matter for training by example. Without them the likelihood grows without bound when an infinitely sharp step is placed on a single data point. This is overfitting, and the limits are the crudest form of the priors of [Appendix B1](01_bayes_maxent.md).
 
 ### Mode collapse is the rare-event problem
 
-Why does training by energy fail? The generator learns about $U$ only where it puts samples. To discover the second well it has to move some probability there, and every map on the way puts samples on the barrier, where the energy term costs more than anything gained. The signal that a second well exists is smaller by the factor $e^{-\beta\Delta U}$ that makes barrier crossing rare in dynamics ([Lecture 6.4](../6_kinetics/04_rates.md)). This is the **mode-seeking** behavior of $D(q\,\|\,p)$ from Lecture 7.5. For a target with several states it is called **mode collapse**.
+Why does training by energy fail? The generator learns about $U$ only where it puts samples. To discover the second well it has to move some probability there, and every map on the way puts samples on the barrier, where the energy term costs more than anything gained. The signal that a second well exists is smaller by the factor $e^{-\beta\Delta U}$ that makes barrier crossing rare in dynamics ([Lecture 6.4](../6_kinetics/04_rates.md)). This is the **mode-seeking** behavior of $D(q\,\|\,p)$ from Appendix B5. For a target with several states it is called **mode collapse**.
 
 The height of the barrier decides whether it happens. The cell repeats the training by energy at a series of temperatures, with the tilt kept at $1.2\,k_BT$ and with starts of three widths in the right well.
 
@@ -707,7 +707,7 @@ $$
 :::{tip} **Going further: why regression on straight lines gives the right flow**
 :class: dropdown
 
-**Step 1: least squares returns the conditional mean.** As for force matching in [Lecture 7.6](06_coarse_graining.md), the function that minimizes the squared deviation from a noisy target is the mean of the target at fixed input:
+**Step 1: least squares returns the conditional mean.** As for force matching in [Appendix B6](06_coarse_graining.md), the function that minimizes the squared deviation from a noisy target is the mean of the target at fixed input:
 
 $$
 v^*(x, t) = \big\langle x_1 - x_0\big\rangle_{x_t = x}
@@ -732,7 +732,7 @@ The last step is the definition of a conditional mean: the average of $(x_1 - x_
 
 - **The lines cross, and the trajectories of the flow do not.** Two lines through the same point have different velocities, and the flow takes their mean. The flow sends each noise point to its own data point, which is in general not the one it was paired with.
 - **The targets are noisy.** The loss does not go to zero. What is left at the minimum is the variance of the velocities of the lines through a point, like the floor of force matching.
-- **Other paths.** Curved paths with a different schedule of noise give the diffusion models of [Lecture 7.9](09_diffusion_models.md), which learn the same field in another form.
+- **Other paths.** Curved paths with a different schedule of noise give the diffusion models of [Appendix B9](09_diffusion_models.md), which learn the same field in another form.
 :::
 
 :::{note} **Example: the velocity field at the two ends**
@@ -848,7 +848,7 @@ Fig. Flow matching for the double well. Left: 70 of the straight lines between n
 - **Equivariant flows** (2020) build the symmetries of a molecule under rotation and exchange of identical atoms into the map.
 - **Continuous flows** (2018) replaced the stack of layers by a differential equation, and **flow matching** (2023) made their training a regression. Stochastic interpolants and rectified flows are closely related constructions.
 - **Transferable Boltzmann generators** (2024) are trained by flow matching on simulations of some small peptides and applied to others, with reweighting to the Boltzmann distribution.
-- **Ensembles of proteins.** AlphaFlow (2024) retrains a structure predictor by flow matching, so that it generates an ensemble of conformations for a sequence. [Lecture 7.9](09_diffusion_models.md) returns to these models.
+- **Ensembles of proteins.** AlphaFlow (2024) retrains a structure predictor by flow matching, so that it generates an ensemble of conformations for a sequence. [Appendix B9](09_diffusion_models.md) returns to these models.
 
 #### What to ask of a generated ensemble
 
@@ -893,7 +893,7 @@ Samples from a learned model are Boltzmann distributed only if something made th
 
 Further reading: F. Noé, S. Olsson, J. Köhler and H. Wu, Science **365**, eaaw1147 (2019); D. J. Rezende and S. Mohamed, *Variational inference with normalizing flows*, Proc. ICML (2015); L. Dinh, J. Sohl-Dickstein and S. Bengio, *Density estimation using Real NVP*, ICLR (2017); G. Papamakarios and coworkers, J. Mach. Learn. Res. **22**, 57 (2021); M. S. Albergo, G. Kanwar and P. E. Shanahan, Phys. Rev. D **100**, 034515 (2019); C. Jarzynski, Phys. Rev. E **65**, 046122 (2002); P. Wirnsberger and coworkers, J. Chem. Phys. **153**, 144112 (2020); R. M. Neal, Stat. Comput. **11**, 125 (2001); R. T. Q. Chen, Y. Rubanova, J. Bettencourt and D. Duvenaud, *Neural ordinary differential equations*, NeurIPS (2018); W. Grathwohl and coworkers, *FFJORD*, ICLR (2019); J. Köhler, L. Klein and F. Noé, *Equivariant flows*, Proc. ICML (2020); Y. Lipman and coworkers, *Flow matching for generative modeling*, ICLR (2023); M. S. Albergo and E. Vanden-Eijnden, *Building normalizing flows with stochastic interpolants*, ICLR (2023); X. Liu, C. Gong and Q. Liu, *Flow straight and fast*, ICLR (2023); L. Klein and F. Noé, *Transferable Boltzmann generators*, NeurIPS (2024); B. Jing, B. Berger and T. Jaakkola, *AlphaFold meets flow matching for generating protein ensembles*, Proc. ICML (2024).
 
-A flow carries noise to data along a deterministic path. [Lecture 7.9](09_diffusion_models.md) does the same with a stochastic one: a diffusion model adds noise to the data by Langevin dynamics and generates by running the dynamics backward in time.
+A flow carries noise to data along a deterministic path. [Appendix B9](09_diffusion_models.md) does the same with a stochastic one: a diffusion model adds noise to the data by Langevin dynamics and generates by running the dynamics backward in time.
 
 ### Problems
 
