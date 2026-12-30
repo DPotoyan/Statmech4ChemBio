@@ -1,0 +1,111 @@
+---
+title: "Boltzmann Machines"
+subtitle: "Chem 5630 · Lecture 7.3 (optional)"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## The Ising model, turned around
+
+::: {.keyeq}
+$$E(\mathbf{s}) = -\frac{1}{2}\sum_{i \neq j} J_{ij}\, s_i s_j - \sum_i h_i s_i, \qquad p(\mathbf{s}) = \frac{e^{-\beta E(\mathbf{s})}}{Z}$$
+:::
+
+![](../../7_inference/figs/eb_architectures.png){.nostretch width="53%" fig-align="center"}
+
+- Statistical mechanics: couplings given, configurations wanted. Learning: the **reverse**
+- Lecture 7.2 wrote the couplings by hand (**Hopfield**). Today: learn them (**Boltzmann machine**)
+
+## Boltzmann machines: learn the couplings
+
+Given data $\mathbf{s}^{(1)}, \dots, \mathbf{s}^{(M)}$, maximize $\mathcal{L} = \frac{1}{M}\sum_a \ln p(\mathbf{s}^{(a)})$
+
+::: {.keyeq}
+$$\frac{\partial \mathcal{L}}{\partial J_{ij}} = \langle s_i s_j \rangle_{\rm data} - \langle s_i s_j \rangle_{\rm model}$$
+:::
+
+- **Moment matching** (lecture 7.1). $\mathcal{L}$ is concave: no local maxima
+- First term is Hebbian. The second **unlearns** what the model produces by itself
+- The hard part is $\langle\,\cdot\,\rangle_{\rm model}$: $2^N$ states or a Monte Carlo run, at **every** step
+
+## Predict: can couplings be read off the correlations?
+
+Ten spins on a ring plus two long bonds. All pair correlations $\langle s_i s_j \rangle$ are measured.
+
+::: {.fragment}
+![](../../7_inference/figs/eb_inverse.png){.nostretch width="90%" fig-align="center"}
+
+- No: uncoupled spins are correlated by up to 0.27 through their neighbors
+- Learning recovers the couplings: rms error 0.110 at $M = 300$, 0.017 at $M = 10^4$
+- Error $\propto 1/\sqrt{M}$, with the prefactor from the **Fisher information**
+:::
+
+## Hidden units: the restricted Boltzmann machine
+
+$$E(\mathbf{v}, \mathbf{h}) = -\sum_i a_i v_i - \sum_\mu b_\mu h_\mu - \sum_{i,\mu} v_i\, W_{i\mu}\, h_\mu$$
+
+Sum over the hidden spins: an **effective energy**, like a potential of mean force
+
+::: {.keyeq}
+$$E_{\rm eff}(\mathbf{v}) = -\sum_i a_i v_i - \sum_\mu \ln 2\cosh\Big(b_\mu + \sum_i W_{i\mu} v_i\Big)$$
+:::
+
+- Second order: $J_{ij} = \sum_\mu W_{i\mu} W_{j\mu}$, the **Hebb rule** with one pattern per hidden unit
+- Higher orders: interactions among 4, 6, ... visible units, from pair couplings only
+
+## Block Gibbs sampling and contrastive divergence
+
+No couplings inside a layer: given $\mathbf{v}$, the hidden units are independent
+
+$$P(h_\mu = +1 \mid \mathbf{v}) = \frac{1}{1 + e^{-2(b_\mu + \sum_i W_{i\mu} v_i)}}$$
+
+::: {.keyeq}
+$$\Delta W_{i\mu} = \eta\,\big(\langle v_i h_\mu \rangle_{\rm data} - \langle v_i h_\mu \rangle_{\rm model}\big)$$
+:::
+
+- A whole layer is redrawn exactly in one step; alternate $\mathbf{v} \to \mathbf{h} \to \mathbf{v}$
+- **CD-$k$**: replace the model average by $k$ block Gibbs steps started **from the data**
+- Cheap, and biased: the chain never reaches equilibrium
+
+## How good is contrastive divergence?
+
+![](../../7_inference/figs/eb_rbm_training.png){.nostretch width="78%" fig-align="center"}
+
+- Bars and stripes, $4 \times 4$: 30 valid images, best possible $\mathcal{L} = -\ln 30 = -3.40$
+- Exact gradient $-3.55$, CD-10 $-3.86$, CD-1 $-6.93$ and falling
+- CD-1: 95% of its probability on valid images, but some of them are left out
+
+## The trained model generates
+
+![](../../7_inference/figs/eb_rbm_samples.png){.nostretch width="96%" fig-align="center"}
+
+- Block Gibbs chains started from noise, CD-10 model
+- 93.8% of the generated images are valid; the model's exact value is 94.6%
+- Random pixels would give 0.05%
+- The hidden units learned rows and columns. Nobody told them what a bar is
+
+## What these models are used for
+
+- **Nobel Prize in Physics 2024**: Hopfield and Hinton, for the associative memory and the Boltzmann machine
+- **Protein contacts from sequences**: direct coupling analysis is the inverse problem for a 21-state Potts model. Strong couplings mark residues in contact; correlations alone do not
+- **Generative models**: an RBM assigns probabilities and produces samples. Modern models avoid $Z$ by other means (lectures 7.8 and 7.9)
+
+# Takeaway {.center}
+
+> An Ising model can be a model of data. A Boltzmann machine learns its couplings by maximum likelihood: the gradient is a data average minus a model average, so every learning step is a sampling problem. Hidden units generate interactions of all orders, and the bipartite RBM makes sampling cheap enough for contrastive divergence.

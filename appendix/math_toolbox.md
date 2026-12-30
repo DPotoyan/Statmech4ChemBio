@@ -23,4 +23,4 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 | Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, 7.1 |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.6 |
 | quantum statistical mechanics | Lecture 3.2 | 3.3, 3.6, 5.2 |
-| path integrals | Lecture 3.6 | 5.2, Module 6, 7.4 |
+| path integrals | Lecture 3.6 | 5.2, Module 6, 7.9 |

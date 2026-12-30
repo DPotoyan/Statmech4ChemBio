@@ -775,7 +775,7 @@ $$
 
 - **Maximum likelihood and maximum entropy are the same calculation.** Fitting an exponential family to data means matching its averages to the data averages, which is the constraint equation of maximum entropy.
 - **The problem has a single solution.** The second derivative of $\ell$ is minus the covariance matrix of the $f_a$, which is never positive. So $\ell$ is concave: it has no local maxima, and any uphill method finds the answer.
-- **Learning needs a forward calculation.** Each step requires the model averages $\langle f_a \rangle_\theta$. For a small system that is a sum. For a large one it requires Monte Carlo sampling, and this is the whole difficulty of training the Boltzmann machines of [Lecture 7.2](02_energy_models.md), whose learning rule is the box above with $f = s_i s_j$.
+- **Learning needs a forward calculation.** Each step requires the model averages $\langle f_a \rangle_\theta$. For a small system that is a sum. For a large one it requires Monte Carlo sampling, and this is the whole difficulty of training the Boltzmann machines of [Lecture 7.3](03_boltzmann_machines.md), whose learning rule is the box above with $f = s_i s_j$.
 
 :::{tip} **Going further: maximum likelihood is minimum relative entropy**
 :class: dropdown
@@ -1174,7 +1174,7 @@ The reweighted ensemble is worth 2500 configurations. Half of the sample was spe
 
 Further reading: E. T. Jaynes, Phys. Rev. **106**, 620 (1957); D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, chapters 3, 27 and 28; D. S. Sivia and J. Skilling, *Data Analysis: A Bayesian Tutorial*; S. Pressé, K. Ghosh, J. Lee and K. A. Dill, Rev. Mod. Phys. **85**, 1115 (2013); J. W. Pitera and J. D. Chodera, J. Chem. Theory Comput. **8**, 3445 (2012); G. Hummer and J. Köfinger, J. Chem. Phys. **143**, 243150 (2015).
 
-The learning rule, data average minus model average, was applied here to a particle in one dimension, where the model average is an integral on a grid. [Lecture 7.2](02_energy_models.md) applies it to an Ising model whose couplings are unknown. The model average then needs Monte Carlo sampling, and the energy minima of the learned model become memories.
+The learning rule, data average minus model average, was applied here to a particle in one dimension, where the model average is an integral on a grid. [Lecture 7.2](02_hopfield.md) turns to the Ising model, with couplings written down so that chosen patterns become energy minima, the memories of a network. [Lecture 7.3](03_boltzmann_machines.md) then learns the couplings from data with this rule, and the model average needs Monte Carlo sampling.
 
 ### Problems
 

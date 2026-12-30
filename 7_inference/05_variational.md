@@ -6,7 +6,7 @@ kernelspec:
 
 # Variational Free Energy and Variational Inference
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/03_variational.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/05_variational.html)
 
 :::{admonition} **What you will learn**
 
@@ -569,7 +569,7 @@ The staircase on the right is the algorithm. Each M-step lowers $F$ along the pa
 Two remarks connect this to earlier lectures.
 
 - The responsibilities are **soft assignments**, Boltzmann populations at $k_B T = 1$. Taking the zero-temperature limit, in which each point goes entirely to its lowest-energy component, turns EM into the $k$-means clustering algorithm.
-- The E-step was exact only because the hidden variables did not interact. When they do, as for the hidden units of the [Boltzmann machines](02_energy_models.md) of the last lecture, the posterior is as intractable as an Ising model, and the E-step is replaced by a minimisation over a restricted family, usually a product distribution. That is mean-field theory used as an algorithm.
+- The E-step was exact only because the hidden variables did not interact. When they do, as for the hidden units of the [Boltzmann machines](03_boltzmann_machines.md) of Lecture 7.3, the posterior is as intractable as an Ising model, and the E-step is replaced by a minimisation over a restricted family, usually a product distribution. That is mean-field theory used as an algorithm.
 
 (two-directions-of-the-relative-entropy)=
 ## Two directions of the relative entropy
@@ -690,7 +690,7 @@ which is the ELBO above with the prior split off. The first term asks that a hid
 Two uses of the same ideas are close to chemistry.
 
 - **Coarse-graining.** A coarse-grained molecular model can be fitted by minimising the relative entropy between the atomistic ensemble, mapped onto the coarse coordinates, and the ensemble of the coarse model. Samples come from the atomistic simulation, so this is the mass-covering direction.
-- **Boltzmann generators.** The [next lecture](04_generative.md) trains a flexible, exactly normalised trial distribution by minimising $F[q] = \langle U \rangle_q - T S[q]$ directly, the mode-seeking direction, and then removes the remaining gap by reweighting.
+- **Boltzmann generators.** The [lecture on Boltzmann generators](08_boltzmann_generators.md) trains a flexible, exactly normalised trial distribution by minimising $F[q] = \langle U \rangle_q - T S[q]$ directly, the mode-seeking direction, and then removes the remaining gap by reweighting.
 
 ## Takeaways
 

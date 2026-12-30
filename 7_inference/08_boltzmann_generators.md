@@ -6,7 +6,7 @@ kernelspec:
 
 # Diffusion Models and Boltzmann Generators
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/04_generative.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/7_inference/08_boltzmann_generators.html)
 
 :::{admonition} **What you will learn**
 
@@ -169,11 +169,11 @@ The black curve is the formula $\mathcal{N}(z)/g'(z)$ and the histogram is what 
 
 ## Boltzmann generators
 
-A **Boltzmann generator** (Noé, Olsson, Köhler and Wu, 2019) is a normalizing flow trained to turn Gaussian noise into the Boltzmann distribution of a given energy function. There are two ways to train it, and they are the two directions of the relative entropy of the [previous lecture](03_variational.md).
+A **Boltzmann generator** (Noé, Olsson, Köhler and Wu, 2019) is a normalizing flow trained to turn Gaussian noise into the Boltzmann distribution of a given energy function. There are two ways to train it, and they are the two directions of the relative entropy of the [lecture on variational methods](05_variational.md).
 
 ### Training by energy: the variational free energy
 
-The generator's density $q_\theta$ is a trial distribution, so the Gibbs–Bogoliubov inequality of the [previous lecture](03_variational.md) applies to it:
+The generator's density $q_\theta$ is a trial distribution, so the Gibbs–Bogoliubov inequality of the [lecture on variational methods](05_variational.md) applies to it:
 
 $$
 F[q_\theta] = \langle U \rangle_{q_\theta} - T\, S[q_\theta] = F + k_B T\, D_{\mathrm{KL}}(q_\theta \,\|\, p) \;\ge\; F .
@@ -265,7 +265,7 @@ One technical remark. The limits imposed on the parameters matter for training b
 
 ### Mode collapse is the rare-event problem again
 
-Why did energy training fail? A generator trained by energy learns about $U$ only where it already puts samples. To discover the second well it would have to move some probability there, and every intermediate map on the way puts samples on the barrier, where the energy term costs $e^{\beta \Delta U}$ more than anything gained. The signal that a second well exists is exponentially small, by the same factor that makes [barrier crossing rare](../6_kinetics/04_rates.md) in dynamics. This is the mode-seeking behaviour of $D_{\mathrm{KL}}(q \,\|\, p)$ from the [previous lecture](03_variational.md), and for a multimodal target it is called **mode collapse**.
+Why did energy training fail? A generator trained by energy learns about $U$ only where it already puts samples. To discover the second well it would have to move some probability there, and every intermediate map on the way puts samples on the barrier, where the energy term costs $e^{\beta \Delta U}$ more than anything gained. The signal that a second well exists is exponentially small, by the same factor that makes [barrier crossing rare](../6_kinetics/04_rates.md) in dynamics. This is the mode-seeking behaviour of $D_{\mathrm{KL}}(q \,\|\, p)$ from the [lecture on variational methods](05_variational.md), and for a multimodal target it is called **mode collapse**.
 
 The barrier height decides whether it happens. Repeat the energy training at a series of temperatures, keeping the tilt at $1.2\, k_B T$ and starting from Gaussians of three different widths in the right well:
 
@@ -905,8 +905,8 @@ This lecture used something from every module, which is a fair summary of the co
 | [6.4 Rates](../6_kinetics/04_rates.md) | crossing a barrier costs $e^{\beta \Delta U}$ | why we want generators; why energy training collapses |
 | [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | $\langle e^{-\beta W} \rangle = e^{-\beta \Delta F}$; dissipation is a relative entropy of paths | importance weights; the training loss of a diffusion model |
 | [7.1 Inference](01_bayes_maxent.md) | fitting a model is maximising a likelihood | training by example |
-| [7.2 Energy-based models](02_energy_models.md) | learn an energy, sample it by Monte Carlo | learn the force instead, and no sampling is needed to train |
-| [7.3 Variational methods](03_variational.md) | $F[q] \ge F$ | training by energy |
+| [7.3 Energy-based models](03_boltzmann_machines.md) | learn an energy, sample it by Monte Carlo | learn the force instead, and no sampling is needed to train |
+| [7.5 Variational methods](05_variational.md) | $F[q] \ge F$ | training by energy |
 
 ## Takeaways
 
