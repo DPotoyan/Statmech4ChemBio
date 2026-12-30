@@ -93,16 +93,23 @@ $$\langle s_1s_2\rangle_{\rm model} = \frac{2e^{J} - 2e^{-J}}{2e^{J} + 2e^{-J}} 
 
 ::::
 
-## Predict: can the learner find the bonds?
+## Example: can the learner find the bonds? {.compact}
 
-It sees 10 000 configurations of the ten spins, and knows nothing about the ring.
+::: {.worked}
+The learner sees 10 000 configurations of the ten spins, and knows nothing about the ring. Can it find the bonds?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/eb_inverse.png){.nostretch width="88%" fig-align="center"}
 
-- True, learned from 300, learned from 10 000. The bonds come back, with their signs
-- The indirect correlations are **explained away** by a sparse set of bonds
+::: {.soln}
+**Yes.** The bonds come back, with their signs. The panels: true, learned from 300, learned from 10 000
 :::
+
+- The indirect correlations are **explained away** by a sparse set of bonds
+
+::::
 
 ## Live: learning the couplings
 
@@ -227,16 +234,22 @@ $$\frac{\partial\ell_{\rm PL}}{\partial J_{ij}} = \big\langle(s_i - \tanh x_i)\,
 
 - A logistic regression for every spin. The Glauber rule, used to fit
 
-## Predict: which shortcut is accurate?
+## Example: which shortcut is accurate? {.compact}
 
+::: {.worked}
 Mean field needs one matrix inversion. Pseudolikelihood needs no sampling. What do they cost in accuracy?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/eb_methods.png){.nostretch width="75%" fig-align="center"}
 
+::: {.soln}
 - Pseudolikelihood: as accurate as the likelihood
 - Mean field: the right bonds, strengths 10 to 25% too large. More data do not help
 :::
+
+::::
 
 ## Example: what pair couplings cannot see
 
@@ -347,16 +360,23 @@ $$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih
 - **CD-$k$** (Hinton, 2002): replace it by $k$ block Gibbs steps started from the data
 - The chain does not equilibrate. Its drift away from the data is the update
 
-## Predict: is one Gibbs step enough?
+## Example: is one Gibbs step enough? {.compact}
 
-30 pictures of bars and stripes, 8 hidden units. The exact likelihood can be computed: best possible $-\ln30 = -3.40$.
+::: {.worked}
+30 pictures of bars and stripes, 8 hidden units. The exact likelihood can be computed: best possible $-\ln30 = -3.40$. Is one Gibbs step per update enough?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/eb_rbm_training.png){.nostretch width="84%" fig-align="center"}
 
-- CD-10 follows the exact gradient. CD-1 learns, then **gets worse**: $-6.9$
-- Each hidden unit has found a row or a column
+::: {.soln}
+**No.** CD-1 learns, then **gets worse**: $-6.9$. CD-10 follows the exact gradient
 :::
+
+- Each hidden unit has found a row or a column
+
+::::
 
 ## The trained model generates
 

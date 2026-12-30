@@ -168,18 +168,24 @@ $$s_t(x) = -\frac{x}{v_t} \qquad\qquad \frac{dx}{du} = -\Big(\frac{2}{v_t} - 1\B
 
 ::::
 
-## Predict: does a generated point cross the barrier?
+## Example: does a generated point cross the barrier? {.compact}
 
+::: {.worked}
 The data have a barrier of $10\,k_BT$. When does a generated point choose its well?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
 ![](../../appendix_b/figs/dm_reverse.png){.nostretch width="58%" fig-align="center"}
 
-- **No point crosses a high barrier.** The wells separate while the noise is high and the barrier is low
+::: {.soln}
+**No point crosses a high barrier.** The wells separate while the noise is high and the barrier is low
+:::
+
 - Right-well population: exact 0.236, with noise 0.238, probability flow 0.237
 - Without noise the paths do not cross: noise above $z = 0.72$ becomes the right well
-:::
+
+::::
 
 ## Live: a diffusion model in two dimensions
 
@@ -261,20 +267,23 @@ $$\langle x_0\rangle_{x_t = x} = a\tanh\Big(\frac{\alpha_t\,a\,x}{\sigma_t^2}\Bi
 
 ::::
 
-## Predict: when does a diffusion model decide?
+## Example: when does a diffusion model decide?
 
+::: {.worked}
 The data are two points, $x_0 = \pm a$. At which time does the density $p_t$ change from one peak to two?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
-::: {.keyeq}
+::: {.soln}
 $$t^* = \tfrac12\ln\big(1 + a^2\big) \qquad\qquad m = \tanh\Big(\frac{\alpha_t^2a^2}{\sigma_t^2}\,m\Big)$$
 :::
 
 - The peaks appear when the signal exceeds the noise, $\alpha_ta = \sigma_t$. For $a = 1$: $t^* = 0.35$
 - The peaks are where the score vanishes. In units $x = \alpha_ta\,m$ this is the mean-field equation of a magnet (Lecture 4.4), with $\alpha_t^2a^2/\sigma_t^2$ in the place of $T_c/T$
 - **Generation passes through a symmetry-breaking transition**, with the noise level as the temperature
-:::
+
+::::
 
 ## A score model that is one linear solve
 
@@ -285,11 +294,13 @@ $$\varepsilon_\theta(x, t) = \sigma_t\,x + \sum_j\theta_j\,\phi_j(x, \sigma_t)$$
 - Bumps on a grid of 59 by 10: 590 parameters, 2000 data points each noised 20 times
 - **The left panel is the whole method.** No single pair reveals the score. The regression through all of them lands on the exact curve
 
-## Predict: generation with a learned score
+## Example: generation with a learned score
 
+::: {.worked}
 The learned score has small errors. Which equation suffers more from them, the one with noise or the probability flow?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
 | Score | Equation | Right well | Relative entropy |
 |:---|:---|:---|:---|
@@ -298,22 +309,32 @@ The learned score has small errors. Which equation suffers more from them, the o
 | learned | with noise | 0.246 | 0.031 |
 | learned | probability flow | 0.216 | 0.099 |
 
-- Exact population 0.236. The 2000 data points have 0.241: **the model cannot know more than its data**
-- **The probability flow is less forgiving.** Noise keeps correcting earlier errors. A deterministic flow carries them to the end
+::: {.soln}
+**The probability flow is less forgiving.** Noise keeps correcting earlier errors. A deterministic flow carries them to the end
 :::
 
-## Predict: twelve data points
+- Exact population 0.236. The 2000 data points have 0.241: **the model cannot know more than its data**
 
+::::
+
+## Example: twelve data points {.compact}
+
+::: {.worked}
 What does the exact score of only 12 data points generate?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
 ![](../../appendix_b/figs/dm_memorize.png){.nostretch width="50%" fig-align="center"}
 
-- **The exact score returns the training set**: median distance 0.007, neighbors 0.036 apart
+::: {.soln}
+**The exact score returns the training set**: median distance 0.007, neighbors 0.036 apart
+:::
+
 - The bump model is too coarse for so sharp a score and generates a smooth distribution
 - Both put 25% in the right well, as 3 of the 12 points. When training stops short of copying is open
-:::
+
+::::
 
 ## From this toy to practice
 

@@ -151,20 +151,26 @@ $$\Delta E = -2\operatorname{sign}(h_i)\,h_i = -2\,|h_i|$$
 
 - The energy is a **Lyapunov function**. Asymmetric couplings have none, and can cycle
 
-## Predict: 30 of 100 pixels are flipped
+## Example: 30 of 100 pixels are flipped
 
+::: {.worked}
 Four pictures are stored. The network starts from a damaged X. Is the X always restored?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
 | picture | C | X | T | + |
 |:--|:--|:--|:--|:--|
 | restored exactly, of 300 trials | 97% | 81% | 96% | 98% |
 
-- Most of the time. The X fails most often
+::: {.soln}
+Most of the time. The X fails most often
+:::
+
 - The pictures are **not orthogonal**: X and T have the overlap 0.32
 - The other patterns disturb the recall. How much?
-:::
+
+::::
 
 ## Capacity: signal and crosstalk
 
@@ -225,24 +231,29 @@ $$\alpha_cN \approx 14 \qquad P_{\rm error}(0.1) = 7.8\times10^{-4} \qquad P_{\r
 
 ::::
 
-## Predict: does the memory degrade gradually?
+## Example: does the memory degrade gradually?
 
+::: {.worked}
 Keep adding random patterns. Does recall get slowly worse, or fail at some load?
+:::
 
-::: {.fragment}
+::::: {.fragment}
 :::: {.columns}
 ::: {.column width="54%"}
 ![](../../appendix_b/figs/eb_capacity.png){width="100%"}
 :::
 ::: {.column width="46%"}
 
-- It **collapses** at $\alpha_c \approx 0.138$
+::: {.soln}
+It **collapses** at $\alpha_c \approx 0.138$
+:::
+
 - $N = 2000$: overlap 0.95 at $\alpha = 0.14$ and 0.62 at $\alpha = 0.16$
 - Sharper as $N$ grows: a **phase transition**
 - Wrong bits destabilize others. The one-step estimate (dotted) misses this
 :::
 ::::
-:::
+:::::
 
 ## Temperature: a memory is a ferromagnetic phase
 
@@ -295,16 +306,23 @@ $$s_i = \operatorname{sign}\big(\xi_i^1 + \xi_i^2 + \xi_i^3\big)$$
 - A fixed point at $T = 0$: no spin of 2000 moves
 - Energy per spin $-\tfrac38$, against $-\tfrac12$ for a memory: a **shallower** minimum
 
-## Predict: what does a little noise do?
+## Example: what does a little noise do? {.compact}
 
+::: {.worked}
 The network sits in a mixture of three patterns. Raise the temperature to 0.4. What happens?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/eb_temperature.png){.nostretch width="78%" fig-align="center"}
 
-- The mixture melts, and the network falls into one memory. Memories hold up to $T = 1$
-- A little noise **helps**: shallow minima melt before deep ones
+::: {.soln}
+The mixture melts, and the network falls into one memory. Memories hold up to $T = 1$
 :::
+
+- A little noise **helps**: shallow minima melt before deep ones
+
+::::
 
 ## Live: a Hopfield network
 
@@ -329,15 +347,21 @@ $$E(\mathbf s) = -\sum_{\mu=1}^PF\big(\boldsymbol\xi^\mu\!\cdot\mathbf s\big) \q
 - A steeper $F$ lets the nearest pattern dominate. The crosstalk matters less
 - The price: interactions among $n$ spins at a time, not pairs
 
-## Predict: 100 spins, 30 000 patterns
+## Example: 100 spins, 30 000 patterns {.compact}
 
+::: {.worked}
 A network of 100 spins with $F = e^x$ stores 30 000 random patterns. Can it recall one from a copy with 10 bits flipped?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/eb_dense.png){.nostretch width="54%" fig-align="center"}
 
-- Yes, every time. The quadratic network fails near 14 patterns, the cubic above a thousand
+::: {.soln}
+Yes, every time. The quadratic network fails near 14 patterns, the cubic above a thousand
 :::
+
+::::
 
 ## The update rule is attention
 

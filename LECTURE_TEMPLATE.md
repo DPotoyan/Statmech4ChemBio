@@ -106,7 +106,9 @@ A deck is a distillation of the page, in the page's order, not the page pasted o
 - Worked examples: `## Example: ...`, a `.worked` card with a one-line question, then one outer
   `:::: {.fragment}` holding the `.soln` card and at most one bullet.
 - One `## Live: ...` slide with the lecture's main widget.
-- A `## Predict` slide early on that asks the room to guess before the answer appears (one fragment).
+- No quiz slides. Multiple-choice questions belong to the Top Hat quiz, and a deck has no `## Predict` slide and no
+  A to D list. A question for the room to guess at is written as an `## Example`: the question in the `.worked`
+  card, and the figure, table or equation that answers it inside the fragment, with the answer in the `.soln` card.
 - End with `## Summary`: the same three-column table as the page, shorter wording.
 - Every `##` and every `:::` fence needs a blank line before it. After editing, check
   `grep -c '<section' deck.html` equals the number of `##` plus 1.
@@ -131,7 +133,7 @@ points to, so they carry no quiz, no widget and no open problems.
   with one `important` box each and a worked example for the box, `Going further` dropdowns for derivations, a
   `### Where it is used` table (lecture, what the tool does there), `### Summary`, and four problems that all have solutions.
 - **Deck**: `slides/appendix_a/a<n>_name.qmd`, subtitle `Chem 5630 · Appendix A<n>`, `resources: - ../../appendix_a/figs`.
-  It opens on a figure, has no `Predict` or `Live` slide, and carries a derivation slide for every `Going further`
+  It opens on a figure, has no `Live` slide, and carries a derivation slide for every `Going further`
   derivation, as the lecture decks do.
 - **Figures** are saved to `appendix_a/figs/` by `python scripts/make_slide_figures.py appendix_a/<page>.md`, and
   `python scripts/sync_style.py` covers `appendix_a/*.md`.

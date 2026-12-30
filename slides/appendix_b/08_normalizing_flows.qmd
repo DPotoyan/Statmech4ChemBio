@@ -135,20 +135,26 @@ $$\frac{\partial\,\beta F[q_\theta]}{\partial\theta} = \Big\langle\beta\,U'\big(
 
 Training by energy **moves the samples along the forces**. The second term resists compression. $Z$ is never needed.
 
-## Predict: training by energy from one well
+## Example: training by energy from one well
 
+::: {.worked}
 A flow starts as a narrow Gaussian in the right well and is trained by energy. Where do its samples end, and what is its free energy?
+:::
 
-::: {.fragment}
+:::: {.fragment}
 
 | Start | Samples in the right well | $(F[q_\theta] - F)/k_BT$ |
 |:---|:---|:---|
 | right well | 100% | 1.444 |
 | left well | 0% | 0.269 |
 
-- Each generator keeps all of its samples in the well where it started
-- The excess is not a rough number: $-\ln P_R = 1.444$ and $-\ln P_L = 0.269$
+::: {.soln}
+Each generator keeps all of its samples in the well where it started
 :::
+
+- The excess is not a rough number: $-\ln P_R = 1.444$ and $-\ln P_L = 0.269$
+
+::::
 
 ## Example: the free energy of a collapsed generator
 
@@ -196,16 +202,23 @@ $$-\big\langle\ln q_\theta(x)\big\rangle_{\rm data} = D\big(p_{\rm data}\,\|\,q_
 - The **mode-seeking** behavior of $D(q\,\|\,p)$ from Appendix B5
 - Once both wells are populated, the position of a step moves probability between them with no samples on the barrier
 
-## Predict: a lower barrier
+## Example: a lower barrier {.compact}
 
+::: {.worked}
 Training by energy from the right well, at barriers from $12\,k_BT$ down to $2\,k_BT$. What changes?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/nf_collapse.png){.nostretch width="39%" fig-align="center"}
 
-- Three levels: both wells, the right well only, the left well only
-- Over a low barrier the tail of the generator reaches the other well. Over a high one it never does
+::: {.soln}
+Over a low barrier the tail of the generator reaches the other well. Over a high one it never does
 :::
+
+- Three levels: both wells, the right well only, the left well only
+
+::::
 
 ## Reweighting a generator
 
@@ -354,16 +367,23 @@ $$v(x, 0) = \langle x_1\rangle - x \qquad\qquad v(x, 1) = x$$
 
 ::::
 
-## Predict: lines and trajectories
+## Example: lines and trajectories {.compact}
 
+::: {.worked}
 The training lines cross each other. What do the trajectories of the learned flow do?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/nf_flow_matching.png){.nostretch width="66%" fig-align="center"}
 
-- They do not cross: the flow sorts the noise, with a threshold between the wells
-- Half in each well, as in the examples. Reweighted: $P_R = 0.236$ and $\ln Z = -0.392$, both exact
+::: {.soln}
+They do not cross: the flow sorts the noise, with a threshold between the wells
 :::
+
+- Half in each well, as in the examples. Reweighted: $P_R = 0.236$ and $\ln Z = -0.392$, both exact
+
+::::
 
 ## From this toy to current models
 

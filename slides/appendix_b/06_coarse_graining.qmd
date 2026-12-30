@@ -135,16 +135,23 @@ $$\chi^2(\theta) = \big\langle|\mathbf F_\theta(\mathbf R) - \bar{\mathbf f}(\ma
 
 The second is a **floor** that no model goes below: the variance of the force. In the dynamics it returns as friction and noise
 
-## Predict: what does the fit return?
+## Example: what does the fit return? {.compact}
 
-20 000 configurations of the channel. Each gives a force along $x$ that depends on where $y$ is. Fit a piecewise linear force.
+::: {.worked}
+20 000 configurations of the channel. Each gives a force along $x$ that depends on where $y$ is. A piecewise linear force is fitted. What does the fit return?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/cg_force_matching.png){.nostretch width="66%" fig-align="center"}
 
-- The fit goes through the middle of the scatter: the **mean force**, with the tilt
-- $\chi^2 = 0.090$ at the minimum. The floor is $2(a\,k_BT)^2 = 0.087$
+::: {.soln}
+The fit goes through the middle of the scatter: the **mean force**, with the tilt
 :::
+
+- $\chi^2 = 0.090$ at the minimum. The floor is $2(a\,k_BT)^2 = 0.087$
+
+::::
 
 ## Live: coarse-grain the channel
 
@@ -256,16 +263,23 @@ $$u_{k+1} - u_k = k_BT\ln\frac{g_k}{g_{\rm ref}} = \varepsilon\ln\frac{0.92}{0.8
 
 ::::
 
-## Predict: a liquid simulated with its own potential of mean force
+## Example: a liquid simulated with its own potential of mean force {.compact}
 
+::: {.worked}
 A Lennard-Jones fluid gives $g_{\rm ref}(r)$. Use $-k_BT\ln g_{\rm ref}$ as the pair potential of a new simulation. More structure, or less?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/cg_ibi.png){.nostretch width="58%" fig-align="center"}
 
-- **More.** The shells are built once by the potential and once more by the packing
-- 10 iterations recover the Lennard-Jones potential to $0.06\,\varepsilon$. The tail is the least certain part
+::: {.soln}
+**More.** The shells are built once by the potential and once more by the packing
 :::
+
+- 10 iterations recover the Lennard-Jones potential to $0.06\,\varepsilon$. The tail is the least certain part
+
+::::
 
 ## What a pair potential cannot do
 
@@ -354,16 +368,23 @@ $$\text{energies: } 117 \qquad\qquad \text{energies and forces: } \frac{117}{1 +
 - With three-body descriptors the error falls 25-fold
 - With forces 20 configurations suffice. Energies alone need more than 117
 
-## Predict: test the model at a higher temperature
+## Example: test the model at a higher temperature {.compact}
 
+::: {.worked}
 The model was trained at $k_BT = 0.15$, where its relative force error is 1.6%. What is the error on configurations from $k_BT = 0.5$?
+:::
 
-::: {.fragment}
+:::: {.fragment}
+
 ![](../../appendix_b/figs/cg_mlp_extrapolation.png){.nostretch width="57%" fig-align="center"}
 
-- **7 times larger**, and nothing in the fit warns of it
-- Training data from the new ensemble help. **Active learning** adds them where the model is uncertain
+::: {.soln}
+**7 times larger**, and nothing in the fit warns of it
 :::
+
+- Training data from the new ensemble help. **Active learning** adds them where the model is uncertain
+
+::::
 
 ## From this model to current ones
 

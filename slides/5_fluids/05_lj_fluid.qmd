@@ -72,18 +72,19 @@ $$T^* = \tfrac{85}{119.8} = 0.71, \quad n^* = \tfrac{1.41}{1.68} = 0.84, \quad \
 
 ::::
 
-## Predict: how much of a small box is surface?
+## Example: how much of a small box is surface?
 
-A cube of $10\times10\times10$ atoms with free surfaces. The fraction of the atoms on its faces is about
-
-- **A.** 6%
-- **B.** 27%
-- **C.** 49%
-- **D.** 80%
-
-::: {.fragment}
-**C.** The inner cube holds $8^3 = 512$ atoms, so 488 are outside. Even $10^6$ atoms have 6% at the surface
+::: {.worked}
+A cube of $10\times10\times10$ atoms with free surfaces. About what fraction of the atoms is on its faces?
 :::
+
+:::: {.fragment}
+
+::: {.soln}
+**49%.** The inner cube holds $8^3 = 512$ atoms, so 488 are outside. Even $10^6$ atoms have 6% at the surface
+:::
+
+::::
 
 ## Periodic boundary conditions
 
@@ -179,18 +180,19 @@ prod = run(cool["pos"], v1, 12000)                 # constant energy
 - While the thermostat is on, the total energy changes. Without it the energy is constant to 2 parts in $10^4$
 - At constant energy the temperature is **measured, not set**. Setting the energy first lands it at $T^* = 0.71$
 
-## Predict: the temperature at constant energy
+## Example: the temperature at constant energy
 
-With a thermostat, the temperature of 500 atoms fluctuates by $\sqrt{2/3N} = 3.7\%$. Switch the thermostat off. The fluctuation of the temperature is now
-
-- **A.** Larger
-- **B.** The same
-- **C.** Smaller
-- **D.** Zero, since the energy is fixed
-
-::: {.fragment}
-**C.** 2.3% in the run. Kinetic energy can only change at the expense of potential energy
+::: {.worked}
+With a thermostat, the temperature of 500 atoms fluctuates by $\sqrt{2/3N} = 3.7\%$. Switch the thermostat off. Is the fluctuation of the temperature now larger, the same, or smaller?
 :::
+
+:::: {.fragment}
+
+::: {.soln}
+**Smaller.** 2.3% in the run. Kinetic energy can only change at the expense of potential energy
+:::
+
+::::
 
 ## Derivation: temperature fluctuations at constant energy {.derive}
 
@@ -359,18 +361,19 @@ if np.random.random() < np.exp(-(u1 - u0) / kT):      # Metropolis
 - The two $g(r)$ coincide. $U/N$: $-5.629 \pm 0.001$ (MD) and $-5.628 \pm 0.004$ (MC)
 - The trajectory is smooth. The chain is a staircase, and its horizontal axis is not a time
 
-## Predict: how large should the trial move be?
+## Example: how large should the trial move be?
 
-Monte Carlo in the liquid. Which largest displacement $\delta$ moves the atoms farthest in 100 sweeps?
-
-- **A.** $0.02\,\sigma$: 86% of the moves accepted
-- **B.** $0.05\,\sigma$: 67% accepted
-- **C.** $0.1$ to $0.2\,\sigma$: 42% to 16% accepted
-- **D.** $0.4\,\sigma$: 3% accepted
-
-::: {.fragment}
-**C.** Small moves are accepted and lead nowhere. Large moves land on a neighbor and are rejected
+::: {.worked}
+Monte Carlo in the liquid, with a largest displacement $\delta$ between $0.02\,\sigma$ (86% of the moves accepted) and $0.4\,\sigma$ (3% accepted). Which $\delta$ moves the atoms farthest in 100 sweeps?
 :::
+
+:::: {.fragment}
+
+::: {.soln}
+**$0.1$ to $0.2\,\sigma$, with 42% to 16% accepted.** Small moves are accepted and lead nowhere. Large moves land on a neighbor and are rejected
+:::
+
+::::
 
 ## Tuning the trial move
 
