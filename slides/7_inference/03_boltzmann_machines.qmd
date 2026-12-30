@@ -1,5 +1,5 @@
 ---
-title: "Boltzmann Machines"
+title: "Boltzmann Machines: Learning the Couplings from Data"
 subtitle: "Chem 5630 · Lecture 7.3 (optional)"
 author: "Davit Potoyan"
 format:
@@ -21,91 +21,367 @@ resources:
   - ../../7_inference/figs
 ---
 
-## The Ising model, turned around
+## Correlations are not couplings
+
+![](../../7_inference/figs/eb_ring.png){.nostretch width="72%" fig-align="center"}
+
+- Experiments return **correlations**: neurons that fire together, residues that vary together
+- Explanations need **couplings**: which neurons are connected, which residues touch
+- Ten spins, 12 bonds. Yet 35 of the 45 pairs are correlated, up to 0.27 with no bond
+
+## Three questions
+
+- **How are the couplings found from data?** By maximum likelihood, with the learning rule of Lecture 7.1
+- **How well do the data determine them?** The answer is a matrix of fluctuations
+- **What if pair couplings are not enough?** Spins that are not part of the data supply the rest
+
+## The Boltzmann machine
+
+Given $M$ configurations, which couplings and fields make this model most likely to have produced them?
+
+$$p(\mathbf s) = \frac{1}{Z}\exp\Big[\sum_{i<j}J_{ij}s_is_j + \sum_ih_is_i\Big] \qquad \beta = 1$$
+
+- Lecture 7.2 wrote the couplings down with the Hebb rule. Now they are **learned**
+- An exponential family with the quantities $s_is_j$ and $s_i$ in the exponent
+- So it is the **maximum entropy** model with given means and pair correlations
+
+## Maximum likelihood is moment matching
 
 ::: {.keyeq}
-$$E(\mathbf{s}) = -\frac{1}{2}\sum_{i \neq j} J_{ij}\, s_i s_j - \sum_i h_i s_i, \qquad p(\mathbf{s}) = \frac{e^{-\beta E(\mathbf{s})}}{Z}$$
+$$\Delta J_{ij} = \eta\,\big(\langle s_is_j\rangle_{\rm data} - \langle s_is_j\rangle_{\rm model}\big) \quad\; \Delta h_i = \eta\,\big(\langle s_i\rangle_{\rm data} - \langle s_i\rangle_{\rm model}\big)$$
 :::
 
-![](../../7_inference/figs/eb_architectures.png){.nostretch width="53%" fig-align="center"}
+- The first term is **Hebbian**. The second **unlearns** what the model produces by itself
+- The data enter only through their means and pair correlations
+- Learning stops when the model reproduces them
+- The log-likelihood is concave: **one maximum**, no traps
 
-- Statistical mechanics: couplings given, configurations wanted. Learning: the **reverse**
-- Lecture 7.2 wrote the couplings by hand (**Hopfield**). Today: learn them (**Boltzmann machine**)
+## Derivation: the gradient and the single maximum {.derive}
 
-## Boltzmann machines: learn the couplings
+**1. The log-likelihood per configuration**
 
-Given data $\mathbf{s}^{(1)}, \dots, \mathbf{s}^{(M)}$, maximize $\mathcal{L} = \frac{1}{M}\sum_a \ln p(\mathbf{s}^{(a)})$
+$$\ell = \sum_{i<j}J_{ij}\langle s_is_j\rangle_{\rm data} + \sum_ih_i\langle s_i\rangle_{\rm data} - \ln Z$$
 
-::: {.keyeq}
-$$\frac{\partial \mathcal{L}}{\partial J_{ij}} = \langle s_i s_j \rangle_{\rm data} - \langle s_i s_j \rangle_{\rm model}$$
+. . .
+
+**2. The derivative of $\ln Z$ is an average:** $\;\partial\ln Z/\partial J_{ij} = \langle s_is_j\rangle_{\rm model}$
+
+$$\frac{\partial\ell}{\partial J_{ij}} = \langle s_is_j\rangle_{\rm data} - \langle s_is_j\rangle_{\rm model}$$
+
+. . .
+
+**3. The second derivative is minus a covariance**, with parameters $\theta_a$ and their quantities $\phi_a$
+
+$$\frac{\partial^2\ell}{\partial\theta_a\partial\theta_b} = -\big(\langle\phi_a\phi_b\rangle - \langle\phi_a\rangle\langle\phi_b\rangle\big)$$
+
+- A covariance matrix has no negative eigenvalues: $\ell$ is **concave**
+
+## Example: a coupling from one correlation
+
+::: {.worked}
+Two spins without fields are measured many times, and $\langle s_1s_2\rangle = 0.4$. Find the coupling.
 :::
 
-- **Moment matching** (lecture 7.1). $\mathcal{L}$ is concave: no local maxima
-- First term is Hebbian. The second **unlearns** what the model produces by itself
-- The hard part is $\langle\,\cdot\,\rangle_{\rm model}$: $2^N$ states or a Monte Carlo run, at **every** step
+:::: {.fragment}
 
-## Predict: can couplings be read off the correlations?
+::: {.soln}
+$$\langle s_1s_2\rangle_{\rm model} = \frac{2e^{J} - 2e^{-J}}{2e^{J} + 2e^{-J}} = \tanh J \qquad\Longrightarrow\qquad J = \operatorname{artanh}(0.4) = 0.42$$
+:::
 
-Ten spins on a ring plus two long bonds. All pair correlations $\langle s_i s_j \rangle$ are measured.
+- The spins prefer to be aligned by $2J = 0.85\,k_BT$
+- For two spins the correlation determines the coupling. For three it no longer does
+
+::::
+
+## Predict: can the learner find the bonds?
+
+It sees 10 000 configurations of the ten spins, and knows nothing about the ring.
 
 ::: {.fragment}
-![](../../7_inference/figs/eb_inverse.png){.nostretch width="90%" fig-align="center"}
+![](../../7_inference/figs/eb_inverse.png){.nostretch width="88%" fig-align="center"}
 
-- No: uncoupled spins are correlated by up to 0.27 through their neighbors
-- Learning recovers the couplings: rms error 0.110 at $M = 300$, 0.017 at $M = 10^4$
-- Error $\propto 1/\sqrt{M}$, with the prefactor from the **Fisher information**
+- True, learned from 300, learned from 10 000. The bonds come back, with their signs
+- The indirect correlations are **explained away** by a sparse set of bonds
 :::
+
+## Live: learning the couplings
+
+```{=html}
+<div id="ii-live" style="width: 1040px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/inverse_ising.mjs";
+  const opts = { fontSize: "18px", samples: 1000 };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("ii-live") });
+</script>
+```
+
+## How well do the data determine the couplings?
+
+::: {.keyeq}
+$$\mathcal I_{ab} = \langle\phi_a\phi_b\rangle - \langle\phi_a\rangle\langle\phi_b\rangle = \frac{\partial\langle\phi_a\rangle}{\partial\theta_b} \qquad\quad \operatorname{Cov}\big(\hat\theta_a, \hat\theta_b\big) \approx \frac{(\mathcal I^{-1})_{ab}}{M}$$
+:::
+
+- $\mathcal I$: the **Fisher information**, the covariance matrix of the model
+- It is also the matrix of **susceptibilities**: fluctuation and response
+- Fluctuations of the model are the **error bars** of its parameters
+- Errors fall as $1/\sqrt M$, and they are correlated between couplings
+
+## Derivation: the errors of the learned parameters {.derive}
+
+**1. The posterior concentrates** (Lecture 7.1)
+
+$$P(\theta\mid\mathcal D) \propto P(\theta)\,e^{-M\,D(\hat q\,\|\,p_\theta)} \qquad D(\hat q\,\|\,p_\theta) = -\ell(\theta) - S[\hat q]$$
+
+. . .
+
+**2. Expand around the best fit.** The gradient vanishes, the curvature is $\mathcal I$
+
+$$D(\hat q\,\|\,p_\theta) \approx D_{\min} + \frac12\sum_{ab}(\theta_a - \hat\theta_a)\,\mathcal I_{ab}\,(\theta_b - \hat\theta_b)$$
+
+. . .
+
+**3. A Gaussian** (Laplace, Appendix A2)
+
+$$P(\theta\mid\mathcal D) \propto \exp\Big[-\frac M2\,(\theta - \hat\theta)^{\mathsf T}\mathcal I\,(\theta - \hat\theta)\Big] \;\Longrightarrow\; \operatorname{Cov} = \frac{\mathcal I^{-1}}{M}$$
+
+## The prediction, tested
+
+![](../../7_inference/figs/eb_fisher.png){.nostretch width="86%" fig-align="center"}
+
+- The error is $1.99/\sqrt M$ from the Fisher information. No fitting
+- 150 experiments with $M = 1000$: scatter of $J_{01}$ is 0.063, predicted 0.062
+
+## Example: the error bar of one coupling
+
+::: {.worked}
+The correlation $\langle s_1s_2\rangle = 0.4$ came from 400 measurements. Find the error bar of $J = 0.42$.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\mathcal I = 1 - \tanh^2J = 0.84 \qquad \sigma_J = \frac{1}{\sqrt{M\,\mathcal I}} = \frac{1}{\sqrt{400\times0.84}} = 0.055$$
+:::
+
+- One parameter, multiplying $\phi = s_1s_2$ with $\phi^2 = 1$. So $J = 0.42 \pm 0.05$
+- A strong coupling has a small $\mathcal I$: the spins almost never disagree, and only the disagreements measure $J$
+
+::::
+
+## The model average is the hard part
+
+- Data averages are computed **once**. Model averages after **every** step
+- An exact sum has $2^N$ terms: fine for 10 spins, a trillion for 40
+- Monte Carlo must reach equilibrium at every step, with noise below the mismatch
+- A learned model can be rugged, and slow to sample
+
+Two approximations avoid the sampling. Both return for proteins in Lecture 7.4
+
+## Two ways around the partition function
+
+::: {.keyeq}
+$$J_{ij} \approx -\big(C^{-1}\big)_{ij} \qquad\qquad P(s_i\mid\text{rest}) = \frac{1}{1 + e^{-2s_ix_i}}$$
+:::
+
+- **Mean-field inversion** (left): $C_{ij} = \langle s_is_j\rangle - \langle s_i\rangle\langle s_j\rangle$ from the data. One matrix inversion
+- **Pseudolikelihood** (right): predict each spin from all the others, $x_i = h_i + \sum_jJ_{ij}s_j$
+- One spin has two states: its normalization is two terms, and $Z$ never appears
+
+## Derivation: mean-field inversion {.derive}
+
+**1. Mean-field equations** (Lecture 4.4), a field and couplings for every spin
+
+$$\operatorname{artanh}m_i = h_i + \sum_jJ_{ij}m_j$$
+
+. . .
+
+**2. Differentiate with respect to $h_k$**, with $\chi_{ik} = \partial m_i/\partial h_k$
+
+$$\frac{\chi_{ik}}{1 - m_i^2} = \delta_{ik} + \sum_jJ_{ij}\chi_{jk} \quad\Longrightarrow\quad \big(\chi^{-1}\big)_{ik} = \frac{\delta_{ik}}{1 - m_i^2} - J_{ik}$$
+
+. . .
+
+**3. Fluctuation and response:** $\chi_{ik} = C_{ik}$, measured
+
+$$J_{ik} = -\big(C^{-1}\big)_{ik} \qquad (i \ne k)$$
+
+- The inverse of the correlation matrix removes the indirect paths
+
+## Derivation: the pseudolikelihood {.derive}
+
+**1. One spin given the rest.** Only $s_ix_i$ contains $s_i$
+
+$$P(s_i\mid\mathbf s_{\setminus i}) = \frac{e^{s_ix_i}}{e^{x_i} + e^{-x_i}}$$
+
+. . .
+
+**2. Sum the logarithms** over all spins and all data
+
+$$\ell_{\rm PL} = \sum_i\Big\langle s_ix_i - \ln\big(2\cosh x_i\big)\Big\rangle_{\rm data}$$
+
+. . .
+
+**3. The gradient needs only data averages**
+
+$$\frac{\partial\ell_{\rm PL}}{\partial J_{ij}} = \big\langle(s_i - \tanh x_i)\,s_j\big\rangle_{\rm data} + \big\langle(s_j - \tanh x_j)\,s_i\big\rangle_{\rm data}$$
+
+- A logistic regression for every spin. The Glauber rule, used to fit
+
+## Predict: which shortcut is accurate?
+
+Mean field needs one matrix inversion. Pseudolikelihood needs no sampling. What do they cost in accuracy?
+
+::: {.fragment}
+![](../../7_inference/figs/eb_methods.png){.nostretch width="75%" fig-align="center"}
+
+- Pseudolikelihood: as accurate as the likelihood
+- Mean field: the right bonds, strengths 10 to 25% too large. More data do not help
+:::
+
+## Example: what pair couplings cannot see
+
+::: {.worked}
+Three spins are observed only with $s_1s_2s_3 = +1$, each of the four configurations with probability $\tfrac14$. Which pair model does the learning rule find?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle s_i\rangle = 0 \quad\; \langle s_1s_2\rangle = \langle s_3\rangle = 0 \quad\Longrightarrow\quad J_{ij} = 0,\; h_i = 0 \quad\; \ell = -\ln 8$$
+:::
+
+- No means, no pair correlations: the pair model is the uniform distribution
+- The best possible is $-\ln4$. The pair model misses one bit, the **parity**
+- $p \propto e^{Ks_1s_2s_3}$ would do it. But three-spin couplings number $N^3$
+
+::::
 
 ## Hidden units: the restricted Boltzmann machine
 
-$$E(\mathbf{v}, \mathbf{h}) = -\sum_i a_i v_i - \sum_\mu b_\mu h_\mu - \sum_{i,\mu} v_i\, W_{i\mu}\, h_\mu$$
+:::: {.columns}
+::: {.column width="50%"}
+![](../../7_inference/figs/eb_rbm.png){width="100%"}
+:::
+::: {.column width="50%"}
 
-Sum over the hidden spins: an **effective energy**, like a potential of mean force
+- **Visible** units $v_i$: the data
+- **Hidden** units $h_\mu$: not in the data
+- Couplings only between the layers
+:::
+::::
 
 ::: {.keyeq}
-$$E_{\rm eff}(\mathbf{v}) = -\sum_i a_i v_i - \sum_\mu \ln 2\cosh\Big(b_\mu + \sum_i W_{i\mu} v_i\Big)$$
+$$E(\mathbf v, \mathbf h) = -\sum_ia_iv_i - \sum_\mu b_\mu h_\mu - \sum_{i,\mu}v_iW_{i\mu}h_\mu$$
 :::
 
-- Second order: $J_{ij} = \sum_\mu W_{i\mu} W_{j\mu}$, the **Hebb rule** with one pattern per hidden unit
-- Higher orders: interactions among 4, 6, ... visible units, from pair couplings only
+## Summing out the hidden units
 
-## Block Gibbs sampling and contrastive divergence
-
-No couplings inside a layer: given $\mathbf{v}$, the hidden units are independent
-
-$$P(h_\mu = +1 \mid \mathbf{v}) = \frac{1}{1 + e^{-2(b_\mu + \sum_i W_{i\mu} v_i)}}$$
+The model of the data is the distribution of the visible units alone, $p(\mathbf v) = \frac1Z\sum_{\mathbf h}e^{-E(\mathbf v, \mathbf h)}$
 
 ::: {.keyeq}
-$$\Delta W_{i\mu} = \eta\,\big(\langle v_i h_\mu \rangle_{\rm data} - \langle v_i h_\mu \rangle_{\rm model}\big)$$
+$$p(\mathbf v) = \frac1Z\exp\Big[\sum_ia_iv_i + \sum_\mu\ln2\cosh\Big(b_\mu + \sum_iW_{i\mu}v_i\Big)\Big]$$
 :::
 
-- A whole layer is redrawn exactly in one step; alternate $\mathbf{v} \to \mathbf{h} \to \mathbf{v}$
-- **CD-$k$**: replace the model average by $k$ block Gibbs steps started **from the data**
-- Cheap, and biased: the chain never reaches equilibrium
+- An **effective energy** of the visible units: a potential of mean force (Lecture 5.2)
+- It contains interactions of **every order**
+- A hidden unit is a **feature**: it couples all the visible units it listens to
 
-## How good is contrastive divergence?
+## Derivation: the effective energy {.derive}
 
-![](../../7_inference/figs/eb_rbm_training.png){.nostretch width="78%" fig-align="center"}
+**1. The sum factorizes.** Hidden unit $\mu$ feels $x_\mu = b_\mu + \sum_iW_{i\mu}v_i$ and no other hidden unit
 
-- Bars and stripes, $4 \times 4$: 30 valid images, best possible $\mathcal{L} = -\ln 30 = -3.40$
-- Exact gradient $-3.55$, CD-10 $-3.86$, CD-1 $-6.93$ and falling
-- CD-1: 95% of its probability on valid images, but some of them are left out
+$$\sum_{\mathbf h}e^{\sum_\mu h_\mu x_\mu} = \prod_\mu2\cosh x_\mu$$
+
+. . .
+
+**2. Expand for small weights**, $b_\mu = 0$ and $\ln\cosh x = \tfrac12x^2 - \tfrac1{12}x^4 + \dots$
+
+$$E_{\rm eff} = -\sum_ia_iv_i - \frac12\sum_{i,j}\Big(\sum_\mu W_{i\mu}W_{j\mu}\Big)v_iv_j + \frac1{12}\sum_\mu\Big(\sum_iW_{i\mu}v_i\Big)^4 - \dots$$
+
+. . .
+
+**3. Read it**
+
+- Second order: $J_{ij} = \sum_\mu W_{i\mu}W_{j\mu}$, the **Hebb rule**. Weights are stored patterns
+- Higher orders: four, six, ... spins. With $b_\mu \ne 0$ also three: the parity coupling
+
+## Example: one hidden unit is a Hopfield network
+
+::: {.worked}
+16 visible units, one hidden unit, no fields, $W_i = w\,\xi_i$ with $\xi_i = \pm1$ and $w = 0.3$. Are the visible units ordered?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$E_{\rm eff} \approx -\frac{w^2}{2}\Big(\sum_i\xi_iv_i\Big)^2 = -\frac{N^2w^2}{2}m^2 \qquad\Longrightarrow\qquad T = \frac{1}{Nw^2} = 0.69$$
+:::
+
+- A Hopfield network with the one pattern $\boldsymbol\xi$, below $T_c = 1$: **ordered**
+- The hidden unit is the order parameter, $\langle h\rangle = \tanh(Nwm)$
+- Weights below $1/\sqrt N = 0.25$ leave the visible units disordered
+
+::::
+
+## Sampling in blocks
+
+With one layer fixed, the units of the other are **independent** two-state systems
+
+::: {.keyeq}
+$$P(h_\mu = +1\mid\mathbf v) = \frac{1}{1 + e^{-2x_\mu}} \qquad x_\mu = b_\mu + \sum_iW_{i\mu}v_i$$
+:::
+
+- The same for $v_i$ given $\mathbf h$, with the field $a_i + \sum_\mu W_{i\mu}h_\mu$
+- **Block Gibbs sampling**: redraw a whole layer in one exact step, then the other
+- The heat-bath rule applied to half of the spins at once
+
+## Contrastive divergence
+
+::: {.keyeq}
+$$\Delta W_{i\mu} = \eta\,\big(\langle v_ih_\mu\rangle_{\rm data} - \langle v_ih_\mu\rangle_{\rm model}\big)$$
+:::
+
+- The same rule: data average minus model average
+- Data term: $\mathbf v$ from the data, $h_\mu \to \tanh(b_\mu + \sum_iW_{i\mu}v_i)$. No sampling
+- Model term: an equilibrium average, as before
+- **CD-$k$** (Hinton, 2002): replace it by $k$ block Gibbs steps started from the data
+- The chain does not equilibrate. Its drift away from the data is the update
+
+## Predict: is one Gibbs step enough?
+
+30 pictures of bars and stripes, 8 hidden units. The exact likelihood can be computed: best possible $-\ln30 = -3.40$.
+
+::: {.fragment}
+![](../../7_inference/figs/eb_rbm_training.png){.nostretch width="84%" fig-align="center"}
+
+- CD-10 follows the exact gradient. CD-1 learns, then **gets worse**: $-6.9$
+- Each hidden unit has found a row or a column
+:::
 
 ## The trained model generates
 
-![](../../7_inference/figs/eb_rbm_samples.png){.nostretch width="96%" fig-align="center"}
+![](../../7_inference/figs/eb_rbm_samples.png){.nostretch width="92%" fig-align="center"}
 
-- Block Gibbs chains started from noise, CD-10 model
-- 93.8% of the generated images are valid; the model's exact value is 94.6%
-- Random pixels would give 0.05%
-- The hidden units learned rows and columns. Nobody told them what a bar is
+- Block Gibbs chains started from noise: 94% valid pictures. Random pixels: 0.05%
+- The exact probability of the valid pictures in the model is 0.946: the sampler is right
+- These pictures do not need hidden units: all 120 pair couplings reach $-3.41$
+- What hidden units add: features, block sampling, and the higher orders
 
-## What these models are used for
+## What Boltzmann machines are used for
 
-- **Nobel Prize in Physics 2024**: Hopfield and Hinton, for the associative memory and the Boltzmann machine
-- **Protein contacts from sequences**: direct coupling analysis is the inverse problem for a 21-state Potts model. Strong couplings mark residues in contact; correlations alone do not
-- **Generative models**: an RBM assigns probabilities and produces samples. Modern models avoid $Z$ by other means (lectures 7.8 and 7.9)
+- **Neurons**: pair models of retinal firing patterns. Weak couplings, strong collective effects
+- **Flocks**: correlations of flight directions between neighbors predict the order of the flock
+- **Protein sequences**: the inverse problem with 21 states per position finds residues in contact. Lecture 7.4
+- **Generative models**: an RBM produces new samples. Later models avoid $Z$ by other means. Lecture 7.8
 
-# Takeaway {.center}
+## Summary
 
-> An Ising model can be a model of data. A Boltzmann machine learns its couplings by maximum likelihood: the gradient is a data average minus a model average, so every learning step is a sampling problem. Hidden units generate interactions of all orders, and the bipartite RBM makes sampling cheap enough for contrastive divergence.
+| idea | key equation | what it says |
+|---|---|---|
+| learning rule | $\Delta J_{ij} = \eta\,(\langle s_is_j\rangle_{\rm data} - \langle s_is_j\rangle_{\rm model})$ | match means and pair correlations |
+| error bars | $\operatorname{Cov}(\hat\theta) \approx \mathcal I^{-1}/M$ | fluctuations of the model are errors of its parameters |
+| without sampling | $J_{ij} \approx -(C^{-1})_{ij}$ | mean field, and the pseudolikelihood |
+| hidden units | $p(\mathbf v) \propto \exp[\sum_ia_iv_i + \sum_\mu\ln2\cosh x_\mu]$ | interactions of every order |
+| contrastive divergence | $\langle v_ih_\mu\rangle_{\rm model} \to k$ Gibbs steps | short chains stand in for equilibrium |
+
+Next: Lecture 7.4, the inverse problem for protein sequences
