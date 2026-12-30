@@ -402,7 +402,7 @@ The data averages are computed once. The model averages must be computed again a
 - **Monte Carlo sampling** ([Lecture 4.3](../4_ising/02_MCMC.md)) replaces the sum. It must reach equilibrium at every step of learning, and its noise must be smaller than the mismatch that is being corrected.
 - **A learned model can be hard to sample.** Strong couplings of both signs make a rugged energy landscape, as above the capacity of a Hopfield network.
 
-Two approximations avoid the sampling altogether. Both will be used for protein sequences in Lecture 7.4.
+Two approximations avoid the sampling altogether. Both will be used for protein sequences in [Lecture 7.4](04_potts_dca.md).
 
 :::{important} **Two ways around the partition function**
 
@@ -881,7 +881,7 @@ Fig. Top: twelve of the 30 bars-and-stripes pictures. Bottom: twelve pictures ge
 
 - **Networks of neurons.** Pair models fitted to the firing patterns of retinal neurons reproduce the statistics of the whole population, with weak pair couplings adding up to strong collective effects (Schneidman and coworkers, 2006).
 - **Flocks of birds.** The maximum entropy model with the measured correlations of flight directions between neighbors predicts the long-range order of the flock (Bialek and coworkers, 2012).
-- **Protein sequences.** The members of a protein family are thousands of sequences with the same fold. Residues in contact must stay compatible, so the columns of the alignment are correlated. The inverse problem for a model with 21 states per position finds the pairs in contact, where correlations alone do not. This is direct coupling analysis, the subject of Lecture 7.4.
+- **Protein sequences.** The members of a protein family are thousands of sequences with the same fold. Residues in contact must stay compatible, so the columns of the alignment are correlated. The inverse problem for a model with 21 states per position finds the pairs in contact, where correlations alone do not. This is direct coupling analysis, the subject of [Lecture 7.4](04_potts_dca.md).
 - **Generative models.** An RBM assigns a probability to every configuration and produces new ones. Stacks of RBMs were used to pretrain deep networks in the mid-2000s. Later generative models avoid the partition function by other means, the subject of [Lecture 7.8](08_boltzmann_generators.md).
 
 ### Summary
@@ -912,7 +912,7 @@ Fig. Top: twelve of the 30 bars-and-stripes pictures. Bottom: twelve pictures ge
 
 Further reading: D. H. Ackley, G. E. Hinton and T. J. Sejnowski, Cognitive Science **9**, 147 (1985); G. E. Hinton, Neural Computation **14**, 1771 (2002); D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, chapter 43; H. C. Nguyen, R. Zecchina and J. Berg, *Inverse statistical problems: from the inverse Ising problem to data science*, Adv. Phys. **66**, 197 (2017); E. Schneidman, M. J. Berry, R. Segev and W. Bialek, Nature **440**, 1007 (2006); W. Bialek et al., Proc. Natl. Acad. Sci. USA **109**, 4786 (2012); P. Mehta et al., *A high-bias, low-variance introduction to machine learning for physicists*, Phys. Rep. **810**, 1 (2019).
 
-The ten spins of this lecture had two states each, and the learner was given clean samples of a known model. Lecture 7.4 takes the same inverse problem to real data: aligned protein sequences, with 21 states at each position, too few sequences for the number of parameters, and a three-dimensional structure against which the inferred couplings can be checked.
+The ten spins of this lecture had two states each, and the learner was given clean samples of a known model. [Lecture 7.4](04_potts_dca.md) takes the same inverse problem to real data: aligned protein sequences, with 21 states at each position, too few sequences for the number of parameters, and a three-dimensional structure against which the inferred couplings can be checked.
 
 ### Problems
 
