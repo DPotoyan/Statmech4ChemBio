@@ -110,7 +110,7 @@ $$
 \frac{Z_1}{Z_0} = \frac{\int e^{-\beta(U_1 - U_0)}\,e^{-\beta U_0}\,dx}{\int e^{-\beta U_0}\,dx} = \big\langle e^{-\beta\Delta U}\big\rangle_0
 $$
 
-**Step 3: expand the logarithm in cumulants** ([Appendix A1](../appendix/a1_gaussian.md)), for a small change:
+**Step 3: expand the logarithm in cumulants** ([Appendix A1](../appendix_a/a1_gaussian.md)), for a small change:
 
 $$
 \Delta F = \langle\Delta U\rangle_0 - \frac{\beta}{2}\big\langle(\Delta U - \langle\Delta U\rangle_0)^2\big\rangle_0 + \dots
@@ -218,7 +218,7 @@ $$
 :::{tip} **Going further: the energy difference in the two states**
 :class: dropdown
 
-**Step 1: the distribution of $\Delta U$ in state 1** is an average of a delta function ([Appendix A3](../appendix/a3_delta_fourier.md)):
+**Step 1: the distribution of $\Delta U$ in state 1** is an average of a delta function ([Appendix A3](../appendix_a/a3_delta_fourier.md)):
 
 $$
 P_1(u) = \frac{1}{Z_1}\int\delta\big(u - \Delta U(x)\big)\,e^{-\beta U_1(x)}\,dx
@@ -238,7 +238,7 @@ $$
 
 - Integrating both sides over $u$ gives back the perturbation formula.
 - The two distributions cross at $u = \Delta F$, and $\ln(P_1/P_0)$ is a straight line of slope $-\beta$. Two histograms give $\Delta F$ by eye.
-- $P_1$ is $P_0$ tilted by an exponential, the construction of large deviation theory ([Appendix A6](../appendix/a6_large_deviations.md)). The free energy is the cumulant generating function, and the tilted distribution shows which fluctuations dominate it.
+- $P_1$ is $P_0$ tilted by an exponential, the construction of large deviation theory ([Appendix A6](../appendix_a/a6_large_deviations.md)). The free energy is the cumulant generating function, and the tilted distribution shows which fluctuations dominate it.
 - The same relation for the work done in a switch of finite duration is the Crooks theorem of Lecture 6.6.
 
 :::
@@ -597,7 +597,7 @@ Fig. Two paths between the same end states, ten modes stiffened a hundredfold. L
 
 ### Alchemical paths and thermodynamic cycles
 
-The coupling parameter does not have to describe anything that can happen in a laboratory. Because $F$ is a state function ([Appendix A4](../appendix/a4_differentials.md)), any path between the end states gives the same $\Delta F$, including one along which atoms change their identity, lose their charges or disappear. Such a path is called **alchemical**.
+The coupling parameter does not have to describe anything that can happen in a laboratory. Because $F$ is a state function ([Appendix A4](../appendix_a/a4_differentials.md)), any path between the end states gives the same $\Delta F$, including one along which atoms change their identity, lose their charges or disappear. Such a path is called **alchemical**.
 
 Consider two ligands, A and B, that bind the same protein. The physical binding process, a ligand finding its way from solution into a pocket, is slow and hard to sample. The alchemical change of A into B is small and local, and it can be done twice: once for the ligand free in water and once for the ligand in the binding site.
 

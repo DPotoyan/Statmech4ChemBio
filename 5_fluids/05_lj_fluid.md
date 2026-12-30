@@ -402,7 +402,7 @@ The temperature fluctuates by 2.3 to 2.4%, depending on the run. For 500 atoms i
 :::{tip} **Going further: temperature fluctuations at constant energy and the heat capacity**
 :class: dropdown
 
-**Step 1: in a heat bath** the kinetic and the potential energy fluctuate independently, each as a Gaussian ([Appendix A1](../appendix/a1_gaussian.md)). Their variances are set by the two parts of the heat capacity, the kinetic part $\tfrac32Nk_B$ and the rest, $C_V^{\rm ex}$ ([Lecture 3.2](../3_ensembles/nvt.md)):
+**Step 1: in a heat bath** the kinetic and the potential energy fluctuate independently, each as a Gaussian ([Appendix A1](../appendix_a/a1_gaussian.md)). Their variances are set by the two parts of the heat capacity, the kinetic part $\tfrac32Nk_B$ and the rest, $C_V^{\rm ex}$ ([Lecture 3.2](../3_ensembles/nvt.md)):
 
 $$
 \sigma_K^2 = \tfrac32N(k_BT)^2, \qquad \sigma_U^2 = k_BT^2\,C_V^{\rm ex}
@@ -430,7 +430,7 @@ $$
 $$
 
 - For an ideal gas $c_V = \tfrac32k_B$ and the temperature does not fluctuate at all: all the energy is kinetic.
-- The exponent in step 2 is the sum of two entropies expanded to second order. It is the Gaussian approximation of a large deviation function ([Appendix A6](../appendix/a6_large_deviations.md)).
+- The exponent in step 2 is the sum of two entropies expanded to second order. It is the Gaussian approximation of a large deviation function ([Appendix A6](../appendix_a/a6_large_deviations.md)).
 - Read backward, the formula gives the heat capacity from the fluctuations of one run. Lebowitz, Percus and Verlet derived it in 1967. Problem 5 applies it.
 
 :::

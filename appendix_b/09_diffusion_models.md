@@ -766,7 +766,7 @@ $$
 :::{tip} **Going further: the relative entropy between two diffusions**
 :class: dropdown
 
-**Step 1: the probability of a path.** For a Langevin equation $dx/du = a(x, u) + \sqrt{2D}\,\eta$, the noise that a path requires is $\dot x - a$, and the path has the weight of [Appendix A8](../appendix/a8_path_integrals.md):
+**Step 1: the probability of a path.** For a Langevin equation $dx/du = a(x, u) + \sqrt{2D}\,\eta$, the noise that a path requires is $\dot x - a$, and the path has the weight of [Appendix A8](../appendix_a/a8_path_integrals.md):
 
 $$
 \mathcal P[x(u)] \propto p_{\rm start}\big(x(0)\big)\,\exp\Big[-\frac{1}{4D}\int\big(\dot x - a\big)^2du\Big]

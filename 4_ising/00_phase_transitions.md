@@ -200,7 +200,7 @@ The lattice below runs the Metropolis algorithm in the browser. Start at $k_BT =
 
 ### Free energy, magnetization and response
 
-The field is part of $H$, so $Z$ depends on $T$ and $h$, and $F(T, h) = -k_BT\ln Z$ has the differential $dF = -S\,dT - M\,dh$, where $M = \sum_i s_i$ is the total magnetization. This is the Legendre transform ([Appendix A5](../appendix/a5_legendre.md)) that makes the field the control variable. Derivatives with respect to $h$ give the magnetization and its fluctuations, as derivatives with respect to $\beta$ gave the energy and its fluctuations in Lecture 3.1.
+The field is part of $H$, so $Z$ depends on $T$ and $h$, and $F(T, h) = -k_BT\ln Z$ has the differential $dF = -S\,dT - M\,dh$, where $M = \sum_i s_i$ is the total magnetization. This is the Legendre transform ([Appendix A5](../appendix_a/a5_legendre.md)) that makes the field the control variable. Derivatives with respect to $h$ give the magnetization and its fluctuations, as derivatives with respect to $\beta$ gave the energy and its fluctuations in Lecture 3.1.
 
 :::{important} **Magnetization, susceptibility and heat capacity**
 
@@ -463,7 +463,7 @@ The argument for one wall extends to any number of them, and gives the exact ans
 
 **Count the configurations with $n$ walls.** The walls occupy $n$ of the $N$ bonds of a long chain, so there are $\binom{N}{n}$ arrangements. Each wall costs $2J$.
 
-**Write the free energy as a function of the wall density $x = n/N$,** with Stirling's formula ([Appendix A1](../appendix/a1_gaussian.md)) for the binomial coefficient:
+**Write the free energy as a function of the wall density $x = n/N$,** with Stirling's formula ([Appendix A1](../appendix_a/a1_gaussian.md)) for the binomial coefficient:
 
 $$
 \frac{F(x)}{N} = 2Jx + k_BT\,[x\ln x + (1 - x)\ln(1 - x)]

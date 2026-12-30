@@ -566,7 +566,7 @@ The theory can be derived without a central ion, from the fluctuations of the ch
 
 **Describe a configuration by its charge density waves**, $\rho_{\mathbf k} = \sum_jz_j\,e^{-i\mathbf{k}\cdot\mathbf{r}_j}$, in units of $e$.
 
-**Without interactions the ions are an ideal gas.** Each $\rho_{\mathbf k}$ is a sum of many independent terms and is Gaussian, with the variance $V\sum_in_iz_i^2$. In the language of [Appendix A6](../appendix/a6_large_deviations.md) the rate function of a charge fluctuation is quadratic:
+**Without interactions the ions are an ideal gas.** Each $\rho_{\mathbf k}$ is a sum of many independent terms and is Gaussian, with the variance $V\sum_in_iz_i^2$. In the language of [Appendix A6](../appendix_a/a6_large_deviations.md) the rate function of a charge fluctuation is quadratic:
 
 $$
 P_0(\rho_{\mathbf k}) \propto \exp\Big[-\frac{|\rho_{\mathbf k}|^2}{2V\sum_in_iz_i^2}\Big]
@@ -586,7 +586,7 @@ $$
 
 This is the structure factor of the charge. It vanishes as $k \to 0$: at long wavelengths the solution does not tolerate any charge fluctuation. That is screening, stated for the whole solution.
 
-**Do the Gaussian integrals** ([Appendix A1](../appendix/a1_gaussian.md)). Each wave contributes the square root of a ratio of variances to the partition function:
+**Do the Gaussian integrals** ([Appendix A1](../appendix_a/a1_gaussian.md)). Each wave contributes the square root of a ratio of variances to the partition function:
 
 $$
 \frac{F^{\rm ex}}{k_BT} = \frac12\sum_{\mathbf k}\Big[\ln\Big(1 + \frac{\kappa^2}{k^2}\Big) - \frac{\kappa^2}{k^2}\Big] = -\frac{V\kappa^3}{12\pi}

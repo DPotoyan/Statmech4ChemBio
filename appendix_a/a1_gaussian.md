@@ -6,7 +6,7 @@ kernelspec:
 
 # A1. Gaussian integrals and Stirling's formula
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a1_gaussian.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a1_gaussian.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

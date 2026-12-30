@@ -202,7 +202,7 @@ $$
 C(k\,\Delta t) \approx \frac{1}{n - k} \sum_{i=0}^{n-k-1} a_i\, a_{i+k}
 $$
 
-Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n\log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms ([Appendix A3](../appendix/a3_delta_fourier.md)). The function `autocorrelation` in the first code cell does this.
+Every frame serves as a time origin. Computed as written, the sum costs $n$ operations per lag. A fast Fourier transform gives all lags at once in $n\log n$ operations, because the Fourier transform of a correlation is a product of Fourier transforms ([Appendix A3](../appendix_a/a3_delta_fourier.md)). The function `autocorrelation` in the first code cell does this.
 
 :::{important} **Statistical error of a correlation function**
 
@@ -781,7 +781,7 @@ $$
 Z(f) = \sum_{\text{states}} e^{-\beta (H_0 - fA)} = Z(0)\,\big\langle e^{\beta fA}\big\rangle_0
 $$
 
-**Step 2: $\ln Z$ generates the cumulants of $A$** ([Appendix A6](../appendix/a6_large_deviations.md)). Expanding in the force,
+**Step 2: $\ln Z$ generates the cumulants of $A$** ([Appendix A6](../appendix_a/a6_large_deviations.md)). Expanding in the force,
 
 $$
 \ln\frac{Z(f)}{Z(0)} = \beta f\,\langle A\rangle_0 + \frac{(\beta f)^2}{2}\,\langle\delta A^2\rangle_0 + \frac{(\beta f)^3}{6}\,\langle\delta A^3\rangle_0 + \dots

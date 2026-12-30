@@ -23,18 +23,18 @@ Each row is one module: the lecture notes and the slide deck for each lecture. T
 
 ### Appendix A: math toolbox
 
-Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix/math_toolbox.md).
+Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix_a/math_toolbox.md).
 
 | Appendix | Notes | Slides | First needed in lecture |
 |---|---|---|---|
-| **A1** | [Gaussian integrals and Stirling's formula](appendix/a1_gaussian.md) | [A1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a1_gaussian.html) | 1.1, 1.2 |
-| **A2** | [Laplace's method and saddle points](appendix/a2_laplace.md) | [A2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a2_laplace.html) | 1.1 |
-| **A3** | [The delta function and Fourier transforms](appendix/a3_delta_fourier.md) | [A3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a3_delta_fourier.html) | 1.2, 1.3 |
-| **A4** | [Partial derivatives and differentials](appendix/a4_differentials.md) | [A4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a4_differentials.html) | 2.1 |
-| **A5** | [Legendre transforms and Lagrange multipliers](appendix/a5_legendre.md) | [A5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a5_legendre.html) | 1.4, 2.2 |
-| **A6** | [Large deviations](appendix/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a6_large_deviations.html) | 1.3 |
-| **A7** | [Quantum statistical mechanics](appendix/a7_quantum.md) | [A7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a7_quantum.html) | 3.2 |
-| **A8** | [Path integrals](appendix/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a8_path_integrals.html) | 3.6 |
+| **A1** | [Gaussian integrals and Stirling's formula](appendix_a/a1_gaussian.md) | [A1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a1_gaussian.html) | 1.1, 1.2 |
+| **A2** | [Laplace's method and saddle points](appendix_a/a2_laplace.md) | [A2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a2_laplace.html) | 1.1 |
+| **A3** | [The delta function and Fourier transforms](appendix_a/a3_delta_fourier.md) | [A3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a3_delta_fourier.html) | 1.2, 1.3 |
+| **A4** | [Partial derivatives and differentials](appendix_a/a4_differentials.md) | [A4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a4_differentials.html) | 2.1 |
+| **A5** | [Legendre transforms and Lagrange multipliers](appendix_a/a5_legendre.md) | [A5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a5_legendre.html) | 1.4, 2.2 |
+| **A6** | [Large deviations](appendix_a/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a6_large_deviations.html) | 1.3 |
+| **A7** | [Quantum statistical mechanics](appendix_a/a7_quantum.md) | [A7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a7_quantum.html) | 3.2 |
+| **A8** | [Path integrals](appendix_a/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html) | 3.6 |
 
 ### Appendix B: inference and machine learning
 

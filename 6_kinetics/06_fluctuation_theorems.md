@@ -501,14 +501,14 @@ P(W < \Delta F - \zeta) \le e^{-\beta\zeta}
 $$
 
 - Work values below $\Delta F$ by a few $k_BT$ are common. Values below it by many $k_BT$ are exponentially rare.
-- Dissipated work is extensive. For $N$ independent molecules the typical $W - \Delta F$ grows as $N$, and the probability of a violation falls as $e^{-cN}$. This is a large deviation ([Appendix A6](../appendix/a6_large_deviations.md)), and it is why the second law looks absolute at our scale.
+- Dissipated work is extensive. For $N$ independent molecules the typical $W - \Delta F$ grows as $N$, and the probability of a violation falls as $e^{-cN}$. This is a large deviation ([Appendix A6](../appendix_a/a6_large_deviations.md)), and it is why the second law looks absolute at our scale.
 :::
 
 :::{note} **Example: a Gaussian work distribution**
 
 In a pulling experiment the work has a Gaussian distribution with the mean $12\,k_BT$ and the standard deviation $3\,k_BT$. Find $\Delta F$ and the dissipated work. How often does a pull fall below $\Delta F$ by more than $5\,k_BT$, at most?
 
-**Solution.** For a Gaussian variable $\langle e^{-\beta W}\rangle = e^{-\beta\langle W\rangle + \beta^2\sigma_W^2/2}$ ([Appendix A1](../appendix/a1_gaussian.md)), so the Jarzynski equality reads
+**Solution.** For a Gaussian variable $\langle e^{-\beta W}\rangle = e^{-\beta\langle W\rangle + \beta^2\sigma_W^2/2}$ ([Appendix A1](../appendix_a/a1_gaussian.md)), so the Jarzynski equality reads
 
 $$
 \Delta F = \langle W\rangle - \frac{\beta\sigma_W^2}{2} = 12 - \frac{9}{2} = 7.5\,k_BT
@@ -760,7 +760,7 @@ $$
 \frac{\mathcal{P}_F[\,x(t)\mid x(0)\,]}{\mathcal{P}_R[\,\tilde x(t)\mid\tilde x(0)\,]} = e^{-\beta Q[x(t)]}
 $$
 
-- $\mathcal{P}_F$: the probability of the path $x(t)$ under the protocol $\lambda(t)$, given its starting point. The probability of a Brownian path is written out in [Appendix A8](../appendix/a8_path_integrals.md).
+- $\mathcal{P}_F$: the probability of the path $x(t)$ under the protocol $\lambda(t)$, given its starting point. The probability of a Brownian path is written out in [Appendix A8](../appendix_a/a8_path_integrals.md).
 - $\mathcal{P}_R$: the probability of the reversed path $\tilde x(t) = x(\tau - t)$ under the reversed protocol.
 - $Q$: the heat absorbed along the path. A path that gives heat to the bath is more probable than its reverse, by the exponential of the entropy $-Q/T$ gained by the bath in units of $k_B$.
 
@@ -957,7 +957,7 @@ $$
 k_+\,e^{-q - A} = k_-\,e^{-q} \qquad k_-\,e^{q + A} = k_+\,e^{q} \quad\Longrightarrow\quad \psi(-q - A) = \psi(q)
 $$
 
-**Step 3: the rate function is a Legendre transform** of $\psi$ ([Appendix A6](../appendix/a6_large_deviations.md), [Appendix A5](../appendix/a5_legendre.md)):
+**Step 3: the rate function is a Legendre transform** of $\psi$ ([Appendix A6](../appendix_a/a6_large_deviations.md), [Appendix A5](../appendix_a/a5_legendre.md)):
 
 $$
 I(j) = \max_q\big[\,q\,j - \psi(q)\,\big]

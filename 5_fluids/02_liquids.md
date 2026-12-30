@@ -231,7 +231,7 @@ $$
 
 The factor $N(N - 1)$ counts the ways to choose which molecule is at $\mathbf{r}_1$ and which at $\mathbf{r}_2$.
 
-**Write it as an average of delta functions** ([Appendix A3](../appendix/a3_delta_fourier.md)), which is the form a simulation uses:
+**Write it as an average of delta functions** ([Appendix A3](../appendix_a/a3_delta_fourier.md)), which is the form a simulation uses:
 
 $$
 n^{(2)}(\mathbf{r}_1, \mathbf{r}_2) = \Big\langle\sum_{i \neq j}\delta(\mathbf{r}_1 - \mathbf{r}_i)\,\delta(\mathbf{r}_2 - \mathbf{r}_j)\Big\rangle
@@ -622,7 +622,7 @@ $$
 S(k) = 1 + 4\pi n\int_0^\infty\big[g(r) - 1\big]\,\frac{\sin kr}{kr}\,r^2\,dr
 $$
 
-The experiment measures $S(k)$, and $g(r)$ is obtained from it by the inverse transform ([Appendix A3](../appendix/a3_delta_fourier.md)).
+The experiment measures $S(k)$, and $g(r)$ is obtained from it by the inverse transform ([Appendix A3](../appendix_a/a3_delta_fourier.md)).
 :::
 
 ```{code-cell} python

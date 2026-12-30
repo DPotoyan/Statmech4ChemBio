@@ -149,7 +149,7 @@ F(\xi) = -k_BT\ln P(\xi), \qquad P(\xi) = \big\langle\delta\big(\xi - \xi(x)\big
 $$
 
 - $\xi(x)$: the coordinate, also called a **collective variable**. $P(\xi)$: its probability density at equilibrium.
-- The delta function ([Appendix A3](../appendix/a3_delta_fourier.md)) selects the configurations with one value of the coordinate. $e^{-\beta F(\xi)}$ is their partition function, with every other degree of freedom integrated out.
+- The delta function ([Appendix A3](../appendix_a/a3_delta_fourier.md)) selects the configurations with one value of the coordinate. $e^{-\beta F(\xi)}$ is their partition function, with every other degree of freedom integrated out.
 - Only differences of $F$ matter. Minima are the stable states, and the height of a maximum above a minimum sets how rarely it is crossed.
 - For the distance $r$ between two molecules, $P(r) \propto 4\pi r^2g(r)$. Then $F(r) = w(r) - 2k_BT\ln r$: the profile contains the entropy of the larger shells, which the potential of mean force of Lecture 5.2 leaves out.
 
@@ -161,7 +161,7 @@ The top of the barrier in the figure has a probability density $e^{-8} = 3\times
 
 A profile has two minima. State A is at $F = 0$. State B is $1\,k_BT$ higher, and its basin is three times as wide. Which state is more populated?
 
-**Solution.** The population of a state is the integral of $P(\xi) \propto e^{-\beta F(\xi)}$ over its basin. For a parabolic basin of curvature $k$, the integral is a Gaussian one ([Appendix A1](../appendix/a1_gaussian.md)):
+**Solution.** The population of a state is the integral of $P(\xi) \propto e^{-\beta F(\xi)}$ over its basin. For a parabolic basin of curvature $k$, the integral is a Gaussian one ([Appendix A1](../appendix_a/a1_gaussian.md)):
 
 $$
 p \propto e^{-\beta F_{\min}}\sqrt{2\pi k_BT/k}

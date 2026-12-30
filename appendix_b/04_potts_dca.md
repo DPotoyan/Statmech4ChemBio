@@ -445,7 +445,7 @@ $$
 :::
 
 - **One matrix inversion replaces the learning.** It takes a fraction of a second.
-- **Inversion is what removes the indirect correlations.** For Gaussian variables the couplings are exactly minus the inverse of the covariance matrix ([Appendix A1](../appendix/a1_gaussian.md)). Mean-field DCA treats the zeros and ones of the alignment as if they were Gaussian.
+- **Inversion is what removes the indirect correlations.** For Gaussian variables the couplings are exactly minus the inverse of the covariance matrix ([Appendix A1](../appendix_a/a1_gaussian.md)). Mean-field DCA treats the zeros and ones of the alignment as if they were Gaussian.
 - **Without the pseudocount there is no inverse.** A pair of amino acids that never occurs gives the model no way to tell a large negative coupling from a very large one.
 
 :::{tip} **Going further: mean-field DCA from linear response**

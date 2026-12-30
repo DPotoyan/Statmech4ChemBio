@@ -669,13 +669,13 @@ $$
 
 This is the same distribution, with $\bar n = q\,e^{\beta\mu}$. Synthesis and degradation act as a reservoir of molecules, and the ratio $k/g$ plays the role of the fugacity.
 
-**Step 5: the large-number limit.** With Stirling's formula ([Appendix A1](../appendix/a1_gaussian.md)) and $c = n/\bar n$,
+**Step 5: the large-number limit.** With Stirling's formula ([Appendix A1](../appendix_a/a1_gaussian.md)) and $c = n/\bar n$,
 
 $$
 P_n \asymp e^{-\bar n\,I(c)} \qquad I(c) = c\ln c - c + 1
 $$
 
-- $I(c)$ is the rate function of Lecture 3.4 and of [Appendix A6](../appendix/a6_large_deviations.md). It is zero at $c = 1$, the solution of the rate equation.
+- $I(c)$ is the rate function of Lecture 3.4 and of [Appendix A6](../appendix_a/a6_large_deviations.md). It is zero at $c = 1$, the solution of the rate equation.
 - The rate equation is the law of large numbers of the master equation. A fluctuation of fixed relative size becomes exponentially rare as $\bar n$ grows.
 - A network that is driven, or that has loops, has no such shortcut. Its stationary state must be found from the master equation.
 :::

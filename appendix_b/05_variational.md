@@ -188,7 +188,7 @@ To use the bound, two things are needed: the average energy under $q$ and the en
 
 A particle moves in the purely quartic well $U(x) = \lambda x^4$, which has no harmonic approximation. Find the best Gaussian trial centered at the origin, and compare its free energy with the exact one, $Z = 2\,\Gamma(\tfrac54)\,(k_BT/\lambda)^{1/4}$.
 
-**Solution.** For a Gaussian of width $\sigma$, $\langle x^4\rangle = 3\sigma^4$ ([Appendix A1](../appendix/a1_gaussian.md)) and $S[q] = \tfrac12k_B\ln(2\pi e\sigma^2)$:
+**Solution.** For a Gaussian of width $\sigma$, $\langle x^4\rangle = 3\sigma^4$ ([Appendix A1](../appendix_a/a1_gaussian.md)) and $S[q] = \tfrac12k_B\ln(2\pi e\sigma^2)$:
 
 $$
 F[q] = 3\lambda\sigma^4 - \frac{k_BT}{2}\ln\big(2\pi e\,\sigma^2\big)
@@ -249,7 +249,7 @@ $$
 Z = \sum_{\rm configurations}e^{-\beta N e(\hat q)} = K^N\,\big\langle e^{-\beta N e(\hat q)}\big\rangle_{\rm uniform}
 $$
 
-**Step 2: count the configurations with a given histogram.** This is Sanov's theorem of [Appendix B1](01_bayes_maxent.md) and [Appendix A6](../appendix/a6_large_deviations.md), with the uniform distribution $u$ as the source:
+**Step 2: count the configurations with a given histogram.** This is Sanov's theorem of [Appendix B1](01_bayes_maxent.md) and [Appendix A6](../appendix_a/a6_large_deviations.md), with the uniform distribution $u$ as the source:
 
 $$
 P(\hat q \approx q) \asymp e^{-N D(q\,\|\,u)} \qquad D(q\,\|\,u) = \ln K - \frac{s(q)}{k_B}
@@ -263,7 +263,7 @@ $$
 Z \asymp \int dq\;\exp\Big\{-N\Big[\beta\,e(q) - \frac{s(q)}{k_B}\Big]\Big\}
 $$
 
-**Step 4: Laplace's method** ([Appendix A2](../appendix/a2_laplace.md)). For large $N$ the integral is its largest term:
+**Step 4: Laplace's method** ([Appendix A2](../appendix_a/a2_laplace.md)). For large $N$ the integral is its largest term:
 
 $$
 \frac FN = -\frac{k_BT}{N}\ln Z \;\longrightarrow\; \min_q\,\big[e(q) - T\,s(q)\big]
@@ -272,7 +272,7 @@ $$
 - The right side is the variational free energy of a product distribution in which every unit has the distribution $q$. For these systems the bound becomes an equality as $N \to \infty$.
 - The steps are those of [Lecture 3.1](../3_ensembles/nve.md): the most probable macrostate dominates. The entropy $s(q)$ is the rate function of the count, and the minimum of the free energy is the saddle point.
 - When the energy depends on which units are neighbors, the histogram of single units is not enough. A product distribution then gives a bound and no more.
-- The general statement is a Legendre transform ([Appendix A5](../appendix/a5_legendre.md)): $\ln\langle e^{f}\rangle_p = \max_q\,[\langle f\rangle_q - D(q\,\|\,p)]$. The cumulant generating function and the relative entropy are a conjugate pair.
+- The general statement is a Legendre transform ([Appendix A5](../appendix_a/a5_legendre.md)): $\ln\langle e^{f}\rangle_p = \max_q\,[\langle f\rangle_q - D(q\,\|\,p)]$. The cumulant generating function and the relative entropy are a conjugate pair.
 :::
 
 #### A Gaussian trial for a double well

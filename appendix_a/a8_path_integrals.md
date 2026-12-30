@@ -6,7 +6,7 @@ kernelspec:
 
 # A8. Path integrals
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a8_path_integrals.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

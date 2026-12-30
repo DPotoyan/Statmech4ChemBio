@@ -6,7 +6,7 @@ kernelspec:
 
 # A5. Legendre transforms and Lagrange multipliers
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a5_legendre.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a5_legendre.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

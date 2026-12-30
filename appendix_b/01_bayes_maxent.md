@@ -309,7 +309,7 @@ $$
 
 the relative entropy between the best-fitting exponential distribution and the one with the rate constant $k$. The red dots in the figure above are this formula, on top of the energy computed from the data.
 
-This is the large deviation form $e^{-NI}$ of [Lecture 1.3](../1_stats/RandomWalk.md) ([Appendix A6](../appendix/a6_large_deviations.md)), with the roles exchanged. There the model was fixed, and the question was how unlikely an atypical data set is. The answer is **Sanov's theorem**: the probability that $N$ samples from $p$ have the histogram $q$ is $e^{-ND(q\|p)}$. Here the data are fixed, and the question is how unlikely a model is. The rate function is a relative entropy in both cases.
+This is the large deviation form $e^{-NI}$ of [Lecture 1.3](../1_stats/RandomWalk.md) ([Appendix A6](../appendix_a/a6_large_deviations.md)), with the roles exchanged. There the model was fixed, and the question was how unlikely an atypical data set is. The answer is **Sanov's theorem**: the probability that $N$ samples from $p$ have the histogram $q$ is $e^{-ND(q\|p)}$. Here the data are fixed, and the question is how unlikely a model is. The rate function is a relative entropy in both cases.
 
 :::{tip} **Going further: Sanov's theorem, and the posterior from the same count**
 :class: dropdown
@@ -388,7 +388,7 @@ Fig. Left: the probability that $N$ molecules show the fraction $f$ in state B w
 
 ### The Laplace approximation
 
-Near its minimum any smooth energy is a parabola. This is the starting point of Laplace's method ([Appendix A2](../appendix/a2_laplace.md)), and it turns the posterior into a Gaussian.
+Near its minimum any smooth energy is a parabola. This is the starting point of Laplace's method ([Appendix A2](../appendix_a/a2_laplace.md)), and it turns the posterior into a Gaussian.
 
 :::{important} **Laplace approximation**
 
@@ -565,7 +565,7 @@ $$
 E(\theta) \approx E(\hat\theta) + \frac12\sum_{a,b}H_{ab}\,(\theta_a - \hat\theta_a)(\theta_b - \hat\theta_b)
 $$
 
-**Step 3: do the Gaussian integral** ([Appendix A1](../appendix/a1_gaussian.md)):
+**Step 3: do the Gaussian integral** ([Appendix A1](../appendix_a/a1_gaussian.md)):
 
 $$
 Z \approx e^{-E(\hat\theta)}\,\frac{(2\pi)^{d/2}}{\sqrt{\det H}}
@@ -708,7 +708,7 @@ The one-state model is favored, with odds of about 4 to 1. That is a preference 
 
 ### Maximum entropy and exponential families
 
-Where do likelihoods and priors come from? Sometimes from a mechanism, as with the exponential lifetimes. When no mechanism is known, the maximum entropy principle of [Lecture 1.4](../1_stats/Entropy.md) supplies the least committal choice: among all distributions that reproduce a set of known averages $\langle f_a \rangle$, take the one with the largest entropy. That lecture carried out the maximization with Lagrange multipliers ([Appendix A5](../appendix/a5_legendre.md)).
+Where do likelihoods and priors come from? Sometimes from a mechanism, as with the exponential lifetimes. When no mechanism is known, the maximum entropy principle of [Lecture 1.4](../1_stats/Entropy.md) supplies the least committal choice: among all distributions that reproduce a set of known averages $\langle f_a \rangle$, take the one with the largest entropy. That lecture carried out the maximization with Lagrange multipliers ([Appendix A5](../appendix_a/a5_legendre.md)).
 
 :::{important} **Exponential family**
 

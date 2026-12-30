@@ -589,7 +589,7 @@ Z = \sum_m\Omega(m)\,e^{\beta Nm^2/2} = \sum_m e^{-N\beta f(m)}
 f(m) = -\frac{m^2}{2} - T\,s(m)
 $$
 
-**Step 4: the largest term.** By Laplace's method ([Appendix A2](../appendix/a2_laplace.md)) the sum is dominated by the minimum of $f$. With $ds/dm = -\operatorname{artanh}m$,
+**Step 4: the largest term.** By Laplace's method ([Appendix A2](../appendix_a/a2_laplace.md)) the sum is dominated by the minimum of $f$. With $ds/dm = -\operatorname{artanh}m$,
 
 $$
 \frac{df}{dm} = -m + T\operatorname{artanh}m = 0
@@ -603,7 +603,7 @@ $$
 P(m) = \frac{e^{-N\beta f(m)}}{Z} \approx e^{-N\beta[f(m) - f_{\min}]}
 $$
 
-- **The free energy at a fixed order parameter is a rate function** ([Appendix A6](../appendix/a6_large_deviations.md)). This is the statement of Lecture 2.2 that the free energy is the cost of a fluctuation, with the partition function as the normalization.
+- **The free energy at a fixed order parameter is a rate function** ([Appendix A6](../appendix_a/a6_large_deviations.md)). This is the statement of Lecture 2.2 that the free energy is the cost of a fluctuation, with the partition function as the normalization.
 - **Two patterns give two independent magnets.** The spins on which the patterns agree and those on which they disagree each form a ferromagnet of $N/2$ spins. With their magnetizations $a = m_1 + m_2$ and $b = m_1 - m_2$,
 
 $$

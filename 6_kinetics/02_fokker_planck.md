@@ -549,7 +549,7 @@ $$
 - The ground state is $\psi_0 = e^{-\beta U/2}$ with $\lambda_0 = 0$: the Boltzmann distribution. All other rates are positive.
 - For the harmonic trap $W$ is again harmonic, and the levels are equally spaced: $\lambda_n = n/\tau$.
 - For the double well $W$ has three minima, at the two wells and at the barrier top. The two lowest levels are split by tunneling between the outer two, and the small splitting is the rate of barrier crossing.
-- A path integral over $\hat{H}$ ([Appendix A8](../appendix/a8_path_integrals.md)) gives the probability of a whole trajectory. Lecture 6.6 uses that probability.
+- A path integral over $\hat{H}$ ([Appendix A8](../appendix_a/a8_path_integrals.md)) gives the probability of a whole trajectory. Lecture 6.6 uses that probability.
 :::
 
 :::{note} **Example: the modes of the trap**
@@ -678,7 +678,7 @@ $$
 - The first term is the mean energy $\langle U\rangle$. The second is $-TS$ with the Gibbs-Shannon entropy of [Lecture 1.4](../1_stats/Entropy.md).
 - $F[p]$ is smallest at equilibrium, where it equals $-k_BT\ln Z$. The excess is a relative entropy: $F[p] - F_{\rm eq} = k_BT\,D_{\rm KL}(p\,\|\,p_{\rm eq})$.
 - The free energy falls as long as any current flows, and stops only when $J = 0$ everywhere. This is the second law for a system in a bath.
-- $N$ independent particles at equilibrium show the density $p$ with the probability $e^{-N D_{\rm KL}(p\|p_{\rm eq})}$ ([Appendix A6](../appendix/a6_large_deviations.md)). So $\beta(F[p] - F_{\rm eq})$ is the **rate function** of the density, and relaxation runs down it.
+- $N$ independent particles at equilibrium show the density $p$ with the probability $e^{-N D_{\rm KL}(p\|p_{\rm eq})}$ ([Appendix A6](../appendix_a/a6_large_deviations.md)). So $\beta(F[p] - F_{\rm eq})$ is the **rate function** of the density, and relaxation runs down it.
 
 :::
 
@@ -920,7 +920,7 @@ $$
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) The excess is $k_BT\,D_{\rm KL}(p\,\|\,p_{\rm eq})$, and the relative entropy of two Gaussians is a Gaussian integral ([Appendix A1](../appendix/a1_gaussian.md)). With $\ln(p/p_{\rm eq}) = \ln(\sigma_{\rm eq}/\sigma) - (x - \mu)^2/2\sigma^2 + x^2/2\sigma_{\rm eq}^2$ and the averages $\langle(x - \mu)^2\rangle = \sigma^2$ and $\langle x^2\rangle = \sigma^2 + \mu^2$,
+(a) The excess is $k_BT\,D_{\rm KL}(p\,\|\,p_{\rm eq})$, and the relative entropy of two Gaussians is a Gaussian integral ([Appendix A1](../appendix_a/a1_gaussian.md)). With $\ln(p/p_{\rm eq}) = \ln(\sigma_{\rm eq}/\sigma) - (x - \mu)^2/2\sigma^2 + x^2/2\sigma_{\rm eq}^2$ and the averages $\langle(x - \mu)^2\rangle = \sigma^2$ and $\langle x^2\rangle = \sigma^2 + \mu^2$,
 
 $$
 D_{\rm KL} = -\frac12\ln\frac{\sigma^2}{\sigma_{\rm eq}^2} - \frac12 + \frac{\sigma^2 + \mu^2}{2\sigma_{\rm eq}^2}

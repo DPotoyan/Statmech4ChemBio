@@ -303,7 +303,7 @@ $$
 D(\hat q\,\|\,p_\theta) \approx D(\hat q\,\|\,p_{\hat\theta}) + \frac12\sum_{ab}(\theta_a - \hat\theta_a)\,\mathcal I_{ab}\,(\theta_b - \hat\theta_b)
 $$
 
-**Step 3: a Gaussian.** This is the Laplace approximation in many dimensions ([Appendix A2](../appendix/a2_laplace.md)):
+**Step 3: a Gaussian.** This is the Laplace approximation in many dimensions ([Appendix A2](../appendix_a/a2_laplace.md)):
 
 $$
 P(\theta\mid\mathcal D) \propto \exp\Big[-\frac M2\,(\theta - \hat\theta)^{\mathsf T}\mathcal I\,(\theta - \hat\theta)\Big]

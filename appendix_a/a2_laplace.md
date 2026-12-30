@@ -6,7 +6,7 @@ kernelspec:
 
 # A2. Laplace's method and saddle points
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a2_laplace.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a2_laplace.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

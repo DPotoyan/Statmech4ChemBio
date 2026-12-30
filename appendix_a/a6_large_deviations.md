@@ -6,7 +6,7 @@ kernelspec:
 
 # A6. Large deviations
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a6_large_deviations.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a6_large_deviations.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

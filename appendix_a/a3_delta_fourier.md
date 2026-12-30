@@ -6,7 +6,7 @@ kernelspec:
 
 # A3. The delta function and Fourier transforms
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a3_delta_fourier.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a3_delta_fourier.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

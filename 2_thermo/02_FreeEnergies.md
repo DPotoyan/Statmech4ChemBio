@@ -280,7 +280,7 @@ $$
 
 ### Euler and Gibbs–Duhem relations
 
-Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone. Euler's theorem for any extensive function is in [Appendix A4](../appendix/a4_differentials.md).
+Extensivity, $E(\lambda S, \lambda V, \lambda N) = \lambda E(S, V, N)$, has a consequence that the Gibbs relation alone does not. Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$: the left side gives $\frac{\partial E}{\partial S}S + \frac{\partial E}{\partial V}V + \frac{\partial E}{\partial N}N$, the right side gives $E$. Taking the differential of the result and subtracting the Gibbs relation leaves a relation among the intensive variables alone. Euler's theorem for any extensive function is in [Appendix A4](../appendix_a/a4_differentials.md).
 
 :::{important} **Euler and Gibbs–Duhem relations**
 
@@ -586,7 +586,7 @@ $$
 P(\xi) \approx e^{-N\,I(\xi)}, \qquad I(\xi) = \frac{f(\xi) - f(\xi^{eq})}{k_BT}
 $$
 
-- **This is a large deviation principle, and the rate function is a free energy.** $I(\xi)$ is zero at the minimum of $F$ and positive everywhere else, the form of Lecture 1.3 ([Appendix A6](../appendix/a6_large_deviations.md)). In Lecture 1.4 the rate function of an isolated system was the entropy that a macrostate lacks; in a bath it is the free energy that the macrostate has in excess.
+- **This is a large deviation principle, and the rate function is a free energy.** $I(\xi)$ is zero at the minimum of $F$ and positive everywhere else, the form of Lecture 1.3 ([Appendix A6](../appendix_a/a6_large_deviations.md)). In Lecture 1.4 the rate function of an isolated system was the entropy that a macrostate lacks; in a bath it is the free energy that the macrostate has in excess.
 - **The minimum principle is the limit of large $N$.** The width of $P(\xi)$ shrinks as $1/\sqrt{N}$, so for a mole of molecules every value of $\xi$ but the minimum is exponentially unlikely, and thermodynamics may speak of the equilibrium value.
 - **The molecules of the figure.** With $\varepsilon = k_BT$ the free energy per molecule is $f/k_BT = \xi + \xi\ln\xi + (1 - \xi)\ln(1 - \xi)$, with its minimum $-\ln(1 + e^{-1})$ at $\xi^{eq} = 1/(1 + e) = 0.27$. Subtracting gives $I(\xi) = \xi\ln(\xi/\xi^{eq}) + (1 - \xi)\ln[(1 - \xi)/(1 - \xi^{eq})]$: the rate function of Lecture 1.3 for $N$ molecules that are excited independently with probability $\xi^{eq}$.
 - **The normalization is the partition function.** The sum of $e^{-F(\xi)/k_BT}$ over all values of $\xi$ is dominated by the minimum, so its logarithm is $-F/k_BT$ at equilibrium. Lecture 3.1 names that sum $Z$ and turns the statement around: $F = -k_BT\ln Z$.
@@ -677,7 +677,7 @@ $$
 - Start from $dE = \sum_k f_k\,dX_k$, with the conjugate pairs $(f, X) = (T, S), (-p, V), (\mu, N)$, and pick the pairs to swap.
 - The terms $f_i\,dX_i$ cancel, so $\Phi$ depends on the swapped variables only through the intensive $f_i$.
 - Each potential is minimized at equilibrium when its own natural variables are held fixed.
-- The transform of a general function, with its geometry, is in [Appendix A5](../appendix/a5_legendre.md).
+- The transform of a general function, with its geometry, is in [Appendix A5](../appendix_a/a5_legendre.md).
 :::
 
 Swapping one, two or three pairs gives the potentials in use:

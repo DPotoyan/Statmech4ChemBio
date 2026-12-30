@@ -212,7 +212,7 @@ $$
 \Omega = \frac{1}{n_p!}\prod_{j=0}^{n_p - 1}\nu_{j+1} = \Big(\frac{q - 1}{M}\Big)^{n_p(N - 1)}\frac{M!}{n_s!\,n_p!}
 $$
 
-**Subtract the unmixed state.** Pure solvent has one arrangement. Pure polymer is the same formula with $n_s = 0$ and $M = Nn_p$. Stirling's formula ([Appendix A1](../appendix/a1_gaussian.md)) and some cancellation leave
+**Subtract the unmixed state.** Pure solvent has one arrangement. Pure polymer is the same formula with $n_s = 0$ and $M = Nn_p$. Stirling's formula ([Appendix A1](../appendix_a/a1_gaussian.md)) and some cancellation leave
 
 $$
 \frac{\Delta S_{\rm mix}}{k_B} = \ln\frac{\Omega}{\Omega_{\rm pure}} = -n_p\ln\phi - n_s\ln(1 - \phi)
@@ -379,7 +379,7 @@ Both are linear in $x$. So $f_{\rm split}$ against $\phi$ is the straight line f
 
 **Minimize.** Splitting pays wherever a chord passes below the curve. The lowest chord is the one that cannot be lowered by moving either end, and that is the line tangent to the curve at both ends. Setting the derivatives of $f_{\rm split}$ with respect to $\phi_1$ and $\phi_2$ to zero at fixed $\phi$ gives the two equations in the box. Solving the conservation law for $x$ gives the lever rule.
 
-**The equilibrium free energy is the convex envelope.** Between $\phi_1$ and $\phi_2$ the free energy of the system is the tangent line, not the mean-field curve. The curve with its hump is the free energy of a mixture that is forced to stay uniform. In the language of [Appendix A6](../appendix/a6_large_deviations.md), $M[f(\phi) - f_{\rm tangent}(\phi)]/k_BT$ is the rate function for the composition of a uniform region of $M$ sites. It vanishes at the two coexisting compositions, and the probability of anything between them is exponentially small in $M$ unless the region splits. Taking the convex envelope is the Legendre transform done twice ([Appendix A5](../appendix/a5_legendre.md)).
+**The equilibrium free energy is the convex envelope.** Between $\phi_1$ and $\phi_2$ the free energy of the system is the tangent line, not the mean-field curve. The curve with its hump is the free energy of a mixture that is forced to stay uniform. In the language of [Appendix A6](../appendix_a/a6_large_deviations.md), $M[f(\phi) - f_{\rm tangent}(\phi)]/k_BT$ is the rate function for the composition of a uniform region of $M$ sites. It vanishes at the two coexisting compositions, and the probability of anything between them is exponentially small in $M$ unless the region splits. Taking the convex envelope is the Legendre transform done twice ([Appendix A5](../appendix_a/a5_legendre.md)).
 :::
 
 ### Spinodal and critical point

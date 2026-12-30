@@ -6,7 +6,7 @@ kernelspec:
 
 # A7. Quantum statistical mechanics
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a7_quantum.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a7_quantum.html)
 
 ```{code-cell} python
 :tags: [remove-cell]

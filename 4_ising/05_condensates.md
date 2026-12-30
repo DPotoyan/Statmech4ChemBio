@@ -165,7 +165,7 @@ $$
 \langle R^2\rangle = \sum_{i,j}\langle\mathbf r_i\cdot\mathbf r_j\rangle = Nb^2
 $$
 
-**One component.** $R_x$ is a sum of $N$ independent terms, each with mean zero and variance $b^2/3$, since the three directions share $b^2$ equally. By the central limit theorem ([Appendix A1](../appendix/a1_gaussian.md)):
+**One component.** $R_x$ is a sum of $N$ independent terms, each with mean zero and variance $b^2/3$, since the three directions share $b^2$ equally. By the central limit theorem ([Appendix A1](../appendix_a/a1_gaussian.md)):
 
 $$
 P(R_x) = \Big(\frac{3}{2\pi Nb^2}\Big)^{1/2}\exp\Big(-\frac{3R_x^2}{2Nb^2}\Big)
@@ -240,7 +240,7 @@ $$
 - No bond is stretched and no energy is stored. Pulling the ends apart only reduces the number of conformations.
 :::
 
-$F(\mathbf R)$ is minus $k_BT$ times the logarithm of a probability: a rate function in the sense of [Appendix A6](../appendix/a6_large_deviations.md), here in its Gaussian form. It is the origin of rubber elasticity and the first term in every free energy of this lecture.
+$F(\mathbf R)$ is minus $k_BT$ times the logarithm of a probability: a rate function in the sense of [Appendix A6](../appendix_a/a6_large_deviations.md), here in its Gaussian form. It is the origin of rubber elasticity and the first term in every free energy of this lecture.
 
 :::{note} **Example: a protein as a spring**
 

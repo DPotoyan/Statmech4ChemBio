@@ -201,7 +201,7 @@ $$
 \frac{Q_N}{V^N} = \big\langle e^{-\beta U}\big\rangle_0 = \Big\langle\prod_{i<j}\big(1 + f_{ij}\big)\Big\rangle_0
 $$
 
-The excess free energy is $F_{\rm ex} = -k_BT\ln\langle e^{-\beta U}\rangle_0$: the logarithm of the average of an exponential, a cumulant generating function ([Appendix A6](../appendix/a6_large_deviations.md)).
+The excess free energy is $F_{\rm ex} = -k_BT\ln\langle e^{-\beta U}\rangle_0$: the logarithm of the average of an exponential, a cumulant generating function ([Appendix A6](../appendix_a/a6_large_deviations.md)).
 
 **Treat the pairs as independent.** One pair has $\langle f_{12}\rangle_0 = (1/V)\int f\,d^3r = -2B_2/V$. There are $N(N-1)/2 \approx N^2/2$ pairs, so
 
@@ -710,7 +710,7 @@ $$
 f_{\rm exact}(v) = \text{convex envelope of } f_{\rm vdW}(v)
 $$
 
-The mean-field partition function forbade this from the start, because it took the density to be the same everywhere. The loop is the price, and Maxwell's construction pays it back. In the language of [Appendix A5](../appendix/a5_legendre.md): $\ln\Xi$ is always convex, and a Legendre transform returns the convex envelope.
+The mean-field partition function forbade this from the start, because it took the density to be the same everywhere. The loop is the price, and Maxwell's construction pays it back. In the language of [Appendix A5](../appendix_a/a5_legendre.md): $\ln\Xi$ is always convex, and a Legendre transform returns the convex envelope.
 :::
 
 ### How far the series goes

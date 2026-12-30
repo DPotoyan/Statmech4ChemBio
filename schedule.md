@@ -47,5 +47,5 @@ These are not on the calendar. They are written in the same form as the others, 
 
 - Module 3: [3.6 Quantum statistics](3_ensembles/quantum_stat.md), and the [summary of ensembles](3_ensembles/ensemble_overview.md) for review.
 - Module 4: [4.6 The renormalization group](4_ising/04_RG.md) and [4.7 Chains and biomolecular condensates](4_ising/05_condensates.md).
-- Appendix A: the [math toolbox](appendix/math_toolbox.md). A lecture points to it when it needs one of its pages.
+- Appendix A: the [math toolbox](appendix_a/math_toolbox.md). A lecture points to it when it needs one of its pages.
 - Appendix B: [Inference and machine learning](appendix_b/intro.md), nine lectures that can be read after Modules 1 to 6.

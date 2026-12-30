@@ -291,13 +291,13 @@ $$
 :::{tip} **Going further: the flux through a dividing surface**
 :class: dropdown
 
-**Step 1: write the rate as a flux.** Count the systems that sit on the surface and move forward, and divide by the population of the reactant. The averages are over the Boltzmann distribution, and the delta function ([Appendix A3](../appendix/a3_delta_fourier.md)) picks out the surface:
+**Step 1: write the rate as a flux.** Count the systems that sit on the surface and move forward, and divide by the population of the reactant. The averages are over the Boltzmann distribution, and the delta function ([Appendix A3](../appendix_a/a3_delta_fourier.md)) picks out the surface:
 
 $$
 k_{\rm TST} = \frac{\big\langle \delta(x - x^\ddagger)\,\dot{x}\,\theta(\dot{x}) \big\rangle}{\big\langle \theta(x^\ddagger - x) \big\rangle}
 $$
 
-**Step 2: the velocity average.** Positions and velocities are independent in the Boltzmann distribution. The mean forward velocity is a Gaussian integral ([Appendix A1](../appendix/a1_gaussian.md)):
+**Step 2: the velocity average.** Positions and velocities are independent in the Boltzmann distribution. The mean forward velocity is a Gaussian integral ([Appendix A1](../appendix_a/a1_gaussian.md)):
 
 $$
 \big\langle \dot{x}\,\theta(\dot{x}) \big\rangle = \frac{\int_0^\infty v\,e^{-\beta mv^2/2}\,dv}{\int_{-\infty}^\infty e^{-\beta mv^2/2}\,dv} = \sqrt{\frac{k_BT}{2\pi m}}
@@ -309,7 +309,7 @@ $$
 \frac{\langle\delta(x - x^\ddagger)\rangle}{\langle\theta(x^\ddagger - x)\rangle} = \frac{e^{-\beta U(x^\ddagger)}}{\int_{-\infty}^{x^\ddagger} e^{-\beta U(x)}\,dx}
 $$
 
-**Step 4: Laplace's method for the well** ([Appendix A2](../appendix/a2_laplace.md)). For a high barrier the reactant sits near the bottom, where $U \approx U(-a) + \tfrac12m\omega_0^2(x + a)^2$:
+**Step 4: Laplace's method for the well** ([Appendix A2](../appendix_a/a2_laplace.md)). For a high barrier the reactant sits near the bottom, where $U \approx U(-a) + \tfrac12m\omega_0^2(x + a)^2$:
 
 $$
 \int_{-\infty}^{x^\ddagger} e^{-\beta U(x)}\,dx \approx e^{-\beta U(-a)}\sqrt{\frac{2\pi k_BT}{m\omega_0^2}}
@@ -549,7 +549,7 @@ $$
 :::{tip} **Going further: two Gaussian integrals give the Kramers rate**
 :class: dropdown
 
-Both integrals are done by Laplace's method ([Appendix A2](../appendix/a2_laplace.md)).
+Both integrals are done by Laplace's method ([Appendix A2](../appendix_a/a2_laplace.md)).
 
 **Step 1: the inner integral is the population of the well.** For any $y$ near the barrier top it covers the whole left well, where $U(z) \approx U(-a) + \tfrac12m\omega_0^2(z + a)^2$:
 
@@ -673,7 +673,7 @@ The bead hops about once in 11 seconds, a rate that a camera can follow. Experim
 
 ### The Arrhenius factor as a large deviation
 
-The exponential factor $e^{-\beta\Delta U}$ appears in every formula of this page, whatever the friction. It has the form of a large deviation ([Appendix A6](../appendix/a6_large_deviations.md)): the probability of an unlikely event is exponentially small in a large parameter, with a rate function in the exponent. Here the large parameter is $1/k_BT$, the inverse of the strength of the noise.
+The exponential factor $e^{-\beta\Delta U}$ appears in every formula of this page, whatever the friction. It has the form of a large deviation ([Appendix A6](../appendix_a/a6_large_deviations.md)): the probability of an unlikely event is exponentially small in a large parameter, with a rate function in the exponent. Here the large parameter is $1/k_BT$, the inverse of the strength of the noise.
 
 :::{important} **Arrhenius law as a large deviation**
 
@@ -694,7 +694,7 @@ $$
 :::{tip} **Going further: the most probable escape path**
 :class: dropdown
 
-**Step 1: the probability of a path.** One overdamped step is $\Delta x = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\;g$ with a standard Gaussian number $g$, whose weight is $e^{-g^2/2}$. Solving for $g$ and multiplying the weights of all steps ([Appendix A8](../appendix/a8_path_integrals.md)),
+**Step 1: the probability of a path.** One overdamped step is $\Delta x = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\;g$ with a standard Gaussian number $g$, whose weight is $e^{-g^2/2}$. Solving for $g$ and multiplying the weights of all steps ([Appendix A8](../appendix_a/a8_path_integrals.md)),
 
 $$
 P[x(t)] \propto \exp\left[-\frac{1}{4D}\int\left(\dot{x} + \frac{U'(x)}{m\gamma}\right)^2 dt\right]

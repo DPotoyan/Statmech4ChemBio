@@ -124,21 +124,21 @@ at every slide at 1280 x 720.
 
 ## Appendix pages
 
-The math toolbox in `appendix/` (A1 to A8) uses a lighter form of the same template. Pages are reminders that a lecture
+The math toolbox in `appendix_a/` (A1 to A8) uses a lighter form of the same template. Pages are reminders that a lecture
 points to, so they carry no quiz, no widget and no open problems.
 
 - **Page**: title `# A<n>. Name`, the line `[Slides for this page](...)`, the style cell, `What you need to know`, sections
   with one `important` box each and a worked example for the box, `Going further` dropdowns for derivations, a
   `### Where it is used` table (lecture, what the tool does there), `### Summary`, and four problems that all have solutions.
-- **Deck**: `slides/appendix/a<n>_name.qmd`, subtitle `Chem 5630 · Appendix A<n>`, `resources: - ../../appendix/figs`.
+- **Deck**: `slides/appendix_a/a<n>_name.qmd`, subtitle `Chem 5630 · Appendix A<n>`, `resources: - ../../appendix_a/figs`.
   It opens on a figure, has no `Predict` or `Live` slide, and carries a derivation slide for every `Going further`
   derivation, as the lecture decks do.
-- **Figures** are saved to `appendix/figs/` by `python scripts/make_slide_figures.py appendix/<page>.md`, and
-  `python scripts/sync_style.py` covers `appendix/*.md`.
+- **Figures** are saved to `appendix_a/figs/` by `python scripts/make_slide_figures.py appendix_a/<page>.md`, and
+  `python scripts/sync_style.py` covers `appendix_a/*.md`.
 - **Width of equations**: a display equation in a `.keyeq` or `.soln` card has about 1200 px at 1280x720. One that is
   wider is cut off at the right with no warning, and the footer check does not see it. Compare `scrollWidth` with
   `clientWidth` of every `.katex-display` in the rendered deck, and split a wide equation into two display lines.
-- **Links from lectures**: where a lecture first names a tool, add `([Appendix A1](../appendix/a1_gaussian.md))` after the name, once per tool per lecture, and list the lecture in that appendix page's "Where it is used" table.
+- **Links from lectures**: where a lecture first names a tool, add `([Appendix A1](../appendix_a/a1_gaussian.md))` after the name, once per tool per lecture, and list the lecture in that appendix page's "Where it is used" table.
 - The main page lists Appendix A and Appendix B in their own tables under a dashed rule, and the sidebar has them as one group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).
 
 ## Appendix B

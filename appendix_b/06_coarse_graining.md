@@ -139,7 +139,7 @@ For one or two coordinates this is the free energy profile of [Lecture 5.6](../5
 
 Find the effective potential of $x$ for the channel, and the difference between the two wells for a channel that is four times wider at $x = 1$ than at $x = -1$.
 
-**Solution.** The integral over $y$ is a Gaussian integral ([Appendix A1](../appendix/a1_gaussian.md)), $\int e^{-\beta ky^2/2}\,dy = \sqrt{2\pi k_BT/k}$:
+**Solution.** The integral over $y$ is a Gaussian integral ([Appendix A1](../appendix_a/a1_gaussian.md)), $\int e^{-\beta ky^2/2}\,dy = \sqrt{2\pi k_BT/k}$:
 
 $$
 \begin{aligned}
@@ -960,7 +960,7 @@ For the channel of the lecture, $u = u_0(x) + \tfrac12k(x)y^2$ with $k(x) = k_0e
 :::{admonition} **Solution**
 :class: dropdown solution
 
-(a) The force is $f = -\partial u/\partial x = -u_0'(x) + a\,k(x)\,y^2$. At fixed $x$ the coordinate $y$ is Gaussian with $\langle y^2\rangle = k_BT/k$ and $\langle y^4\rangle = 3(k_BT/k)^2$ ([Appendix A1](../appendix/a1_gaussian.md)), so
+(a) The force is $f = -\partial u/\partial x = -u_0'(x) + a\,k(x)\,y^2$. At fixed $x$ the coordinate $y$ is Gaussian with $\langle y^2\rangle = k_BT/k$ and $\langle y^4\rangle = 3(k_BT/k)^2$ ([Appendix A1](../appendix_a/a1_gaussian.md)), so
 
 $$
 \langle f\rangle_x = -u_0'(x) + a\,k_BT

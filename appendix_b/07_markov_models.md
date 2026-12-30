@@ -662,7 +662,7 @@ $$
 Its columns sum to one by the eigenvalue equation.
 
 - $-\ln\rho(\gamma)$ is a **dynamical free energy** per step. The caliber is extensive in time as the entropy is extensive in size.
-- $\ln\rho(\gamma) = \lim\frac1N\ln\langle e^{-\gamma A}\rangle_Q$ is the cumulant generating function of $A$ in the reference process. By the Gärtner-Ellis theorem of [Appendix A6](../appendix/a6_large_deviations.md), its Legendre transform is the rate function for the fluctuations of $A/N$.
+- $\ln\rho(\gamma) = \lim\frac1N\ln\langle e^{-\gamma A}\rangle_Q$ is the cumulant generating function of $A$ in the reference process. By the Gärtner-Ellis theorem of [Appendix A6](../appendix_a/a6_large_deviations.md), its Legendre transform is the rate function for the fluctuations of $A/N$.
 - So maximum caliber and large deviations are one calculation, read in two ways. The tilted process is the least unlikely way in which the reference process produces a rare value of $A/N$.
 - A singularity of $\rho(\gamma)$ is a phase transition in the space of trajectories. Such transitions between active and inactive trajectories are one picture of the glass transition.
 :::

@@ -200,7 +200,7 @@ In 66 ns at this speed the bead moves 0.18 nm, less than the diameter of a water
 
 ### The fluctuation-dissipation theorem
 
-The collisions with the water molecules last about a picosecond, and the bath forgets each one at once. On the time scale of the bead the random force at one moment is independent of the force at any other moment, so its correlation function is a delta function ([Appendix A3](../appendix/a3_delta_fourier.md)). That leaves one number to find, the strength of the noise. It is not a free parameter.
+The collisions with the water molecules last about a picosecond, and the bath forgets each one at once. On the time scale of the bead the random force at one moment is independent of the force at any other moment, so its correlation function is a delta function ([Appendix A3](../appendix_a/a3_delta_fourier.md)). That leaves one number to find, the strength of the noise. It is not a free parameter.
 
 :::{important} **Fluctuation-dissipation theorem**
 

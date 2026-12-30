@@ -6,7 +6,7 @@ kernelspec:
 
 # A4. Partial derivatives and differentials
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix/a4_differentials.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a4_differentials.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
