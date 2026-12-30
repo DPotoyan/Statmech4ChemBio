@@ -8,4 +8,5 @@ Statistical mechanics starts from an energy function and asks what configuration
 - **Boltzmann machines**: Ising models whose couplings are learned from data, with hidden units for what pair couplings cannot express.
 - **Protein sequences: Potts models and DCA**: the inverse problem on real data, where the couplings learned from the sequences of a protein family locate the contacts of its three-dimensional structure.
 - **Variational free energy and variational inference**: the inequality behind mean-field theory is the one behind approximate inference.
+- **Learning energy functions**: a coarse-grained potential is a free energy, found by matching forces or distributions, and a machine-learned potential is a regression of quantum energies and forces.
 - **Diffusion models and Boltzmann generators**: Langevin dynamics run backward in time turns noise into data, and learned maps turn noise into Boltzmann samples.
