@@ -11,11 +11,13 @@
 //   probability flow:  dx = [x +   S(x, t)] du                       (u = T - t runs forward while t runs back).
 // Left: the cloud of points, with the two-sigma outline of the exact density p_t. Middle: the score field at the
 // time shown. Right: how much signal, exp(-t), and noise, sigma_t, a point carries at that time.
-// Every frame of a run is kept, so the time slider scrubs through the movie of the last run.
+// Controls, on one row: a button that steps through the three data sets, "noise" (the forward process on fresh data),
+// "generate" (the reverse-time equation from fresh Gaussian noise), "flow" (the probability-flow equation from the
+// same starting noise as the last generation), and a time slider that steps through the last run.
 //
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
 // Model keys, optional: fontSize (CSS size), data ("blobs", "ring" or "clusters", default "blobs"),
-// status and note (false hides the verdict or the description).
+// note (false hides the caption).
 
 const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00", PURPLE = "#6f42c1";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -30,7 +32,7 @@ function ringComps(n, radius, s) {
   return comps;
 }
 
-// each component: weight w, mean m, standard deviation s (round), colour group g
+// each component: weight w, mean m, standard deviation s (round), color group g
 const SHAPES = {
   blobs: { label: "two blobs", stat: { kind: "comp", index: 0, name: "nearest the left blob" },
     comps: [{ w: 0.3, m: [-1.3, -0.5], s: 0.32, g: 0 }, { w: 0.7, m: [1.3, 0.5], s: 0.32, g: 1 }] },
@@ -74,7 +76,7 @@ function timeGrid(T = TMAX, K = NFRAME) {
   return ts;
 }
 
-// n points from the data distribution: { xs: [x0, y0, x1, y1, ...], group: colour group of each point }
+// n points from the data distribution: { xs: [x0, y0, x1, y1, ...], group: color group of each point }
 function sampleData(shape, n, rand, gauss) {
   const xs = new Float64Array(2 * n), group = new Uint8Array(n), comps = shape.comps;
   for (let i = 0; i < n; i++) {
@@ -136,7 +138,7 @@ function reverseStep(shape, xs, t, h, gauss, ode = false) {
   return xs;
 }
 
-// what the cloud looks like at time t, as one number: the fraction of points that are nearest to the (shrunken) centre
+// what the cloud looks like at time t, as one number: the fraction of points that are nearest to the (shrunken) center
 // of one component, or the mean distance from the origin
 function readout(shape, xs, t) {
   const n = xs.length / 2, { alpha } = schedule(t), comps = shape.comps;
@@ -175,19 +177,17 @@ const CSS = `
   box-sizing: border-box; max-width: 100%; margin: 0.6em 0 1.2em; }
 .dm-root.dm-dark { --dm-fg: #e9ecef; --dm-muted: #adb5bd; --dm-border: #495057; --dm-btn: #2b3035; --dm-card: #1e2125;
   --dm-teal: #45a9c6; --dm-orange: #f59f3a; --dm-red: #f05d6f; --dm-purple: #b197fc; --dm-grid: #343a40; --dm-on: #1f3a44; }
-.dm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.2em; margin: 0 0 0.3em; }
-.dm-btns { display: flex; flex-wrap: wrap; gap: 0.35em; }
+.dm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.6em; margin: 0 0 0.3em; font-size: 0.9em; }
 .dm-btn { font: inherit; color: var(--dm-fg); background: var(--dm-btn); border: 1px solid var(--dm-border);
   border-radius: 999px; padding: 0.12em 0.75em; cursor: pointer; line-height: 1.5; margin: 0; }
 .dm-btn:hover { border-color: ${TEAL}; }
 .dm-btn.dm-active { border-color: var(--dm-teal); background: var(--dm-on); font-weight: 600; }
-.dm-slider { display: flex; align-items: center; gap: 0.5em; }
-.dm-slider input { width: 11em; accent-color: ${TEAL}; }
-.dm-val { font-variant-numeric: tabular-nums; min-width: 2.6em; color: var(--dm-muted); }
+.dm-slider { display: flex; align-items: center; gap: 0.4em; }
+.dm-slider input { width: 6em; accent-color: ${TEAL}; margin: 0; }
+.dm-val { font-variant-numeric: tabular-nums; min-width: 2.2em; }
 .dm-plot { display: block; width: 100%; height: auto; }
 .dm-plot text { font-family: inherit; fill: var(--dm-fg); }
-.dm-status { font-weight: 600; margin: 0.2em 0 0; min-height: 2.8em; font-variant-numeric: tabular-nums; }
-.dm-note { color: var(--dm-muted); }
+.dm-status { font-weight: 600; margin: 0.2em 0 0; min-height: 2.9em; font-variant-numeric: tabular-nums; }
 `;
 
 function svg(tag, attrs, parent) {
@@ -218,33 +218,24 @@ function render({ model, el }) {
   const ts = timeGrid(), gauss = gaussian();
   let shape, dataStat, frames, group, start, mode, front, k, running = true, ode = false, hold = 0;
 
-  // controls
+  // controls, on one row
   const controls = html("div", "dm-controls", root);
-  const btnsD = html("div", "dm-btns", controls);
-  const dataBtns = {};
-  for (const key in SHAPES) {
-    const b = html("button", "dm-btn", btnsD, SHAPES[key].label); b.type = "button";
-    b.addEventListener("click", () => { b.blur(); name = key; setShape(); startForward(); draw(); });
-    dataBtns[key] = b;
-  }
-  const btns = html("div", "dm-btns", controls);
-  const button = (text, fn, parent = btns) => {
-    const b = html("button", "dm-btn", parent, text); b.type = "button";
+  const button = (text, fn) => {
+    const b = html("button", "dm-btn", controls, text); b.type = "button";
     b.addEventListener("click", () => { b.blur(); fn(); });
     return b;
   };
+  const KEYS = Object.keys(SHAPES);
+  const bData = button("", () => { name = KEYS[(KEYS.indexOf(name) + 1) % KEYS.length]; setShape(); startForward(); draw(); });
   const bNoise = button("noise", () => { startForward(); draw(); });
-  const bGen = button("generate", () => { startReverse(true); draw(); });
-  const setRun = (on) => { running = on; bRun.textContent = running ? "pause" : "run"; bRun.classList.toggle("dm-active", !running); };
-  const bRun = button("pause", () => setRun(!running));
+  const bGen = button("generate", () => { ode = false; startReverse(true); draw(); });
+  const bOde = button("flow", () => { ode = true; startReverse(false); draw(); });
+  const setRun = (on) => { running = on; };
   const sliderBox = html("label", "dm-slider", controls);
-  html("span", null, sliderBox).textContent = "time t";
+  html("span", null, sliderBox).textContent = "time";
   const slider = html("input", null, sliderBox); slider.type = "range"; slider.min = 0; slider.max = NFRAME; slider.step = 1; slider.value = 0;
   const sliderVal = html("span", "dm-val", sliderBox);
   slider.addEventListener("change", () => slider.blur());
-  const btnsM = html("div", "dm-btns", controls);
-  const bSde = button("reverse: with noise", () => setOde(false), btnsM);
-  const bOde = button("probability flow", () => setOde(true), btnsM);
 
   // plot: the cloud on the left, the score field in the middle, signal and noise against time on the right
   const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "dm-plot", role: "img",
@@ -259,7 +250,7 @@ function render({ model, el }) {
   svg("rect", { x: BL, y: AT, width: S, height: S }, svg("clipPath", { id: id + "b" }, defs));
 
   const titleA = lab(AL, AT - 12, "", { "font-weight": 600 });
-  lab(BL, AT - 12, "score ∇ln p(x, t): where the reverse drift points", { "font-weight": 600 });
+  lab(BL, AT - 12, "score at this time", { "font-weight": 600 });
   for (const left of [AL, BL]) {
     svg("rect", { x: left, y: AT, width: S, height: S, fill: "none", stroke: "var(--dm-grid)" }, plot);
     for (const x of [-2, 0, 2]) {
@@ -314,21 +305,11 @@ function render({ model, el }) {
   lab(CL + 22, CB + 76 + 26 * 4, "exact p(x, t), 2σ", { "font-size": 14 });
 
   const status = html("div", "dm-status", root);
-  if (get("status", true) === false) status.style.display = "none";
-  const note = html("div", "dm-note", root);
-  if (get("note", true) === false) note.style.display = "none";
-  note.innerHTML = `${NPART} points. <b>noise</b> runs the Ornstein–Uhlenbeck process of a harmonic trap (mγ = 1, k<sub>B</sub>T = 1) on fresh data. ` +
-    "<b>generate</b> starts from fresh Gaussian noise and runs time backward with the exact score, which is known because the data distribution is a mixture of Gaussians. " +
-    "The slider scrubs through the last run.";
+  if (get("note", true) === false) status.style.display = "none";
 
   function setShape() {
     shape = SHAPES[name]; dataStat = readoutData(shape);
-    for (const key in dataBtns) dataBtns[key].classList.toggle("dm-active", key === name);
-  }
-  function setOde(on) {
-    ode = on;
-    bSde.classList.toggle("dm-active", !ode); bOde.classList.toggle("dm-active", ode);
-    if (mode === "reverse") { startReverse(false); draw(); }      // same starting noise, the other equation
+    bData.textContent = shape.label;
   }
   function startForward() {
     const d = sampleData(shape, NPART, Math.random, gauss);
@@ -371,8 +352,9 @@ function render({ model, el }) {
   function draw() {
     const t = ts[k], xs = frames[k], { alpha, sigma2 } = schedule(t);
     slider.value = k; sliderVal.textContent = t.toFixed(2);
-    bNoise.classList.toggle("dm-active", mode === "forward"); bGen.classList.toggle("dm-active", mode === "reverse");
-    titleA.textContent = mode === "forward" ? "data → noise (time runs forward)" : "noise → data (time runs backward)";
+    bNoise.classList.toggle("dm-active", mode === "forward");
+    bGen.classList.toggle("dm-active", mode === "reverse" && !ode); bOde.classList.toggle("dm-active", mode === "reverse" && ode);
+    titleA.textContent = mode === "forward" ? "data → noise" : "noise → data";
 
     const d = ["", "", "", ""];
     for (let i = 0; i < NPART; i++) {
@@ -427,21 +409,10 @@ function render({ model, el }) {
 
     const r = readout(shape, xs, t);
     const stat = shape.stat.kind === "radius"
-      ? `${shape.stat.name} ${r.toFixed(2)} (data ${dataStat.toFixed(2)})`
-      : `${shape.stat.name}: ${(100 * r).toFixed(0)}% (data ${(100 * dataStat).toFixed(0)}%)`;
-    let v;
-    if (mode === "forward") {
-      v = k === 0 ? "The data. Every point remembers which part of the distribution it came from."
-        : k < NFRAME ? "Noising: each point relaxes in the trap and forgets where it started. The score turns toward the origin."
-        : "Noise: a round Gaussian with the colours mixed. Nothing about the data is left in the positions. Press generate.";
-    } else {
-      v = k === NFRAME ? "Fresh Gaussian noise. None of these points has ever been near the data."
-        : k > 0 ? (ode ? "Probability flow: no noise is added, and each point follows a smooth path set by the score alone."
-          : "Generating: the score pulls the cloud apart, and the noise keeps it as wide as the exact density.")
-        : (ode ? "Generated without noise: the same starting points always end at the same samples."
-          : "Generated: new samples with the shape and the populations of the data, made from noise and the score.");
-    }
-    status.innerHTML = `t = ${t.toFixed(2)} &nbsp; signal e<sup>−t</sup> = ${alpha.toFixed(2)} &nbsp; noise σ = ${Math.sqrt(sigma2).toFixed(2)} &nbsp; ${stat}<br>${v}`;
+      ? `the mean radius of the points is ${r.toFixed(2)} (data ${dataStat.toFixed(2)})`
+      : `${(100 * r).toFixed(0)}% of the points are ${shape.stat.name} (data ${(100 * dataStat).toFixed(0)}%)`;
+    const phase = mode === "forward" ? "Noising" : ode ? "Generation without noise" : "Generation with noise";
+    status.textContent = `${phase} at t = ${t.toFixed(2)}: a point carries the signal ${alpha.toFixed(2)} and the noise ${Math.sqrt(sigma2).toFixed(2)}, and ${stat}.`;
   }
 
   slider.addEventListener("input", () => { scrub(Math.max(0, Math.min(NFRAME, Math.round(+slider.value)))); draw(); });
@@ -469,7 +440,7 @@ function render({ model, el }) {
   if (obs) obs.observe(html0, { attributes: true, attributeFilter: ["class"] });
 
   syncDark();
-  setShape(); setOde(false); startForward(); draw();
+  setShape(); startForward(); draw();
   raf = requestAnimationFrame(tick);
   return () => { alive = false; cancelAnimationFrame(raf); if (obs) obs.disconnect(); if (io) io.disconnect(); };
 }

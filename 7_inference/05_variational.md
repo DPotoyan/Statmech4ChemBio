@@ -1181,7 +1181,7 @@ The same construction is used across chemistry and biology.
 - **Protein families.** A VAE trained on the alignment of a family replaces the Potts model of [Lecture 7.4](04_potts_dca.md). Its hidden variables generate couplings among any number of positions, and the change of the bound on mutation predicts the effect of the mutation.
 - **Molecules.** A VAE trained on the structures of drug-like molecules gives them continuous coordinates, in which properties can be optimized.
 - **Collective variables.** Autoencoders trained on molecular dynamics trajectories look for the few slow coordinates among thousands of fast ones.
-- **Sampling.** [Lecture 7.8](08_normalizing_flows.md) trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of Lecture 7.9 are trained on a bound of the same kind.
+- **Sampling.** [Lecture 7.8](08_normalizing_flows.md) trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of [Lecture 7.9](09_diffusion_models.md) are trained on a bound of the same kind.
 
 ### Summary
 

@@ -1,0 +1,435 @@
+---
+title: "Diffusion Models"
+subtitle: "Chem 5630 · Lecture 7.9 (optional)"
+author: "Davit Potoyan"
+format:
+  revealjs:
+    theme: [default, ../theme.scss]
+    slide-number: c/t
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    hash: true
+    menu: true
+    chalkboard:
+      buttons: true
+    preview-links: auto
+    footer: "Chem 5630 · Statistical Mechanics"
+    html-math-method: katex
+resources:
+  - ../../7_inference/figs
+---
+
+## Noise in, structure out
+
+![](../../7_inference/figs/dm_forward.png){.nostretch width="62%" fig-align="center"}
+
+- AlphaFold 3 and RFdiffusion start from atoms at random positions and denoise them into a structure
+- **Destroy the data slowly**: each data point starts a Brownian particle in a harmonic trap
+- The relative entropy to the Gaussian is a free energy. It only decreases, as $e^{-2t}$ at late times
+- **Generation is this picture read from right to left**
+
+## Three questions
+
+- **How is a relaxation run backward in time?** By Langevin dynamics with one extra force, twice the gradient of the logarithm of the density: the score
+- **How is the score found when only samples are given?** By regression: add noise to a data point and train a model to predict the noise
+- **What do such models sample when they are trained on molecular structures?** The distribution of their training set, which is a Boltzmann distribution only if something made it one
+
+Here $t = 0$ is the data and large $t$ is the noise, the opposite of the flow matching of Lecture 7.8.
+
+## Forward process
+
+::: {.keyeq}
+$$\frac{dx}{dt} = -x + \sqrt2\,\eta(t) \qquad\Longrightarrow\qquad x_t = \alpha_t\,x_0 + \sigma_t\,\varepsilon$$
+:::
+
+- The Ornstein-Uhlenbeck process (Lecture 6.1) in units of the trap: $D = 1$, relaxation time 1
+- $\alpha_t = e^{-t}$: the **signal**, the fraction of the data point that is left
+- $\sigma_t = \sqrt{1 - e^{-2t}}$: the **noise** that has been added
+- A noised point at any time is made in one step, without simulating the process
+- The density is the data distribution blurred: $p_t(x) = \int p_0(x_0)\,\mathcal N(x;\,\alpha_tx_0,\,\sigma_t^2)\,dx_0$
+- In $3N$ dimensions this integral is as hard as a partition function
+
+## Example: how fast Gaussian data are forgotten
+
+::: {.worked}
+The data are Gaussian with mean $\mu_0$ and variance $s_0^2$. Find $p_t$ and its relative entropy to the standard normal at late times.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$m_t = \mu_0\,e^{-t} \qquad v_t = s_0^2\,e^{-2t} + 1 - e^{-2t} \qquad D(p_t\,\|\,\mathcal N) \approx \tfrac12\mu_0^2\,e^{-2t}$$
+:::
+
+- A sum of two independent Gaussian numbers is Gaussian
+- Two Gaussians: $D = \tfrac12(v_t - 1 - \ln v_t) + \tfrac12m_t^2$ (Lecture 1.4)
+- The mean is the slowest mode, $e^{-t}$. The width is forgotten faster: its part decays as $e^{-4t}$
+
+::::
+
+## Derivation: noising dissipates free energy {.derive}
+
+**1. The Smoluchowski equation of the trap** (Lecture 6.2), with $\mathcal N \propto e^{-x^2/2}$
+
+$$\frac{\partial p_t}{\partial t} = -\frac{\partial J}{\partial x} \qquad\qquad J = -x\,p_t - \frac{\partial p_t}{\partial x} = -p_t\,\frac{\partial}{\partial x}\ln\frac{p_t}{\mathcal N}$$
+
+. . .
+
+**2. Differentiate the relative entropy** and integrate by parts once
+
+$$\frac{d}{dt}D(p_t\,\|\,\mathcal N) = \int\frac{\partial p_t}{\partial t}\ln\frac{p_t}{\mathcal N}\,dx = \int J\,\frac{\partial}{\partial x}\ln\frac{p_t}{\mathcal N}\,dx$$
+
+. . .
+
+**3. Insert the current**
+
+$$\frac{d}{dt}D(p_t\,\|\,\mathcal N) = -\Big\langle\Big(\frac{\partial}{\partial x}\ln\frac{p_t}{\mathcal N}\Big)^2\Big\rangle_{p_t} \le 0$$
+
+The second law for a relaxing ensemble. The rate is the mean square of a difference of two forces.
+
+## The score is a force
+
+::: {.keyeq}
+$$s_t(x) = \frac{\partial\ln p_t(x)}{\partial x} = -\frac{1}{k_BT}\frac{\partial w_t(x)}{\partial x} \qquad\quad w_t(x) = -k_BT\ln p_t(x)$$
+:::
+
+- $s_t$: the **score** of the noised data. $w_t$: their potential of mean force (Lecture 5.2)
+- The score is the mean force on a point of the ensemble, in units of $k_BT$
+- **It does not contain the normalization.** For $p = e^{-\beta U}/Z$ the score is $-\beta U'$, and $Z$ has dropped out
+- **It is local**: the direction in which probability increases, which is what a sampler needs
+- In $d$ dimensions: the gradient $\nabla\ln p_t(\mathbf x)$, a vector field
+
+## The score of the noised double well
+
+![](../../7_inference/figs/dm_score.png){.nostretch width="64%" fig-align="center"}
+
+- Times $t = 0.001$, 0.02, 0.1, 0.3, 1 and 4, from teal to orange. Dashed: the trap
+- **At late times** $w_t$ is the parabola of the trap and the score is $-x$
+- **Toward $t = 0$** the parabola divides into two wells and the score becomes $-U'(x)/k_BT$
+- **The score at all times is the whole model**
+
+## Reverse-time equation
+
+::: {.keyeq}
+$$\frac{dx}{du} = x + 2\,s_t(x) + \sqrt2\,\eta(u) \qquad\qquad \frac{dx}{du} = x + s_t(x)$$
+:::
+
+- $u = t_{\rm end} - t$: a clock that runs forward while $t$ runs backward from $t_{\rm end}$ to 0
+- First equation: the same noise, the trap force reversed, and twice the score. Started from $p_{t_{\rm end}}$, it has the density $p_t$ at every time (Anderson, 1982)
+- Second: the **probability-flow equation**. The score once, no noise, the same densities
+- **Only the score is unknown.** Everything else is fixed in advance
+
+## Derivation: the reversed movie is a diffusion {.derive}
+
+**1. Forward equation, and the clock reversed** with $u = t_{\rm end} - t$
+
+$$\frac{\partial p}{\partial t} = \frac{\partial}{\partial x}\big(x\,p\big) + \frac{\partial^2p}{\partial x^2} \qquad\Longrightarrow\qquad \frac{\partial p}{\partial u} = -\frac{\partial}{\partial x}\big(x\,p\big) - \frac{\partial^2p}{\partial x^2}$$
+
+The diffusion term has the wrong sign.
+
+. . .
+
+**2. Move the excess into the drift**, with $\partial_x^2p = \partial_x(p\,s)$ because $p\,s = \partial_xp$
+
+$$\frac{\partial p}{\partial u} = -\frac{\partial}{\partial x}\Big[\big(x + 2s\big)\,p\Big] + \frac{\partial^2p}{\partial x^2}$$
+
+. . .
+
+**3. Or move all of the diffusion into the drift**
+
+$$\frac{\partial p}{\partial u} = -\frac{\partial}{\partial x}\Big[\big(x + s\big)\,p\Big]$$
+
+A continuity equation: particles without noise at the velocity $x + s$.
+
+## Three remarks on the reversal
+
+- **It is Brownian motion in a moving potential.** The drift $x + 2s_t$ is minus the gradient of $(2w_t - U_{\rm trap})/k_BT$: ordinary overdamped Langevin dynamics in a potential that starts as the trap and ends as two steep wells
+- **At equilibrium the movie looks the same in both directions.** If the data are the Boltzmann distribution of the trap, $s_t = -x$ and the reverse-time equation is the forward one: detailed balance (Lecture 6.2)
+- **The probability flow is a normalizing flow**: a deterministic, invertible map from a Gaussian sample to a data sample (Lecture 7.8), with a velocity field given by the score
+- **A family of generators**: the drift $x + (1 + \lambda)\,s$ with noise strength $\lambda \ge 0$ gives the same densities
+
+## Example: reversing Gaussian data
+
+::: {.worked}
+The data are Gaussian with mean zero and standard deviation $s_0 = 0.3$. Find the score and the reverse-time equation.
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$s_t(x) = -\frac{x}{v_t} \qquad\qquad \frac{dx}{du} = -\Big(\frac{2}{v_t} - 1\Big)\,x + \sqrt2\,\eta(u)$$
+:::
+
+- $v_t = s_0^2e^{-2t} + 1 - e^{-2t}$ grows from 0.09 to 1: a trap always stiffer than the forward one, up to $2/s_0^2 - 1 = 21$
+- The variance obeys $dv/du = 2v - 2$: the forward equation with the sign of time reversed
+- Simulation: generated variance 0.0931 with both equations, exact 0.0918
+
+::::
+
+## Predict: does a generated point cross the barrier?
+
+The data have a barrier of $10\,k_BT$. When does a generated point choose its well?
+
+::: {.fragment}
+
+![](../../7_inference/figs/dm_reverse.png){.nostretch width="58%" fig-align="center"}
+
+- **No point crosses a high barrier.** The wells separate while the noise is high and the barrier is low
+- Right-well population: exact 0.236, with noise 0.238, probability flow 0.237
+- Without noise the paths do not cross: noise above $z = 0.72$ becomes the right well
+:::
+
+## Live: a diffusion model in two dimensions
+
+```{=html}
+<div id="dm-live" style="width: 1120px; margin: 0 auto;"></div>
+<script type="module">
+  import widget from "../../widgets/diffusion_model.mjs";
+  const opts = { fontSize: "18px", data: "clusters" };
+  widget.render({ model: { get: (k) => opts[k] }, el: document.getElementById("dm-live") });
+</script>
+```
+
+## Derivation: the probability flow is flow matching {.derive}
+
+**1. A path and its velocity**, for a fixed data point and a fixed noise
+
+$$x_t = \alpha_t\,x_0 + \sigma_t\,\varepsilon \qquad\qquad \frac{dx_t}{dt} = \dot\alpha_t\,x_0 + \dot\sigma_t\,\varepsilon$$
+
+. . .
+
+**2. The mean velocity of the paths through a point**, with $\langle\varepsilon\rangle_{x_t = x} = -\sigma_t\,s_t(x)$
+
+$$v(x, t) = \dot\alpha_t\,\langle x_0\rangle_{x_t = x} + \dot\sigma_t\,\langle\varepsilon\rangle_{x_t = x} \qquad\qquad \langle x_0\rangle_{x_t = x} = \frac{x + \sigma_t^2\,s_t(x)}{\alpha_t}$$
+
+. . .
+
+**3. Insert the schedule**, $\dot\alpha_t = -\alpha_t$ and $\sigma_t\dot\sigma_t = 1 - \sigma_t^2$
+
+$$v(x, t) = -\big(x + \sigma_t^2\,s_t\big) - \big(1 - \sigma_t^2\big)\,s_t = -x - s_t(x)$$
+
+A diffusion model and flow matching learn the same kind of object. They differ in the paths and in the noise.
+
+## Denoising score matching
+
+::: {.keyeq}
+$$\mathcal L(\theta) = \Big\langle\big(\varepsilon_\theta(x_t, t) - \varepsilon\big)^2\Big\rangle \qquad\Longrightarrow\qquad s_t(x) = -\frac{\varepsilon_\theta(x, t)}{\sigma_t}$$
+:::
+
+- Take a data point $x_0$, a time $t$ and a noise $\varepsilon$, form $x_t = \alpha_tx_0 + \sigma_t\varepsilon$, and ask a model to guess the noise from $x_t$ alone
+- $\varepsilon_\theta$: a model with parameters $\theta$, in practice a neural network
+- At the minimum of the loss, the predicted noise gives the score
+- **No density, no partition function, no simulation.** Each training pair is made in one step
+
+## Derivation: why guessing the noise gives the score {.derive}
+
+**1. Least squares returns the conditional mean**, as for force matching (Lecture 7.6)
+
+$$\varepsilon_\theta(x, t) \to \langle\varepsilon\rangle_{x_t = x}$$
+
+. . .
+
+**2. Differentiate the density of the noised data** under the integral
+
+$$\frac{\partial p_t(x)}{\partial x} = \int p_0(x_0)\,\mathcal N\big(x;\,\alpha_tx_0,\,\sigma_t^2\big)\Big[-\frac{x - \alpha_tx_0}{\sigma_t^2}\Big]dx_0$$
+
+. . .
+
+**3. Recognize the noise**: $(x - \alpha_tx_0)/\sigma_t$ is the $\varepsilon$ that carried $x_0$ to $x$
+
+$$\frac{\partial p_t(x)}{\partial x} = -\frac{p_t(x)}{\sigma_t}\,\langle\varepsilon\rangle_{x_t = x} \qquad\Longrightarrow\qquad s_t(x) = -\frac{\langle\varepsilon\rangle_{x_t = x}}{\sigma_t}$$
+
+The loss does not go to zero: the noise cannot be recovered from $x_t$.
+
+## Example: denoising between two data points
+
+::: {.worked}
+The data are two points, $x_0 = \pm a$, with equal weight. A noised point is at $x$ at time $t$. What is the best guess for its data point, and what is the score?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\langle x_0\rangle_{x_t = x} = a\tanh\Big(\frac{\alpha_t\,a\,x}{\sigma_t^2}\Big) \qquad\qquad s_t(x) = \frac{1}{\sigma_t^2}\Big[\alpha_t\,a\tanh\Big(\frac{\alpha_t\,a\,x}{\sigma_t^2}\Big) - x\Big]$$
+:::
+
+- Bayes' rule: the odds that $x$ came from $+a$ are $e^{2\alpha_tax/\sigma_t^2}$
+- At high noise the best guess is near zero, which is not a data point. At low noise it is $+a$ or $-a$
+- **The best guess under a squared error is an average**, blurred when several answers fit
+
+::::
+
+## Predict: when does a diffusion model decide?
+
+The data are two points, $x_0 = \pm a$. At which time does the density $p_t$ change from one peak to two?
+
+::: {.fragment}
+
+::: {.keyeq}
+$$t^* = \tfrac12\ln\big(1 + a^2\big) \qquad\qquad m = \tanh\Big(\frac{\alpha_t^2a^2}{\sigma_t^2}\,m\Big)$$
+:::
+
+- The peaks appear when the signal exceeds the noise, $\alpha_ta = \sigma_t$. For $a = 1$: $t^* = 0.35$
+- The peaks are where the score vanishes. In units $x = \alpha_ta\,m$ this is the mean-field equation of a magnet (Lecture 4.4), with $\alpha_t^2a^2/\sigma_t^2$ in the place of $T_c/T$
+- **Generation passes through a symmetry-breaking transition**, with the noise level as the temperature
+:::
+
+## A score model that is one linear solve
+
+$$\varepsilon_\theta(x, t) = \sigma_t\,x + \sum_j\theta_j\,\phi_j(x, \sigma_t)$$
+
+![](../../7_inference/figs/dm_dsm.png){.nostretch width="56%" fig-align="center"}
+
+- Bumps on a grid of 59 by 10: 590 parameters, 2000 data points each noised 20 times
+- **The left panel is the whole method.** No single pair reveals the score. The regression through all of them lands on the exact curve
+
+## Predict: generation with a learned score
+
+The learned score has small errors. Which equation suffers more from them, the one with noise or the probability flow?
+
+::: {.fragment}
+
+| Score | Equation | Right well | Relative entropy |
+|:---|:---|:---|:---|
+| exact | with noise | 0.238 | 0.011 |
+| exact | probability flow | 0.237 | 0.010 |
+| learned | with noise | 0.246 | 0.031 |
+| learned | probability flow | 0.216 | 0.099 |
+
+- Exact population 0.236. The 2000 data points have 0.241: **the model cannot know more than its data**
+- **The probability flow is less forgiving.** Noise keeps correcting earlier errors. A deterministic flow carries them to the end
+:::
+
+## Predict: twelve data points
+
+What does the exact score of only 12 data points generate?
+
+::: {.fragment}
+
+![](../../7_inference/figs/dm_memorize.png){.nostretch width="50%" fig-align="center"}
+
+- **The exact score returns the training set**: median distance 0.007, neighbors 0.036 apart
+- The bump model is too coarse for so sharp a score and generates a smooth distribution
+- Both put 25% in the right well, as 3 of the 12 points. When training stops short of copying is open
+:::
+
+## From this toy to practice
+
+- **The model.** A grid of bumps grows exponentially with the dimension (Lecture 4.2). Real models are deep neural networks with $10^6$ to $10^9$ parameters, trained by stochastic gradient descent on the same loss
+- **The data.** 2000 numbers here. Image models: $10^8$ to $10^9$ images. Structure models: about $10^5$ experimental structures and millions of predicted or simulated ones
+- **The check.** Every result here was compared with an exact answer. In many dimensions there is no exact score, and samples are judged indirectly
+- **Conditioning.** An image given a sentence, a structure given a sequence: the condition is an extra input of the network
+
+## The loss bounds the relative entropy
+
+::: {.keyeq}
+$$D\big(p_0\,\|\,q_\theta\big) \;\le\; D\big(\mathcal P\,\|\,\mathcal P_\theta\big) = D\big(p_{t_{\rm end}}\,\|\,\mathcal N\big) + \int_0^{t_{\rm end}}\Big\langle\big(s_\theta - s_t\big)^2\Big\rangle_{p_t}dt$$
+:::
+
+- $\mathcal P$: paths of the noising. $\mathcal P_\theta$: paths of the generation with a learned score. $q_\theta$: the generated samples
+- Two ensembles of paths are at least as easy to tell apart as their end points
+- First term: what is left of the data at $t_{\rm end}$. Second: the squared error of the score
+- **Training by denoising minimizes a bound on the relative entropy between data and samples**
+- Check in the double well: 0.007 against a bound of 0.024
+
+## Derivation: the relative entropy between two diffusions {.derive}
+
+**1. The probability of a path** of $dx/du = a + \sqrt{2D}\,\eta$ (Appendix A8)
+
+$$\mathcal P[x(u)] \propto p_{\rm start}\big(x(0)\big)\,\exp\Big[-\frac{1}{4D}\int\big(\dot x - a\big)^2du\Big]$$
+
+. . .
+
+**2. The ratio for two drifts**, on the same path
+
+$$\ln\frac{\mathcal P}{\mathcal P_\theta} = \ln\frac{p_{t_{\rm end}}}{\mathcal N} + \frac{1}{4D}\int\Big[2\big(\dot x - a\big)\big(a - a_\theta\big) + \big(a - a_\theta\big)^2\Big]du$$
+
+. . .
+
+**3. Average over the paths of $\mathcal P$.** There $\dot x - a$ is the noise, and the cross term vanishes
+
+$$D\big(\mathcal P\,\|\,\mathcal P_\theta\big) = D\big(p_{t_{\rm end}}\,\|\,\mathcal N\big) + \frac{1}{4D}\int\Big\langle\big(a - a_\theta\big)^2\Big\rangle du \qquad a - a_\theta = 2D\,(s_t - s_\theta)$$
+
+## The thermodynamic reading
+
+- **Noising is relaxation.** The forward process is the spontaneous relaxation of an ensemble in a trap. It dissipates the free energy $k_BT\,D(p_0\,\|\,\mathcal N)$
+- **Generation is a driven process.** The potential $2w_t - U_{\rm trap}$ changes in time along a prescribed protocol, like the moving trap of Lecture 6.6. The information was not destroyed: it is stored in the protocol, which is what the network learns
+- **The loss compares two movies.** The dissipated work was $k_BT$ times the relative entropy between forward paths and reversed ones. The training loss measures how easily a movie of the generation can be told from a movie of the noising played backward
+
+## Diffusion models of molecular structure
+
+| Model | Generates | Trained on |
+|:---|:---|:---|
+| AlphaFold 3 (2024) | all atoms of a complex, given the sequences | Protein Data Bank and predicted structures |
+| RFdiffusion (2023) | protein backbones, given a motif, a target or a symmetry | Protein Data Bank |
+| Chroma (2023) | backbones and sequences, steered by constraints | Protein Data Bank |
+| DiffDock (2023) | position, orientation and torsions of a ligand | protein-ligand complexes |
+| Distributional Graphormer (2024), BioEmu (2025) | an ensemble of conformations for a sequence | molecular dynamics, measured stabilities |
+
+- AlphaFold 2 had no noise in it. AlphaFold 3 replaced its last part by a diffusion model
+- RFdiffusion denoises into a backbone that no natural protein has. A sequence is designed afterward
+
+## What changes in three dimensions
+
+::: {.keyeq}
+$$\nabla\ln p_t(\mathbf x\,|\,c) = \nabla\ln p_t(\mathbf x) + \nabla\ln p_t(c\,|\,\mathbf x)$$
+:::
+
+- **Symmetry.** The density is invariant under rotation and the score rotates with the molecule. Built into the network, or learned from randomly rotated copies (AlphaFold 3)
+- **Other spaces.** Orientations and torsion angles live on a group and on a circle. Brownian motion exists there, and the reversal goes through unchanged
+- **Conditioning as a force.** By Bayes' rule a condition $c$ adds a second force that pulls toward it
+- **Guidance.** Multiplying that force by a factor larger than one sharpens the samples and reduces their diversity
+
+## Example: guidance is a temperature
+
+::: {.worked}
+To sharpen its samples, a model multiplies the score of its data by $\lambda > 1$ in $dx/du = \lambda\,s_0(x) + \sqrt2\,\eta$. Which distribution does it sample?
+:::
+
+:::: {.fragment}
+
+::: {.soln}
+$$\pi(x) \propto p_0(x)^\lambda \qquad\qquad p_0 \propto e^{-U/k_BT} \;\Longrightarrow\; \pi \propto e^{-U/(k_BT/\lambda)}$$
+:::
+
+- The drift is the gradient of $\ln p_0^\lambda$, and a Langevin equation samples the distribution whose score is its drift
+- For Boltzmann data: the same energy function at the temperature $T/\lambda$
+- Two states with $\beta\Delta F = 1.2$ and $\lambda = 2$: the minor state falls from 23% to 8%
+- **Sharpened samples look better one by one, and their populations are those of a colder system**
+
+::::
+
+## What these models sample
+
+- **The data are not an ensemble.** The Protein Data Bank has one or a few structures per protein. A distribution over proteins is not a Boltzmann distribution over the conformations of one
+- **There is no temperature in the model.** The spread of the samples reflects what the model is unsure about. It cannot say how a population changes between 300 K and 350 K
+- **Ensemble models change the data.** Trained on molecular dynamics, they inherit the force field and every state the simulations did not reach
+- **The density can be evaluated** through the probability flow, so samples can in principle be reweighted with $e^{-\beta U}/q$. The effective sample size is the obstacle
+- Ask the questions of Lecture 7.8: equilibrium data? reweighting? populations or only locations? new states?
+
+## The course in one page
+
+| Lecture | Idea | In Lectures 7.8 and 7.9 |
+|:---|:---|:---|
+| 1.2, 1.4 | change of variables; relative entropy | the density of a flow; two ways to train |
+| 2.2, 3.2 | free energy minimum; $p = e^{-\beta U}/Z$ | the objective $F[q]$; the score needs no $Z$ |
+| 4.2, 4.4 | importance sampling; trial distributions | reweighting a generator; a flow as a trial distribution |
+| 5.2, 5.6 | potential of mean force; perturbation needs overlap | the score is its force; a map that creates overlap |
+| 6.1, 6.2 | Ornstein-Uhlenbeck; probability current | the forward process; the reverse-time equation |
+| 6.4, 6.6 | barrier crossing; dissipation as relative entropy | why generators are wanted; the training loss |
+| 7.1, 7.5, 7.6 | likelihood; $F[q] \ge F$; least squares | training by example, by energy, by regression |
+
+## Summary
+
+| Idea | Equation | Meaning |
+|:---|:---|:---|
+| Forward process | $x_t = \alpha_tx_0 + \sigma_t\varepsilon$ | data relax into Gaussian noise in a harmonic trap |
+| Score | $s_t = \partial\ln p_t/\partial x$ | the mean force of the noised data; no partition function |
+| Reverse-time equation | $dx/du = x + 2s_t + \sqrt2\,\eta$ | Langevin dynamics that turns noise into data |
+| Probability flow | $dx/du = x + s_t$ | the same densities without noise: a normalizing flow |
+| Denoising score matching | $\langle(\varepsilon_\theta - \varepsilon)^2\rangle \to \min$ | the score by regression on noised data |
+| Bound | $D(p_0\,\|\,q_\theta) \le D(\mathcal P\,\|\,\mathcal P_\theta)$ | the loss is a relative entropy between movies |
+
+This is the last lecture of the notes: from a Brownian particle in a trap to a protein structure.

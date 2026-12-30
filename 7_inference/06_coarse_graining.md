@@ -404,7 +404,7 @@ The two methods answer different questions when the family of potentials cannot 
 - **The same limit.** With a family that contains the potential of mean force, both return it.
 - **Different data.** Force matching needs the forces of the detailed model and solves one least-squares problem. Relative entropy needs configurations only, and a simulation of the coarse model at every step.
 - **Different errors.** Force matching compares gradients of $\ln p$, point by point, and does not see the relative weight of two regions that are separated by a barrier. Relative entropy compares $\ln p$ itself and reproduces the averages that are conjugate to its parameters.
-- **A second life.** Fitting gradients of $\ln p$ by least squares, with noisy targets whose conditional mean is the right answer, is also how the diffusion models of Lecture 7.9 are trained.
+- **A second life.** Fitting gradients of $\ln p$ by least squares, with noisy targets whose conditional mean is the right answer, is also how the diffusion models of [Lecture 7.9](09_diffusion_models.md) are trained.
 
 ### Pair potentials from pair distributions
 

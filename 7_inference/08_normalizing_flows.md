@@ -732,7 +732,7 @@ The last step is the definition of a conditional mean: the average of $(x_1 - x_
 
 - **The lines cross, and the trajectories of the flow do not.** Two lines through the same point have different velocities, and the flow takes their mean. The flow sends each noise point to its own data point, which is in general not the one it was paired with.
 - **The targets are noisy.** The loss does not go to zero. What is left at the minimum is the variance of the velocities of the lines through a point, like the floor of force matching.
-- **Other paths.** Curved paths with a different schedule of noise give the diffusion models of Lecture 7.9, which learn the same field in another form.
+- **Other paths.** Curved paths with a different schedule of noise give the diffusion models of [Lecture 7.9](09_diffusion_models.md), which learn the same field in another form.
 :::
 
 :::{note} **Example: the velocity field at the two ends**
@@ -848,7 +848,7 @@ Fig. Flow matching for the double well. Left: 70 of the straight lines between n
 - **Equivariant flows** (2020) build the symmetries of a molecule under rotation and exchange of identical atoms into the map.
 - **Continuous flows** (2018) replaced the stack of layers by a differential equation, and **flow matching** (2023) made their training a regression. Stochastic interpolants and rectified flows are closely related constructions.
 - **Transferable Boltzmann generators** (2024) are trained by flow matching on simulations of some small peptides and applied to others, with reweighting to the Boltzmann distribution.
-- **Ensembles of proteins.** AlphaFlow (2024) retrains a structure predictor by flow matching, so that it generates an ensemble of conformations for a sequence. Lecture 7.9 returns to these models.
+- **Ensembles of proteins.** AlphaFlow (2024) retrains a structure predictor by flow matching, so that it generates an ensemble of conformations for a sequence. [Lecture 7.9](09_diffusion_models.md) returns to these models.
 
 #### What to ask of a generated ensemble
 
@@ -893,7 +893,7 @@ Samples from a learned model are Boltzmann distributed only if something made th
 
 Further reading: F. Noé, S. Olsson, J. Köhler and H. Wu, Science **365**, eaaw1147 (2019); D. J. Rezende and S. Mohamed, *Variational inference with normalizing flows*, Proc. ICML (2015); L. Dinh, J. Sohl-Dickstein and S. Bengio, *Density estimation using Real NVP*, ICLR (2017); G. Papamakarios and coworkers, J. Mach. Learn. Res. **22**, 57 (2021); M. S. Albergo, G. Kanwar and P. E. Shanahan, Phys. Rev. D **100**, 034515 (2019); C. Jarzynski, Phys. Rev. E **65**, 046122 (2002); P. Wirnsberger and coworkers, J. Chem. Phys. **153**, 144112 (2020); R. M. Neal, Stat. Comput. **11**, 125 (2001); R. T. Q. Chen, Y. Rubanova, J. Bettencourt and D. Duvenaud, *Neural ordinary differential equations*, NeurIPS (2018); W. Grathwohl and coworkers, *FFJORD*, ICLR (2019); J. Köhler, L. Klein and F. Noé, *Equivariant flows*, Proc. ICML (2020); Y. Lipman and coworkers, *Flow matching for generative modeling*, ICLR (2023); M. S. Albergo and E. Vanden-Eijnden, *Building normalizing flows with stochastic interpolants*, ICLR (2023); X. Liu, C. Gong and Q. Liu, *Flow straight and fast*, ICLR (2023); L. Klein and F. Noé, *Transferable Boltzmann generators*, NeurIPS (2024); B. Jing, B. Berger and T. Jaakkola, *AlphaFold meets flow matching for generating protein ensembles*, Proc. ICML (2024).
 
-A flow carries noise to data along a deterministic path. Lecture 7.9 does the same with a stochastic one: a diffusion model adds noise to the data by Langevin dynamics and generates by running the dynamics backward in time.
+A flow carries noise to data along a deterministic path. [Lecture 7.9](09_diffusion_models.md) does the same with a stochastic one: a diffusion model adds noise to the data by Langevin dynamics and generates by running the dynamics backward in time.
 
 ### Problems
 

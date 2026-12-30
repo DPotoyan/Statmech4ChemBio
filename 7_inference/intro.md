@@ -11,4 +11,4 @@ Statistical mechanics starts from an energy function and asks what configuration
 - **Learning energy functions**: a coarse-grained potential is a free energy, found by matching forces or distributions, and a machine-learned potential is a regression of quantum energies and forces.
 - **Markov state models and maximum caliber**: a master equation estimated from many short trajectories gives relaxation times, equilibrium populations and committors, and maximum entropy over paths gives the least biased dynamics.
 - **Normalizing flows and Boltzmann generators**: an invertible map turns Gaussian noise into Boltzmann samples with a density that is known exactly, trained by the variational free energy, by example, or by flow matching.
-- **Diffusion models and Boltzmann generators**: Langevin dynamics run backward in time turns noise into data, and learned maps turn noise into Boltzmann samples.
+- **Diffusion models**: data relax into Gaussian noise, Langevin dynamics with a learned score runs the relaxation backward, and the models that generate molecular structures this way sample the distribution of their training data.

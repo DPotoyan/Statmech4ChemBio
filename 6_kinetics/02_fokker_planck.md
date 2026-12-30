@@ -812,7 +812,7 @@ The widget follows 2000 overdamped particles released from one point. The slider
 
 Further reading: R. Zwanzig, *Nonequilibrium Statistical Mechanics*, chapters 2 and 4; H. Risken, *The Fokker-Planck Equation*, chapters 4 to 6; N. G. van Kampen, *Stochastic Processes in Physics and Chemistry*, chapter 8; U. Schwarz, *Theoretical Statistical Physics*, section 9.2.
 
-The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. [Lecture 6.5](05_master_equations.md) builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of [Lecture 7.9](../7_inference/08_boltzmann_generators.md).
+The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. [Lecture 6.5](05_master_equations.md) builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of [Lecture 7.9](../7_inference/09_diffusion_models.md).
 
 ### Problems
 
