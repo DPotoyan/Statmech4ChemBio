@@ -983,7 +983,7 @@ plt.show()
 Fig. A sequence of 20 sites, each with a good and a harmful allele, where every harmful allele lowers $\ln f$ by $s = 0.02$. Left: the stationary distribution of the number of harmful alleles, computed from the rates of substitution (bars), and the Boltzmann distribution $\pi \propto f^{N - 1}$ (dots), for three population sizes. Right: the stationary fraction of harmful alleles against the population size.
 
 - **The chain of substitutions has the Boltzmann distribution as its stationary state**, for every population size. The bars are computed from the fixation probabilities alone.
-- **Each site is a two-level system** of [Lecture 3.3](../3_ensembles/nvt.md) with the level spacing $s$ and the inverse temperature $N - 1$. A population of 10 is hot and carries harmful alleles at nearly half of its sites. A population of 200 has almost none.
+- **Each site is a two-level system** of [Lecture 3.2](../3_ensembles/nvt.md) with the level spacing $s$ and the inverse temperature $N - 1$. A population of 10 is hot and carries harmful alleles at nearly half of its sites. A population of 200 has almost none.
 - **The crossover is at $N \approx 1/s$.** Selection cannot see a fitness difference smaller than about $1/N$. Such mutations drift as if they were neutral.
 
 ### From Potts models to protein language models

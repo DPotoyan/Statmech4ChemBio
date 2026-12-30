@@ -5,15 +5,16 @@
 // q(x) = N(mu, sigma^2), for which everything is in closed form:
 //   <U>_q = mu^4 + 6 mu^2 sigma^2 + 3 sigma^4 - 2 (mu^2 + sigma^2) + 1,   S[q] / k_B = ln(2 pi e sigma^2) / 2,
 //   F[q]  = <U>_q - T S[q] = F + k_B T D_KL(q || p)  >=  F = -k_B T ln Z.
-// Left: p (grey) and q (teal) with the potential. Middle: a map of the objective over (mu, sigma), which can be clicked
+// Left: p (gray) and q (teal) with the potential. Middle: a map of the objective over (mu, sigma), which can be clicked
 // or dragged; "descend" follows its gradient to the nearest minimum. Right: the ladder <U>_q, then -T S[q], ending at
 // F[q], above the exact free energy drawn as a floor; the gap between them is k_B T D_KL(q || p).
 // The objective is either D_KL(q || p) (the variational free energy, mode-seeking) or D_KL(p || q) (what maximum
-// likelihood minimises, mass-covering; its minimum is the Gaussian with the mean and variance of p).
+// likelihood minimizes, mass-covering; its minimum is the Gaussian with the mean and variance of p).
+// One row of controls: the two objectives, the temperature, descend and reset. One caption sentence.
 //
 // anywidget shape, export default { render({ model, el }) }, reading only model.get. No dependencies.
 // Model keys, optional: fontSize (CSS size), kT (default 0.3), mu (default 0.35), sigma (default 0.75),
-// direction ("qp" or "pq", default "qp"), status and note (false hides the verdict or the description).
+// direction ("qp" or "pq", default "qp"), status (false hides the caption).
 
 const TEAL = "#107895", CARDINAL = "#C8102E", ORANGE = "#e07b00";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -104,20 +105,19 @@ const CSS = `
 .vf-root.vf-dark { --vf-fg: #e9ecef; --vf-muted: #adb5bd; --vf-border: #495057; --vf-btn: #2b3035; --vf-card: #1e2125;
   --vf-teal: #45a9c6; --vf-orange: #f59f3a; --vf-red: #f05d6f; --vf-grid: #343a40; --vf-on: #1f3a44;
   --vf-fill: rgba(69,169,198,0.34); --vf-target: rgba(173,181,189,0.28); --vf-floor: rgba(173,181,189,0.18); }
-.vf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.2em; margin: 0 0 0.3em; }
+.vf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.9em; margin: 0 0 0.3em; }
 .vf-btns { display: flex; flex-wrap: wrap; gap: 0.35em; }
 .vf-btn { font: inherit; color: var(--vf-fg); background: var(--vf-btn); border: 1px solid var(--vf-border);
   border-radius: 999px; padding: 0.12em 0.75em; cursor: pointer; line-height: 1.5; margin: 0; }
 .vf-btn:hover { border-color: ${TEAL}; }
 .vf-btn.vf-active { border-color: var(--vf-teal); background: var(--vf-on); font-weight: 600; }
 .vf-slider { display: flex; align-items: center; gap: 0.5em; }
-.vf-slider input { width: 6.5em; accent-color: ${TEAL}; }
+.vf-slider input { width: 6em; accent-color: ${TEAL}; }
 .vf-val { font-variant-numeric: tabular-nums; min-width: 2.6em; color: var(--vf-muted); }
 .vf-plot { display: block; width: 100%; height: auto; touch-action: none; }
 .vf-plot text { font-family: inherit; fill: var(--vf-fg); }
 .vf-map { cursor: crosshair; }
-.vf-status { font-weight: 600; margin: 0.2em 0 0; min-height: 2.8em; font-variant-numeric: tabular-nums; }
-.vf-note { color: var(--vf-muted); }
+.vf-status { margin: 0.2em 0 0; min-height: 2.8em; font-variant-numeric: tabular-nums; }
 `;
 
 function svg(tag, attrs, parent) {
@@ -155,9 +155,10 @@ function render({ model, el }) {
   const controls = html("div", "vf-controls", root);
   const btnsD = html("div", "vf-btns", controls);
   const dirBtns = {};
-  const dirLabels = { qp: "minimise D(q‖p): free energy", pq: "minimise D(p‖q): likelihood" };
+  const dirLabels = { qp: "D(q‖p)", pq: "D(p‖q)" };
+  const dirTitles = { qp: "minimize D(q‖p), the variational free energy", pq: "minimize D(p‖q), as maximum likelihood does" };
   for (const key of ["qp", "pq"]) {
-    const b = html("button", "vf-btn", btnsD, dirLabels[key]); b.type = "button";
+    const b = html("button", "vf-btn", btnsD, dirLabels[key]); b.type = "button"; b.title = dirTitles[key];
     b.addEventListener("click", () => { b.blur(); stop(); direction = key; path = []; drawMap(); draw(); });
     dirBtns[key] = b;
   }
@@ -169,9 +170,7 @@ function render({ model, el }) {
     input.addEventListener("change", () => input.blur());
     return { input, val };
   };
-  const sK = slider("temperature k<sub>B</sub>T", KMIN, KMAX, 0.01, kT);
-  const sM = slider("mean μ", -MU_MAX, MU_MAX, 0.01, mu);
-  const sS = slider("width σ", SIG_MIN, SIG_MAX, 0.01, sigma);
+  const sK = slider("k<sub>B</sub>T", KMIN, KMAX, 0.01, kT);
   const btns = html("div", "vf-btns", controls);
   const button = (text, fn) => {
     const b = html("button", "vf-btn", btns, text); b.type = "button";
@@ -273,10 +272,6 @@ function render({ model, el }) {
 
   const status = html("div", "vf-status", root);
   if (get("status", true) === false) status.style.display = "none";
-  const note = html("div", "vf-note", root);
-  if (get("note", true) === false) note.style.display = "none";
-  note.innerHTML = "The trial is a Gaussian; the target is the Boltzmann distribution of the double well U = (x² − 1)², with temperature in units of the barrier. " +
-    "Click or drag on the map to move the trial. Dashed circles mark the minima of the objective that is shown.";
 
   function drawMap() {
     for (const key in dirBtns) dirBtns[key].classList.toggle("vf-active", key === direction);
@@ -302,8 +297,8 @@ function render({ model, el }) {
   }
 
   function draw() {
-    sK.val.textContent = kT.toFixed(2); sM.val.textContent = (mu < 0 ? "−" : "") + Math.abs(mu).toFixed(2); sS.val.textContent = sigma.toFixed(2);
-    sK.input.value = kT; sM.input.value = mu; sS.input.value = sigma;
+    sK.val.textContent = kT.toFixed(2);
+    sK.input.value = kT;
     bRun.textContent = running ? "stop" : "descend"; bRun.classList.toggle("vf-active", running);
 
     let d = `M${X(-XR)},${PB}`;
@@ -332,17 +327,20 @@ function render({ model, el }) {
     offLab.setAttribute("visibility", E > FMAX ? "visible" : "hidden");
 
     const g = gradient(mu, sigma, tgt, direction), atMin = Math.hypot(g[0], g[1]) < 0.02;
+    const f2 = (y) => (y < 0 ? "−" : "") + Math.abs(y).toFixed(2);
+    const dpqText = dpq < 100 ? dpq.toFixed(2) : "more than 100";
     let v;
     if (running) v = "Descending the gradient of the objective.";
-    else if (!atMin) v = direction === "qp"
-      ? "Not a minimum. Every Gaussian is above the floor; press descend to find the nearest best one."
-      : "Not a minimum of D(p‖q). Press descend.";
-    else if (direction === "pq") v = "Minimum of D(p‖q): the Gaussian has the mean and variance of p. It covers both wells, and its peak sits where p is small.";
-    else if (Math.abs(mu) > 0.3) v = "A minimum of F[q]: the Gaussian sits in one well and ignores the other. The missing well costs about kT ln 2 = " + (kT * Math.LN2).toFixed(2) + ".";
-    else v = "A minimum of F[q]: one Gaussian over both wells. It pays in energy for the probability it puts on the barrier.";
-    const f2 = (y) => (y < 0 ? "−" : "") + Math.abs(y).toFixed(2);
-    status.innerHTML = `⟨U⟩ = ${f2(E)} &nbsp; −TS = ${f2(-TS)} &nbsp; F[q] = ${f2(Fq)} &nbsp; exact F = ${f2(tgt.F)} &nbsp; ` +
-      `gap = ${dqp.toFixed(2)} k<sub>B</sub>T &nbsp; D(q‖p) = ${dqp.toFixed(2)} &nbsp; D(p‖q) = ${dpq < 100 ? dpq.toFixed(2) : "> 100"}<br>${v}`;
+    else if (direction === "qp") {
+      const head = `This Gaussian has F[q] = ${f2(Fq)}, which is ${dqp.toFixed(2)} k<sub>B</sub>T above the exact free energy, and it is `;
+      if (!atMin) v = head + "not a minimum: drag the dot on the map or press descend.";
+      else if (Math.abs(mu) > 0.3) v = head + "a minimum: it sits in one well and ignores the other.";
+      else v = head + "a minimum: it covers both wells and pays in energy on the barrier.";
+    } else {
+      const head = `This Gaussian has D(p‖q) = ${dpqText} and D(q‖p) = ${dqp.toFixed(2)}, and it is `;
+      v = head + (atMin ? "the minimum of D(p‖q): it has the mean and the variance of p." : "not a minimum of D(p‖q): drag the dot on the map or press descend.");
+    }
+    status.innerHTML = v;
   }
 
   function stop() { running = false; cancelAnimationFrame(raf); }
@@ -363,8 +361,6 @@ function render({ model, el }) {
   }
 
   sK.input.addEventListener("input", () => { stop(); kT = +sK.input.value; tgt = target(kT); path = []; drawMap(); draw(); });
-  sM.input.addEventListener("input", () => { stop(); mu = clampMu(+sM.input.value); path = []; draw(); });
-  sS.input.addEventListener("input", () => { stop(); sigma = clampSig(+sS.input.value); path = []; draw(); });
 
   // click or drag on the map to place the trial
   let dragging = false;
