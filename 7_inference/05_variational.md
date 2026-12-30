@@ -1081,7 +1081,7 @@ $$
 
 - One sample of $\epsilon$ per data point gives an unbiased estimate of the gradient. The noise of the estimate is part of the training.
 - This is the $D(q\,\|\,p)$ direction for the encoder, with samples drawn from the trial. For the decoder it is maximum likelihood, the other direction.
-- The same change of variables, a sample written as a function of noise, is the basis of the normalizing flows of Lecture 7.8.
+- The same change of variables, a sample written as a function of noise, is the basis of the normalizing flows of [Lecture 7.8](08_normalizing_flows.md).
 :::
 
 The smallest example has a formula for every step. The data are points in a plane that lie near a line. The decoder is linear, $p_\theta(x\mid z) = \mathcal N(x\mid\mathbf w z + \mathbf b, \sigma^2)$ with one hidden coordinate $z$, and the encoder is linear as well, $q_\phi(z\mid x) = \mathcal N(z\mid\mathbf a\cdot x + c, s^2)$. For this model the exact $\ln p_\theta(x)$ is known, so the bound can be watched during training.
@@ -1181,7 +1181,7 @@ The same construction is used across chemistry and biology.
 - **Protein families.** A VAE trained on the alignment of a family replaces the Potts model of [Lecture 7.4](04_potts_dca.md). Its hidden variables generate couplings among any number of positions, and the change of the bound on mutation predicts the effect of the mutation.
 - **Molecules.** A VAE trained on the structures of drug-like molecules gives them continuous coordinates, in which properties can be optimized.
 - **Collective variables.** Autoencoders trained on molecular dynamics trajectories look for the few slow coordinates among thousands of fast ones.
-- **Sampling.** Lecture 7.8 trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of Lecture 7.9 are trained on a bound of the same kind.
+- **Sampling.** [Lecture 7.8](08_normalizing_flows.md) trains an exactly normalized trial distribution by minimizing $F[q] = \langle U\rangle_q - TS[q]$ itself, and removes the remaining gap by reweighting. The diffusion models of Lecture 7.9 are trained on a bound of the same kind.
 
 ### Summary
 

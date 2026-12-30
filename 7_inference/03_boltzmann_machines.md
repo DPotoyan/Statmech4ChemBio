@@ -882,7 +882,7 @@ Fig. Top: twelve of the 30 bars-and-stripes pictures. Bottom: twelve pictures ge
 - **Networks of neurons.** Pair models fitted to the firing patterns of retinal neurons reproduce the statistics of the whole population, with weak pair couplings adding up to strong collective effects (Schneidman and coworkers, 2006).
 - **Flocks of birds.** The maximum entropy model with the measured correlations of flight directions between neighbors predicts the long-range order of the flock (Bialek and coworkers, 2012).
 - **Protein sequences.** The members of a protein family are thousands of sequences with the same fold. Residues in contact must stay compatible, so the columns of the alignment are correlated. The inverse problem for a model with 21 states per position finds the pairs in contact, where correlations alone do not. This is direct coupling analysis, the subject of [Lecture 7.4](04_potts_dca.md).
-- **Generative models.** An RBM assigns a probability to every configuration and produces new ones. Stacks of RBMs were used to pretrain deep networks in the mid-2000s. Later generative models avoid the partition function by other means, the subject of [Lecture 7.8](08_boltzmann_generators.md).
+- **Generative models.** An RBM assigns a probability to every configuration and produces new ones. Stacks of RBMs were used to pretrain deep networks in the mid-2000s. Later generative models avoid the partition function by other means, the subject of Lectures [7.8](08_normalizing_flows.md) and [7.9](08_boltzmann_generators.md).
 
 ### Summary
 
