@@ -919,7 +919,7 @@ More than two years for one event, and a rate needs hundreds of them. A barrier 
 
 The theory of this page points to two ways out.
 
-- **Compute the barrier instead of waiting.** The exponential factor is an equilibrium quantity, the probability of finding the system at the top. The methods of Theoretical Biophysics 1.3 compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
+- **Compute the barrier instead of waiting.** The exponential factor is an equilibrium quantity, the probability of finding the system at the top. The enhanced-sampling methods of the Theoretical Biophysics course compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
 - **Use the rates and discard the vibrations.** Once the rate constants between states are known, the dynamics at long times is a random sequence of hops with exponential waiting times. [Lecture 6.5](05_master_equations.md) builds on this: a network of states connected by rates, simulated one hop at a time.
 
 The widget runs the Langevin particle of this page in the same double well.
@@ -1134,7 +1134,7 @@ $$
 
 The guess reproduces itself. Heating by 150 K shortens the wait by a factor of 4500.
 
-(c) First, $\Delta G^\ddagger = \Delta H^\ddagger - T\Delta S^\ddagger$ depends on temperature, and an extrapolation needs $\Delta H^\ddagger$ and $\Delta S^\ddagger$ separately, from runs at several temperatures. Second, heating favors pathways with a large entropy of activation. The mechanism that dominates at 450 K need not be the one that dominates at 300 K, and at 450 K a protein or a solvent may no longer be in the same state at all. The methods of Theoretical Biophysics 1.3 exist because temperature is such a blunt tool.
+(c) First, $\Delta G^\ddagger = \Delta H^\ddagger - T\Delta S^\ddagger$ depends on temperature, and an extrapolation needs $\Delta H^\ddagger$ and $\Delta S^\ddagger$ separately, from runs at several temperatures. Second, heating favors pathways with a large entropy of activation. The mechanism that dominates at 450 K need not be the one that dominates at 300 K, and at 450 K a protein or a solvent may no longer be in the same state at all. The enhanced-sampling methods of the Theoretical Biophysics course exist because temperature is such a blunt tool.
 :::
 
 #### Problem 6: Project, first passage over a barrier of your choice

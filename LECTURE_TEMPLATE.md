@@ -163,8 +163,9 @@ B4 Quantum statistical mechanics and B5 Path integrals were written as toolbox p
 keep the lighter form of "Appendix pages" above: no quiz, no widget, four solved problems.
 
 The lectures on inference and machine learning (once B1 to B9) and Lecture 5.7 on enhanced sampling moved to the course
-[Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) on 2026-12-31. `advanced_topics.md` lists them, and other pages cite
-them as `[Theoretical Biophysics 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/)`. The file `appendix_b/data/pf00014.npz` stays
+[Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) on 2026-12-31. `advanced_topics.md` lists them. Other pages name them
+by topic, as in "the lecture on enhanced sampling in the Theoretical Biophysics course", and never by number, because the
+numbers of that course change. They are plain text, without links, until Davit decides otherwise. The file `appendix_b/data/pf00014.npz` stays
 here, because a lecture of the other course downloads it.
 
 ## Appendix C

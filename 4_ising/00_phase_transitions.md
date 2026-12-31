@@ -173,7 +173,7 @@ A spin is a variable with two values, so the model applies wherever a unit has t
   - synaptic weight, threshold
 :::
 
-The lattice gas was the open surface of [Lecture 3.4](../3_ensembles/npt.md), where switching on an attraction between neighbors made the molecules cluster. The helix-coil model of [Lecture 3.5](../3_ensembles/binding.md) is an Ising chain. The network of neurons returns in Theoretical Biophysics 2.2.
+The lattice gas was the open surface of [Lecture 3.4](../3_ensembles/npt.md), where switching on an attraction between neighbors made the molecules cluster. The helix-coil model of [Lecture 3.5](../3_ensembles/binding.md) is an Ising chain. The network of neurons returns as the Hopfield model in the Theoretical Biophysics course.
 
 :::{note} **Example: the lattice gas is an Ising model**
 

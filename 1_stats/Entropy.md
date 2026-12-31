@@ -424,7 +424,7 @@ Fig. Left: a standard Gaussian $P$ (teal) and two models of it, one twice too br
 
 - **The narrow model is punished more.** It gives almost no probability to the tails, where $P$ still has some, and the logarithm of the ratio is large there.
 - **The broad model wastes probability** where $P$ has little, at a smaller cost: 0.32 against 0.81.
-- **Exchange $P$ and $Q$ and the two numbers trade places.** $D(P\|Q)$ punishes a model that misses what happens; $D(Q\|P)$ punishes a model that predicts what does not happen. Theoretical Biophysics 3.1 uses both orders.
+- **Exchange $P$ and $Q$ and the two numbers trade places.** $D(P\|Q)$ punishes a model that misses what happens; $D(Q\|P)$ punishes a model that predicts what does not happen. Variational inference, in the Theoretical Biophysics course, uses both orders.
 
 :::{note} **Example: the relative entropy of two Gaussians**
 
@@ -571,7 +571,7 @@ $$
 I(i, j) = \sum_{a, b} p_{ij}(a, b)\ln\frac{p_{ij}(a, b)}{p_i(a)\,p_j(b)}
 $$
 
-is the **mutual information** of the two positions, the quantity of the dropdown on joint and conditional entropies. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. Theoretical Biophysics 2.4 builds the maximum entropy model of a protein family from these single-site and pair frequencies.
+is the **mutual information** of the two positions, the quantity of the dropdown on joint and conditional entropies. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. The Theoretical Biophysics course builds the maximum entropy model of a protein family from these single-site and pair frequencies.
 :::
 
 ### Summary

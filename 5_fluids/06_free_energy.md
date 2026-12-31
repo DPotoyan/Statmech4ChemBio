@@ -999,7 +999,7 @@ Fig. Umbrella sampling of a double well. Left: the histograms of 23 windows, in 
 
 Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 7; C. Chipot and A. Pohorille (eds.), *Free Energy Calculations*; R. W. Zwanzig, J. Chem. Phys. **22**, 1420 (1954); C. H. Bennett, J. Comput. Phys. **22**, 245 (1976); B. Widom, J. Chem. Phys. **39**, 2808 (1963); G. M. Torrie and J. P. Valleau, J. Comput. Phys. **23**, 187 (1977).
 
-Umbrella sampling needs a coordinate that is known in advance and centers placed by hand. Theoretical Biophysics 1.3 takes up what to do without them: metadynamics, replica exchange, and how a poor coordinate misleads.
+Umbrella sampling needs a coordinate that is known in advance and centers placed by hand. The lecture on enhanced sampling in the Theoretical Biophysics course takes up what to do without them: metadynamics, replica exchange, and how a poor coordinate misleads.
 
 ### Problems
 

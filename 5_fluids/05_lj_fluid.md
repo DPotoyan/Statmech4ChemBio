@@ -809,7 +809,7 @@ For this liquid the two methods cost about the same per independent configuratio
 :::{tip} **Going further: forces from the energy alone**
 :class: dropdown
 
-The Lennard-Jones force above was written out by hand from the potential. For a complicated energy function this is laborious, and it is not needed. **Automatic differentiation** computes exact derivatives of any function that a program can evaluate, at a cost comparable to one evaluation. Given only $U(\mathbf r^N; \theta)$ it supplies the forces $-\partial U/\partial\mathbf r_i$, the pressure through $\partial U/\partial V$, and the derivatives of averages with respect to the parameters $\theta$ of the model. This is the basis of differentiable simulation and of the machine-learned potentials of Theoretical Biophysics 2.5.
+The Lennard-Jones force above was written out by hand from the potential. For a complicated energy function this is laborious, and it is not needed. **Automatic differentiation** computes exact derivatives of any function that a program can evaluate, at a cost comparable to one evaluation. Given only $U(\mathbf r^N; \theta)$ it supplies the forces $-\partial U/\partial\mathbf r_i$, the pressure through $\partial U/\partial V$, and the derivatives of averages with respect to the parameters $\theta$ of the model. This is the basis of differentiable simulation and of the machine-learned potentials of the Theoretical Biophysics course.
 
 :::
 
