@@ -919,7 +919,7 @@ More than two years for one event, and a rate needs hundreds of them. A barrier 
 
 The theory of this page points to two ways out.
 
-- **Compute the barrier instead of waiting.** The exponential factor is an equilibrium quantity, the probability of finding the system at the top. The methods of [Theoretical Biophysics 1.3](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/) compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
+- **Compute the barrier instead of waiting.** The exponential factor is an equilibrium quantity, the probability of finding the system at the top. The methods of Theoretical Biophysics 1.3 compute it, and the prefactor $\kappa$ then needs only short trajectories started at the top.
 - **Use the rates and discard the vibrations.** Once the rate constants between states are known, the dynamics at long times is a random sequence of hops with exponential waiting times. [Lecture 6.5](05_master_equations.md) builds on this: a network of states connected by rates, simulated one hop at a time.
 
 The widget runs the Langevin particle of this page in the same double well.

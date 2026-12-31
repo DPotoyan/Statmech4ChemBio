@@ -663,7 +663,7 @@ Fig. The relaxation rates of the double well. Left: the eight slowest rates at $
 - **The gap.** The next mode decays at $\lambda_2 = 3.3$, a hundred times faster, and the higher ones faster still. They rearrange probability inside the wells. After a few times $1/\lambda_2$ only $r_0$ and $r_1$ are left, and the whole density follows two-state kinetics.
 - **The slowest rate obeys an Arrhenius law.** It falls exponentially with the barrier in units of $k_BT$, while the fast rates hardly change.
 
-A gap in the spectrum is what makes it legitimate to speak of a reactant, a product and a rate constant at all. It is also what makes rare events expensive to simulate ([Theoretical Biophysics 1.3](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/)): the time step must resolve the fast modes, and the run must last several times $1/\lambda_1$.
+A gap in the spectrum is what makes it legitimate to speak of a reactant, a product and a rate constant at all. It is also what makes rare events expensive to simulate (Theoretical Biophysics 1.3): the time step must resolve the fast modes, and the run must last several times $1/\lambda_1$.
 
 ### Free energy can only decrease
 
@@ -812,7 +812,7 @@ The widget follows 2000 overdamped particles released from one point. The slider
 
 Further reading: R. Zwanzig, *Nonequilibrium Statistical Mechanics*, chapters 2 and 4; H. Risken, *The Fokker-Planck Equation*, chapters 4 to 6; N. G. van Kampen, *Stochastic Processes in Physics and Chemistry*, chapter 8; U. Schwarz, *Theoretical Statistical Physics*, section 9.2.
 
-The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. [Lecture 6.5](05_master_equations.md) builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of [Theoretical Biophysics 3.3](https://dpotoyan.github.io/TheoBiophys/diffusion-models/).
+The next lectures each take one thread from this one. [Lecture 6.3](03_linear_response.md) asks how fluctuations at equilibrium decay in time. [Lecture 6.4](04_rates.md) calculates the slow rate $\lambda_1$. [Lecture 6.5](05_master_equations.md) builds master equations from such rates, and Lecture 6.6 returns to driven systems such as the ring. The Ornstein-Uhlenbeck process run backward in time is the basis of the diffusion models of Theoretical Biophysics 3.3.
 
 ### Problems
 

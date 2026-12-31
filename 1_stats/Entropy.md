@@ -571,7 +571,7 @@ $$
 I(i, j) = \sum_{a, b} p_{ij}(a, b)\ln\frac{p_{ij}(a, b)}{p_i(a)\,p_j(b)}
 $$
 
-is the **mutual information** of the two positions, the quantity of the dropdown on joint and conditional entropies. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. [Theoretical Biophysics 2.4](https://dpotoyan.github.io/TheoBiophys/potts-dca/) builds the maximum entropy model of a protein family from these single-site and pair frequencies.
+is the **mutual information** of the two positions, the quantity of the dropdown on joint and conditional entropies. It is zero for independent positions. Large values point to pairs of residues that touch, and this signal is what made the prediction of protein structure from sequences possible. Theoretical Biophysics 2.4 builds the maximum entropy model of a protein family from these single-site and pair frequencies.
 :::
 
 ### Summary

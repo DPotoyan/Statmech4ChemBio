@@ -325,7 +325,7 @@ Fig. Metropolis walks of 200,000 steps on the Müller-Brown surface, a standard 
 - **At $k_BT = 25$ it visits all three minima**, in proportion to their Boltzmann weights.
 - **At $k_BT = 60$ it wanders over the whole surface.** The minima are still favored, but no longer by much.
 
-A walk that is trapped gives no warning. Its averages are steady and its error bars are small. Methods that cross barriers on purpose begin with umbrella sampling in [Lecture 5.6](../5_fluids/06_free_energy.md) and are the subject of [Theoretical Biophysics 1.3](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/).
+A walk that is trapped gives no warning. Its averages are steady and its error bars are small. Methods that cross barriers on purpose begin with umbrella sampling in [Lecture 5.6](../5_fluids/06_free_energy.md) and are the subject of Theoretical Biophysics 1.3.
 
 ### Metropolis for the Ising model
 

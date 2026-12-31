@@ -52,7 +52,7 @@ Reminders of the mathematics the lectures lean on, one page and one slide deck f
 :::
 
 :::{dropdown} Appendix B: advanced topics (B1 to B5)
-Optional material past the core: three lectures that continue Modules 3 and 4 (B1 to B3), and two shorter pages on the quantum foundations (B4, B5). Start from the [overview](appendix_b/advanced_topics.md), which also lists the lectures on inference, machine learning and enhanced sampling that are now in a second course, [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/).
+Optional material past the core: three lectures that continue Modules 3 and 4 (B1 to B3), and two shorter pages on the quantum foundations (B4, B5). Start from the [overview](appendix_b/advanced_topics.md), which also lists the lectures on inference, machine learning and enhanced sampling that are now in a second course, Theoretical Biophysics.
 
 | Appendix | Notes | Slides | Builds on |
 |---|---|---|---|
