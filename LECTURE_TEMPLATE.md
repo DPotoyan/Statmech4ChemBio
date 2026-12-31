@@ -124,6 +124,13 @@ quarto render slides/1_stats/Probabilities_Counting.qmd --to revealjs
 Preview decks from a local server at the repo root (`python -m http.server`) so the widget imports resolve, and look
 at every slide at 1280 x 720.
 
+## Titles
+
+A lecture has one title: the `# ` heading of its page. The deck's `title:`, the bullet in the module's `intro.md`,
+`schedule.md` and the front page all use it, the last two in sentence case after the lecture number
+(`[6.4 Reaction rates: transition state theory and Kramers](...)`). The weekly table on the front page must list the
+same lectures and titles as `schedule.md`.
+
 ## Appendix pages
 
 The math toolbox in `appendix_a/` (A1 to A8) uses a lighter form of the same template. Pages are reminders that a lecture
