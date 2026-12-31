@@ -366,6 +366,8 @@ The whole sampler is the function `metropolis` in the first cell of this page, a
 - **Hold at $k_BT = 2.27J$.** Patches of every size form and dissolve, slowly.
 - **Below $T_c$, reverse a small field.** The magnetization follows only after a delay: the lattice is trapped in the wrong phase.
 
+[Appendix C4](../appendix_c/04_mc_ising.md) has a version with more knobs, including cluster moves and a scan over the temperature.
+
 ### Measuring: averages and fluctuations
 
 Each state of the chain has an energy $E$ and a magnetization $M = \sum_is_i$. Discard the first part of the run, the **equilibration**, and average the rest. The response functions come from the fluctuations, by the relations of Lecture 4.1.

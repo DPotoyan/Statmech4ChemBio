@@ -273,7 +273,7 @@ For a quantity that depends only on the distance from a point, the delta functio
 |:--|:--|
 | [1.2 Random variables](../1_stats/Random_Variables.md) | change of variables in a density |
 | [1.3 Limit theorems](../1_stats/RandomWalk.md) | characteristic functions, the random walk by Fourier transform |
-| [3.1 Counting](../3_ensembles/nve.md), [C1 Quantum statistics](../appendix_c/01_quantum_stat.md) | densities of states |
+| [3.1 Counting](../3_ensembles/nve.md), [B1 Quantum statistics](../appendix_b/01_quantum_stat.md) | densities of states |
 | [5.2 Liquid structure](../5_fluids/02_liquids.md) | $g(r)$ and the structure factor |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md), [6.1 Langevin](../6_kinetics/01_langevin.md) | the white noise of a thermostat and of the Langevin equation |
 | [6.3 Linear response](../6_kinetics/03_linear_response.md) | spectra as Fourier transforms of correlation functions |

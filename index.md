@@ -36,7 +36,7 @@ Optional lectures are not on the calendar. They are in the appendices below.
 
 ### Appendices
 
-Reference pages and optional lectures, in three groups. Click a title to open its list.
+Reference pages, optional lectures and widgets to play with, in three groups. Click a title to open its list.
 
 :::{dropdown} Appendix A: math toolbox (A1 to A6)
 Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix_a/math_toolbox.md).
@@ -51,33 +51,29 @@ Reminders of the mathematics the lectures lean on, one page and one slide deck f
 | **A6** | [Large deviations](appendix_a/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a6_large_deviations.html) | 1.3 |
 :::
 
-:::{dropdown} Appendix B: inference and machine learning (moved to Theoretical Biophysics)
-The lectures on inference, machine learning and enhanced sampling are now in a second course, [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/), which continues from this one.
-
-| Lecture | Title | Was | Builds on |
-|---|---|---|---|
-| **1.3** | [Free-energy profiles and enhanced sampling](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/) | 5.7 | 5.4, 5.6 |
-| **1.4** | [Markov state models and maximum caliber](https://dpotoyan.github.io/TheoBiophys/markov-models/) | B7 | 6.2, 6.4 |
-| **2.1** | [Bayesian inference and maximum entropy](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) | B1 | 1.4, 3.1 |
-| **2.2** | [Hopfield networks: memories as energy minima](https://dpotoyan.github.io/TheoBiophys/hopfield/) | B2 | 4.1, 4.4 |
-| **2.3** | [Boltzmann machines: learning the couplings from data](https://dpotoyan.github.io/TheoBiophys/boltzmann-machines/) | B3 | 4.3 |
-| **2.4** | [Protein sequences: Potts models and direct coupling analysis](https://dpotoyan.github.io/TheoBiophys/potts-dca/) | B4 | 4.4 |
-| **2.5** | [Learning energy functions: coarse-graining and machine-learned potentials](https://dpotoyan.github.io/TheoBiophys/coarse-graining/) | B6 | 5.2, 5.6 |
-| **3.1** | [Variational free energy and variational inference](https://dpotoyan.github.io/TheoBiophys/variational/) | B5 | 1.4, 4.4 |
-| **3.2** | [Normalizing flows and Boltzmann generators](https://dpotoyan.github.io/TheoBiophys/normalizing-flows/) | B8 | 5.6, 6.6 |
-| **3.3** | [Diffusion models](https://dpotoyan.github.io/TheoBiophys/diffusion-models/) | B9 | 6.1, 6.2 |
-:::
-
-:::{dropdown} Appendix C: advanced topics (C1 to C5)
-Optional material past the core: three lectures that continue Modules 3 and 4 (C1 to C3), and two shorter pages on the quantum foundations (C4, C5). Start from the [overview](appendix_c/advanced_topics.md).
+:::{dropdown} Appendix B: advanced topics (B1 to B5)
+Optional material past the core: three lectures that continue Modules 3 and 4 (B1 to B3), and two shorter pages on the quantum foundations (B4, B5). Start from the [overview](appendix_b/advanced_topics.md), which also lists the lectures on inference, machine learning and enhanced sampling that are now in a second course, [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/).
 
 | Appendix | Notes | Slides | Builds on |
 |---|---|---|---|
-| **C1** | [Quantum statistics](appendix_c/01_quantum_stat.md) | [C1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/01_quantum_stat.html) | 3.3, 3.4 |
-| **C2** | [The renormalization group](appendix_c/02_RG.md) | [C2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/02_RG.html) | 4.1, 4.4 |
-| **C3** | [Chains and biomolecular condensates](appendix_c/03_condensates.md) | [C3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/03_condensates.html) | 1.3, 4.5 |
-| **C4** | [Quantum statistical mechanics](appendix_c/04_quantum_statmech.md) | [C4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/04_quantum_statmech.html) | 3.2, 3.3 |
-| **C5** | [Path integrals](appendix_c/05_path_integrals.md) | [C5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/05_path_integrals.html) | C4, 6.1 |
+| **B1** | [Quantum statistics](appendix_b/01_quantum_stat.md) | [B1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/01_quantum_stat.html) | 3.3, 3.4 |
+| **B2** | [The renormalization group](appendix_b/02_RG.md) | [B2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/02_RG.html) | 4.1, 4.4 |
+| **B3** | [Chains and biomolecular condensates](appendix_b/03_condensates.md) | [B3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/03_condensates.html) | 1.3, 4.5 |
+| **B4** | [Quantum statistical mechanics](appendix_b/04_quantum_statmech.md) | [B4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/04_quantum_statmech.html) | 3.2, 3.3 |
+| **B5** | [Path integrals](appendix_b/05_path_integrals.md) | [B5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/05_path_integrals.html) | B4, 6.1 |
+:::
+
+:::{dropdown} Appendix C: exploratory widgets (C1 to C6)
+Toy models with all their knobs open, to play with in the browser. Each page suggests a few experiments and says what to look for. The [overview](appendix_c/exploratory_widgets.md) also lists the widgets inside the lectures.
+
+| Appendix | Widget | Method | Knobs | Goes with |
+|---|---|---|---|---|
+| **C1** | [Particles in a box](appendix_c/01_md_fluid.md) | molecular dynamics | temperature, density, attraction, friction, time step | 5.4, 5.5 |
+| **C2** | [A polymer chain](appendix_c/02_md_chain.md) | molecular dynamics | length, attraction, stiffness, pulling force | 1.3, 4.5 |
+| **C3** | [Dynamics against Monte Carlo](appendix_c/03_md_vs_mc.md) | both, side by side | landscape, temperature, friction, size of the move | 4.3, 5.4, 6.4 |
+| **C4** | [The Ising model](appendix_c/04_mc_ising.md) | Monte Carlo | temperature, field, coupling, kind of move | 4.1, 4.3 |
+| **C5** | [Hard disks](appendix_c/05_mc_disks.md) | Monte Carlo | packing, size of the move, stickiness | 5.1, 5.2 |
+| **C6** | [A lattice protein](appendix_c/06_mc_protein.md) | Monte Carlo | temperature, sequence, mutations | 3.5, 4.3 |
 :::
 
 ### Description

@@ -523,6 +523,8 @@ The widget runs a small Lennard-Jones system in two dimensions with the same int
 - **Atoms leave through one side and come back through the other.** The number in the box stays the same.
 - **Lower the density at low temperature**: the fluid breaks into a droplet and a vapor, which is the coexistence of Lecture 5.1.
 
+[Appendix C1](../appendix_c/01_md_fluid.md) has a version with more knobs: the attraction, the heat bath and the time step.
+
 ### Diffusion from the mean squared displacement
 
 In a liquid no atom stays where it is. The **mean squared displacement** measures how far the atoms have moved after a time $t$, and it is the first property on this page that Monte Carlo cannot give.

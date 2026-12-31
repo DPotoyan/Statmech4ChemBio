@@ -12,6 +12,6 @@ This module is the core of equilibrium statistical mechanics. It starts from cou
 
 One thread runs through the "Going further" boxes of every lecture: the entropy and the free energies are large deviation functions, and the partition function is their generating function. The summary page collects it.
 
-One optional lecture continues the module: [Appendix C1, Quantum Statistics](../appendix_c/01_quantum_stat.md), on bosons and fermions, Planck's law, the Debye solid, and the electrons of a metal.
+One optional lecture continues the module: [Appendix B1, Quantum Statistics](../appendix_b/01_quantum_stat.md), on bosons and fermions, Planck's law, the Debye solid, and the electrons of a metal.
 
 ![](./figs/ensembl.png)

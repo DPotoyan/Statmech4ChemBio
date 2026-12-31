@@ -661,7 +661,7 @@ Flory-Huggins theory is mean-field theory, and it fails where Lecture 4.4 said m
 - **$\chi$ is not one number.** It depends on temperature, and in real solutions on composition. With $\chi = A + B/T$ and $B < 0$ a solution demixes on heating.
 - **Real chains have a sequence.** Charges, patches that stick and spacers between them decide which proteins condense in a cell.
 
-The last point is taken up in the optional [Appendix C3](../appendix_c/03_condensates.md) on biomolecular condensates, together with the collapse of a single chain. Why the exponents are universal is the subject of [Appendix C2](../appendix_c/02_RG.md) on the renormalization group.
+The last point is taken up in the optional [Appendix B3](../appendix_b/03_condensates.md) on biomolecular condensates, together with the collapse of a single chain. Why the exponents are universal is the subject of [Appendix B2](../appendix_b/02_RG.md) on the renormalization group.
 
 ### Summary
 

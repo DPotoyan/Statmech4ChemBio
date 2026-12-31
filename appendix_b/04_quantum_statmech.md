@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# C4. Quantum Statistical Mechanics
+# B4. Quantum Statistical Mechanics
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/04_quantum_statmech.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/04_quantum_statmech.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -206,7 +206,7 @@ plt.show()
 Fig. The effective interaction between two identical free particles that reproduces the effect of exchange, $v(r) = -k_BT\ln\big(1 \pm e^{-2\pi r^2/\lambda^2}\big)$.
 
 - **Fermions avoid each other and bosons bunch**, with no force acting between them. The effect comes from the counting of states alone.
-- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Appendix C1](01_quantum_stat.md) treats the case where it fails.
+- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Appendix B1](01_quantum_stat.md) treats the case where it fails.
 
 ### What quantum mechanics settles
 
@@ -249,7 +249,7 @@ $$
 \frac{\partial}{\partial\beta}\,\langle x|e^{-\beta K}|x'\rangle = \frac{\hbar^2}{2m}\,\frac{\partial^2}{\partial x^2}\,\langle x|e^{-\beta K}|x'\rangle
 $$
 
-which is the diffusion equation with $\beta$ in the place of time and $\hbar^2/2m$ in the place of the diffusion coefficient. Cooling a particle lets it spread like a diffusing cloud. [C5](05_path_integrals.md) builds the path integral on this.
+which is the diffusion equation with $\beta$ in the place of time and $\hbar^2/2m$ in the place of the diffusion coefficient. Cooling a particle lets it spread like a diffusing cloud. [B5](05_path_integrals.md) builds the path integral on this.
 ::::
 
 ::::{tip} **Going further: counting two identical particles**
@@ -295,9 +295,9 @@ which says that the density is carried along by the motion like an incompressibl
 |:--|:--|
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | sums over the levels of two-level systems and oscillators |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | the factor $h$, the thermal wavelength, $N!$ and symmetry numbers |
-| [C1 Quantum statistics](01_quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
+| [B1 Quantum statistics](01_quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md) | classical nuclei as an approximation, and where it fails |
-| [C5 Path integrals](05_path_integrals.md) | the trace in the position basis, without the classical approximation |
+| [B5 Path integrals](05_path_integrals.md) | the trace in the position basis, without the classical approximation |
 
 ### Summary
 

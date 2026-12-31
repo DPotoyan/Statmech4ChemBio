@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# C3. Chains and Biomolecular Condensates
+# B3. Chains and Biomolecular Condensates
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/03_condensates.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/03_condensates.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -340,7 +340,7 @@ $$
 
 **Why it works so well.** Both terms are overestimated. Counting overlaps as $vc$ ignores the correlations between segments, and the elastic term ignores that a swollen chain is not Gaussian. The two errors nearly cancel.
 
-**The exact treatment.** The self-avoiding walk is a critical system, with $1/N$ in the role of the distance from the critical point and $\nu$ the correlation-length exponent. This is the subject of [Appendix C2](02_RG.md).
+**The exact treatment.** The self-avoiding walk is a critical system, with $1/N$ in the role of the distance from the critical point and $\nu$ the correlation-length exponent. This is the subject of [Appendix B2](02_RG.md).
 :::
 
 The exponent can be measured. The **pivot algorithm** is a Monte Carlo method made for this problem: pick a random site of the chain, apply a random rotation or reflection of the lattice to the part of the chain beyond it, and accept the new conformation if it does not overlap. One accepted pivot changes the whole shape of the chain, so few moves are needed.
@@ -877,7 +877,7 @@ Fig. Coexisting densities of the lattice gas on the square lattice. Left: one co
 
 - **The simulation reproduces the exact curve** to within 0.005 in density up to $0.9\,T_c$ and to within 0.01 at $0.95\,T_c$, where the interface is broad and the box is small.
 - **The mean-field critical temperature is too high**, $k_BT_c = \varepsilon$ against the exact $0.567\,\varepsilon$. Mean field ignores the fluctuations that break up the ordered phase.
-- **The mean-field curve has the wrong shape near the top.** It is a parabola, $\rho_+ - \rho_- \propto (T_c - T)^{1/2}$. The exact curve is much flatter, with the exponent $\tfrac18$ of [Appendix C2](02_RG.md).
+- **The mean-field curve has the wrong shape near the top.** It is a parabola, $\rho_+ - \rho_- \propto (T_c - T)^{1/2}$. The exact curve is much flatter, with the exponent $\tfrac18$ of [Appendix B2](02_RG.md).
 
 The printed table compares the three at the same absolute temperature, as one must when $\varepsilon$ is known.
 
@@ -975,7 +975,7 @@ $$
 \frac{vN^2}{R^d} \sim v\,N^{2 - d/2}
 $$
 
-For $d > 4$ it vanishes as $N$ grows: a long random walk in more than four dimensions almost never meets itself. The repulsion does not swell the chain, and $\nu = \tfrac12$. The formula $3/(d + 2)$ assumed the repulsion matters and does not apply. $d = 4$ is the upper critical dimension of the chain, the same as for the Ising model in Appendix C2.
+For $d > 4$ it vanishes as $N$ grows: a long random walk in more than four dimensions almost never meets itself. The repulsion does not swell the chain, and $\nu = \tfrac12$. The formula $3/(d + 2)$ assumed the repulsion matters and does not apply. $d = 4$ is the upper critical dimension of the chain, the same as for the Ising model in Appendix B2.
 
 **Theta point.** Balance $R^2/Nb^2$ against $wN^3/R^{2d}$:
 

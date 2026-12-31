@@ -549,7 +549,7 @@ $$
 - The ground state is $\psi_0 = e^{-\beta U/2}$ with $\lambda_0 = 0$: the Boltzmann distribution. All other rates are positive.
 - For the harmonic trap $W$ is again harmonic, and the levels are equally spaced: $\lambda_n = n/\tau$.
 - For the double well $W$ has three minima, at the two wells and at the barrier top. The two lowest levels are split by tunneling between the outer two, and the small splitting is the rate of barrier crossing.
-- A path integral over $\hat{H}$ ([Appendix C5](../appendix_c/05_path_integrals.md)) gives the probability of a whole trajectory. Lecture 6.6 uses that probability.
+- A path integral over $\hat{H}$ ([Appendix B5](../appendix_b/05_path_integrals.md)) gives the probability of a whole trajectory. Lecture 6.6 uses that probability.
 :::
 
 :::{note} **Example: the modes of the trap**

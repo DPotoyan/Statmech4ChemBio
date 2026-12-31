@@ -729,7 +729,7 @@ $$
 :::
 
 - **Protein crystallization.** Added salt lowers the osmotic second virial coefficient of Lecture 5.1 into the window where crystals grow.
-- **Condensates.** Complex coacervates of [Appendix C3](../appendix_c/03_condensates.md) are held together by opposite charges and dissolve when salt screens them.
+- **Condensates.** Complex coacervates of [Appendix B3](../appendix_b/03_condensates.md) are held together by opposite charges and dissolve when salt screens them.
 - **Nucleic acids.** The two strands of DNA repel each other. The melting temperature of a duplex rises with the logarithm of the salt concentration.
 - **Reaction rates.** Ions of like charge react faster in salt and ions of opposite charge slower, the kinetic salt effect of Problem 3.
 - **Electrodes and membranes.** A charged surface in salt water is covered by a cloud one Debye length thick, the electric double layer of Problem 4.

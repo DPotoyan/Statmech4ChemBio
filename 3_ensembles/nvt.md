@@ -237,7 +237,7 @@ One iodine molecule in three is vibrationally excited. In nitrogen it is one in 
 :::{tip} **Going further: the classical limit and its first correction**
 :class: dropdown
 
-For $T \gg \theta$ the levels are closely spaced compared with $k_BT$, many are populated, and the sum over $n$ can be replaced by an integral ([Appendix C4](../appendix_c/04_quantum_statmech.md) does this for any Hamiltonian):
+For $T \gg \theta$ the levels are closely spaced compared with $k_BT$, many are populated, and the sum over $n$ can be replaced by an integral ([Appendix B4](../appendix_b/04_quantum_statmech.md) does this for any Hamiltonian):
 
 $$
 z \approx \int_0^\infty e^{-\beta\hbar\omega n}\,dn = \frac{k_BT}{\hbar\omega} = \frac{T}{\theta}
@@ -302,7 +302,7 @@ Fig. Left: the heat capacity of an Einstein solid against the temperature in uni
 - **Diamond is a solid that is still cold at room temperature.** Its strong bonds and light atoms put $\theta_E$ at 1320 K, and at 298 K most of its vibrations are in their ground state.
 - **Lead lies slightly above $3R$.** The measured value is at constant pressure, which adds a little, and real vibrations are not perfectly harmonic.
 
-The model is too simple at very low temperature. Real heat capacities vanish as $T^3$, more slowly than the exponential of the Einstein solid, because a crystal has slow collective vibrations of long wavelength that a single frequency leaves out. The optional [Appendix C1](../appendix_c/01_quantum_stat.md) repairs this with the Debye model.
+The model is too simple at very low temperature. Real heat capacities vanish as $T^3$, more slowly than the exponential of the Einstein solid, because a crystal has slow collective vibrations of long wavelength that a single frequency leaves out. The optional [Appendix B1](../appendix_b/01_quantum_stat.md) repairs this with the Debye model.
 
 ### The free energy of a state
 

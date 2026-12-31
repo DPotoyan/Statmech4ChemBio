@@ -152,20 +152,32 @@ points to, so they carry no quiz, no widget and no open problems.
 
 ## Appendix B
 
-The optional lectures on inference and machine learning (B1 to B9) and Lecture 5.7 on enhanced sampling moved to the
-course [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) on 2026-12-31. `appendix_b/intro.md` lists their new places. Other pages cite
+Optional lectures that continue a core module are in `appendix_b/` (overview page `advanced_topics.md`), with decks in
+`slides/appendix_b/` and figures in `appendix_b/figs/`: B1 Quantum statistics (after Module 3), B2 The renormalization
+group and B3 Chains and biomolecular condensates (after Module 4). They follow the full lecture template: widgets, and
+eight problems of which five are solved. The page title is `# B<n>. Name`, the deck subtitle is `Chem 5630 · Appendix B<n>`, and other pages cite them as
+`[Appendix B<n>](../appendix_b/0<n>_name.md)`. A module has no optional lecture of its own: a new one goes here, and
+the module's `intro.md` names it in a sentence after the list of lectures. (These were C1 to C5 for a short time in December 2026.)
+
+B4 Quantum statistical mechanics and B5 Path integrals were written as toolbox pages (A7 and A8 until 2026-12-31) and
+keep the lighter form of "Appendix pages" above: no quiz, no widget, four solved problems.
+
+The lectures on inference and machine learning (once B1 to B9) and Lecture 5.7 on enhanced sampling moved to the course
+[Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) on 2026-12-31. `advanced_topics.md` lists them, and other pages cite
 them as `[Theoretical Biophysics 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/)`. The file `appendix_b/data/pf00014.npz` stays
 here, because a lecture of the other course downloads it.
 
 ## Appendix C
 
-Optional lectures that continue a core module are in `appendix_c/` (overview page `advanced_topics.md`), with decks in
-`slides/appendix_c/` and figures in `appendix_c/figs/`: C1 Quantum statistics (after Module 3), C2 The renormalization
-group and C3 Chains and biomolecular condensates (after Module 4). They follow the full lecture template: widgets, and
-eight problems of which five are solved. The page title is `# C<n>. Name`, the deck subtitle is `Chem 5630 · Appendix C<n>`, and other pages cite them as
-`[Appendix C<n>](../appendix_c/0<n>_name.md)`. A module has no optional lecture of its own: a new one goes here, and
-the module's `intro.md` names it in a sentence after the list of lectures.
+`appendix_c/` holds exploratory widgets: toy models with all their knobs open, one per page, with no deck, no quiz and no
+problems. The overview `exploratory_widgets.md` also lists every widget inside the lectures: add a row when a lecture gets one.
 
-C4 Quantum statistical mechanics and C5 Path integrals were written as toolbox pages (A7 and A8 until 2026-12-31) and
-keep the lighter form of "Appendix pages" above: no quiz, no widget, four solved problems. Only their labels and
-folder follow Appendix C.
+- **Page**: `# C<n>. Name`, two or three sentences on the model, the widget, `### Knobs` (a table), `### Experiments`
+  (four to six, each with what to do and a `What to look for` dropdown), `### Under the hood` (the model and the algorithm,
+  enough to reproduce it), and a `seealso` with the lectures it belongs to. No code cells. Run an experiment before writing down its result.
+- **Widget**: `widgets/lab_<method>_<model>.mjs`. Unlike the widgets of the lectures, which show one idea with few controls, a lab
+  has a row of presets, sliders, one picture, two plots with the exact result drawn where there is one, and one caption.
+- **Shared frame**: knobs, plots and the loop are written once in `scripts/lab_kit.js`. After changing it run
+  `python scripts/sync_lab_kit.py`, which pastes it into every `widgets/lab_*.mjs`, because MyST publishes each widget as a single file.
+- **Checks**: the simulation classes are exported and have no DOM. `node scripts/test_lab_widgets.mjs` compares them with
+  exact enumeration, exact integrals and known equations of state. A new lab gets a test there.

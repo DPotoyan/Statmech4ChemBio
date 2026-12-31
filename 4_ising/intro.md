@@ -11,4 +11,4 @@ This module is about what interactions add to statistical mechanics: phases, and
 
 One thread runs through the "Going further" boxes: a free energy as a function of an order parameter is a rate function, its minima are the phases, and the equilibrium free energy is its convex envelope.
 
-Two optional lectures continue the module: [Appendix C2, The Renormalization Group](../appendix_c/02_RG.md), on why critical exponents are universal and what replaces the mean-field values, and [Appendix C3, Chains and Biomolecular Condensates](../appendix_c/03_condensates.md), on single chains, their collapse, and the droplets that proteins and RNA form in cells.
+Two optional lectures continue the module: [Appendix B2, The Renormalization Group](../appendix_b/02_RG.md), on why critical exponents are universal and what replaces the mean-field values, and [Appendix B3, Chains and Biomolecular Condensates](../appendix_b/03_condensates.md), on single chains, their collapse, and the droplets that proteins and RNA form in cells.

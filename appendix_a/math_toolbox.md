@@ -21,4 +21,4 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 | Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, [TB 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.6 |
 
-Two pages that used to close this appendix, quantum statistical mechanics and path integrals, are now in [Appendix C](../appendix_c/advanced_topics.md) as C4 and C5.
+Two pages that used to close this appendix, quantum statistical mechanics and path integrals, are now in [Appendix B](../appendix_b/advanced_topics.md) as B4 and B5.

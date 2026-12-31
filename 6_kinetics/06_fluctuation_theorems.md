@@ -760,7 +760,7 @@ $$
 \frac{\mathcal{P}_F[\,x(t)\mid x(0)\,]}{\mathcal{P}_R[\,\tilde x(t)\mid\tilde x(0)\,]} = e^{-\beta Q[x(t)]}
 $$
 
-- $\mathcal{P}_F$: the probability of the path $x(t)$ under the protocol $\lambda(t)$, given its starting point. The probability of a Brownian path is written out in [Appendix C5](../appendix_c/05_path_integrals.md).
+- $\mathcal{P}_F$: the probability of the path $x(t)$ under the protocol $\lambda(t)$, given its starting point. The probability of a Brownian path is written out in [Appendix B5](../appendix_b/05_path_integrals.md).
 - $\mathcal{P}_R$: the probability of the reversed path $\tilde x(t) = x(\tau - t)$ under the reversed protocol.
 - $Q$: the heat absorbed along the path. A path that gives heat to the bath is more probable than its reverse, by the exponential of the entropy $-Q/T$ gained by the bath in units of $k_B$.
 
