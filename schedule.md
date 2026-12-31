@@ -4,6 +4,7 @@
 - **No class**: Monday, January 18 (Martin Luther King Jr. Day) and March 15 to 19 (spring break). Final exam week is May 10 to 13.
 - **Homework** is due every Monday and covers the lectures of the week before. It is drawn from Problems 6 to 8 of those lectures. Problems 1 to 5 come with worked solutions and are for practice.
 - **Quizzes**: a short Top Hat quiz goes with every lecture.
+- **Exams**: none during class meetings. The final exam falls in finals week; its format and date will be announced.
 
 | Week | Date | Lecture | Homework due |
 |:--|:--|:--|:--|
