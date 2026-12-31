@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# A7. Quantum statistical mechanics
+# C4. Quantum Statistical Mechanics
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a7_quantum.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/04_quantum_statmech.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -110,7 +110,7 @@ The harmonic oscillator shows how the quantum result joins the classical one. It
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: a7_oscillator
+# fig: qsm_oscillator
 t = np.linspace(0.02, 2.5, 400)                      # T / theta
 fig, axes = plt.subplots(1, 2, figsize=(10.8, 3.8))
 ax = axes[0]
@@ -190,7 +190,7 @@ $$
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: a7_exchange
+# fig: qsm_exchange
 r = np.linspace(0.01, 1.2, 400)
 e = np.exp(-2 * np.pi * r**2)
 fig, ax = plt.subplots(figsize=(6.2, 3.8))
@@ -206,7 +206,7 @@ plt.show()
 Fig. The effective interaction between two identical free particles that reproduces the effect of exchange, $v(r) = -k_BT\ln\big(1 \pm e^{-2\pi r^2/\lambda^2}\big)$.
 
 - **Fermions avoid each other and bosons bunch**, with no force acting between them. The effect comes from the counting of states alone.
-- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Appendix C1](../appendix_c/01_quantum_stat.md) treats the case where it fails.
+- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Appendix C1](01_quantum_stat.md) treats the case where it fails.
 
 ### What quantum mechanics settles
 
@@ -237,7 +237,7 @@ At $T = \theta$ the exact value is 0.9595, the classical value is 1 and the corr
 ::::{tip} **Going further: a free particle is a wave packet of size $\lambda$**
 :class: dropdown
 
-The matrix elements of $e^{-\beta K}$ between two positions are a Gaussian integral over the momentum ([A1](a1_gaussian.md)):
+The matrix elements of $e^{-\beta K}$ between two positions are a Gaussian integral over the momentum ([A1](../appendix_a/a1_gaussian.md)):
 
 $$
 \langle x|\,e^{-\beta K}\,|x'\rangle = \int\frac{dp}{h}\,e^{ip(x - x')/\hbar}\,e^{-\beta p^2/2m} = \frac{1}{\lambda}\,e^{-\pi(x - x')^2/\lambda^2}
@@ -249,7 +249,7 @@ $$
 \frac{\partial}{\partial\beta}\,\langle x|e^{-\beta K}|x'\rangle = \frac{\hbar^2}{2m}\,\frac{\partial^2}{\partial x^2}\,\langle x|e^{-\beta K}|x'\rangle
 $$
 
-which is the diffusion equation with $\beta$ in the place of time and $\hbar^2/2m$ in the place of the diffusion coefficient. Cooling a particle lets it spread like a diffusing cloud. [A8](a8_path_integrals.md) builds the path integral on this.
+which is the diffusion equation with $\beta$ in the place of time and $\hbar^2/2m$ in the place of the diffusion coefficient. Cooling a particle lets it spread like a diffusing cloud. [C5](05_path_integrals.md) builds the path integral on this.
 ::::
 
 ::::{tip} **Going further: counting two identical particles**
@@ -295,9 +295,9 @@ which says that the density is carried along by the motion like an incompressibl
 |:--|:--|
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | sums over the levels of two-level systems and oscillators |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | the factor $h$, the thermal wavelength, $N!$ and symmetry numbers |
-| [C1 Quantum statistics](../appendix_c/01_quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
+| [C1 Quantum statistics](01_quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md) | classical nuclei as an approximation, and where it fails |
-| [A8 Path integrals](a8_path_integrals.md) | the trace in the position basis, without the classical approximation |
+| [C5 Path integrals](05_path_integrals.md) | the trace in the position basis, without the classical approximation |
 
 ### Summary
 

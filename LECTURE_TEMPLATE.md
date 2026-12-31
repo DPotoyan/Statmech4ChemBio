@@ -133,7 +133,7 @@ same lectures and titles as `schedule.md`.
 
 ## Appendix pages
 
-The math toolbox in `appendix_a/` (A1 to A8) uses a lighter form of the same template. Pages are reminders that a lecture
+The math toolbox in `appendix_a/` (A1 to A6) uses a lighter form of the same template. Pages are reminders that a lecture
 points to, so they carry no quiz, no widget and no open problems.
 
 - **Page**: title `# A<n>. Name`, the line `[Slides for this page](...)`, the style cell, `What you need to know`, sections
@@ -165,3 +165,7 @@ group and C3 Chains and biomolecular condensates (after Module 4). They follow t
 does. The page title is `# C<n>. Name`, the deck subtitle is `Chem 5630 · Appendix C<n>`, and other pages cite them as
 `[Appendix C<n>](../appendix_c/0<n>_name.md)`. A module has no optional lecture of its own: a new one goes here, and
 the module's `intro.md` names it in a sentence after the list of lectures.
+
+C4 Quantum statistical mechanics and C5 Path integrals were written as toolbox pages (A7 and A8 until 2026-12-31) and
+keep the lighter form of "Appendix pages" above: no quiz, no widget, four solved problems. Only their labels and
+folder follow Appendix C.

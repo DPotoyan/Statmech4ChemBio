@@ -11,8 +11,6 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 - **[A4. Partial derivatives and differentials](a4_differentials.md).** Exact and path dependent differentials, state functions, the cyclic rule, Maxwell relations, and a recipe that reduces any thermodynamic derivative to measured quantities.
 - **[A5. Legendre transforms and Lagrange multipliers](a5_legendre.md).** A curve described by its slopes, convex envelopes, the thermodynamic potentials, constrained maxima, and why the two tools are one.
 - **[A6. Large deviations](a6_large_deviations.md).** Rate functions, Cramér's theorem, tilted distributions, and the dictionary that reads statistical mechanics as a theory of rare fluctuations.
-- **[A7. Quantum statistical mechanics](a7_quantum.md).** The density operator, the trace, the classical limit and where $h$ and $N!$ come from.
-- **[A8. Path integrals](a8_path_integrals.md).** A quantum particle as a ring polymer, paths in imaginary time, and the same integral for a Brownian particle.
 
 | tool | first needed in | returns in |
 |:--|:--|:--|
@@ -22,5 +20,5 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 | partial derivatives, differentials | Lecture 2.1 | 2.2, 2.3, 5.4, 6.6 |
 | Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, B1 |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.6 |
-| quantum statistical mechanics | Lecture 3.2 | 3.3, 5.2, C1 |
-| path integrals | Lecture 5.2 | Module 6, B9, C1 |
+
+Two pages that used to close this appendix, quantum statistical mechanics and path integrals, are now in [Appendix C](../appendix_c/advanced_topics.md) as C4 and C5.

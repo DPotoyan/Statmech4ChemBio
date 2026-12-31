@@ -694,7 +694,7 @@ $$
 :::{tip} **Going further: the most probable escape path**
 :class: dropdown
 
-**Step 1: the probability of a path.** One overdamped step is $\Delta x = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\;g$ with a standard Gaussian number $g$, whose weight is $e^{-g^2/2}$. Solving for $g$ and multiplying the weights of all steps ([Appendix A8](../appendix_a/a8_path_integrals.md)),
+**Step 1: the probability of a path.** One overdamped step is $\Delta x = -U'\Delta t/m\gamma + \sqrt{2D\Delta t}\;g$ with a standard Gaussian number $g$, whose weight is $e^{-g^2/2}$. Solving for $g$ and multiplying the weights of all steps ([Appendix C5](../appendix_c/05_path_integrals.md)),
 
 $$
 P[x(t)] \propto \exp\left[-\frac{1}{4D}\int\left(\dot{x} + \frac{U'(x)}{m\gamma}\right)^2 dt\right]

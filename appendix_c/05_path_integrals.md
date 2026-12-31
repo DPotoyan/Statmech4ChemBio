@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# A8. Path integrals
+# C5. Path Integrals
 
-[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html)
+[Slides for this page](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/05_path_integrals.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -34,7 +34,7 @@ except Exception:
 :::{note} **What you need to know**
 
 - A **path integral** computes the quantum partition function $Z = \mathrm{Tr}\,e^{-\beta H}$ without knowing a single energy level. It uses only the potential energy and Gaussian integrals.
-- The idea is to **cut $\beta$ into $P$ slices**. Each slice is at the high temperature $PT$, where the classical limit of [A7](a7_quantum.md) holds.
+- The idea is to **cut $\beta$ into $P$ slices**. Each slice is at the high temperature $PT$, where the classical limit of [C4](04_quantum_statmech.md) holds.
 - The result is exact as $P \to \infty$: **a quantum particle has the same partition function as a classical ring polymer** of $P$ beads joined by springs.
 - **The size of the ring is the thermal wavelength.** A heavy or hot particle is a point. A light or cold one is spread out, and this is zero-point motion and tunneling.
 - In the limit the ring is a **path in imaginary time**, weighted by $e^{-S/\hbar}$. The paths of a **Brownian particle** are weighted in the same way, with $D$ in the place of $\hbar/2m$.
@@ -42,13 +42,13 @@ except Exception:
 
 ### Slicing the Boltzmann operator
 
-The trouble with $e^{-\beta(K + U)}$ is that the kinetic and potential energies do not commute. [A7](a7_quantum.md) showed that at high temperature this can be ignored, with an error of order $(\beta\hbar)^2$. The temperature of interest may be low. But the operator can be written as a product of $P$ identical factors, each at a temperature $P$ times higher:
+The trouble with $e^{-\beta(K + U)}$ is that the kinetic and potential energies do not commute. [C4](04_quantum_statmech.md) showed that at high temperature this can be ignored, with an error of order $(\beta\hbar)^2$. The temperature of interest may be low. But the operator can be written as a product of $P$ identical factors, each at a temperature $P$ times higher:
 
 $$
 e^{-\beta H} = \Big(e^{-\beta H/P}\Big)^P
 $$
 
-Take the trace in the position basis and insert a complete set of position states between each pair of factors. This introduces $P$ positions $x_1, \dots, x_P$, and each factor becomes a matrix element between neighbors. For large $P$ each is the high temperature form of [A7](a7_quantum.md), a free-particle Gaussian times a Boltzmann factor of the potential:
+Take the trace in the position basis and insert a complete set of position states between each pair of factors. This introduces $P$ positions $x_1, \dots, x_P$, and each factor becomes a matrix element between neighbors. For large $P$ each is the high temperature form of [C4](04_quantum_statmech.md), a free-particle Gaussian times a Boltzmann factor of the potential:
 
 $$
 \langle x_j|\,e^{-\beta H/P}\,|x_{j+1}\rangle \approx \frac{1}{\lambda_P}\,e^{-\pi(x_j - x_{j+1})^2/\lambda_P^2}\;e^{-\beta U(x_j)/P},
@@ -76,7 +76,7 @@ The integrand is the Boltzmann factor of a classical object: a closed chain of $
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: a8_rings
+# fig: pi_rings
 rng = np.random.default_rng(7)
 P = 48
 def ring(lam):
@@ -126,7 +126,7 @@ Check the two limits.
 
 ```{code-cell} python
 :tags: [hide-input]
-# fig: a8_converge
+# fig: pi_converge
 def ZP(x, P):
     th = np.arccosh(1 + 0.5 * (x / P)**2)
     return 1 / (2 * np.sinh(P * th / 2))
@@ -217,7 +217,7 @@ $$
 
 Splitting the potential symmetrically, $e^{-\epsilon U/2}e^{-\epsilon K}e^{-\epsilon U/2}$, cancels the leading error, and the total error falls as $1/P^2$. Inside a trace the two splittings give the same $Z_P$, which is why the figure shows $1/P^2$.
 
-The matrix element of the kinetic factor is the Gaussian of [A7](a7_quantum.md), $\langle x|e^{-\epsilon K}|x'\rangle = \lambda_P^{-1}e^{-\pi(x - x')^2/\lambda_P^2}$ with $\lambda_P^2 = 2\pi\hbar^2\epsilon/m$. The potential factor is diagonal in the position basis, $e^{-\epsilon U(x)}$. Their product is the link between two beads.
+The matrix element of the kinetic factor is the Gaussian of [C4](04_quantum_statmech.md), $\langle x|e^{-\epsilon K}|x'\rangle = \lambda_P^{-1}e^{-\pi(x - x')^2/\lambda_P^2}$ with $\lambda_P^2 = 2\pi\hbar^2\epsilon/m$. The potential factor is diagonal in the position basis, $e^{-\epsilon U(x)}$. Their product is the link between two beads.
 ::::
 
 ::::{tip} **Going further: the oscillator with $P$ beads, step by step**
@@ -238,7 +238,7 @@ $$
 a_k = \frac{mP}{\beta\hbar^2}\Big[R^2 + 4\sin^2(\pi k/P)\Big]
 $$
 
-**2. A product of Gaussian integrals** ([A1](a1_gaussian.md)). Each mode gives $\sqrt{2\pi/a_k}$, and the prefactor $\lambda_P^{-P} = (mP/2\pi\beta\hbar^2)^{P/2}$ cancels everything but the brackets:
+**2. A product of Gaussian integrals** ([A1](../appendix_a/a1_gaussian.md)). Each mode gives $\sqrt{2\pi/a_k}$, and the prefactor $\lambda_P^{-P} = (mP/2\pi\beta\hbar^2)^{P/2}$ cancels everything but the brackets:
 
 $$
 Z_P = \prod_{k=0}^{P-1}\Big[R^2 + 4\sin^2(\pi k/P)\Big]^{-1/2}
@@ -263,7 +263,7 @@ Z = \frac{1}{N!}\sum_{\pi}\int\prod_{i,j}dx_{i,j}\;e^{-\beta U_{\text{ring}}},
 \qquad x_{i,P+1} = x_{\pi(i),1}
 $$
 
-Two rings that exchange merge into one ring of $2P$ beads, three into one of $3P$, and so on. Linking costs spring energy unless the atoms are within a thermal wavelength of each other, so at high temperature only the identity permutation counts and the factor $1/N!$ is all that remains: the classical limit of [A7](a7_quantum.md). When $n\lambda^3$ reaches order one, long cycles appear. A cycle that winds around the whole sample responds to the motion of the walls as a single object, and the fraction of atoms in such cycles is the superfluid fraction.
+Two rings that exchange merge into one ring of $2P$ beads, three into one of $3P$, and so on. Linking costs spring energy unless the atoms are within a thermal wavelength of each other, so at high temperature only the identity permutation counts and the factor $1/N!$ is all that remains: the classical limit of [C4](04_quantum_statmech.md). When $n\lambda^3$ reaches order one, long cycles appear. A cycle that winds around the whole sample responds to the motion of the walls as a single object, and the fraction of atoms in such cycles is the superfluid fraction.
 
 For fermions each permutation carries a sign, and the terms nearly cancel. This **sign problem** is why electrons are treated by other methods.
 ::::
@@ -272,7 +272,7 @@ For fermions each permutation carries a sign, and the terms nearly cancel. This 
 
 | lecture | what it does there |
 |:--|:--|
-| [C1 Quantum statistics](../appendix_c/01_quantum_stat.md) | liquids that need quantum methods, hydrogen and helium |
+| [C1 Quantum statistics](01_quantum_stat.md) | liquids that need quantum methods, hydrogen and helium |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md) | the classical simulation as the one-bead limit |
 | [6.1 Langevin](../6_kinetics/01_langevin.md), [6.2 Fokker-Planck](../6_kinetics/02_fokker_planck.md) | Brownian paths and the equation for their density |
 | [6.4 Reaction rates](../6_kinetics/04_rates.md) | tunneling and isotope effects in rates |
@@ -353,7 +353,7 @@ The thermal wavelength of a hydrogen atom at 300 K is 1.0 Å. (a) Find the radiu
 
 #### Problem 4: The most probable path
 
-A Brownian particle goes from $x_a$ at time 0 to $x_b$ at time $t$. (a) Show that the path that maximizes the weight $\exp[-\frac{1}{4D}\int\dot{x}^2dt']$ is a straight line at constant velocity. (b) Evaluate the weight of that path. What is it? (c) Do the same for the quantum weight over an imaginary time $\beta\hbar$ and compare with the density matrix of a free particle in [A7](a7_quantum.md).
+A Brownian particle goes from $x_a$ at time 0 to $x_b$ at time $t$. (a) Show that the path that maximizes the weight $\exp[-\frac{1}{4D}\int\dot{x}^2dt']$ is a straight line at constant velocity. (b) Evaluate the weight of that path. What is it? (c) Do the same for the quantum weight over an imaginary time $\beta\hbar$ and compare with the density matrix of a free particle in [C4](04_quantum_statmech.md).
 
 :::{admonition} **Solution**
 :class: dropdown solution

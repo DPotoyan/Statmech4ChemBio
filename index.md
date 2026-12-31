@@ -38,7 +38,7 @@ Optional lectures are not on the calendar. They are in the appendices below.
 
 Reference pages and optional lectures, in three groups. Click a title to open its list.
 
-:::{dropdown} Appendix A: math toolbox (A1 to A8)
+:::{dropdown} Appendix A: math toolbox (A1 to A6)
 Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix_a/math_toolbox.md).
 
 | Appendix | Notes | Slides | First needed in lecture |
@@ -49,8 +49,6 @@ Reminders of the mathematics the lectures lean on, one page and one slide deck f
 | **A4** | [Partial derivatives and differentials](appendix_a/a4_differentials.md) | [A4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a4_differentials.html) | 2.1 |
 | **A5** | [Legendre transforms and Lagrange multipliers](appendix_a/a5_legendre.md) | [A5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a5_legendre.html) | 1.4, 2.2 |
 | **A6** | [Large deviations](appendix_a/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a6_large_deviations.html) | 1.3 |
-| **A7** | [Quantum statistical mechanics](appendix_a/a7_quantum.md) | [A7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a7_quantum.html) | 3.2 |
-| **A8** | [Path integrals](appendix_a/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html) | 5.2 |
 :::
 
 :::{dropdown} Appendix B: inference and machine learning (B1 to B9)
@@ -69,14 +67,16 @@ Nine optional lectures that run the mathematics of the course in the other direc
 | **B9** | [Diffusion models](appendix_b/09_diffusion_models.md) | [B9](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/09_diffusion_models.html) | 6.1, 6.2 |
 :::
 
-:::{dropdown} Appendix C: advanced topics (C1 to C3)
-Three optional lectures that continue Modules 3 and 4. Each has notes, a slide deck and problems like a core lecture. Start from the [overview](appendix_c/advanced_topics.md).
+:::{dropdown} Appendix C: advanced topics (C1 to C5)
+Optional material past the core: three lectures that continue Modules 3 and 4 (C1 to C3), and two shorter pages on the quantum foundations (C4, C5). Start from the [overview](appendix_c/advanced_topics.md).
 
 | Appendix | Notes | Slides | Builds on |
 |---|---|---|---|
 | **C1** | [Quantum statistics](appendix_c/01_quantum_stat.md) | [C1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/01_quantum_stat.html) | 3.3, 3.4 |
 | **C2** | [The renormalization group](appendix_c/02_RG.md) | [C2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/02_RG.html) | 4.1, 4.4 |
 | **C3** | [Chains and biomolecular condensates](appendix_c/03_condensates.md) | [C3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/03_condensates.html) | 1.3, 4.5 |
+| **C4** | [Quantum statistical mechanics](appendix_c/04_quantum_statmech.md) | [C4](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/04_quantum_statmech.html) | 3.2, 3.3 |
+| **C5** | [Path integrals](appendix_c/05_path_integrals.md) | [C5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/05_path_integrals.html) | C4, 6.1 |
 :::
 
 ### Description

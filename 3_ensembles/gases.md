@@ -294,7 +294,7 @@ $$
 - $z$: the number of translational states within thermal reach, the volume measured in units of $\lambda^3$.
 - $n\lambda^3 \ll 1$, with $n = N/V$ the number density: far more states than atoms. The gas is classical.
 - $n\lambda^3 \gtrsim 1$: the wave packets of neighboring atoms overlap, and quantum statistics takes over (Appendix C1).
-- The factor $h$ is what is left of quantum mechanics in the classical limit ([Appendix A7](../appendix_a/a7_quantum.md)).
+- The factor $h$ is what is left of quantum mechanics in the classical limit ([Appendix C4](../appendix_c/04_quantum_statmech.md)).
 :::
 
 :::{note} **Example: is nitrogen a classical gas?**

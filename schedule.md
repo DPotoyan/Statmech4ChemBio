@@ -48,5 +48,5 @@ None of this is on the calendar. The optional lectures are written in the same f
 
 - Appendix A: the [math toolbox](appendix_a/math_toolbox.md). A lecture points to it when it needs one of its pages.
 - Appendix B: [Inference and machine learning](appendix_b/intro.md), nine lectures that can be read after Modules 1 to 6.
-- Appendix C: [Advanced topics](appendix_c/advanced_topics.md), three lectures: [C1 Quantum statistics](appendix_c/01_quantum_stat.md) after Module 3, and [C2 The renormalization group](appendix_c/02_RG.md) and [C3 Chains and biomolecular condensates](appendix_c/03_condensates.md) after Module 4.
+- Appendix C: [Advanced topics](appendix_c/advanced_topics.md), three lectures and two shorter pages: [C1 Quantum statistics](appendix_c/01_quantum_stat.md) after Module 3, [C2 The renormalization group](appendix_c/02_RG.md) and [C3 Chains and biomolecular condensates](appendix_c/03_condensates.md) after Module 4, and [C4 Quantum statistical mechanics](appendix_c/04_quantum_statmech.md) and [C5 Path integrals](appendix_c/05_path_integrals.md) for the quantum foundations.
 - For review of Module 3: the [summary of ensembles](3_ensembles/ensemble_overview.md).
