@@ -1,10 +1,10 @@
 # Schedule (Spring 2027)
 
 - **Meetings**: Monday and Wednesday, 1:40 to 3:00 pm. The first class is Wednesday, January 20, and the last is Wednesday, May 5.
-- **No class**: Monday, January 18 (Martin Luther King Jr. Day) and March 15 to 19 (spring break). Final exam week is May 10 to 13.
+- **No class**: Monday, January 18 (Martin Luther King Jr. Day) and March 15 to 19 (spring break). Finals week is May 10 to 13.
 - **Homework** is due every Monday and covers the lectures of the week before. It is drawn from Problems 6 to 8 of those lectures. Problems 1 to 5 come with worked solutions and are for practice.
 - **Quizzes**: a short Top Hat quiz goes with every lecture.
-- **Exams**: none during class meetings. The final exam falls in finals week; its format and date will be announced.
+- **Exams**: none. The final is a paper or a project presentation on a topic of your choice, in finals week; the date will be announced.
 
 | Week | Date | Lecture | Homework due |
 |:--|:--|:--|:--|
@@ -40,7 +40,7 @@
 |  | Wed May 5 | [6.6 Fluctuation theorems and entropy production](6_kinetics/06_fluctuation_theorems.md) |  |
 
 - **One meeting holds two lectures.** Lectures 4.2 and 4.3 share March 8: the semester has 29 meetings and the course has 30 core lectures.
-- **The last two lectures carry no homework.** Lectures 6.5 and 6.6 fall in the week before final exams.
+- **The last two lectures carry no homework.** Lectures 6.5 and 6.6 fall in the week before finals week.
 
 ### Optional lectures
 
