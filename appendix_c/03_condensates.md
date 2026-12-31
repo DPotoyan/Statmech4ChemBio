@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Chains and Biomolecular Condensates
+# C3. Chains and Biomolecular Condensates
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/4_ising/05_condensates.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/03_condensates.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -32,7 +32,7 @@ except Exception:
 ```
 
 
-This lecture is optional. It continues [Lecture 4.5](04_polymers.md) in two directions: down to a single chain, and out to the liquid droplets that proteins and RNA form in cells.
+This lecture is optional and can be read after Module 4. It continues [Lecture 4.5](../4_ising/04_polymers.md) in two directions: down to a single chain, and out to the liquid droplets that proteins and RNA form in cells.
 
 :::{note} **What you need to know**
 
@@ -340,7 +340,7 @@ $$
 
 **Why it works so well.** Both terms are overestimated. Counting overlaps as $vc$ ignores the correlations between segments, and the elastic term ignores that a swollen chain is not Gaussian. The two errors nearly cancel.
 
-**The exact treatment.** The self-avoiding walk is a critical system, with $1/N$ in the role of the distance from the critical point and $\nu$ the correlation-length exponent. This is the subject of the optional [Lecture 4.6](04_RG.md).
+**The exact treatment.** The self-avoiding walk is a critical system, with $1/N$ in the role of the distance from the critical point and $\nu$ the correlation-length exponent. This is the subject of [Appendix C2](02_RG.md).
 :::
 
 The exponent can be measured. The **pivot algorithm** is a Monte Carlo method made for this problem: pick a random site of the chain, apply a random rotation or reflection of the lattice to the part of the chain beyond it, and accept the new conformation if it does not overlap. One accepted pivot changes the whole shape of the chain, so few moves are needed.
@@ -484,7 +484,7 @@ The volume the chain spans changes by a factor of $(17/4)^3 \approx 80$ between 
 
 ### One chain and many chains
 
-The interactions that collapse one chain are the interactions that separate a solution of many. The Flory-Huggins free energy of [Lecture 4.5](04_polymers.md) contains both.
+The interactions that collapse one chain are the interactions that separate a solution of many. The Flory-Huggins free energy of [Lecture 4.5](../4_ising/04_polymers.md) contains both.
 
 :::{important} **The same free energy for one chain and for many**
 
@@ -516,7 +516,7 @@ $$
 \frac{d}{d\phi}\Big(\frac{f}{\phi}\Big) = \frac{\phi f' - f}{\phi^2} = 0
 $$
 
-**Many chains.** In [Lecture 4.5](04_polymers.md), $\phi f' - f = \Pi v_0$ is the osmotic pressure. A dense phase of very long chains coexists with almost pure solvent, whose osmotic pressure is zero. Equal pressures give the same condition, $\phi f' - f = 0$.
+**Many chains.** In [Lecture 4.5](../4_ising/04_polymers.md), $\phi f' - f = \Pi v_0$ is the osmotic pressure. A dense phase of very long chains coexists with almost pure solvent, whose osmotic pressure is zero. Equal pressures give the same condition, $\phi f' - f = 0$.
 
 **The number.** With the full free energy and $N \to \infty$ the condition reads
 
@@ -556,7 +556,7 @@ The second prediction needs care. A cell has thousands of components, and in a m
 
 ### Stickers and spacers
 
-The proteins that drive condensation are a recognizable class. Many contain long **intrinsically disordered regions** built from a few kinds of amino acids. Others are strings of folded binding domains joined by flexible linkers. RNA, a long flexible chain of charges, is a frequent partner. The polymer physics of this module says why.
+The proteins that drive condensation are a recognizable class. Many contain long **intrinsically disordered regions** built from a few kinds of amino acids. Others are strings of folded binding domains joined by flexible linkers. RNA, a long flexible chain of charges, is a frequent partner. The polymer physics of Lecture 4.5 and of this lecture says why.
 
 :::{important} **Why chains with many weak contacts condense**
 
@@ -564,7 +564,7 @@ $$
 \chi_c = \frac12\Big(1 + \frac{1}{\sqrt N}\Big)^2, \qquad \phi_{\rm dilute} \approx \frac{\phi_{\rm dense}}{e}\,e^{-N\Delta}
 $$
 
-- $\Delta$: the free energy gained per segment in the dense phase, in units of $k_BT$. Both results are from [Lecture 4.5](04_polymers.md).
+- $\Delta$: the free energy gained per segment in the dense phase, in units of $k_BT$. Both results are from [Lecture 4.5](../4_ising/04_polymers.md).
 - **Connectivity lowers the entropy cost.** Interactions of a fraction of $k_BT$ per residue, far too weak to hold two small molecules together, are enough.
 - **Valence acts in the exponent.** Adding binding modules to an engineered protein lowers the concentration needed for droplets, as this predicts.
 - **Flexibility keeps the dense phase liquid.** A disordered chain reaches many partners, and each contact is weak and short-lived. Dense phases near the theta point are mostly solvent, and measured condensates are too.
@@ -738,7 +738,7 @@ In cells, coarsening is often slower than this or absent, with many droplets of 
 
 To watch coarsening we need dynamics that conserve the number of molecules. Take the **lattice gas**, the Flory-Huggins lattice with $N = 1$ and without the mean-field approximation. Each site of a square lattice holds a particle or solvent, and neighboring particles attract with energy $-\varepsilon$.
 
-- **Kawasaki dynamics:** a Monte Carlo move exchanges a particle with a neighboring empty site and is accepted by the Metropolis rule of [Lecture 4.3](02_MCMC.md). Particles diffuse, and their number never changes.
+- **Kawasaki dynamics:** a Monte Carlo move exchanges a particle with a neighboring empty site and is accepted by the Metropolis rule of [Lecture 4.3](../4_ising/02_MCMC.md). Particles diffuse, and their number never changes.
 - **The model is the Ising model in other variables**, with $J = \varepsilon/4$. Its critical temperature is known exactly, $k_BT_c = \varepsilon/[2\ln(1 + \sqrt2)] = 0.567\,\varepsilon$.
 
 ```{code-cell} python
@@ -877,7 +877,7 @@ Fig. Coexisting densities of the lattice gas on the square lattice. Left: one co
 
 - **The simulation reproduces the exact curve** to within 0.005 in density up to $0.9\,T_c$ and to within 0.01 at $0.95\,T_c$, where the interface is broad and the box is small.
 - **The mean-field critical temperature is too high**, $k_BT_c = \varepsilon$ against the exact $0.567\,\varepsilon$. Mean field ignores the fluctuations that break up the ordered phase.
-- **The mean-field curve has the wrong shape near the top.** It is a parabola, $\rho_+ - \rho_- \propto (T_c - T)^{1/2}$. The exact curve is much flatter, with the exponent $\tfrac18$ of the optional [Lecture 4.6](04_RG.md).
+- **The mean-field curve has the wrong shape near the top.** It is a parabola, $\rho_+ - \rho_- \propto (T_c - T)^{1/2}$. The exact curve is much flatter, with the exponent $\tfrac18$ of [Appendix C2](02_RG.md).
 
 The printed table compares the three at the same absolute temperature, as one must when $\varepsilon$ is known.
 
@@ -928,7 +928,7 @@ Flory-Huggins is the right first theory of polymer phase separation, and what it
   - Right shape, wrong numbers, wrong exponent near the critical point.
 :::
 
-For more, read de Gennes, *Scaling Concepts in Polymer Physics*, Rubinstein and Colby, *Polymer Physics*, and Brangwynne, Tompa and Pappu, *Polymer physics of intracellular phase transitions*, Nature Physics **11**, 899 (2015). This closes Module 4. Module 5 leaves the lattice for fluids, where particles move in continuous space.
+For more, read de Gennes, *Scaling Concepts in Polymer Physics*, Rubinstein and Colby, *Polymer Physics*, and Brangwynne, Tompa and Pappu, *Polymer physics of intracellular phase transitions*, Nature Physics **11**, 899 (2015). The simulations that take over from here use the methods of Module 5, where particles move in continuous space.
 
 ### Problems
 
@@ -975,7 +975,7 @@ $$
 \frac{vN^2}{R^d} \sim v\,N^{2 - d/2}
 $$
 
-For $d > 4$ it vanishes as $N$ grows: a long random walk in more than four dimensions almost never meets itself. The repulsion does not swell the chain, and $\nu = \tfrac12$. The formula $3/(d + 2)$ assumed the repulsion matters and does not apply. $d = 4$ is the upper critical dimension of the chain, the same as for the Ising model in Lecture 4.6.
+For $d > 4$ it vanishes as $N$ grows: a long random walk in more than four dimensions almost never meets itself. The repulsion does not swell the chain, and $\nu = \tfrac12$. The formula $3/(d + 2)$ assumed the repulsion matters and does not apply. $d = 4$ is the upper critical dimension of the chain, the same as for the Ising model in Appendix C2.
 
 **Theta point.** Balance $R^2/Nb^2$ against $wN^3/R^{2d}$:
 

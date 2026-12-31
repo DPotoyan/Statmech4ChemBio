@@ -271,7 +271,7 @@ $$
 
 For a quadratic term $q\,\partial H/\partial q = 2aq^2$, which recovers the theorem. For a quartic term $bq^4$ it gives $\langle bq^4\rangle = \tfrac{1}{4}k_BT$: a potential that is not quadratic holds a different share.
 
-**Where it stops.** The proof integrates over $q$ as a continuous variable. When the levels of the motion are farther apart than $k_BT$ the sum over levels cannot be replaced by an integral, and the motion is frozen. The history of the quantum theory began with such failures: the heat capacities of diatomic gases and of solids, and the radiation of a hot cavity (Lecture 3.6).
+**Where it stops.** The proof integrates over $q$ as a continuous variable. When the levels of the motion are farther apart than $k_BT$ the sum over levels cannot be replaced by an integral, and the motion is frozen. The history of the quantum theory began with such failures: the heat capacities of diatomic gases and of solids, and the radiation of a hot cavity ([Appendix C1](../appendix_c/01_quantum_stat.md)).
 :::
 
 ### The ideal gas
@@ -293,7 +293,7 @@ $$
 - $\lambda$: the **thermal wavelength**, the de Broglie wavelength $h/p$ of a particle with a typical thermal momentum.
 - $z$: the number of translational states within thermal reach, the volume measured in units of $\lambda^3$.
 - $n\lambda^3 \ll 1$, with $n = N/V$ the number density: far more states than atoms. The gas is classical.
-- $n\lambda^3 \gtrsim 1$: the wave packets of neighboring atoms overlap, and quantum statistics takes over (Lecture 3.6).
+- $n\lambda^3 \gtrsim 1$: the wave packets of neighboring atoms overlap, and quantum statistics takes over (Appendix C1).
 - The factor $h$ is what is left of quantum mechanics in the classical limit ([Appendix A7](../appendix_a/a7_quantum.md)).
 :::
 
@@ -370,7 +370,7 @@ Without the $N!$ the entropy would be $S = Nk_B[\ln(V/\lambda^3) + \tfrac{3}{2}]
 
 With the $N!$ the logarithm contains $V/N$, which does not change when the wall is removed, and the entropy change is zero. If the two gases are different, each kind of atom really does gain volume, $V/N$ doubles for each, and the entropy rises by $2Nk_B\ln 2$: the entropy of mixing of Lecture 2.1.
 
-Classical mechanics has to add the $N!$ by hand. In quantum mechanics it is automatic: a state of identical particles is specified by how many particles are in each one-particle state, with no record of which is which. The division by $N!$ is the dilute limit of that count, and Lecture 3.6 shows what replaces it when states are shared.
+Classical mechanics has to add the $N!$ by hand. In quantum mechanics it is automatic: a state of identical particles is specified by how many particles are in each one-particle state, with no record of which is which. The division by $N!$ is the dilute limit of that count, and Appendix C1 shows what replaces it when states are shared.
 :::
 
 :::{tip} **Going further: the entropy of a gas as a large deviation function**
@@ -718,7 +718,7 @@ Evaluate $n\lambda^3$ and decide whether classical statistics applies: (a) liqui
 
 (b) For an electron, $m = 9.11\times 10^{-31}$ kg, $\lambda = 4.3$ nm at 300 K, and $n\lambda^3 = 8.5\times 10^{28}\times(4.3\times 10^{-9})^3 = 6800$. Classical statistics fails completely.
 
-(c) $\lambda \propto 1/\sqrt{m}$. The electron is 7300 times lighter than a helium atom, so its thermal wavelength is 85 times longer at the same temperature, and the electrons in a metal are also dense. Electrons in metals are quantum at every temperature at which the metal exists (Lecture 3.6).
+(c) $\lambda \propto 1/\sqrt{m}$. The electron is 7300 times lighter than a helium atom, so its thermal wavelength is 85 times longer at the same temperature, and the electrons in a metal are also dense. Electrons in metals are quantum at every temperature at which the metal exists (Appendix C1).
 :::
 
 #### Problem 3: The missing entropy of carbon monoxide

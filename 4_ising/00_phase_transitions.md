@@ -665,7 +665,7 @@ Fig. Left: the densities of coexisting liquid and gas in reduced units, from Gug
 - **The fluid exponent is 1/3**, the $\beta \approx 0.33$ of the three-dimensional Ising model. A magnet and a fluid in the same dimension have the same exponents. This is **universality**.
 - **Neither slope is 1/2.** A square root is what any theory that replaces the neighbors of a spin by their average predicts, and it is wrong in two and in three dimensions.
 
-Two things are left to explain. The first is where the square root comes from: mean-field theory, in [Lecture 4.4](03_MF.md). The second is why it fails and why the true exponents are universal: the renormalization group, in the [optional lecture](04_RG.md) of this module.
+Two things are left to explain. The first is where the square root comes from: mean-field theory, in [Lecture 4.4](03_MF.md). The second is why it fails and why the true exponents are universal: the renormalization group, in the optional [Appendix C2](../appendix_c/02_RG.md).
 
 :::{tip} **Going further: a short history**
 :class: dropdown

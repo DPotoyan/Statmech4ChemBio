@@ -8,7 +8,7 @@ This module is about what interactions add to statistical mechanics: phases, and
 - **Lecture 4.3, The Metropolis Algorithm and the Ising Model.** Markov chains and detailed balance, the Metropolis rule, measuring averages and fluctuations, correlated samples, and critical slowing down.
 - **Lecture 4.4, Mean-Field and Landau Theory.** The effective field, self-consistency, mean field as the best model of independent spins, the free energy as a function of the order parameter, and the exponents of Landau theory.
 - **Lecture 4.5, Polymers and Phase Separation.** The Flory-Huggins free energy, chemical potential and osmotic pressure, the common tangent, binodal and spinodal, and how a mixture separates.
-- **Lecture 4.6, The Renormalization Group (optional).** Why critical exponents are universal, and what replaces the mean-field values.
-- **Lecture 4.7, Chains and Biomolecular Condensates (optional).** A single chain as a random walk, excluded volume and solvent quality, the collapse of one chain and the dense phase of many, condensates in the cell, and coarsening.
 
 One thread runs through the "Going further" boxes: a free energy as a function of an order parameter is a rate function, its minima are the phases, and the equilibrium free energy is its convex envelope.
+
+Two optional lectures continue the module: [Appendix C2, The Renormalization Group](../appendix_c/02_RG.md), on why critical exponents are universal and what replaces the mean-field values, and [Appendix C3, Chains and Biomolecular Condensates](../appendix_c/03_condensates.md), on single chains, their collapse, and the droplets that proteins and RNA form in cells.

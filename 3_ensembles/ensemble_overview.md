@@ -6,7 +6,7 @@ kernelspec:
 
 # Summary of Ensembles
 
-This page closes Module 3. It collects the ensembles of Lectures 3.1 to 3.6 on one map and states what they share. It has no slide deck and no quiz. Use it for review.
+This page closes Module 3. It collects the ensembles of Lectures 3.1 to 3.5 and of the optional [Appendix C1](../appendix_c/01_quantum_stat.md) on one map and states what they share. It has no slide deck and no quiz. Use it for review.
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -110,7 +110,7 @@ $$
   - $N, V, T$ fixed, $E$ fluctuates
   - $Z = \sum_i e^{-\beta E_i}$
   - $F = -k_BT\ln Z$
-* - Grand canonical (3.4 to 3.6)
+* - Grand canonical (3.4, 3.5, C1)
   - $\mu, V, T$ fixed, $E$ and $N$ fluctuate
   - $\Xi = \sum_N e^{\beta\mu N}Z_N$
   - $\Psi = -k_BT\ln\Xi = -pV$
@@ -243,7 +243,7 @@ $$
 * - Ligands bound to a macromolecule (3.5)
   - $\sigma_N^2 = d\langle N\rangle/d\ln x$
   - slope of the binding curve
-* - Occupation of one level (3.6)
+* - Occupation of one level (C1)
   - $\sigma_n^2 = \langle n\rangle(1 \pm \langle n\rangle)$
   - $\partial\langle n\rangle/\partial(\beta\mu)$
 ```
@@ -376,7 +376,7 @@ This is a first-order phase transition. The two-state folding of Lecture 3.5, wi
 * - 3.5 Binding and cooperativity
   - one macromolecule, $\Xi = \sum_N w_Nx^N$
   - binding curves, the Hill coefficient, MWC allostery, helix-coil and two-state transitions
-* - 3.6 Quantum statistics (optional)
+* - C1 Quantum statistics (optional)
   - identical particles on levels, $\Xi = \prod_i\xi_i$
   - Bose-Einstein and Fermi-Dirac, Planck, Debye, the Fermi gas
 ```
@@ -396,7 +396,7 @@ Name the ensemble that fits each case and the partition function you would compu
 
 (a) Grand canonical. The antibody exchanges antigen with the solution, whose concentration fixes $\mu$. Compute the binding polynomial $\Xi(x)$ of one antibody (Lecture 3.5).
 
-(b) Canonical. The number of atoms is fixed and the modes are independent, so $Z$ is a product over modes (Lectures 3.2 and 3.6).
+(b) Canonical. The number of atoms is fixed and the modes are independent, so $Z$ is a product over modes (Lecture 3.2 and Appendix C1).
 
 (c) Isothermal-isobaric. The pressure is fixed and the volume is the quantity to be found, $\langle V\rangle = -\partial\ln\Delta/\partial(\beta p)$ (Lecture 3.4).
 

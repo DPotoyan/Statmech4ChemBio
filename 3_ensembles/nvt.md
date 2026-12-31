@@ -302,7 +302,7 @@ Fig. Left: the heat capacity of an Einstein solid against the temperature in uni
 - **Diamond is a solid that is still cold at room temperature.** Its strong bonds and light atoms put $\theta_E$ at 1320 K, and at 298 K most of its vibrations are in their ground state.
 - **Lead lies slightly above $3R$.** The measured value is at constant pressure, which adds a little, and real vibrations are not perfectly harmonic.
 
-The model is too simple at very low temperature. Real heat capacities vanish as $T^3$, more slowly than the exponential of the Einstein solid, because a crystal has slow collective vibrations of long wavelength that a single frequency leaves out. The optional Lecture 3.6 repairs this with the Debye model.
+The model is too simple at very low temperature. Real heat capacities vanish as $T^3$, more slowly than the exponential of the Einstein solid, because a crystal has slow collective vibrations of long wavelength that a single frequency leaves out. The optional [Appendix C1](../appendix_c/01_quantum_stat.md) repairs this with the Debye model.
 
 ### The free energy of a state
 

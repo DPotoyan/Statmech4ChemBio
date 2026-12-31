@@ -22,5 +22,5 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 | partial derivatives, differentials | Lecture 2.1 | 2.2, 2.3, 5.4, 6.6 |
 | Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, B1 |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.6 |
-| quantum statistical mechanics | Lecture 3.2 | 3.3, 3.6, 5.2 |
-| path integrals | Lecture 3.6 | 5.2, Module 6, B9 |
+| quantum statistical mechanics | Lecture 3.2 | 3.3, 5.2, C1 |
+| path integrals | Lecture 5.2 | Module 6, B9, C1 |

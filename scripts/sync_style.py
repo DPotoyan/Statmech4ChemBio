@@ -5,7 +5,7 @@ A page opts in with a cell whose first code line is `# synced: style` (put it fi
 remove-cell so readers never see it). Everything after the marker is replaced. Edit course_style.py, never
 the cells. Run from the repo root:
 
-    python scripts/sync_style.py              # every page under the module folders, appendix_a/ and appendix_b/
+    python scripts/sync_style.py              # every page under the module folders and the appendix_* folders
     python scripts/sync_style.py 1_stats/Probabilities_Counting.md
 """
 import re

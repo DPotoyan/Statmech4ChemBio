@@ -141,7 +141,7 @@ points to, so they carry no quiz, no widget and no open problems.
   wider is cut off at the right with no warning, and the footer check does not see it. Compare `scrollWidth` with
   `clientWidth` of every `.katex-display` in the rendered deck, and split a wide equation into two display lines.
 - **Links from lectures**: where a lecture first names a tool, add `([Appendix A1](../appendix_a/a1_gaussian.md))` after the name, once per tool per lecture, and list the lecture in that appendix page's "Where it is used" table.
-- The main page lists Appendix A and Appendix B in their own tables under a dashed rule, and the sidebar has them as one group. The dashed rule is the `---` before the appendix heading in `index.md`, styled in `custom.css` (MyST drops inline styles on `<hr>`).
+- The main page lists Appendix A, B and C under a dashed rule and the heading `### Appendices`, each as a closed `{dropdown}` that holds its table, so the page stays short. The sidebar has them as one group. The dashed rule is the `---` before that heading in `index.md`, styled in `custom.css` by the heading's id, `hr:has(+ #appendices)` (MyST drops inline styles on `<hr>`): if the heading is renamed, change the selector.
 
 ## Appendix B
 
@@ -149,3 +149,12 @@ The optional lectures on inference and machine learning are in `appendix_b/` (B1
 `slides/appendix_b/`. They follow the full lecture template: a quiz, widgets, and eight problems of which five are
 solved. Only the labels differ from a core lecture. The page title is `# B<n>. Name`, the deck subtitle is
 `Chem 5630 · Appendix B<n>`, and other pages cite them as `[Appendix B<n>](../appendix_b/0<n>_name.md)`.
+
+## Appendix C
+
+Optional lectures that continue a core module are in `appendix_c/` (overview page `advanced_topics.md`), with decks in
+`slides/appendix_c/` and figures in `appendix_c/figs/`: C1 Quantum statistics (after Module 3), C2 The renormalization
+group and C3 Chains and biomolecular condensates (after Module 4). They follow the full lecture template, as Appendix B
+does. The page title is `# C<n>. Name`, the deck subtitle is `Chem 5630 · Appendix C<n>`, and other pages cite them as
+`[Appendix C<n>](../appendix_c/0<n>_name.md)`. A module has no optional lecture of its own: a new one goes here, and
+the module's `intro.md` names it in a sentence after the list of lectures.

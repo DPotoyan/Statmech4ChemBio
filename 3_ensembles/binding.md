@@ -986,7 +986,7 @@ At the midpoint $f_U(1 - f_U) = 1/4$, so the peak is $\Delta H^2/4RT_m^2 = 300^2
   - the whole molecule is the cooperative unit
 :::
 
-Lecture 3.6, which is optional, treats particles that cannot be told apart at all, and Module 4 follows cooperativity to its limit, the phase transition.
+Module 4 follows cooperativity to its limit, the phase transition. The optional [Appendix C1](../appendix_c/01_quantum_stat.md) treats particles that cannot be told apart at all.
 
 ### Problems
 

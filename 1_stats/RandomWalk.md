@@ -357,7 +357,7 @@ $$
 \langle R^2\rangle = N b^2 \qquad\Longrightarrow\qquad \sqrt{\langle R^2\rangle} = b\sqrt{N}
 $$
 
-The chain has $N = 16{,}500/100 = 165$ segments, so its ends are $100\ \text{nm}\times\sqrt{165} = 1.3\ \mu$m apart: a coil thirteen times smaller than the stretched molecule. Here the number of segments plays the role of the number of steps. Lecture 4.6 builds the theory of polymers on this picture.
+The chain has $N = 16{,}500/100 = 165$ segments, so its ends are $100\ \text{nm}\times\sqrt{165} = 1.3\ \mu$m apart: a coil thirteen times smaller than the stretched molecule. Here the number of segments plays the role of the number of steps. Lecture 4.5 and [Appendix C3](../appendix_c/03_condensates.md) build the theory of polymers on this picture.
 :::
 
 ### From steps to time: diffusion

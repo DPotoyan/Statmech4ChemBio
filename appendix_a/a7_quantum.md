@@ -206,7 +206,7 @@ plt.show()
 Fig. The effective interaction between two identical free particles that reproduces the effect of exchange, $v(r) = -k_BT\ln\big(1 \pm e^{-2\pi r^2/\lambda^2}\big)$.
 
 - **Fermions avoid each other and bosons bunch**, with no force acting between them. The effect comes from the counting of states alone.
-- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Lecture 3.6](../3_ensembles/quantum_stat.md) treats the case where it fails.
+- **The range is the thermal wavelength.** At separations beyond $\lambda$ the particles are classical, which is the condition $n\lambda^3 \ll 1$ of [Lecture 3.3](../3_ensembles/gases.md). [Appendix C1](../appendix_c/01_quantum_stat.md) treats the case where it fails.
 
 ### What quantum mechanics settles
 
@@ -295,7 +295,7 @@ which says that the density is carried along by the motion like an incompressibl
 |:--|:--|
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | sums over the levels of two-level systems and oscillators |
 | [3.3 Gases and molecules](../3_ensembles/gases.md) | the factor $h$, the thermal wavelength, $N!$ and symmetry numbers |
-| [3.6 Quantum statistics](../3_ensembles/quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
+| [C1 Quantum statistics](../appendix_c/01_quantum_stat.md) | bosons and fermions when $n\lambda^3$ is not small |
 | [5.4 Molecular dynamics](../5_fluids/04_MD.md) | classical nuclei as an approximation, and where it fails |
 | [A8 Path integrals](a8_path_integrals.md) | the trace in the position basis, without the classical approximation |
 

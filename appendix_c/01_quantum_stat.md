@@ -4,9 +4,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Quantum Statistics
+# C1. Quantum Statistics
 
-[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/quantum_stat.html)
+[Slides for this lecture](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/01_quantum_stat.html)
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -31,7 +31,7 @@ except Exception:
     pass
 ```
 
-This lecture is optional. The rest of the course uses only the classical limit that it ends with.
+This lecture is optional and can be read after Module 3. The rest of the course uses only the classical limit that it ends with.
 
 :::{note} **What you need to know**
 
@@ -531,7 +531,7 @@ which is 1.2% of the classical $\tfrac32R$. The measured value is 0.2 J/(mol K).
   - degenerate fermions
 :::
 
-For almost all molecular systems under chemical and biological conditions, Maxwell-Boltzmann statistics is excellent, and the classical partition functions of this module are all that is needed for the translation of molecules. Quantum statistics enters chemistry through the electrons: the Pauli principle builds the periodic table, and the Fermi-Dirac distribution describes metals and electrodes. It enters through nuclear spins in the symmetry number of Lecture 3.3, and through radiation and vibrations wherever $\hbar\omega$ exceeds $k_BT$.
+For almost all molecular systems under chemical and biological conditions, Maxwell-Boltzmann statistics is excellent, and the classical partition functions of Module 3 are all that is needed for the translation of molecules. Quantum statistics enters chemistry through the electrons: the Pauli principle builds the periodic table, and the Fermi-Dirac distribution describes metals and electrodes. It enters through nuclear spins in the symmetry number of Lecture 3.3, and through radiation and vibrations wherever $\hbar\omega$ exceeds $k_BT$.
 
 ### Summary
 
@@ -565,7 +565,7 @@ For almost all molecular systems under chemical and biological conditions, Maxwe
   - only electrons near $\varepsilon_F$ take up heat
 :::
 
-The summary page that follows collects the ensembles of this module, and Module 4 turns to particles that interact.
+The [summary of ensembles](../3_ensembles/ensemble_overview.md) puts these results on one map with the ensembles of Module 3.
 
 ### Problems
 

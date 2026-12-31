@@ -30,12 +30,15 @@ The class meets Monday and Wednesday, 1:40 to 3:00 pm, from January 20 to May 5.
 | **15** | **May 3, 5** | **Mon** [6.5 Master equations and chemical kinetics](6_kinetics/05_master_equations.md)<br>**Wed** [6.6 Fluctuation theorems and entropy production](6_kinetics/06_fluctuation_theorems.md) | [6.5](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/05_master_equations.html)<br>[6.6](https://dpotoyan.github.io/Statmech4ChemBio/slides/6_kinetics/06_fluctuation_theorems.html) | no homework: finals week follows |
 | **Finals** | **May 10 to 13** | **Final**: a paper or a project presentation on a topic of your choice (date to be announced) |  |  |
 
-**Optional lectures**, not on the calendar, in the same form as the others: [3.6 Quantum statistics](3_ensembles/quantum_stat.md) ([slides](https://dpotoyan.github.io/Statmech4ChemBio/slides/3_ensembles/quantum_stat.html)) · [Summary of ensembles](3_ensembles/ensemble_overview.md) · [4.6 The renormalization group](4_ising/04_RG.md) ([slides](https://dpotoyan.github.io/Statmech4ChemBio/slides/4_ising/04_RG.html)) · [4.7 Chains and biomolecular condensates](4_ising/05_condensates.md) ([slides](https://dpotoyan.github.io/Statmech4ChemBio/slides/4_ising/05_condensates.html)). Appendix B below holds nine more.
+Optional lectures are not on the calendar. They are in the appendices below.
 
 ---
 
-### Appendix A: math toolbox
+### Appendices
 
+Reference pages and optional lectures, in three groups. Click a title to open its list.
+
+:::{dropdown} Appendix A: math toolbox (A1 to A8)
 Reminders of the mathematics the lectures lean on, one page and one slide deck for each tool. They are not lectures of their own: a lecture points here when it needs one. Start from the [overview](appendix_a/math_toolbox.md).
 
 | Appendix | Notes | Slides | First needed in lecture |
@@ -47,11 +50,11 @@ Reminders of the mathematics the lectures lean on, one page and one slide deck f
 | **A5** | [Legendre transforms and Lagrange multipliers](appendix_a/a5_legendre.md) | [A5](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a5_legendre.html) | 1.4, 2.2 |
 | **A6** | [Large deviations](appendix_a/a6_large_deviations.md) | [A6](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a6_large_deviations.html) | 1.3 |
 | **A7** | [Quantum statistical mechanics](appendix_a/a7_quantum.md) | [A7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a7_quantum.html) | 3.2 |
-| **A8** | [Path integrals](appendix_a/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html) | 3.6 |
+| **A8** | [Path integrals](appendix_a/a8_path_integrals.md) | [A8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_a/a8_path_integrals.html) | 5.2 |
+:::
 
-### Appendix B: inference and machine learning
-
-Nine optional lectures that run the mathematics of the course in the other direction, from data to the distribution that produced them. Each has notes, a slide deck and problems like a core lecture, and none is on the calendar. Start from the [overview](appendix_b/intro.md).
+:::{dropdown} Appendix B: inference and machine learning (B1 to B9)
+Nine optional lectures that run the mathematics of the course in the other direction, from data to the distribution that produced them. Each has notes, a slide deck and problems like a core lecture. Start from the [overview](appendix_b/intro.md).
 
 | Appendix | Notes | Slides | Builds on |
 |---|---|---|---|
@@ -64,6 +67,17 @@ Nine optional lectures that run the mathematics of the course in the other direc
 | **B7** | [Markov state models and maximum caliber](appendix_b/07_markov_models.md) | [B7](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/07_markov_models.html) | 6.2, 6.4 |
 | **B8** | [Normalizing flows and Boltzmann generators](appendix_b/08_normalizing_flows.md) | [B8](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/08_normalizing_flows.html) | 5.6, 6.6 |
 | **B9** | [Diffusion models](appendix_b/09_diffusion_models.md) | [B9](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_b/09_diffusion_models.html) | 6.1, 6.2 |
+:::
+
+:::{dropdown} Appendix C: advanced topics (C1 to C3)
+Three optional lectures that continue Modules 3 and 4. Each has notes, a slide deck and problems like a core lecture. Start from the [overview](appendix_c/advanced_topics.md).
+
+| Appendix | Notes | Slides | Builds on |
+|---|---|---|---|
+| **C1** | [Quantum statistics](appendix_c/01_quantum_stat.md) | [C1](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/01_quantum_stat.html) | 3.3, 3.4 |
+| **C2** | [The renormalization group](appendix_c/02_RG.md) | [C2](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/02_RG.html) | 4.1, 4.4 |
+| **C3** | [Chains and biomolecular condensates](appendix_c/03_condensates.md) | [C3](https://dpotoyan.github.io/Statmech4ChemBio/slides/appendix_c/03_condensates.html) | 1.3, 4.5 |
+:::
 
 ### Description
 
