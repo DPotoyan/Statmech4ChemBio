@@ -47,7 +47,7 @@ Boxes, one meaning each:
   around `:::{figure}` ... `:::`. With equal fences the inner `:::` closes the outer box and the text that follows is
   shown as raw markdown.
 - `:::{admonition} **Solution**` with `:class: dropdown solution`: the answer to a solved problem (violet card).
-- `:::{seealso}`: pointers to labs and notebooks.
+- `:::{seealso}`: pointers to other lectures and to notebooks.
 
 Figures:
 

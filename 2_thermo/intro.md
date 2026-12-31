@@ -5,4 +5,4 @@ This module is a self-contained overview of thermodynamics, built on the variati
 
 - **Lecture 2.1, Equilibrium, the First Law and Entropy.** Thermodynamic space, the first law, Planck's principle, and entropy as the label of the adiabats; temperature, the Clausius inequality and the Gibbs relation.
 - **Lecture 2.2, Maximum Entropy, Stability and Free Energies.** Equilibrium conditions, stability, the reversible work theorem, the Helmholtz and Gibbs free energies, and Legendre transforms.
-- **Lecture 2.3, Using the Potentials.** Maxwell relations and response functions, chemical potentials and equilibrium constants, and phase coexistence.
+- **Lecture 2.3, Using the Potentials: Response, Reactions and Coexistence.** Maxwell relations and response functions, chemical potentials and equilibrium constants, and phase coexistence.
