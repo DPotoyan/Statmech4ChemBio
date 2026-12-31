@@ -1,4 +1,6 @@
-"""Build appendix_b/data/pf00014.npz, the data of Appendix B4 (Potts models and DCA).
+"""Build appendix_b/data/pf00014.npz, the data of Theoretical Biophysics 2.4 (Potts models and DCA).
+
+That lecture downloads the file from this repository, so keep it here.
 
 Sources, both public:
   Pfam family PF00014 (Kunitz/BPTI domain), full alignment in Stockholm format, from InterPro:

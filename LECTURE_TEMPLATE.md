@@ -152,17 +152,17 @@ points to, so they carry no quiz, no widget and no open problems.
 
 ## Appendix B
 
-The optional lectures on inference and machine learning are in `appendix_b/` (B1 to B9), with decks in
-`slides/appendix_b/`. They follow the full lecture template: a quiz, widgets, and eight problems of which five are
-solved. Only the labels differ from a core lecture. The page title is `# B<n>. Name`, the deck subtitle is
-`Chem 5630 · Appendix B<n>`, and other pages cite them as `[Appendix B<n>](../appendix_b/0<n>_name.md)`.
+The optional lectures on inference and machine learning (B1 to B9) and Lecture 5.7 on enhanced sampling moved to the
+course [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) on 2026-12-31. `appendix_b/intro.md` lists their new places. Other pages cite
+them as `[Theoretical Biophysics 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/)`. The file `appendix_b/data/pf00014.npz` stays
+here, because a lecture of the other course downloads it.
 
 ## Appendix C
 
 Optional lectures that continue a core module are in `appendix_c/` (overview page `advanced_topics.md`), with decks in
 `slides/appendix_c/` and figures in `appendix_c/figs/`: C1 Quantum statistics (after Module 3), C2 The renormalization
-group and C3 Chains and biomolecular condensates (after Module 4). They follow the full lecture template, as Appendix B
-does. The page title is `# C<n>. Name`, the deck subtitle is `Chem 5630 · Appendix C<n>`, and other pages cite them as
+group and C3 Chains and biomolecular condensates (after Module 4). They follow the full lecture template: widgets, and
+eight problems of which five are solved. The page title is `# C<n>. Name`, the deck subtitle is `Chem 5630 · Appendix C<n>`, and other pages cite them as
 `[Appendix C<n>](../appendix_c/0<n>_name.md)`. A module has no optional lecture of its own: a new one goes here, and
 the module's `intro.md` names it in a sentence after the list of lectures.
 

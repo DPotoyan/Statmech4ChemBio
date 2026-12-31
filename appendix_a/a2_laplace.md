@@ -224,7 +224,7 @@ The entropy is the Legendre transform of $\ln Z$, as $\ln Z$ was the Legendre tr
 | [3.2 Using the partition function](../3_ensembles/nvt.md) | the entropy of a well: a basin replaced by its harmonic approximation |
 | [Summary of ensembles](../3_ensembles/ensemble_overview.md) | every change of ensemble |
 | [6.4 Reaction rates](../6_kinetics/04_rates.md) | the integrals over the well and over the barrier top |
-| [B1 Bayesian inference](../appendix_b/01_bayes_maxent.md) | the Laplace approximation of a posterior and its error bars |
+| [Theoretical Biophysics 2.1 Bayesian inference](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) | the Laplace approximation of a posterior and its error bars |
 
 ### Summary
 

@@ -304,7 +304,7 @@ The pair of relations $\dot{q} = \partial H/\partial p$ and $p = \partial L/\par
 | [3.4 Open systems](../3_ensembles/npt.md) | a second multiplier, the chemical potential |
 | [3.5 Binding](../3_ensembles/binding.md) | the binding polynomial and the rate function of the saturation |
 | [4.1 The Ising model](../4_ising/00_phase_transitions.md), [4.4 Mean field](../4_ising/03_MF.md), [4.5 Polymers](../4_ising/04_polymers.md) | the free energy at fixed field, and the loss of convexity at the spinodal |
-| [B1 Bayesian inference](../appendix_b/01_bayes_maxent.md) | maximum entropy models of data |
+| [Theoretical Biophysics 2.1 Bayesian inference](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) | maximum entropy models of data |
 
 ### Summary
 

@@ -8,7 +8,7 @@ The site is at <https://dpotoyan.github.io/Statmech4ChemBio/>. It holds, for eve
 ## What is here
 
 - `1_stats/` to `6_kinetics/`: the six modules of the course, one markdown page per lecture. Figures are produced by code cells that run when the site is built.
-- `appendix_a/`: a math toolbox. `appendix_b/`: optional lectures on inference and machine learning. `appendix_c/`: optional advanced topics.
+- `appendix_a/`: a math toolbox. `appendix_b/`: a page that links to the lectures on inference and machine learning, now in the Theoretical Biophysics course. `appendix_c/`: optional advanced topics.
 - `slides/`: one Quarto reveal.js deck per lecture.
 - `widgets/`: the live simulations, plain JavaScript modules shared by the pages and the decks.
 - `scripts/`: helpers for the plot style, the slide figures and the build checks.

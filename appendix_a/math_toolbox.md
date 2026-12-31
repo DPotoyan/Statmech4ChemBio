@@ -15,10 +15,10 @@ Each page has the same parts: what you need to know, the key results in boxes wi
 | tool | first needed in | returns in |
 |:--|:--|:--|
 | Gaussian integrals, Stirling | Lectures 1.1 and 1.2 | 1.3, 3.1, 3.3, 4.4, 5.4, 6.6 |
-| Laplace's method | Lecture 1.1 | 1.3, 3.1, 3.2, 6.3, B1 |
+| Laplace's method | Lecture 1.1 | 1.3, 3.1, 3.2, 6.3, [TB 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) |
 | delta function, Fourier transforms | Lectures 1.2 and 1.3 | 3.1, 5.1, 6.1, 6.2, 6.3 |
 | partial derivatives, differentials | Lecture 2.1 | 2.2, 2.3, 5.4, 6.6 |
-| Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, B1 |
+| Legendre transforms, Lagrange multipliers | Lectures 1.4 and 2.2 | 2.3, 3.1, 3.4, 3.5, 4.1, 4.4, [TB 2.1](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) |
 | large deviations | Lecture 1.3 | 1.4, Module 3, 5.4, 6.6 |
 
 Two pages that used to close this appendix, quantum statistical mechanics and path integrals, are now in [Appendix C](../appendix_c/advanced_topics.md) as C4 and C5.

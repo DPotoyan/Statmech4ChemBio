@@ -191,7 +191,7 @@ $$
 - The most probable path between two states plays the part of the classical trajectory. For weak noise its action gives the rate of a rare transition.
 :::
 
-This is the bridge to [Module 6](../6_kinetics/02_fokker_planck.md). The Fokker-Planck equation is a Schrödinger equation in imaginary time, the ratio of the weights of a path and of its reverse is the fluctuation theorem of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md), and the diffusion models of [Appendix B9](../appendix_b/09_diffusion_models.md) generate samples by running such paths backwards.
+This is the bridge to [Module 6](../6_kinetics/02_fokker_planck.md). The Fokker-Planck equation is a Schrödinger equation in imaginary time, the ratio of the weights of a path and of its reverse is the fluctuation theorem of [Lecture 6.6](../6_kinetics/06_fluctuation_theorems.md), and the diffusion models of [Theoretical Biophysics 3.3](https://dpotoyan.github.io/TheoBiophys/diffusion-models/) generate samples by running such paths backwards.
 
 ### What it is used for
 
@@ -277,7 +277,7 @@ For fermions each permutation carries a sign, and the terms nearly cancel. This 
 | [6.1 Langevin](../6_kinetics/01_langevin.md), [6.2 Fokker-Planck](../6_kinetics/02_fokker_planck.md) | Brownian paths and the equation for their density |
 | [6.4 Reaction rates](../6_kinetics/04_rates.md) | tunneling and isotope effects in rates |
 | [6.6 Fluctuation theorems](../6_kinetics/06_fluctuation_theorems.md) | probabilities of whole trajectories |
-| [B9 Diffusion models](../appendix_b/09_diffusion_models.md) | stochastic paths run forwards and backwards |
+| [Theoretical Biophysics 3.3 Diffusion models](https://dpotoyan.github.io/TheoBiophys/diffusion-models/) | stochastic paths run forwards and backwards |
 
 ### Summary
 

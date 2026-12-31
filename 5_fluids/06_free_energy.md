@@ -40,6 +40,7 @@ except Exception:
 - The averages $\langle\Delta U\rangle_0$ and $\langle\Delta U\rangle_1$ bound $\Delta F$ from above and below. The **Bennett acceptance ratio** combines samples of both states into the best estimate.
 - States that do not overlap are connected through intermediates. In the limit of many stages this is **thermodynamic integration**: $dF/d\lambda = \langle\partial U/\partial\lambda\rangle_\lambda$.
 - The path need not be physical. **Alchemical** paths and thermodynamic cycles give binding and solvation free energies, and inserting a test particle gives the chemical potential.
+- A free energy can also be a **profile along a coordinate**. **Umbrella sampling** holds the simulation on top of a barrier with a known bias, and then removes the bias.
 
 :::
 
@@ -841,6 +842,126 @@ Fig. The excess chemical potential of the Lennard-Jones fluid at $T^* = 1.5$. Le
 
 For denser liquids and larger molecules the particle is grown in stages, with a soft-core potential, which is the alchemical path again.
 
+### Profiles along a coordinate: umbrella sampling
+
+So far two potentials were compared. The other kind of free energy is a profile along a coordinate $\xi$, such as the distance between two molecules. It is the logarithm of a probability, $F(\xi) = -k_BT\ln P(\xi)$, and the potential of mean force of [Lecture 5.2](02_liquids.md) was the first example.
+
+A profile needs no new formula, only a histogram of $\xi$. The difficulty is a barrier. The top of a barrier of $8\,k_BT$ is $e^{8} = 3000$ times less probable than the bottom, so an ordinary run stays in the well where it started. This is the overlap problem again: the run does not visit the configurations that decide the answer.
+
+The remedy is to hold the simulation where it will not go. Add a **bias** $w(\xi)$ to the potential and simulate $U + w$. The run samples the wrong distribution, but it is wrong by a known factor.
+
+:::{important} **Umbrella sampling**
+
+$$
+F(\xi) = -k_BT\ln P^{b}(\xi) - w(\xi) + f, \qquad f = -k_BT\ln\big\langle e^{-\beta w}\big\rangle
+$$
+
+- $w(\xi)$: the bias, usually a spring that holds the coordinate near a chosen center. $P^{b}(\xi)$: the distribution of the coordinate in the biased run.
+- $f$: a constant, the free energy of switching the bias on. It is a free-energy perturbation average.
+- The result is exact for any bias. The bias only decides where the samples fall.
+
+:::
+
+:::{tip} **Going further: removing the bias**
+:class: dropdown
+
+**Step 1: the biased run** samples configurations $x$ with the Boltzmann weight of $U + w$:
+
+$$
+\rho^{b}(x) = \frac{e^{-\beta[U(x) + w(\xi(x))]}}{Z^{b}}
+$$
+
+**Step 2: collect the configurations with one value of the coordinate.** All of them have the same bias, which comes out of the integral:
+
+$$
+P^{b}(\xi) = \frac{Z}{Z^{b}}\,e^{-\beta w(\xi)}\,P(\xi)
+$$
+
+**Step 3: the ratio of partition functions** is the perturbation average of this lecture:
+
+$$
+\frac{Z^{b}}{Z} = \big\langle e^{-\beta w}\big\rangle = e^{-\beta f}
+$$
+
+**Step 4: solve for $P(\xi)$** and take the logarithm, which gives the formula of the box.
+
+- The ideal bias is $w = -F$. Then every value of the coordinate is visited equally often. But $F$ is the unknown.
+:::
+
+In practice many simulations are run, called **windows**, each held by a spring $w_k(\xi) = \tfrac12\kappa(\xi - \xi_k)^2$ near its own center $\xi_k$. Each window gives a piece of the profile with an unknown constant $f_k$. Neighboring windows must overlap, because the shared samples are what fixes the constants. The test below is the double well $U(x) = U_b(x^2 - 1)^2$ of [Lecture 5.4](04_MD.md) with $U_b = 8\,k_BT$, where the exact profile is the potential itself.
+
+```{code-cell} python
+:tags: [hide-input]
+UB = 8.0                                   # barrier height in units of kT
+
+@njit
+def double_well_run(x, n_steps, kappa, center, seed, dt=0.01, gamma=5.0, stride=10):
+    """Langevin dynamics (m = kT = 1) in UB (x^2 - 1)^2 + (kappa / 2)(x - center)^2."""
+    np.random.seed(seed)
+    c1 = np.exp(-gamma * dt); c2 = np.sqrt(1 - c1 * c1)
+    v = np.random.randn()
+    f = -4.0 * UB * x * (x * x - 1.0) - kappa * (x - center)
+    out = np.empty(n_steps // stride)
+    for i in range(n_steps):
+        v += 0.5 * dt * f; x += 0.5 * dt * v            # half kick, half drift
+        v = c1 * v + c2 * np.random.randn()             # friction and noise
+        x += 0.5 * dt * v                               # half drift
+        f = -4.0 * UB * x * (x * x - 1.0) - kappa * (x - center)
+        v += 0.5 * dt * f                               # half kick
+        if i % stride == 0:
+            out[i // stride] = x
+    return out
+
+x_free = double_well_run(-1.0, 100_000, 0.0, 0.0, seed=3)    # an ordinary run, 1000 time units
+centers, kappa = np.linspace(-1.375, 1.375, 23), 50.0
+windows = [double_well_run(c, 22_000, kappa, c, seed=10 + k)[200:] for k, c in enumerate(centers)]
+
+# join the windows: weighted histograms, iterated until the offsets f_k stop changing
+edges = np.linspace(-1.7, 1.7, 86); xb = 0.5 * (edges[1:] + edges[:-1])
+counts = np.array([np.histogram(s, edges)[0] for s in windows])
+bias = 0.5 * kappa * (xb[None, :] - centers[:, None])**2
+f_k = np.zeros(len(centers))
+for _ in range(20000):
+    P_x = counts.sum(0) / (counts.sum(1)[:, None] * np.exp(f_k[:, None] - bias)).sum(0)
+    f_new = -np.log((P_x * np.exp(-bias)).sum(1))
+    done = np.max(np.abs(f_new - f_k)) < 1e-10
+    f_k = f_new
+    if done:
+        break
+F_x = -np.log(np.where(P_x > 0, P_x, np.nan))
+F_x -= F_x[np.abs(xb + 1) < 0.2].min()
+inner = np.abs(xb) < 1.3
+print(f"ordinary run: largest x = {x_free.max():.2f}, the barrier is at 0")
+print(f"barrier from the windows: {F_x[np.argmin(np.abs(xb))]:.2f} kT   exact: {UB:.2f} kT")
+print(f"largest error for |x| < 1.3: {np.max(np.abs(F_x - UB * (xb**2 - 1)**2)[inner]):.2f} kT")
+```
+
+```{code-cell} python
+:tags: [hide-input]
+# fig: fe_umbrella
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"wspace": 0.3})
+for k, s in enumerate(windows):
+    ax.hist(s, bins=edges, color=TEAL if k % 2 == 0 else ORANGE, alpha=0.7)
+ax.set_xlabel("position $x$"); ax.set_ylabel("counts")
+
+xg = np.linspace(-1.6, 1.6, 400)
+h_free = np.histogram(x_free, edges)[0]; seen = h_free > 0
+bx.plot(xg, UB * (xg**2 - 1)**2, color=GRAY, lw=1.6)
+bx.plot(xb[seen], -np.log(h_free[seen] / h_free.max()), "s", ms=4, color=TEAL)
+bx.plot(xb, F_x, "o", ms=4, color=CARDINAL)
+bx.text(0.0, 10.7, "windows joined", color=CARDINAL, ha="center")
+bx.text(0.0, 9.5, "ordinary run", color=TEAL, ha="center")
+bx.set_ylim(-0.5, 12)
+bx.set_xlabel("position $x$"); bx.set_ylabel(r"free energy $F/k_BT$")
+plt.show()
+```
+
+Fig. Umbrella sampling of a double well. Left: the histograms of 23 windows, in alternating colors. Right: the profile from the joined windows (red points), from an ordinary run started in the left well (teal squares), and the exact profile (gray line).
+
+- **The ordinary run never leaves the left well.** Nothing in its data says that a second well exists.
+- **Neighboring histograms overlap**, and together they cover the whole coordinate, including the top of the barrier.
+- **The joined profile follows the exact one to a few tenths of $k_BT$**, barrier included.
+
 ### Summary
 
 :::{list-table}
@@ -871,11 +992,14 @@ For denser liquids and larger molecules the particle is grown in stages, with a 
 * - Widom insertion
   - $\mu_{\rm ex} = -k_BT\ln\langle e^{-\beta\Delta U_{\rm test}}\rangle_N$
   - the chemical potential from a test particle
+* - umbrella sampling
+  - $F(\xi) = -k_BT\ln P^{b}(\xi) - w(\xi) + f$
+  - a biased run samples a known distribution
 :::
 
-Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 7; C. Chipot and A. Pohorille (eds.), *Free Energy Calculations*; R. W. Zwanzig, J. Chem. Phys. **22**, 1420 (1954); C. H. Bennett, J. Comput. Phys. **22**, 245 (1976); B. Widom, J. Chem. Phys. **39**, 2808 (1963).
+Further reading: D. Frenkel and B. Smit, *Understanding Molecular Simulation*, chapter 7; C. Chipot and A. Pohorille (eds.), *Free Energy Calculations*; R. W. Zwanzig, J. Chem. Phys. **22**, 1420 (1954); C. H. Bennett, J. Comput. Phys. **22**, 245 (1976); B. Widom, J. Chem. Phys. **39**, 2808 (1963); G. M. Torrie and J. P. Valleau, J. Comput. Phys. **23**, 187 (1977).
 
-Every method on this page compares two potentials. The other kind of free energy is a profile along a coordinate, such as the distance between two molecules or the progress of a reaction, with a barrier that an ordinary simulation does not cross. [Lecture 5.7](07_enhanced_sampling.md) computes such profiles.
+Umbrella sampling needs a coordinate that is known in advance and centers placed by hand. [Theoretical Biophysics 1.3](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/) takes up what to do without them: metadynamics, replica exchange, and how a poor coordinate misleads.
 
 ### Problems
 

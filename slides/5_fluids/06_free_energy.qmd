@@ -426,6 +426,45 @@ $$\mu = k_BT\ln\big(n\lambda_{\rm th}^3\big) - k_BT\ln\big\langle e^{-\beta\Delt
 - $T^* = 1.5$. Insertion and the pressure route agree up to $n^* = 0.7$: a perturbation and an integration
 - At $n^* = 0.8$ one insertion in five thousand counts. The estimate is too high: the overlap problem in a real fluid
 
+## Profiles along a coordinate: umbrella sampling
+
+::: {.keyeq}
+$$F(\xi) = -k_BT\ln P^{b}(\xi) - w(\xi) + f, \qquad f = -k_BT\ln\big\langle e^{-\beta w}\big\rangle$$
+:::
+
+- A profile is $F(\xi) = -k_BT\ln P(\xi)$. A barrier of $8\,k_BT$ is $3000$ times less probable than the well: an ordinary run never samples it
+- Add a bias $w(\xi)$, a spring that holds the coordinate on the barrier. $P^{b}$: the distribution in the biased run
+- Exact for any bias. The bias only decides where the samples fall (Torrie and Valleau, 1977)
+
+## Derivation: removing the bias {.derive}
+
+**1. The biased run** samples the Boltzmann weight of $U + w$
+
+$$\rho^{b}(x) = \frac{e^{-\beta[U(x) + w(\xi(x))]}}{Z^{b}}$$
+
+. . .
+
+**2. At one value of the coordinate** the bias is a constant
+
+$$P^{b}(\xi) = \frac{Z}{Z^{b}}\,e^{-\beta w(\xi)}\,P(\xi)$$
+
+. . .
+
+**3. The ratio is a perturbation average,** $Z^{b}/Z = \langle e^{-\beta w}\rangle = e^{-\beta f}$
+
+$$P(\xi) = P^{b}(\xi)\,e^{\beta[w(\xi) - f]}$$
+
+. . .
+
+- The ideal bias is $w = -F$: a flat histogram. But $F$ is the unknown
+
+## Many windows, one profile
+
+![](../../5_fluids/figs/fe_umbrella.png){.nostretch width="68%" fig-align="center"}
+
+- 23 windows on a double well, each held by a spring. The overlap of neighbors fixes the unknown constants
+- The ordinary run never leaves the left well. The joined windows give the barrier to a few tenths of $k_BT$
+
 ## Summary
 
 | idea | key equation | what it says |
@@ -437,5 +476,6 @@ $$\mu = k_BT\ln\big(n\lambda_{\rm th}^3\big) - k_BT\ln\big\langle e^{-\beta\Delt
 | thermodynamic integration | $dF/d\lambda = \langle\partial U/\partial\lambda\rangle_\lambda$ | a slope is an average |
 | thermodynamic cycle | $\Delta\Delta G = \Delta G^{\rm complex}_{A\to B} - \Delta G^{\rm water}_{A\to B}$ | unphysical paths |
 | Widom insertion | $\mu_{\rm ex} = -k_BT\ln\langle e^{-\beta\Delta U_{\rm test}}\rangle_N$ | a test particle |
+| umbrella sampling | $F(\xi) = -k_BT\ln P^{b}(\xi) - w(\xi) + f$ | a known bias is removed |
 
-Next: Lecture 5.7 computes free-energy profiles along a coordinate, across barriers that a simulation does not cross
+Next: Module 6 turns from equilibrium to time, starting with the Langevin equation in Lecture 6.1

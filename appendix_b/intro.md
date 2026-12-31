@@ -1,16 +1,19 @@
 Appendix B: Inference and Machine Learning
 =======================
 
-Statistical mechanics starts from an energy function and asks what configurations it produces. Inference and machine learning run the same mathematics in the other direction: they start from data and ask what distribution produced it. In this appendix every tool of the course reappears under a second name.
+Statistical mechanics starts from an energy function and asks what configurations it produces. Inference and machine learning run the same mathematics in the other direction: they start from data and ask what distribution produced it.
 
-The nine lectures are optional and are not on the calendar. Each has the form of a core lecture, with notes, a slide deck and eight problems, and each can be read after Modules 1 to 6. They are written to be read in order, and every one names the earlier lectures it leans on.
+These lectures are now part of a second course, [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/), which continues from this one. The table gives the place of each lecture there, its old number here, and the lectures of this course that it builds on.
 
-- **[B1. Bayesian inference and maximum entropy](01_bayes_maxent.md).** The posterior as a Boltzmann distribution, the evidence as a partition function, and maximum entropy as the principle behind the ensembles.
-- **[B2. Hopfield networks: memories as energy minima](02_hopfield.md).** Ising models whose couplings are written down from the patterns to be stored.
-- **[B3. Boltzmann machines: learning the couplings from data](03_boltzmann_machines.md).** The inverse of the Hopfield problem: couplings fitted to samples, with hidden units for what pair couplings cannot express.
-- **[B4. Protein sequences: Potts models and direct coupling analysis](04_potts_dca.md).** The inverse problem on real data, where the couplings learned from the sequences of a protein family locate the contacts of its three-dimensional structure.
-- **[B5. Variational free energy and variational inference](05_variational.md).** The inequality behind mean-field theory is the one behind approximate inference.
-- **[B6. Learning energy functions: coarse-graining and machine-learned potentials](06_coarse_graining.md).** A coarse-grained potential is a free energy, found by matching forces or distributions, and a machine-learned potential is a regression of quantum energies and forces.
-- **[B7. Markov state models and maximum caliber](07_markov_models.md).** A master equation estimated from many short trajectories gives relaxation times, equilibrium populations and committors, and maximum entropy over paths gives the least biased dynamics.
-- **[B8. Normalizing flows and Boltzmann generators](08_normalizing_flows.md).** An invertible map turns Gaussian noise into Boltzmann samples with a density that is known exactly, trained by the variational free energy, by example, or by flow matching.
-- **[B9. Diffusion models](09_diffusion_models.md).** Data relax into Gaussian noise, Langevin dynamics with a learned score runs the relaxation backward, and the models that generate molecular structures this way sample the distribution of their training data.
+| Lecture | Title | Was | Builds on |
+|---|---|---|---|
+| **1.3** | [Free-energy profiles and enhanced sampling](https://dpotoyan.github.io/TheoBiophys/enhanced-sampling/) | 5.7 | 5.4, 5.6 |
+| **1.4** | [Markov state models and maximum caliber](https://dpotoyan.github.io/TheoBiophys/markov-models/) | B7 | 6.2, 6.4 |
+| **2.1** | [Bayesian inference and maximum entropy](https://dpotoyan.github.io/TheoBiophys/bayes-maxent/) | B1 | 1.4, 3.1 |
+| **2.2** | [Hopfield networks: memories as energy minima](https://dpotoyan.github.io/TheoBiophys/hopfield/) | B2 | 4.1, 4.4 |
+| **2.3** | [Boltzmann machines: learning the couplings from data](https://dpotoyan.github.io/TheoBiophys/boltzmann-machines/) | B3 | 4.3 |
+| **2.4** | [Protein sequences: Potts models and direct coupling analysis](https://dpotoyan.github.io/TheoBiophys/potts-dca/) | B4 | 4.4 |
+| **2.5** | [Learning energy functions: coarse-graining and machine-learned potentials](https://dpotoyan.github.io/TheoBiophys/coarse-graining/) | B6 | 5.2, 5.6 |
+| **3.1** | [Variational free energy and variational inference](https://dpotoyan.github.io/TheoBiophys/variational/) | B5 | 1.4, 4.4 |
+| **3.2** | [Normalizing flows and Boltzmann generators](https://dpotoyan.github.io/TheoBiophys/normalizing-flows/) | B8 | 5.6, 6.6 |
+| **3.3** | [Diffusion models](https://dpotoyan.github.io/TheoBiophys/diffusion-models/) | B9 | 6.1, 6.2 |

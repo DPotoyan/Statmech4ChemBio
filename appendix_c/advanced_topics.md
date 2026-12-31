@@ -14,4 +14,4 @@ Two are shorter pages in the form of the math toolbox, with a slide deck and fou
 - **[C4. Quantum statistical mechanics](04_quantum_statmech.md).** The density operator, the trace, the classical limit and where $h$ and $N!$ come from. It stands behind Lectures 3.2 and 3.3 and is the place to start before C1.
 - **[C5. Path integrals](05_path_integrals.md).** A quantum particle as a ring polymer, paths in imaginary time, and the same integral for a Brownian particle. It follows C4 and is used in Module 6.
 
-The lectures on inference and machine learning are in [Appendix B](../appendix_b/intro.md), and the mathematical reminders are in [Appendix A](../appendix_a/math_toolbox.md).
+The lectures on inference and machine learning are now in the course [Theoretical Biophysics](https://dpotoyan.github.io/TheoBiophys/) ([list](../appendix_b/intro.md)), and the mathematical reminders are in [Appendix A](../appendix_a/math_toolbox.md).
